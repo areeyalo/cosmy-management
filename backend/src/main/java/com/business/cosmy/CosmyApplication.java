@@ -10,4 +10,9 @@ public class CosmyApplication {
 		SpringApplication.run(CosmyApplication.class, args);
 	}
 
+	// CommandLineRunner commandLineRunner(AuthenRepository authenRepository){
+	// 	return args ->{
+	// 		authenRepository.findall
+	// 	};
+	// }
 }
