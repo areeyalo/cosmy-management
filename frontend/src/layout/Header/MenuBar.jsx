@@ -1,0 +1,190 @@
+import {
+  AppBar,
+  Box,
+  Button,
+  ButtonBase,
+  Divider,
+  Drawer,
+  Fab,
+  FormControlLabel,
+  FormGroup,
+  IconButton,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Menu,
+  MenuItem,
+  Toolbar,
+  Typography,
+  styled,
+} from "@mui/material";
+import MenuIcon from "@mui/icons-material/Menu";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import React, { useEffect, useState } from "react";
+import { tokens } from "../../theme";
+import useScrollTrigger from '@mui/material/useScrollTrigger';
+import AutoGraphIcon from "@mui/icons-material/AutoGraph";
+import Avatar from "../../components/@extends/Avatar";
+import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
+const MenuBar = (props) => {
+  const [username, setUsername] = useState("");
+  const [open, setOpen] = React.useState(false);
+
+  const drawerWidth = 240;
+  useEffect(() => {
+    setUsername(sessionStorage.getItem("username"));
+  });
+
+  const handleDrawerOpen = () => {
+    setOpen(true);
+  };
+  const handleDrawerClose = () => {
+    setOpen(false);
+  };
+
+  //Setting Park
+  const [anchorEl, setAnchorEl] = React.useState(null);
+  const isOpen = Boolean(anchorEl);
+  const handleClick = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+  const menuList = [{ name: "Main", link: "/main", icon: <AutoGraphIcon /> }];
+
+  const DrawerHeader = styled("div")(({ theme }) => ({
+    display: "flex",
+    alignItems: "center",
+    padding: theme.spacing(0, 1),
+    // necessary for content to be below app bar
+    ...theme.mixins.toolbar,
+    justifyContent: "flex-end",
+  }));
+
+
+  function ScrollTop(props) {
+    const { children, window } = props;
+    // Note that you normally won't need to set the window ref as useScrollTrigger
+    // will default to window.
+    // This is only being set here because the demo is in an iframe.
+    const trigger = useScrollTrigger({
+      target: window ? window() : undefined,
+      disableHysteresis: true,
+      threshold: 100,
+    });
+
+    const handleClick = (event) => {
+      const anchor = (event.target.ownerDocument || document).querySelector(
+        "#back-to-top-anchor"
+      );
+
+      if (anchor) {
+        anchor.scrollIntoView({
+          block: "center",
+        });
+      }
+    };
+  }
+  return (
+    <Box sx={{ flexGrow: 3, mt: -1, ml: -1, width: "102%", boxShadow:0 }}>
+      <AppBar position="static" sx={{boxShadow:2}}>
+        <Toolbar>
+          <IconButton
+            size="large"
+            edge="start"
+            color="inherit"
+            aria-label="menu"
+            onClick={handleDrawerOpen}
+            sx={{ mr: 2 }}
+          >
+            <MenuIcon />
+          </IconButton>
+          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+            Cosmy Online Management
+          </Typography>
+          {/* <Typography variant="subtitle2">สวัสดี {username}</Typography> */}
+
+          {/* Setting Part */}
+
+          <ButtonBase onClick={handleClick}>
+            <Typography
+              variant="subtitle1"
+              sx={{ mr: "10px", textTransform: "capitalize" }}
+            >
+              สวัสดี {username}
+            </Typography>
+            <Avatar size="sm"></Avatar>
+          </ButtonBase>
+
+          <Menu
+            anchorEl={anchorEl}
+            open={isOpen}
+            onClose={handleClose}
+            id="positioned-demo-menu"
+            aria-labelledby="positioned-demo-button"
+            placement="bottom-end"
+          >
+            <MenuItem>
+              <FormGroup>
+                <Button>Profile</Button>
+              </FormGroup>
+            </MenuItem>
+          </Menu>
+          {/* End: Setting Part    */}
+        </Toolbar>
+
+        {/* Scroll To Top */}
+        <ScrollTop {...props}>
+          <Fab size="small" aria-label="scroll back to top">
+            <KeyboardArrowUpIcon />
+          </Fab>
+        </ScrollTop>
+
+        {/* End: Scroll to Top */}
+      </AppBar>
+
+      {/* sidebar */}
+      <Drawer
+        sx={{
+          width: drawerWidth,
+          flexShrink: 0,
+          "& .MuiDrawer-paper": {
+            width: drawerWidth,
+            boxSizing: "border-box",
+          },
+        }}
+        variant="persistent"
+        anchor="left"
+        open={open}
+      >
+        <DrawerHeader>
+          <IconButton onClick={handleDrawerClose}>
+            {tokens.direction === "ltr" ? (
+              <ChevronLeftIcon />
+            ) : (
+              <ChevronRightIcon />
+            )}
+          </IconButton>
+        </DrawerHeader>
+        <Divider />
+        <List>
+          {menuList.map((menu, index) => (
+            <ListItem key={menu.name} disablePadding>
+              <ListItemButton href={menu.link}>
+                <ListItemIcon>{menu.icon}</ListItemIcon>
+                <ListItemText primary={menu.name} />
+              </ListItemButton>
+            </ListItem>
+          ))}
+        </List>
+        <Divider />
+      </Drawer>
+    </Box>
+  );
+};
+
+export default MenuBar;

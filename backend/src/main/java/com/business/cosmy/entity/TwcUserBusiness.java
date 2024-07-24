@@ -1,0 +1,41 @@
+package com.business.cosmy.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Data;
+
+@Entity
+@Table(name = "CM_TWC_USER_BUSINESS_LIST")
+@Data
+public class TwcUserBusiness {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    @Column(name = "USER_ID")
+    private Integer userId;
+
+    @Column(name = "EMP_ID")
+    private String empId;
+
+    @Column(name = "BUS_NAME")
+    private String busName;
+
+    @Column(name = "CREATED_ON")
+    private String createdOn;
+
+    @Column(name = "CREATED_BY")
+    private String createdBy;
+
+    @Column(name = "CHANGED_ON")
+    private String changedOn;
+
+    @Column(name="CHANGED_BY")
+    private String changedBy;
+
+    @Column(name="FLAG_DEL")
+    private Boolean flagDel;
+
+}
