@@ -1,32 +1,66 @@
-import axios from 'axios';
-import TokenService from './TokenService';
+import axios from "axios";
+import TokenService from "./TokenService";
 const baseURL = process.env.REACT_APP_BASE_URL;
 
 const login = async (username, password) => {
-    let headers = {
-        "Content-Type": "application/json",
-        "Access-Control-Allow-Origin": "*",
-        'Access-Control-Allow-Headers': 'Origin, X-Requested-With, Content-Type, Accept',
-        'Access-Control-Allow-Methods': 'POST, GET, OPTIONS, PATCH, PUT'
-    }
-    let datas = {
-        username,
-        password,
-    }
-    return await axios
-        .post(`${baseURL}/api/auth/signin`, datas, { headers: headers })
-        .then((response) => {
-            if (response.data.accessToken) {
-                TokenService.setUser(response.data);
-                console.log(
-                    localStorage.getItem("user", JSON.stringify(response.data))
-                );
-            }
+  let headers = {
+    "Content-Type": "application/json",
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Headers":
+      "Origin, X-Requested-With, Content-Type, Accept",
+    "Access-Control-Allow-Methods": "POST, GET, OPTIONS, PATCH, PUT",
+  };
+  let datas = {
+    username,
+    password,
+  };
+  return await axios
+    .post(`${baseURL}/api/auth/signin`, datas, { headers: headers })
+    .then((response) => {
+      console.log(response);
+      if (response.data.accessToken) {
+        let accessToken = response.data.accessToken;
+        TokenService.setUser(response.data);
+        console.log(
+          localStorage.getItem("user", JSON.stringify(response.data))
+        );
+      }
 
-            return response.data;
-        });
-}
+      return response.data;
+    })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error);
+    });
+};
+
+const setUserDetail = (data) => {
+  localStorage.setItem("nameTh", data.nameTh);
+  localStorage.setItem("surnameTh", data.surnameTh);
+  localStorage.setItem("role", data.role);
+  localStorage.setItem("empId", data.empId);
+};
+const removeUserDetail = (data) => {
+  localStorage.removeItem("accessToken");
+  localStorage.removeItem("nameTh");
+  localStorage.removeItem("surnameTh");
+  localStorage.removeItem("role");
+  localStorage.removeItem("empId");
+};
+
+const checkSession = (accessToken) => {
+  if (accessToken.length <= 0) {
+    sessionStorage.setItem(
+      "error_message",
+      "You cannot access page. Please Login"
+    );
+    window.location.href = "/";
+  }
+};
 const authendService = {
-    login
-}
+  login,
+  setUserDetail,
+  removeUserDetail,
+  checkSession,
+};
 export default authendService;

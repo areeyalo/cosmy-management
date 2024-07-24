@@ -3,10 +3,10 @@ const tokens = createTheme({
   palette: {
     mode: "light",
     primary: {
-      main: "#0097a7",
+      main: "#003F51",
     },
     secondary: {
-      main: "#ffd54f",
+      main: "#0097a7",
     },
   },
   typography: {

@@ -1,6 +1,6 @@
 // project import
-import main from '../pages/main';
-import profile from '../pages/profile';
+import main from '../pages/Main';
+import profile from '../pages/Profile';
 
 
 // ==============================|| MENU ITEMS ||============================== //

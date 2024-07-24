@@ -31,13 +31,14 @@ import AutoGraphIcon from "@mui/icons-material/AutoGraph";
 import Avatar from "../../../components/@extends/Avatar";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import { Outlet } from "react-router-dom";
+import authendService from "../../../services/AuthenService";
 const NavbarContent = (props) => {
   const [username, setUsername] = useState("");
   const [open, setOpen] = React.useState(false);
 
   const drawerWidth = 240;
   useEffect(() => {
-    setUsername(sessionStorage.getItem("username"));
+    setUsername(localStorage.getItem("nameTh"));
   });
 
   const handleDrawerOpen = () => {
@@ -74,6 +75,10 @@ const NavbarContent = (props) => {
     justifyContent: "flex-end",
   }));
 
+  const handleLogout = ()=>{
+    authendService.removeUserDetail();
+    window.location.href = "/";
+  }
   function ScrollTop(props) {
     const { children, window } = props;
     // Note that you normally won't need to set the window ref as useScrollTrigger
@@ -112,7 +117,7 @@ const NavbarContent = (props) => {
             <MenuIcon />
           </IconButton>
           <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-            Cosmy Online Management
+            Cosmy Management
           </Typography>
           {/* <Typography variant="subtitle2">สวัสดี {username}</Typography> */}
 
@@ -139,6 +144,7 @@ const NavbarContent = (props) => {
             <MenuItem>
               <FormGroup>
                 <Button>Profile</Button>
+                <Button onClick={handleLogout}>Log Out</Button>
               </FormGroup>
             </MenuItem>
           </Menu>

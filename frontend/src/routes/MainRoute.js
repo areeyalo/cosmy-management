@@ -1,13 +1,13 @@
 import { lazy } from "react";
 import Loadable from "../components/third-party/Loadable";
-import MainPage from "../pages/main";
+import MainPage from "../pages/Main";
 import NavbarContent from "../layout/Header/HeaderContent/NavbarContent";
-import ProfilePage from "../pages/profile";
-import LoginPage from "../pages/authentication/login";
+import ProfilePage from "../pages/Profile";
+import LoginPage from "../pages/authentication/Login";
 import MinimalLayout from "../layout/MinimalLayout";
 import DashboardLayout from "../layout/Dashboard";
 
-const MainPageDefault = Loadable(lazy(() => import("../pages/main")));
+const MainPageDefault = Loadable(lazy(() => import("../pages/Main")));
 
 const MainRoutes = {
   path: "/",

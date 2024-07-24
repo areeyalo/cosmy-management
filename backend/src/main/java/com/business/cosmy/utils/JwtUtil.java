@@ -5,6 +5,7 @@ import java.util.Date;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import com.business.cosmy.dto.AuthenUserDTO;
 import com.business.cosmy.entity.UserAuthen;
 
 import io.jsonwebtoken.ExpiredJwtException;
@@ -26,23 +27,23 @@ public class JwtUtil {
 	@Value("${jwtExpirationMs}")
 	private int jwtExpirationMs;
 
-	public String generateJwtTokenMember(UserAuthen user) {
+	public String generateJwtTokenMember(AuthenUserDTO user) {
 		// System.out.println("userPrincipal.getMemberId()" +
 		// userPrincipal.getMemberId());
 		return generateTokenFromUsername(user);
 	}
 
-	public String generateJwtToken(UserAuthen user) {
+	public String generateJwtToken(AuthenUserDTO user) {
 		return generateTokenFromUsername(user);
 	}
 
-	public String generateTokenFromUsername(UserAuthen user) {
+	public String generateTokenFromUsername(AuthenUserDTO user) {
 
 		Date now = new Date();
         Date expiryDate = new Date(now.getTime() + jwtExpirationMs);
 
 		return Jwts.builder()
-				.setSubject(Integer.toString(user.getId()))
+				.setSubject(user.getEmpId())
 				.setIssuedAt(new Date())
 				.setExpiration(expiryDate)
 				.signWith(SignatureAlgorithm.HS512, jwtSecret)

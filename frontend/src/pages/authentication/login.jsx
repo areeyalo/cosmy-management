@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Avatar,
   Box,
@@ -24,6 +24,8 @@ import { showLoading, unLoading } from "../../redux/action/loadingAction";
 import PuffLoader from "react-spinners/PuffLoader";
 import authendService from "../../services/AuthenService";
 import EventBus from "../../common/EventBus";
+import TokenService from "../../services/TokenService";
+import AlertService from "../../services/AlertService";
 
 const LinkStyled = styled(Link)(() => ({
   height: "70px",
@@ -60,6 +62,8 @@ const override = {
 
 export default function LoginPage() {
   const dispatch = useDispatch();
+  const accessToken = TokenService.getAccessToken();
+  const error_message = sessionStorage.getItem("error_message");
 
   const handleSubmit = async (event) => {
     dispatch(showLoading());
@@ -69,6 +73,11 @@ export default function LoginPage() {
     let username = data.get("username");
     let password = data.get("password");
 
+    if (username.length <= 0 || password.length <= 0) {
+      dispatch(unLoading());
+      AlertService.showMessageError("กรุณาใส่ Username/Password");
+      return;
+    }
     let result = await authendService
       .login(username, password)
       .catch((error) => {
@@ -76,18 +85,36 @@ export default function LoginPage() {
       });
     if (result) {
       console.log(result);
-      sessionStorage.setItem("username", result.username); //set session username
-      dispatch(unLoading());
-      window.location.href = "/main";
+      authendService.setUserDetail(result);
+      //TokenService.setUser(result.nameTh);
+      TokenService.setAccessToken(result.accessToken);
+      let access_token = result.accessToken;
+      if (access_token == null || access_token.length == 0) {
+        dispatch(unLoading());
+        Swal.fire({
+          title: "Error!",
+          text: "Username or Password is not corrected. Please try again.",
+          icon: "error",
+          confirmButtonText: "OK",
+        }).then((result) => {
+          if (result.isConfirmed) {
+          }
+        });
+      } else {
+        dispatch(unLoading());
+        sessionStorage.removeItem("error_message");
+        window.location.href = "/main";
+      }
     }
   };
   function handleErrorResponse(error) {
+    console.log(error);
     if (error.response) {
       const errorMessage = error.response.data.message;
       dispatch(unLoading());
       Swal.fire({
         title: "Error!",
-        text: "Username or Password is not corrected. Please try again.",
+        text: errorMessage,
         icon: "error",
         confirmButtonText: "OK",
       }).then((result) => {
@@ -100,6 +127,13 @@ export default function LoginPage() {
       EventBus.dispatch("logout");
     }
   }
+
+  useEffect(() => {
+    if (accessToken.length > 0) {
+      sessionStorage.removeItem("error_message");
+      window.location.href = "/main";
+    }
+  }, []);
   return (
     <Grid container component="main" sx={{ height: "100vh" }}>
       <CssBaseline />
@@ -173,6 +207,19 @@ export default function LoginPage() {
             </Button>
 
             <Copyright sx={{ mt: 5 }} />
+            <br />
+            <br />   <br />
+            <Typography
+              variant="body1"
+              sx={{
+                color: "red",
+                textAlign: "center",
+                justifyContent: "center",
+                alignContent: "center",
+              }}
+            >
+              {error_message}
+            </Typography>
           </Box>
         </Box>
       </Grid>
