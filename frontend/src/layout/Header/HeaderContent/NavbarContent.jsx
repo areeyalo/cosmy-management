@@ -1,6 +1,7 @@
 import {
   AppBar,
   Box,
+  Breadcrumbs,
   Button,
   ButtonBase,
   Divider,
@@ -9,6 +10,7 @@ import {
   FormControlLabel,
   FormGroup,
   IconButton,
+  Link,
   List,
   ListItem,
   ListItemButton,
@@ -21,7 +23,7 @@ import {
   styled,
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
-import PersonIcon from '@mui/icons-material/Person';
+import PersonIcon from "@mui/icons-material/Person";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import React, { useEffect, useState } from "react";
@@ -66,6 +68,14 @@ const NavbarContent = (props) => {
     },
   ];
 
+  const menusettinglist = [
+       {
+      name: "Manage Users",
+      link: "/setting/users",
+      icon: <PersonIcon />,
+    },
+  ];
+
   const DrawerHeader = styled("div")(({ theme }) => ({
     display: "flex",
     alignItems: "center",
@@ -75,10 +85,10 @@ const NavbarContent = (props) => {
     justifyContent: "flex-end",
   }));
 
-  const handleLogout = ()=>{
+  const handleLogout = () => {
     authendService.removeUserDetail();
     window.location.href = "/";
-  }
+  };
   function ScrollTop(props) {
     const { children, window } = props;
     // Note that you normally won't need to set the window ref as useScrollTrigger
@@ -104,7 +114,7 @@ const NavbarContent = (props) => {
   }
   return (
     <Box sx={{ flexGrow: 3, mt: -1, ml: -1, width: "102%", boxShadow: 0 }}>
-      <AppBar position="static" sx={{ boxShadow: 2 }}>
+      <AppBar position="static" sx={{ boxShadow: 2, borderRadius: "0px" }}>
         <Toolbar>
           <IconButton
             size="large"
@@ -116,7 +126,11 @@ const NavbarContent = (props) => {
           >
             <MenuIcon />
           </IconButton>
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+          <Typography
+            variant="h6"
+            component="div"
+            sx={{ flexGrow: 1, fontWeight: 400 }}
+          >
             Cosmy Management
           </Typography>
           {/* <Typography variant="subtitle2">สวัสดี {username}</Typography> */}
@@ -186,6 +200,7 @@ const NavbarContent = (props) => {
         </DrawerHeader>
         <Divider />
         <List>
+        <Typography variant="subtitle" sx={{paddingLeft:"1rem", marginTop:"1rem", fontSize:'15px',color:"primary.main"}}>Main Menu</Typography>
           {menuList.map((menu, index) => (
             <ListItem key={menu.name} disablePadding>
               <ListItemButton href={menu.link}>
@@ -194,10 +209,32 @@ const NavbarContent = (props) => {
               </ListItemButton>
             </ListItem>
           ))}
+          <Divider />
+          <br></br>
+          <Typography variant="subtitle" sx={{paddingLeft:"1rem", marginTop:"1rem", fontSize:'15px',color:"primary.main"}}>Settings</Typography>
+          {menusettinglist.map((menu, index) => (
+            <ListItem key={menu.name} disablePadding>
+              <ListItemButton href={menu.link}>
+                <ListItemIcon>{menu.icon}</ListItemIcon>
+                <ListItemText primary={menu.name} />
+              </ListItemButton>
+            </ListItem>
+          ))}
         </List>
+
         <Divider />
       </Drawer>
-      <Outlet />
+      <Box
+        sx={{
+          minHeight: "300px",
+          maxHeight: "300px",
+          background: "#003F51",
+          position: "absolute",
+          width: "100%",
+        }}
+      >
+        <Outlet />
+      </Box>
     </Box>
   );
 };

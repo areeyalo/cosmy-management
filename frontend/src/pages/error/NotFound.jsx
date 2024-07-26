@@ -3,7 +3,7 @@ import React from "react";
 import Button from "@mui/material/Button";
 import Aos from "aos";
 import HomeIcon from '@mui/icons-material/Home';
-
+import NotfoundImg from '../../assets/images/error/404.png'
 const NotFound = () => {
   const handleClick = () => {
     window.location.href = "/";
@@ -29,7 +29,7 @@ const NotFound = () => {
         <br />
         <br />
         <br />
-        <img src="./assets/images/error/404.png"></img>
+        <img src={NotfoundImg}></img>
         <br /> <br />
         <Button
           variant="contained"

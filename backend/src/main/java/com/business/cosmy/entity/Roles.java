@@ -9,18 +9,18 @@ import jakarta.persistence.Table;
 import lombok.Data;
 
 @Entity 
-@Table(name="CM_ROLES")
+@Table(name="CM_TWC_ROLES")
 @Data
 public class Roles {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    @Column(name = "ROLE_ID")
+    @Column(name = "TWC_ROLE_ID")
     private Integer roleId;
 
-    @Column(name = "ROLE_NAME")
-    private Integer roleName;
+    @Column(name = "TWC_ROLE_NAME")
+    private String roleName;
 
     @Column(name = "FLAG_DEL")
-    private Boolean flagDel;
+    private Integer flagDel;
 }

@@ -1,11 +1,8 @@
 import { lazy } from "react";
 import Loadable from "../components/third-party/Loadable";
-import MainPage from "../pages/Main";
 import NavbarContent from "../layout/Header/HeaderContent/NavbarContent";
 import ProfilePage from "../pages/Profile";
-import LoginPage from "../pages/authentication/Login";
-import MinimalLayout from "../layout/MinimalLayout";
-import DashboardLayout from "../layout/Dashboard";
+import UsersSetting from "../pages/setting/UsersSetting";
 
 const MainPageDefault = Loadable(lazy(() => import("../pages/Main")));
 
@@ -20,6 +17,10 @@ const MainRoutes = {
     {
       path: "profile",
       element: <ProfilePage />,
+    },
+    {
+      path: "setting/users",
+      element: <UsersSetting />,
     },
   ],
 };

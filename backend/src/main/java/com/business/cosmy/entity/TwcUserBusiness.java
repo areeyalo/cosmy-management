@@ -1,5 +1,7 @@
 package com.business.cosmy.entity;
 
+import org.hibernate.annotations.FilterDef;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -11,11 +13,12 @@ import lombok.Data;
 @Entity
 @Table(name = "CM_TWC_USER_BUSINESS_LIST")
 @Data
+@FilterDef(name="filterFlag", defaultCondition="FLAG_DEL = '0'")
 public class TwcUserBusiness {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    @Column(name = "USER_ID")
-    private Integer userId;
+    @Column(name = "ID")
+    private Integer Id;
 
     @Column(name = "EMP_ID")
     private String empId;
