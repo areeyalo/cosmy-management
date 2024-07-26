@@ -1,0 +1,54 @@
+import axios from "axios";
+const baseURL = process.env.REACT_APP_BASE_URL;
+
+const headers = {
+  "Content-Type": "application/json",
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "Origin, X-Requested-With, Content-Type, Accept",
+  "Access-Control-Allow-Methods": "POST, GET, OPTIONS, PATCH, PUT",
+};
+const getUserAll = async () => {
+
+  return await axios
+    .get(`${baseURL}/api/user/list`, { headers: headers })
+    .then((response) => {
+      return response.data;
+    })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error);
+    });
+};
+
+const getUserbyEmpId = async (empId)=> {
+  return await axios
+    .get(`${baseURL}/api/user/get?empId=${empId}`, { headers: headers })
+    .then((response) => {
+      return response.data;
+    })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error);
+    });
+}
+
+
+const getRole = async ()=> {
+  return await axios
+    .get(`${baseURL}/api/user/role`, { headers: headers })
+    .then((response) => {
+      return response.data;
+    })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error);
+    });
+}
+const UserService = {
+  getUserAll,
+  getUserbyEmpId,
+  getRole
+};
+
+export default UserService;

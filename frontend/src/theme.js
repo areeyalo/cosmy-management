@@ -12,6 +12,20 @@ const tokens = createTheme({
   typography: {
     fontFamily: ["Noto Sans Thai", "Prompt"].join(","),
   },
+  components: {
+    MuiPaper: {
+      styleOverrides: {
+        root: {
+          borderRadius: "15px",
+        },
+      },
+    },
+    MuiTypography:{
+      variants:{
+        
+      }
+    }
+  },
   // ...rest of the tokens
 });
 

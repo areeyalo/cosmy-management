@@ -60,10 +60,10 @@ public class TwcUsers {
     @Column(name = "CREATED_BY")
     private String createdBy;
 
-    // @OneToMany(cascade = CascadeType.ALL)
-    // @JoinColumn(name = "EMP_ID", referencedColumnName = "EMP_ID")
-    // @Filter(name = "filterFlag")
-    // private List<TwcUserBusiness> businessList;
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "EMP_ID", referencedColumnName = "EMP_ID")
+    @Filter(name = "filterFlag")
+    private List<TwcUserBusiness> businessList;
 
     // @OneToOne(cascade = CascadeType.ALL)
     // @JoinColumn(name = "ROLE", referencedColumnName = "ROLE_NAME")
