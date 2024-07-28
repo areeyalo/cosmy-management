@@ -32,13 +32,14 @@ const style = {
   boxShadow: 24,
   p: 4,
 };
-const AddUsers = () => {
+const AddUsers = ({ GetUserData }) => {
   const [open, setOpen] = useState(false);
   const [empId, setEmpId] = useState("");
   const [employee, setEmployee] = useState("");
   const [roles, setRoles] = useState([]);
   const [selectRole, setSelectRole] = useState("-1");
   const [business, setBusiness] = useState([]);
+  const [selectBusiness, setSelectBusiness] = useState([]);
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
   const handleSubmit = () => {};
@@ -66,6 +67,11 @@ const AddUsers = () => {
       );
       if (employee != null) {
         console.log(employee);
+        //clear data
+        setSelectBusiness([]);
+        setRoles([]);
+
+        //set data
         setEmployee(employee);
         getRoleData();
         getMasterBusiness();
@@ -76,6 +82,18 @@ const AddUsers = () => {
 
   const handleRoleChange = (e) => {
     setSelectRole(e.target.value);
+  };
+  const handleCheckBusiness = (e) => {
+    console.log(e.target.value);
+    console.log(e.target.checked);
+    let isCheck = e.target.checked;
+    let checkboxVal = e.target.value;
+
+    if (isCheck == true) {
+      setSelectBusiness((selectBusiness) => [...selectBusiness, checkboxVal]);
+    } else if (isCheck == false) {
+      setSelectBusiness(selectBusiness.filter((item) => item !== checkboxVal));
+    }
   };
   const getRoleData = async () => {
     let result = await UserService.getRole().catch((error) => {
@@ -97,7 +115,45 @@ const AddUsers = () => {
     setBusiness(result);
   };
 
-  const handleSaveNewUser = () => {};
+  const handleSaveNewUser = async () => {
+    //check validate
+    if (selectRole === "-1") {
+      handleClose();
+      AlertService.showMessageError("กรุณาเลือกสถานะในระบบ");
+      return;
+    }
+    //get business list
+    let businessList = [];
+    selectBusiness.map((row) => {
+      let bus_data = {
+        empId: employee.empId,
+        busName: row,
+        createdBy: localStorage.getItem("empId"),
+        createdOn: new Date(),
+        flagDel: 0,
+      };
+      businessList.push(bus_data);
+    });
+    let datas = {
+      empId: employee.empId,
+      empName: employee.firstNameTh,
+      empSurname: employee.surnameTh,
+      empNameEn: employee.firstNameEn,
+      empSurnameEn: employee.surnameEn,
+      role: selectRole,
+      createdBy: localStorage.getItem("empId"),
+      businessList: businessList,
+    };
+    let result = await EmployeeService.addUserData(datas).catch((error) => {
+      AlertService.showMessageError(error.message);
+      return;
+    });
+    if (result) {
+      handleClose();
+      GetUserData();
+      AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
+    }
+  };
   return (
     <Paper sx={{ padding: "1rem" }}>
       <Typography
@@ -210,7 +266,12 @@ const AddUsers = () => {
           <FormGroup>
             {business.map((row) => (
               <FormControlLabel
-                control={<Checkbox></Checkbox>}
+                control={
+                  <Checkbox
+                    onChange={handleCheckBusiness}
+                    value={row.busName}
+                  ></Checkbox>
+                }
                 label={row.busName}
               ></FormControlLabel>
             ))}

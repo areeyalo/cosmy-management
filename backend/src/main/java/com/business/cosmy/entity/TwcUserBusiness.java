@@ -16,7 +16,7 @@ import lombok.Data;
 @FilterDef(name="filterFlag", defaultCondition="FLAG_DEL = '0'")
 public class TwcUserBusiness {
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "ID")
     private Integer Id;
 
