@@ -17,7 +17,7 @@ const getUserAll = async () => {
     })
     .catch((error) => {
       console.log(error.response);
-      return Promise.reject(error);
+      return Promise.reject(error.response.data);
     });
 };
 
@@ -29,7 +29,7 @@ const getUserbyEmpId = async (empId)=> {
     })
     .catch((error) => {
       console.log(error.response);
-      return Promise.reject(error);
+      return Promise.reject(error.response.data);
     });
 }
 
@@ -42,13 +42,15 @@ const getRole = async ()=> {
     })
     .catch((error) => {
       console.log(error.response);
-      return Promise.reject(error);
+      return Promise.reject(error.response.data);
     });
 }
+
+
 const UserService = {
   getUserAll,
   getUserbyEmpId,
-  getRole
+  getRole,
 };
 
 export default UserService;

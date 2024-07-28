@@ -17,7 +17,7 @@ const getMasterBusiness = async ()=>{
         })
         .catch((error) => {
           console.log(error.response);
-          return Promise.reject(error);
+          return Promise.reject(error.response.data);
         });
 }
 const MasterService = {

@@ -1,9 +1,11 @@
 package com.business.cosmy.services;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.hibernate.Session;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Service;
 
 import com.business.cosmy.dto.TwcUserDTO;
@@ -37,13 +39,26 @@ public class TwcUserService {
         return twcUserRepository.findAll();
     }
 
-    public String saveTwcUsers(TwcUsers entity) throws CustomException {
-        try {
-            twcUserRepository.save(entity);
-            return "success";
-        } catch (Exception e) {
-            throw new CustomException("Cannot Insert User : " + e.getMessage());
-        }
+    @Modifying
+    @Transactional
+    public TwcUsers saveTwcUsers(TwcUsers entity) {
+        return twcUserRepository.save(entity);
+    }
+
+    @Modifying
+    @Transactional
+    public void updateTwcUsersFlagDel(Integer flagDel, Integer userId) {
+        twcUserRepository.updateFlagDel(flagDel, userId);
+    }
+
+    @Modifying
+    @Transactional
+    public void updateTwcUserData(String role, LocalDateTime ldt, String updatedBy, Integer userId) {
+        twcUserRepository.updateTwcUserData(role, ldt, updatedBy, userId);
+    }
+
+    public void deleteTwcUsers(Integer userId) {
+        twcUserRepository.deleteById(userId);
     }
 
 }
