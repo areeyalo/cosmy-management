@@ -2,12 +2,9 @@ import {
   Box,
   Button,
   Checkbox,
-  FormControl,
   FormControlLabel,
   FormGroup,
-  Grid,
   InputLabel,
-  Link,
   MenuItem,
   Modal,
   Paper,
@@ -15,11 +12,11 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import React, { useEffect, useState } from "react";
-import UserService from "../../services/UserService";
-import AlertService from "../../services/AlertService";
-import EmployeeService from "../../services/EmployeeService";
-import MasterService from "../../services/MasterService";
+import React, { useState } from "react";
+import UserService from "../../../../services/UserService";
+import AlertService from "../../../../services/AlertService";
+import EmployeeService from "../../../../services/EmployeeService";
+import MasterService from "../../../../services/MasterService";
 
 const style = {
   position: "absolute",
@@ -89,9 +86,9 @@ const AddUsers = ({ GetUserData }) => {
     let isCheck = e.target.checked;
     let checkboxVal = e.target.value;
 
-    if (isCheck == true) {
+    if (isCheck === true) {
       setSelectBusiness((selectBusiness) => [...selectBusiness, checkboxVal]);
-    } else if (isCheck == false) {
+    } else if (isCheck === false) {
       setSelectBusiness(selectBusiness.filter((item) => item !== checkboxVal));
     }
   };

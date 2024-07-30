@@ -2,10 +2,8 @@ import {
   Box,
   Breadcrumbs,
   Button,
-  Card,
   Checkbox,
   Chip,
-  Container,
   FormControlLabel,
   FormGroup,
   Grid,
@@ -26,22 +24,17 @@ import TableCell from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
-import UserService from "../../services/UserService";
+import UserService from "../../../../services/UserService";
 import { useDispatch } from "react-redux";
-import AlertService from "../../services/AlertService";
+import AlertService from "../../../../services/AlertService";
 import EditIcon from "@mui/icons-material/Edit";
-import CancelIcon from "@mui/icons-material/Cancel";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddUsers from "./AddUsers";
-import EmployeeService from "../../services/EmployeeService";
-import ReplayIcon from "@mui/icons-material/Replay";
-import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
-import VisibilityIcon from "@mui/icons-material/Visibility";
+import EmployeeService from "../../../../services/EmployeeService";
 import Swal from "sweetalert2";
-import { showLoading, unLoading } from "../../redux/action/loadingAction";
-import MasterService from "../../services/MasterService";
+import { showLoading, unLoading } from "../../../../redux/action/loadingAction";
+import MasterService from "../../../../services/MasterService";
 
-const label = { inputProps: { "aria-label": "Switch demo" } };
 const modalStyle = {
   position: "absolute",
   top: "50%",
@@ -61,7 +54,6 @@ const UsersSetting = () => {
   const [open, setOpen] = useState(false);
   const [roles, setRoles] = useState([]);
   const [selectRole, setSelectRole] = useState("-1");
-  const [selectBusiness, setSelectBusiness] = useState([]);
   const [business, setBusiness] = useState([]);
 
   const dispatch = useDispatch();
@@ -91,7 +83,7 @@ const UsersSetting = () => {
         return;
       }
     );
-    if (result == "success") {
+    if (result === "success") {
       if (flagDel === 1) {
         AlertService.showMessageSuccess("ปิดการใช้งานเรียบร้อยแล้ว");
       } else {
@@ -139,9 +131,9 @@ const UsersSetting = () => {
     let isCheck = e.target.checked;
     let checkboxVal = e.target.value;
 
-    if (isCheck == true) {
+    if (isCheck === true) {
       setCurrentBusiness((currentBusiness) => [...currentBusiness, checkboxVal]);
-    } else if (isCheck == false) {
+    } else if (isCheck === false) {
       // const index = selectBusiness.indexOf(checkboxVal);
       // if (index > -1) {
       //   // only splice array when item is found
@@ -194,7 +186,6 @@ const UsersSetting = () => {
     }
     //get business list
     let businessList = [];
-    console.log(selectBusiness);
     currentBusiness.map((row) => {
       let bus_data = {
         empId: currentUser.empId,
@@ -330,7 +321,7 @@ const UsersSetting = () => {
                   </TableCell>
                   <TableCell align="center">
                     <Switch
-                      defaultChecked={row.flagDel == 0 ? true : false}
+                      defaultChecked={row.flagDel === 0 ? true : false}
                       inputProps={{ "aria-label": "controlled" }}
                       color="primary"
                       value={row.userId}

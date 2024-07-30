@@ -1,16 +1,13 @@
 import {
   AppBar,
   Box,
-  Breadcrumbs,
   Button,
   ButtonBase,
   Divider,
   Drawer,
   Fab,
-  FormControlLabel,
   FormGroup,
   IconButton,
-  Link,
   List,
   ListItem,
   ListItemButton,
@@ -34,6 +31,7 @@ import Avatar from "../../../components/@extends/Avatar";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import { Outlet } from "react-router-dom";
 import authendService from "../../../services/AuthenService";
+import PaidIcon from '@mui/icons-material/Paid';
 const NavbarContent = (props) => {
   const [username, setUsername] = useState("");
   const [open, setOpen] = React.useState(false);
@@ -69,10 +67,19 @@ const NavbarContent = (props) => {
   ];
 
   const menusettinglist = [
-       {
+    {
       name: "Manage Users",
       link: "/setting/users",
       icon: <PersonIcon />,
+    },
+  ];
+
+
+  const menusSettingProduct = [
+    {
+      name: "Discount Rate",
+      link: "/setting/discount",
+      icon: <PaidIcon />,
     },
   ];
 
@@ -200,7 +207,17 @@ const NavbarContent = (props) => {
         </DrawerHeader>
         <Divider />
         <List>
-        <Typography variant="subtitle" sx={{paddingLeft:"1rem", marginTop:"1rem", fontSize:'15px',color:"primary.main"}}>Main Menu</Typography>
+          <Typography
+            variant="subtitle"
+            sx={{
+              paddingLeft: "1rem",
+              marginTop: "1rem",
+              fontSize: "15px",
+              color: "primary.main",
+            }}
+          >
+            Main Menu
+          </Typography>
           {menuList.map((menu, index) => (
             <ListItem key={menu.name} disablePadding>
               <ListItemButton href={menu.link}>
@@ -211,7 +228,38 @@ const NavbarContent = (props) => {
           ))}
           <Divider />
           <br></br>
-          <Typography variant="subtitle" sx={{paddingLeft:"1rem", marginTop:"1rem", fontSize:'15px',color:"primary.main"}}>Settings</Typography>
+          <Typography
+            variant="subtitle"
+            sx={{
+              paddingLeft: "1rem",
+              marginTop: "1rem",
+              fontSize: "15px",
+              color: "primary.main",
+            }}
+          >
+            Settings Master Product
+          </Typography>
+          {menusSettingProduct.map((menu, index) => (
+            <ListItem key={menu.name} disablePadding>
+              <ListItemButton href={menu.link}>
+                <ListItemIcon>{menu.icon}</ListItemIcon>
+                <ListItemText primary={menu.name} />
+              </ListItemButton>
+            </ListItem>
+          ))}
+
+          <br></br>
+          <Typography
+            variant="subtitle"
+            sx={{
+              paddingLeft: "1rem",
+              marginTop: "1rem",
+              fontSize: "15px",
+              color: "primary.main",
+            }}
+          >
+            Settings Master User
+          </Typography>
           {menusettinglist.map((menu, index) => (
             <ListItem key={menu.name} disablePadding>
               <ListItemButton href={menu.link}>
