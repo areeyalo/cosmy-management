@@ -8,9 +8,9 @@ const headers = {
     "Access-Control-Allow-Methods": "POST, GET, OPTIONS, PATCH, PUT, DELETE",
 };
 
-const getCompanyData = async (empId) => {
+const getCompanyData = async (epId) => {
     return await axios
-        .get(`${baseURL}/api/company/get?empId=${empId}`, { headers: headers })
+        .get(`${baseURL}/api/company/get`, { headers: headers })
         .then((response) => {
             return response.data;
         })

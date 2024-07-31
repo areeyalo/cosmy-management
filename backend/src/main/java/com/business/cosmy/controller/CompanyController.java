@@ -28,9 +28,9 @@ public class CompanyController {
 	    CompanyService companyService;
 
 	    @GetMapping("/get")
-	    public ResponseEntity<List<Company>> getAllCompanys(@RequestParam String empId) throws CustomException {
+	    public ResponseEntity<List<Company>> getAllCompanys() throws CustomException {
 	        try {
-	            List<Company> result = companyService.findAll(empId);
+	            List<Company> result = companyService.findAll();
 	            return ResponseEntity.ok(result);
 	        } catch (Exception e) {
 	            throw new CustomException("Cannot Get Company Data: " + e.getMessage());

@@ -21,10 +21,8 @@ public class CompanyService {
 	@Autowired
 	DatabaseLogger databaseLogger;
 	
-	public List<Company> findAll(String empId) {
-		List<Company> response = companyRepository.findAll();
-		 databaseLogger.log("findAll", "/company/findAll", "{}", 200, response, empId);
-        return response;
+	public List<Company> findAll() {
+		 return companyRepository.findAll();
 	}
 	
 	public Company saveOrUpdate(Company company,String empId) throws CustomException {
@@ -65,7 +63,7 @@ public class CompanyService {
 	    }
     
 	   @Transactional
-	    public void deleteCompany(String companyCode,String empId) {
+	    public void deleteCompany(String companyCode, String empId) {
 	        try {
 	            companyRepository.deleteByCompanyCode(companyCode);
 	            databaseLogger.log("deleteCompany", "/company/deleteCompany", companyCode, 200, "Deleted successfully", empId);

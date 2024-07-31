@@ -62,7 +62,7 @@ const Company = () => {
     }, []);
     
     const getCompanyData = async () => {
-        let result = await CompanyService.getCompanyData(localStorage.getItem("empId")).catch((error) => {
+        let result = await CompanyService.getCompanyData().catch((error) => {
             if (error) {
                 AlertService.showMessageError(error.message);
                 return;

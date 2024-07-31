@@ -30,10 +30,10 @@ public class DatabaseLogger {
 	        try (Connection connection = dataSource.getConnection();
 	             PreparedStatement preparedStatement = connection.prepareStatement(insertSQL)) {
 
-	            String logId = UUID.randomUUID().toString().substring(0, 20); // Ensure LOG_ID fits the nvarchar(20) column
-	            logName = truncateString(logName, 100); // Truncate LOG_NAME to fit nvarchar(100)
-	            path = truncateString(path, 500); // Truncate PATH to fit nvarchar(500)
-	            createdBy = truncateString(createdBy, 20); // Truncate CREATED_BY to fit nvarchar(20)
+	            String logId = UUID.randomUUID().toString().substring(0, 20); 
+	            logName = truncateString(logName, 100); 
+	            path = truncateString(path, 500); 
+	            createdBy = truncateString(createdBy, 20); 
 
 	            String requestJson = convertObjectToJson(request);
 	            String responseJson = convertObjectToJson(response);
@@ -50,7 +50,7 @@ public class DatabaseLogger {
 	            preparedStatement.executeUpdate();
 	        } catch (SQLException e) {
 	            e.printStackTrace();
-	            // Handle exception - you might want to log this to a file or monitoring system
+	            
 	        }
 	    }
 
@@ -66,8 +66,7 @@ public class DatabaseLogger {
 	            return objectMapper.writeValueAsString(object);
 	        } catch (JsonProcessingException e) {
 	            e.printStackTrace();
-	            // Handle the error as needed - you might want to log this error
-	            return "{}"; // Return empty JSON object in case of error
+	            return "{}"; 
 	        }
 	    }
 	}
