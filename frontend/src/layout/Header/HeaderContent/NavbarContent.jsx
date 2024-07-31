@@ -32,6 +32,8 @@ import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import { Outlet } from "react-router-dom";
 import authendService from "../../../services/AuthenService";
 import PaidIcon from '@mui/icons-material/Paid';
+import StoreIcon from '@mui/icons-material/Store';
+import PermContactCalendarIcon from '@mui/icons-material/PermContactCalendar';
 const NavbarContent = (props) => {
   const [username, setUsername] = useState("");
   const [open, setOpen] = React.useState(false);
@@ -74,12 +76,27 @@ const NavbarContent = (props) => {
     },
   ];
 
-
   const menusSettingProduct = [
     {
       name: "Discount Rate",
       link: "/setting/discount",
       icon: <PaidIcon />,
+    },
+  ];
+
+  const menusettingCompany = [
+    {
+      name: "Company",
+      link: "/company/companys",
+      icon: <StoreIcon />,
+    }, {
+      name: "Customer",
+      link: "/company/customer",
+      icon: <PersonIcon />,
+    }, {
+      name: "Contract",
+      link: "/company/contract",
+      icon: <PermContactCalendarIcon />,
     },
   ];
 
@@ -227,6 +244,27 @@ const NavbarContent = (props) => {
             </ListItem>
           ))}
           <Divider />
+          <br></br>
+          <Typography
+            variant="subtitle"
+            sx={{
+              paddingLeft: "1rem",
+              marginTop: "1rem",
+              fontSize: "15px",
+              color: "primary.main",
+            }}
+          >
+            Companys
+          </Typography>
+          {menusettingCompany.map((menu, index) => (
+            <ListItem key={menu.name} disablePadding>
+              <ListItemButton href={menu.link}>
+                <ListItemIcon>{menu.icon}</ListItemIcon>
+                <ListItemText primary={menu.name} />
+              </ListItemButton>
+            </ListItem>
+          ))}
+           <Divider />
           <br></br>
           <Typography
             variant="subtitle"
