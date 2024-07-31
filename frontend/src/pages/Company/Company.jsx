@@ -41,6 +41,7 @@ const modalStyle = {
 };
 
 const Company = () => {
+    const [empId, setEmpId] = useState("");
     const [companyData, setCompanyData] = useState([]);
     const [companyName, setCompanyName] = useState('');
     const [companyDesc, setCompanyDesc] = useState('');
@@ -53,11 +54,15 @@ const Company = () => {
     const dispatch = useDispatch();
 
     useEffect(() => {
-        getCompanyData();
+        setEmpId(localStorage.getItem("empId"));
     }, []);
 
+    useEffect(() => {
+        getCompanyData();
+    }, []);
+    
     const getCompanyData = async () => {
-        let result = await CompanyService.getCompanyData().catch((error) => {
+        let result = await CompanyService.getCompanyData(localStorage.getItem("empId")).catch((error) => {
             if (error) {
                 AlertService.showMessageError(error.message);
                 return;
@@ -74,7 +79,7 @@ const Company = () => {
             companyCode: companyCode,
             flagDel: flagDel
         };
-        let result = await CompanyService.saveOrUpdateCompany(datas).catch((error) => {
+        let result = await CompanyService.saveOrUpdateCompany(datas,empId).catch((error) => {
             AlertService.showMessageError(error.message);
             return;
         });
@@ -101,7 +106,7 @@ const Company = () => {
             companyCode: company.companyCode,
             flagDel: flagDel,
         };
-        let result = await CompanyService.updateFlagDel(data).catch(
+        let result = await CompanyService.updateFlagDel(data,empId).catch(
             (error) => {
                 AlertService.showMessageError(error.message);
                 return;
@@ -127,7 +132,8 @@ const Company = () => {
             cancelButtonText: "ยกเลิก",
         }).then(async (result) => {
             if (result.isConfirmed) {
-                let result = await CompanyService.deleteCompany(com.companyCode).catch(
+                console.log(empId)
+                let result = await CompanyService.deleteCompany(com.companyCode,empId).catch(
                     (error) => {
                         AlertService.showMessageErrorAPI(error);
                         return;

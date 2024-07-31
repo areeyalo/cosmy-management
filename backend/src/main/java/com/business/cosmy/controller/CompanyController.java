@@ -28,9 +28,9 @@ public class CompanyController {
 	    CompanyService companyService;
 
 	    @GetMapping("/get")
-	    public ResponseEntity<List<Company>> getAllCompanys() throws CustomException {
+	    public ResponseEntity<List<Company>> getAllCompanys(@RequestParam String empId) throws CustomException {
 	        try {
-	            List<Company> result = companyService.findAll();
+	            List<Company> result = companyService.findAll(empId);
 	            return ResponseEntity.ok(result);
 	        } catch (Exception e) {
 	            throw new CustomException("Cannot Get Company Data: " + e.getMessage());
@@ -38,9 +38,9 @@ public class CompanyController {
 	    }
 	    
 	    @PostMapping("/saveorupdate")
-	    public ResponseEntity<Company> saveOrUpdate(@RequestBody Company company) throws CustomException {
+	    public ResponseEntity<Company> saveOrUpdate(@RequestBody Company company,@RequestParam String empId) throws CustomException {
 	        try {
-	            Company result = companyService.saveOrUpdate(company);
+	            Company result = companyService.saveOrUpdate(company,empId);
 	            return ResponseEntity.ok(result);
 	        } catch (Exception e) {
 	            throw new CustomException("Cannot Get Company Data: " + e.getMessage());
@@ -49,9 +49,10 @@ public class CompanyController {
 	    
 	    @PutMapping("/update/company")
 	    public ResponseEntity<String> updateCart(
-	    		@RequestBody Company company)throws CustomException{
+	    		@RequestBody Company company,
+	    		@RequestParam String empId)throws CustomException{
 	    	try {
-	            companyService.updateFlagDel(company);
+	            companyService.updateFlagDel(company,empId);
 	            return ResponseEntity.ok("success");
 	        } catch (Exception e) {
 	            throw new CustomException("Cannot Get Company Data: " + e.getMessage());
@@ -59,10 +60,10 @@ public class CompanyController {
 	    }
 	    
 	    @DeleteMapping("/delete")
-	    public String deleteCompanyData(@RequestParam String companyCode) throws CustomException {
+	    public String deleteCompanyData(@RequestParam String companyCode,@RequestParam String empId) throws CustomException {
 	        try {
 	            // delete company
-	        	companyService.deleteCompany(companyCode);
+	        	companyService.deleteCompany(companyCode,empId);
 	            return "success";
 	        } catch (Exception e) {
 	            throw new CustomException("Cannot Delete Company Data : " + e.getMessage());
