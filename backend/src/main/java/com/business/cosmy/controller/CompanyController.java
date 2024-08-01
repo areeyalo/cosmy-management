@@ -7,7 +7,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -27,7 +26,7 @@ public class CompanyController {
 	 	@Autowired
 	    CompanyService companyService;
 
-	    @GetMapping("/get")
+	    @GetMapping("/list")
 	    public ResponseEntity<List<Company>> getAllCompanys() throws CustomException {
 	        try {
 	            List<Company> result = companyService.findAll();
@@ -48,7 +47,7 @@ public class CompanyController {
 	    }
 	    
 	    @PutMapping("/update/company")
-	    public ResponseEntity<String> updateCart(
+	    public ResponseEntity<String> updateCompany(
 	    		@RequestBody Company company,
 	    		@RequestParam String empId)throws CustomException{
 	    	try {
@@ -62,7 +61,6 @@ public class CompanyController {
 	    @DeleteMapping("/delete")
 	    public String deleteCompanyData(@RequestParam String companyCode,@RequestParam String empId) throws CustomException {
 	        try {
-	            // delete company
 	        	companyService.deleteCompany(companyCode,empId);
 	            return "success";
 	        } catch (Exception e) {

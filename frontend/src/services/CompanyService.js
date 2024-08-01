@@ -10,7 +10,7 @@ const headers = {
 
 const getCompanyData = async (epId) => {
     return await axios
-        .get(`${baseURL}/api/company/get`, { headers: headers })
+        .get(`${baseURL}/api/company/list`, { headers: headers })
         .then((response) => {
             return response.data;
         })
