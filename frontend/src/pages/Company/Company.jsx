@@ -6,7 +6,6 @@ import {
     Table,
     TableHead,
     TableRow,
-    TableCell,
     TableBody,
     Typography,
     TextField,
@@ -27,6 +26,9 @@ import { useDispatch } from "react-redux";
 import CompanyService from "../../services/CompanyService";
 import AlertService from "../../services/AlertService";
 import Swal from "sweetalert2";
+import AddCompany from "./AddCompany";
+import { styled } from "@mui/material/styles";
+import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 
 const modalStyle = {
     position: "absolute",
@@ -40,7 +42,18 @@ const modalStyle = {
     p: 4,
 };
 
+const StyledTableCell = styled(TableCell)(({ theme }) => ({
+    [`&.${tableCellClasses.head}`]: {
+        fontWeight: "bold",
+        backgroundColor: '#68939F',
+        color: theme.palette.common.white,
+        fontSize: "16px",
+        borderBottom: 'none',
+    }
+}));
+
 const Company = () => {
+    const [empId, setEmpId] = useState("");
     const [companyData, setCompanyData] = useState([]);
     const [companyName, setCompanyName] = useState('');
     const [companyDesc, setCompanyDesc] = useState('');
@@ -53,9 +66,13 @@ const Company = () => {
     const dispatch = useDispatch();
 
     useEffect(() => {
-        getCompanyData();
+        setEmpId(localStorage.getItem("empId"));
     }, []);
 
+    useEffect(() => {
+        getCompanyData();
+    }, []);
+    
     const getCompanyData = async () => {
         let result = await CompanyService.getCompanyData().catch((error) => {
             if (error) {
@@ -74,7 +91,7 @@ const Company = () => {
             companyCode: companyCode,
             flagDel: flagDel
         };
-        let result = await CompanyService.saveOrUpdateCompany(datas).catch((error) => {
+        let result = await CompanyService.saveOrUpdateCompany(datas,empId).catch((error) => {
             AlertService.showMessageError(error.message);
             return;
         });
@@ -101,7 +118,7 @@ const Company = () => {
             companyCode: company.companyCode,
             flagDel: flagDel,
         };
-        let result = await CompanyService.updateFlagDel(data).catch(
+        let result = await CompanyService.updateFlagDel(data,empId).catch(
             (error) => {
                 AlertService.showMessageError(error.message);
                 return;
@@ -127,7 +144,8 @@ const Company = () => {
             cancelButtonText: "ยกเลิก",
         }).then(async (result) => {
             if (result.isConfirmed) {
-                let result = await CompanyService.deleteCompany(com.companyCode).catch(
+                console.log(empId)
+                let result = await CompanyService.deleteCompany(com.companyCode,empId).catch(
                     (error) => {
                         AlertService.showMessageErrorAPI(error);
                         return;
@@ -161,88 +179,7 @@ const Company = () => {
                     </Link>
                     <Typography color="white">Companys</Typography>
                 </Breadcrumbs>
-                <TableContainer
-                    component={Paper}
-                    elevation={1}
-                    sx={{ padding: "1rem", marginTop: "4rem" }}
-                >
-                    <Typography
-                        color="#2A3547"
-                        fontWeight={600}
-                        sx={{
-                            fontSize: "18px",
-                            marginLeft: "1rem",
-                            paddingBottom: "1rem",
-                            marginTop: "1rem",
-                        }}
-                    >
-                        Add Company
-                    </Typography>
-                    <Typography
-                        variant="subtitle"
-                        sx={{
-                            marginLeft: "1rem",
-                            paddingBottom: "1rem",
-                            marginTop: "1rem",
-                            color: "#9b9b9b",
-                        }}
-                    >
-                        เพิ่มข้อมูลบริษัท
-                    </Typography>
-                    <Grid container spacing={2} mt={3}>
-                        <Grid item xs={4} md={4}>
-                            <Box p={2} component="form">
-                                <TextField
-                                    margin="normal"
-                                    id="companyName"
-                                    label="ชื่อบริษัท"
-                                    name="companyName"
-                                    autoComplete="companyName"
-                                    variant="standard"
-                                    fullWidth
-                                    value={companyName}
-                                    onChange={(e) => setCompanyName(e.target.value)}
-                                />
-                            </Box>
-                        </Grid>
-                        <Grid item xs={4} md={4}>
-                            <Box p={2} component="form">
-                                <TextField
-                                    margin="normal"
-                                    id="companyDesc"
-                                    label="รายละเอียดบริษัท"
-                                    name="companyDesc"
-                                    autoComplete="companyDesc"
-                                    variant="standard"
-                                    fullWidth
-                                    value={companyDesc}
-                                    onChange={(e) => setCompanyDesc(e.target.value)}
-                                />
-                            </Box>
-                        </Grid>
-
-                        <Grid item xs={4}>
-                            <Box p={2} component="form">
-                                <TextField
-                                    margin="normal"
-                                    id="companyCode"
-                                    label="รหัสบริษัท"
-                                    name="companyCode"
-                                    autoComplete="companyCode"
-                                    variant="standard"
-                                    fullWidth
-                                    value={companyCode}
-                                    onChange={(e) => setCompanyCode(e.target.value)}
-                                />
-                            </Box>
-                        </Grid>
-                    </Grid>
-                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5, mb: 5 }}>
-                        <Button variant="contained" sx={{ width: '200px', ml: 2, font: 'bold 16px NotoSansThai', borderRadius: "10px" }} onClick={handleSaveNewCompany}>
-                            Save
-                        </Button>
-                    </Box>
-                </TableContainer>
+                <AddCompany/>
                 <TableContainer
                     component={Paper}
                     elevation={1}
@@ -275,13 +212,13 @@ const Company = () => {
                     <Table aria-label="simple table">
                         <TableHead>
                             <TableRow>
-                                <TableCell align="center">#</TableCell>
-                                <TableCell align="center">ชื่อบริษัท</TableCell>
-                                <TableCell align="center">รายละเอียดบริษัท</TableCell>
-                                <TableCell align="center">รหัสบริษัท</TableCell>
-                                <TableCell align="center">แก้ไข</TableCell>
-                                <TableCell align="center">เปิดการใช้งาน</TableCell>
-                                <TableCell align="center">ลบ</TableCell>
+                                <StyledTableCell align="center">#</StyledTableCell>
+                                <StyledTableCell align="center">ชื่อบริษัท</StyledTableCell>
+                                <StyledTableCell align="center">รายละเอียดบริษัท</StyledTableCell>
+                                <StyledTableCell align="center">รหัสบริษัท</StyledTableCell>
+                                <StyledTableCell align="center">แก้ไข</StyledTableCell>
+                                <StyledTableCell align="center">เปิดการใช้งาน</StyledTableCell>
+                                <StyledTableCell align="center">ลบ</StyledTableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>

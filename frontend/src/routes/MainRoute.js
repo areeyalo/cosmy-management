@@ -5,7 +5,7 @@ import ProfilePage from "../pages/Profile";
 import UsersSetting from "../pages/setting/users/twcusers/UsersSetting";
 import DiscountRate from "../pages/setting/products/discount/DiscountRate";
 import Company from "../pages/Company/Company";
-// import Customer from "../pages/Customer/Customer";
+import Customer from "../pages/Customer/Customer";
 // import Contract from "../pages/Contract/Contract";
 
 const MainPageDefault = Loadable(lazy(() => import("../pages/Main")));
@@ -34,10 +34,10 @@ const MainRoutes = {
       path: "company/companys",
       element: <Company/>
     },
-    // {
-    //   path: "company/customer",
-    //   element: <Customer/>
-    // },
+    {
+      path: "company/customer",
+      element: <Customer/>
+    },
     // {
     //   path: "company/contract",
     //   element: <Contract/>

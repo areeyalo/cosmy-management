@@ -1,0 +1,272 @@
+import React, { useEffect, useState } from "react";
+import {
+    Grid,
+    Box,
+    Button,
+    Typography,
+    TextField,
+    TableContainer,
+    Paper,
+    FormGroup,
+    InputLabel,
+    MenuItem,
+    Select
+} from "@mui/material";
+import CompanyService from "../../services/CompanyService";
+import AlertService from "../../services/AlertService";
+import CustomerService from "../../services/CustomerService";
+import moment from 'moment';
+
+const AddCustomer = () => {
+    const [companyData, setCompanyData] = useState([]);
+    const [rolesData, setRolesData] = useState([]);
+    const [selectedCompany, setSelectedCompany] = React.useState("-1");
+    const [selectedRole, setSelectedRole] = React.useState("-1");
+
+    const [username, setUsername] = useState('');
+    const [password, setPassword] = useState('');
+    const [email, setEmail] = useState('');
+    const [flagDel, setFlagDel] = useState(0);
+    const [empId, setEmpId] = useState("");
+    const [custName, setCustName] = useState('');
+    const [custSurname, setCustSurname] = useState('');
+
+    useEffect(() => {
+        setEmpId(localStorage.getItem("empId"));
+    }, []);
+
+    const handleCompanyChange = (event) => {
+        setSelectedCompany(event.target.value);
+    };
+
+    useEffect(() => {
+        getCompanyData();
+        getRoleCustsData();
+    }, []);
+
+    const getCompanyData = async () => {
+        let result = await CompanyService.getCompanyData().catch((error) => {
+            if (error) {
+                AlertService.showMessageError(error.message);
+                return;
+            }
+        });
+        console.log(result);
+        setCompanyData(result);
+    };
+
+    const getRoleCustsData = async () => {
+        let result = await CustomerService.getRoleCustsData().catch((error) => {
+            if (error) {
+                AlertService.showMessageError(error.message);
+                return;
+            }
+        });
+        console.log(result);
+        setRolesData(result);
+    };
+
+    const handleSaveNewCustomer = async () => {
+
+        const createdOn = moment().format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+        let datas = {
+            username: username,
+            password: password,
+            role: selectedRole,
+            companyCode: selectedCompany,
+            custName: custName,
+            custSurname: custSurname,
+            flagDel: flagDel,
+            createdOn: createdOn,
+            createdBy: empId
+        };
+        let result = await CustomerService.saveOrUpdateCustomer(datas, empId).catch((error) => {
+            AlertService.showMessageError(error.message);
+            return;
+        });
+        if (result) {
+            AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
+        }
+    }
+
+    return (
+        <TableContainer
+            component={Paper}
+            elevation={1}
+            sx={{ padding: "1rem", marginTop: "4rem" }}
+        >
+            <Typography
+                color="#2A3547"
+                fontWeight={600}
+                sx={{
+                    fontSize: "18px",
+                    marginLeft: "1rem",
+                    paddingBottom: "1rem",
+                    marginTop: "1rem",
+                }}
+            >
+                Add Customer
+            </Typography>
+            <Typography
+                variant="subtitle"
+                sx={{
+                    marginLeft: "1rem",
+                    paddingBottom: "1rem",
+                    marginTop: "1rem",
+                    color: "#9b9b9b",
+                }}
+            >
+                เพิ่มข้อมูลลูกค้า
+            </Typography>
+            <Grid container spacing={2} mt={3}>
+                <Grid item xs={4} md={4}>
+                    <Box p={2} component="form">
+                        <FormGroup>
+                            <InputLabel
+                                id="label-select-company"
+                                variant="subtitle1"
+                            >
+                                รายชื่อบริษัท
+                            </InputLabel>
+                            <Select
+                                labelId="label-select-company"
+                                id="select-company"
+                                value={selectedCompany}
+                                label="Company"
+                                onChange={handleCompanyChange}
+                                fullWidth
+                            >
+                                <MenuItem value="-1">กรุณาเลือก</MenuItem>
+                                {companyData.map((com) => (
+                                    <MenuItem value={com.companyCode}>{com.companyName} ({com.companyCode})</MenuItem>
+                                ))}
+                            </Select>
+                        </FormGroup>
+                    </Box>
+                </Grid>
+                <Grid item xs={4} md={4}>
+                    <Box p={2} component="form">
+                        <TextField
+                            margin="normal"
+                            id="username"
+                            label="Username"
+                            name="username"
+                            autoComplete="username"
+                            variant="standard"
+                            fullWidth
+                            value={username}
+                            onChange={(e) => setUsername(e.target.value)}
+                        />
+                    </Box>
+                </Grid>
+
+                <Grid item xs={4}>
+                    <Box p={2} component="form">
+                        <TextField
+                            margin="normal"
+                            id="passsword"
+                            label="Passsword"
+                            name="passsword"
+                            autoComplete="passsword"
+                            variant="standard"
+                            fullWidth
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                        />
+                    </Box>
+                </Grid>
+                <Grid item xs={4} md={4}>
+                    <Box p={2} component="form">
+                        <FormGroup>
+                            <InputLabel
+                                id="label-select-role"
+                                variant="subtitle1"
+                            >
+                                สถานะในระบบ
+                            </InputLabel>
+                            <Select
+                                labelId="label-select-role"
+                                id="select-role"
+                                value={selectedRole}
+                                label="Role"
+                                onChange={(e) => setSelectedRole(e.target.value)}
+                                fullWidth
+                            >
+                                <MenuItem value="-1">กรุณาเลือก</MenuItem>
+                                {rolesData.map((role) => (
+                                    <MenuItem value={role.roleName}>{role.roleName}</MenuItem>
+                                ))}
+                            </Select>
+                        </FormGroup>
+                    </Box>
+                </Grid>
+                <Grid item xs={4}>
+                    <Box p={2} component="form">
+                        <TextField
+                            margin="normal"
+                            id="email"
+                            label="Email"
+                            name="email"
+                            autoComplete="email"
+                            variant="standard"
+                            fullWidth
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                        />
+                    </Box>
+                </Grid>
+                <Grid item xs={12}>
+                    <br></br>
+                    <Typography
+                        variant="subtitle"
+                        sx={{
+                            marginLeft: "1rem",
+                            paddingBottom: "1rem",
+                            marginTop: "1rem",
+                            color: "#9b9b9b",
+                        }}
+                    >
+                        รายละเอียดลูกค้า
+                    </Typography>
+                </Grid>
+                <Grid item xs={4}>
+                    <Box p={2} component="form">
+                        <TextField
+                            margin="normal"
+                            id="custName"
+                            label="ชื่อลูกค้า"
+                            name="custName"
+                            autoComplete="custName"
+                            variant="standard"
+                            fullWidth
+                            value={custName}
+                            onChange={(e) => setCustName(e.target.value)}
+                        />
+                    </Box>
+                </Grid>
+                <Grid item xs={4}>
+                    <Box p={2} component="form">
+                        <TextField
+                            margin="normal"
+                            id="custSurname"
+                            label="นามสกุลลูกค้า"
+                            name="custSurname"
+                            autoComplete="custSurname"
+                            variant="standard"
+                            fullWidth
+                            value={custSurname}
+                            onChange={(e) => setCustSurname(e.target.value)}
+                        />
+                    </Box>
+                </Grid>
+            </Grid>
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5, mb: 5 }}>
+                <Button variant="contained" sx={{ width: '200px', ml: 2, font: 'bold 16px NotoSansThai', borderRadius: "10px" }} onClick={handleSaveNewCustomer}>
+                    Save
+                </Button>
+            </Box>
+        </TableContainer>
+    );
+};
+
+export default AddCustomer;

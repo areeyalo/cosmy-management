@@ -1,0 +1,129 @@
+import React, { useEffect, useState } from "react";
+import {
+    Grid,
+    Box,
+    Button,
+    Typography,
+    TableContainer,
+    Paper,
+    TextField
+} from "@mui/material";
+import { showLoading, unLoading } from "../../redux/action/loadingAction";
+import { useDispatch } from "react-redux";
+import CompanyService from "../../services/CompanyService";
+import AlertService from "../../services/AlertService";
+
+const AddCompany = () => {
+    const [empId, setEmpId] = useState("");
+    const [companyName, setCompanyName] = useState('');
+    const [companyDesc, setCompanyDesc] = useState('');
+    const [companyCode, setCompanyCode] = useState('');
+    const [flagDel, setFlagDel] = useState(0);
+
+    useEffect(() => {
+        setEmpId(localStorage.getItem("empId"));
+    }, []);
+
+    const handleSaveNewCompany = async () => {
+        let datas = {
+            companyName: companyName,
+            companyDesc: companyDesc,
+            companyCode: companyCode,
+            flagDel: flagDel
+        };
+        let result = await CompanyService.saveOrUpdateCompany(datas, empId).catch((error) => {
+            AlertService.showMessageError(error.message);
+            return;
+        });
+        if (result) {
+            AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
+        }
+    }
+
+    return (
+        <TableContainer
+            component={Paper}
+            elevation={1}
+            sx={{ padding: "1rem", marginTop: "4rem" }}
+        >
+            <Typography
+                color="#2A3547"
+                fontWeight={600}
+                sx={{
+                    fontSize: "18px",
+                    marginLeft: "1rem",
+                    paddingBottom: "1rem",
+                    marginTop: "1rem",
+                }}
+            >
+                Add Company
+            </Typography>
+            <Typography
+                variant="subtitle"
+                sx={{
+                    marginLeft: "1rem",
+                    paddingBottom: "1rem",
+                    marginTop: "1rem",
+                    color: "#9b9b9b",
+                }}
+            >
+                เพิ่มข้อมูลบริษัท
+            </Typography>
+            <Grid container spacing={2} mt={3}>
+                <Grid item xs={4} md={4}>
+                    <Box p={2} component="form">
+                        <TextField
+                            margin="normal"
+                            id="companyName"
+                            label="ชื่อบริษัท"
+                            name="companyName"
+                            autoComplete="companyName"
+                            variant="standard"
+                            fullWidth
+                            value={companyName}
+                            onChange={(e) => setCompanyName(e.target.value)}
+                        />
+                    </Box>
+                </Grid>
+                <Grid item xs={4} md={4}>
+                    <Box p={2} component="form">
+                        <TextField
+                            margin="normal"
+                            id="companyDesc"
+                            label="รายละเอียดบริษัท"
+                            name="companyDesc"
+                            autoComplete="companyDesc"
+                            variant="standard"
+                            fullWidth
+                            value={companyDesc}
+                            onChange={(e) => setCompanyDesc(e.target.value)}
+                        />
+                    </Box>
+                </Grid>
+
+                <Grid item xs={4}>
+                    <Box p={2} component="form">
+                        <TextField
+                            margin="normal"
+                            id="companyCode"
+                            label="รหัสบริษัท"
+                            name="companyCode"
+                            autoComplete="companyCode"
+                            variant="standard"
+                            fullWidth
+                            value={companyCode}
+                            onChange={(e) => setCompanyCode(e.target.value)}
+                        />
+                    </Box>
+                </Grid>
+            </Grid>
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5, mb: 5 }}>
+                <Button variant="contained" sx={{ width: '200px', ml: 2, font: 'bold 16px NotoSansThai', borderRadius: "10px" }} onClick={handleSaveNewCompany}>
+                    Save
+                </Button>
+            </Box>
+        </TableContainer>
+    )
+}
+
+export default AddCompany;
