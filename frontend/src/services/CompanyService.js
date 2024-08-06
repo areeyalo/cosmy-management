@@ -8,7 +8,7 @@ const headers = {
     "Access-Control-Allow-Methods": "POST, GET, OPTIONS, PATCH, PUT, DELETE",
 };
 
-const getCompanyData = async (epId) => {
+const getCompanyData = async () => {
     return await axios
         .get(`${baseURL}/api/company/list`, { headers: headers })
         .then((response) => {
@@ -20,7 +20,7 @@ const getCompanyData = async (epId) => {
         });
 };
 
-const saveOrUpdateCompany = async (body,empId) => {
+const saveOrUpdateCompany = async (body, empId) => {
     return await axios
         .post(`${baseURL}/api/company/saveorupdate?empId=${empId}`, body, { headers: headers })
         .then((response) => {
@@ -32,7 +32,7 @@ const saveOrUpdateCompany = async (body,empId) => {
         });
 };
 
-const updateFlagDel = async (body,empId) => {
+const updateFlagDel = async (body, empId) => {
     try {
         const response = await axios.put(`${baseURL}/api/company/update/company?empId=${empId}`, body, { headers: headers });
         return response.data;
@@ -47,19 +47,19 @@ const updateFlagDel = async (body,empId) => {
     }
 };
 
-const deleteCompany = async (companyCode,empId) => {
+const deleteCompany = async (companyCode, empId) => {
     return await axios
-      .delete(`${baseURL}/api/company/delete?companyCode=${companyCode}&empId=${empId}`, {
-        headers: headers,
-      })
-      .then((response) => {
-        return response.data;
-      })
-      .catch((error) => {
-        console.log(error.response);
-        return Promise.reject(error.response.data);
-      });
-  };
+        .delete(`${baseURL}/api/company/delete?companyCode=${companyCode}&empId=${empId}`, {
+            headers: headers,
+        })
+        .then((response) => {
+            return response.data;
+        })
+        .catch((error) => {
+            console.log(error.response);
+            return Promise.reject(error.response.data);
+        });
+};
 
 const CompanyService = {
     getCompanyData,

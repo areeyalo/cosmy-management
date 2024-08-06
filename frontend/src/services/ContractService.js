@@ -1,0 +1,84 @@
+import axios from "axios";
+const baseURL = process.env.REACT_APP_BASE_URL;
+const headers = {
+    "Content-Type": "application/json",
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Headers":
+        "Origin, X-Requested-With, Content-Type, Accept",
+    "Access-Control-Allow-Methods": "POST, GET, OPTIONS, PATCH, PUT, DELETE",
+};
+
+const getContractData = async () => {
+    return await axios
+        .get(`${baseURL}/api/contract/list`, { headers: headers })
+        .then((response) => {
+            return response.data;
+        })
+        .catch((error) => {
+            console.log(error.response);
+            return Promise.reject(error.response.data);
+        });
+};
+
+const saveOrUpdateContract = async (body,empId) => {
+    return await axios
+        .post(`${baseURL}/api/contract/saveorupdate?empId=${empId}`, body, { headers: headers })
+        .then((response) => {
+            return response.data;
+        })
+        .catch((error) => {
+            console.log(error.response);
+            return Promise.reject(error.response.data);
+        });
+  };
+
+const updateActive = async (body,empId) => {
+    try {
+        const response = await axios.put(`${baseURL}/api/contract/update/contract?empId=${empId}`, body, { headers: headers });
+        return response.data;
+    } catch (error) {
+        if (error.response && error.response.data) {
+            console.log(error.response.data);
+            return Promise.reject(error.response.data);
+        } else {
+            console.error(error);
+            return Promise.reject('An error occurred while updating the active status.');
+        }
+    }
+};
+
+const deleteContract = async (contractId,empId) => {
+    return await axios
+      .delete(`${baseURL}/api/contract/delete?contractId=${contractId}&empId=${empId}`, {
+        headers: headers,
+      })
+      .then((response) => {
+        return response.data;
+      })
+      .catch((error) => {
+        console.log(error.response);
+        return Promise.reject(error.response.data);
+      });
+  };
+
+  const getCheckDate = async (companyCode,contractStart,contractEnd) => {
+    return await axios
+        .get(`${baseURL}/api/contract/checkdate?companyCode=${companyCode}&contractStart=${contractStart}&contractEnd=${contractEnd}`, { headers: headers })
+        .then((response) => {
+            return response.data;
+        })
+        .catch((error) => {
+            console.log(error.response);
+            return Promise.reject(error.response.data);
+        });
+};
+
+const ContractService = {
+    getContractData,
+    saveOrUpdateContract,
+    updateActive,
+    deleteContract,
+    getCheckDate
+};
+
+export default ContractService;
