@@ -2,7 +2,7 @@
 
 const config = {
     defaultPath: '/main',
-    fontFamily: `'Noto Sans Thai', 'Prompt', sans-serif`,
+    fontFamily: `'NotoSansThai', 'Prompt', sans-serif`,
     i18n: 'en',
     miniDrawer: false,
     container: true,

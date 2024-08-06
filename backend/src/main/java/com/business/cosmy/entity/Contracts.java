@@ -2,18 +2,12 @@ package com.business.cosmy.entity;
 
 import java.sql.Date;
 import java.time.LocalDateTime;
-import java.util.List;
 
-import org.springframework.format.annotation.DateTimeFormat;
-
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.Data;
 
@@ -27,14 +21,14 @@ public class Contracts {
     @Column(name = "CONTRACT_ID")
     private Integer contractId;
 
-    @Column(name = "CUSTOMER_CODE", insertable = false, updatable = false)
-    private String customerCode;
+    @Column(name = "COMPANY_CODE")
+    private String companyCode;
 
     @Column(name = "CONTRACT_START")
-    private Date contractStart;
+    private String contractStart;
     
     @Column(name = "CONTRACT_END")
-    private Date contractEnd;
+    private String contractEnd;
     
     @Column(name = "ACTIVE")
     private Integer active;
@@ -48,8 +42,5 @@ public class Contracts {
     @Column(name = "POSTPONE_FLAG")
     private Integer postponeFlag;
 
-    @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "CUSTOMER_CODE", referencedColumnName = "COMPANY_CODE")
-    private Company company;
 }
     

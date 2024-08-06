@@ -10,7 +10,7 @@ const tokens = createTheme({
     },
   },
   typography: {
-    fontFamily: ["Noto Sans Thai", "Prompt"].join(","),
+    fontFamily: ["NotoSansThai", "Prompt"].join(","),
   },
   components: {
     MuiPaper: {
