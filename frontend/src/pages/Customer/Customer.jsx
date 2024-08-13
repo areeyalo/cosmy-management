@@ -171,6 +171,7 @@ const Customer = () => {
             createdBy: empId
         };
         let result = await CustomerService.saveOrUpdateCustomer(datas, empId).catch((error) => {
+            handleClose();
             AlertService.showMessageError(error.message);
             return;
         });

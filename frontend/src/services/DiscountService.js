@@ -19,8 +19,64 @@ const getDiscountData = async () => {
       return Promise.reject(error.response.data);
     });
 };
+
+const saveOrUpdateDiscount = async (body, empId) => {
+  return await axios
+      .post(`${baseURL}/api/discount/saveorupdate?empId=${empId}`, body, { headers: headers })
+      .then((response) => {
+          return response.data;
+      })
+      .catch((error) => {
+          console.log(error.response);
+          return Promise.reject(error.response.data);
+      });
+};
+
+const updateActive = async (body,empId) => {
+  return await axios
+    .put(`${baseURL}/api/discount/update/discount?empId=${empId}`, body, { headers: headers })
+    .then((response) => {
+      return response.data;
+    })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+};
+
+const deleteDiscount = async (discId, empId) => {
+  return await axios
+      .delete(`${baseURL}/api/discount/delete?discId=${discId}&empId=${empId}`, {
+          headers: headers,
+      })
+      .then((response) => {
+          return response.data;
+      })
+      .catch((error) => {
+          console.log(error.response);
+          return Promise.reject(error.response.data);
+      });
+};
+
+const getByContractId = async (contractId) => {
+  return await axios
+    .get(`${baseURL}/api/discount/get/contractId/${contractId}`, { headers: headers })
+    .then((response) => {
+      return response.data;
+    })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+};
+
+
 const DiscountService = {
   getDiscountData,
+  updateActive,
+  saveOrUpdateDiscount,
+  deleteDiscount,
+  getByContractId,
 };
 
 export default DiscountService;

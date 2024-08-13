@@ -110,9 +110,9 @@ public class ContractService {
 		Contracts update = contractRepository.findByContractId(contracts.getContractId());
 	    if (update != null) {
 	        update.setActive(contracts.getActive());
-	        Contracts savedCompany = contractRepository.save(update);
-	        databaseLogger.log("Update FlagDel", "/contract/updateFlagDel", contracts, 200, savedCompany, empId);
-	    return savedCompany;
+	        Contracts savedContract = contractRepository.save(update);
+	        databaseLogger.log("Update FlagDel", "/contract/updateFlagDel", contracts, 200, savedContract, empId);
+	    return savedContract;
 	    } else {
 	     RuntimeException e = new RuntimeException("Contract not found");
 	    databaseLogger.log("Update FlagDel", "/contract/updateFlagDel", contracts, 404, e.getMessage(), empId);

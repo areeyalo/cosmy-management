@@ -1,12 +1,375 @@
-import { Typography } from "@mui/material";
-import React from "react";
+import React, { useEffect, useState } from "react";
+import {
+    Grid,
+    Box,
+    Button,
+    Typography,
+    TextField,
+    TableContainer,
+    Paper,
+    FormGroup,
+    InputLabel,
+    MenuItem,
+    Select
+} from "@mui/material";
+import ContractService from "../../../../services/ContractService";
+import AlertService from "../../../../services/AlertService";
+import DeleteIcon from '@mui/icons-material/Delete';
+import IconButton from '@mui/material/IconButton';
+import DiscountService from "../../../../services/DiscountService";
+
+const AddDiscountRate = () => {
+    const [contractData, serContractData] = useState([]);
+    const [empId, setEmpId] = useState("");
+    const [selectedContract, setSelectedContract] = React.useState("-1");
+    const [lots, setLots] = useState([{ lotNo: 1, sequences: [{ discSeqId: 10, discSeqCycle: "ID1001", contractId: 0, discMinItem: 0, discMaxItem: 0, discPerRate: 0, }] }]);
+
+    useEffect(() => {
+        getContractData();
+        setEmpId(localStorage.getItem("empId"));
+    }, [])
+
+    const getContractData = async () => {
+        let result = await ContractService.getContractData().catch((error) => {
+            if (error) {
+                AlertService.showMessageError(error.message);
+                return;
+            }
+        });
+        serContractData(result);
+        console.log(result);
+    };
+
+    const handleCompanyChange = async (event) => {
+        const newSelectedContract = event.target.value;
+        setSelectedContract(newSelectedContract);
+
+        if (newSelectedContract !== "-1") {
+            try {
+                // Check if the contractId exists
+                const response = await DiscountService.getByContractId(newSelectedContract);
+                console.log(response)
+                if (response.length > 0) {
+                    const existingLots = response; 
+                    const maxLotNo = Math.max(...existingLots.map(lot => lot.lotNo), 0);
+                    const nextLotNo = maxLotNo + 1;
+        
+                    // Set the lots with the next available lotNo
+                    setLots([
+                        {
+                            lotNo: nextLotNo,
+                            sequences: [
+                                {
+                                    discSeqId: 10,
+                                    discSeqCycle: 'ID1001',
+                                    contractId: newSelectedContract,
+                                    discMinItem: '',
+                                    discMaxItem: '',
+                                    discPerRate: ''
+                                }
+                            ]
+                        }
+                    ]);
+                } else {
+                    // If no data exists, default to initial state
+                    setLots([
+                        {
+                            lotNo: 1,
+                            sequences: [
+                                {
+                                    discSeqId: 10,
+                                    discSeqCycle: 'ID1001',
+                                    contractId: newSelectedContract,
+                                    discMinItem: '',
+                                    discMaxItem: '',
+                                    discPerRate: ''
+                                }
+                            ]
+                        }
+                    ]);
+                }
+            } catch (error) {
+                console.error('Error checking data:', error);
+            }
+        }
+    };
+
+    console.log(selectedContract)
+
+    const handleSequenceChange = (lotNo, discSeqId, field, value) => {
+        setLots((prevLots) =>
+            prevLots.map((lot) =>
+                lot.lotNo === lotNo
+                    ? {
+                        ...lot,
+                        sequences: lot.sequences.map((seq) =>
+                            seq.discSeqId === discSeqId ? { ...seq, [field]: value } : seq
+                        ),
+                    }
+                    : lot
+            )
+        );
+    };
+
+    const addLot = () => {
+        const newLotNo = lots.length ? lots[lots.length - 1].lotNo + 1 : 1;
+        setLots([...lots, { lotNo: newLotNo, sequences: [{ discSeqId: 10, discSeqCycle: `ID${newLotNo}001`, contractId: selectedContract, discMinItem: '', discMaxItem: '', discPerRate: '' }] }]);
+    };
+
+    const addSequence = (lotNo) => {
+        setLots((prevLots) =>
+            prevLots.map((lot) =>
+                lot.lotNo === lotNo
+                    ? {
+                        ...lot,
+                        sequences: [
+                            ...lot.sequences,
+                            {
+                                discSeqId: lot.sequences.length ? lot.sequences[lot.sequences.length - 1].discSeqId + 10 : 10,
+                                discSeqCycle: `ID${lotNo}${(lot.sequences.length + 1).toString().padStart(3, '0')}`,
+                                contractId: selectedContract,
+                                discMinItem: '',
+                                discMaxItem: '',
+                                discPerRate: '',
+                            },
+                        ],
+                    }
+                    : lot
+            )
+        );
+    };
 
 
-const AddDiscountRate = ()=>{
+    const removeSequence = (lotNo, discSeqId) => {
+        setLots((prevLots) =>
+            prevLots.map((lot) =>
+                lot.lotNo === lotNo
+                    ? {
+                        ...lot,
+                        sequences: lot.sequences.filter((seq) => seq.discSeqId !== discSeqId),
+                    }
+                    : lot
+            )
+        );
+    };
 
-return(
-    <Typography>AddDiscountRate</Typography>
-)
+    const removeLot = (lotNo) => {
+        setLots((prevLots) => prevLots.filter((lot) => lot.lotNo !== lotNo));
+    };
+
+    const formatResponse = (lots) => {
+        return lots.flatMap(lot =>
+            lot.sequences.map(seq => ({
+                lotNo: lot.lotNo,
+                discSeqId: seq.discSeqId,
+                discSeqCycle: seq.discSeqCycle,
+                contractId: seq.contractId,
+                discMinItem: parseInt(seq.discMinItem, 10),
+                discMaxItem: parseInt(seq.discMaxItem, 10),
+                discPerRate: parseFloat(seq.discPerRate)
+            }))
+        );
+    };
+
+    // Usage
+    const formattedResponse = formatResponse(lots);
+    console.log(formattedResponse);
+
+    const handleSaveNewDiscountRate = async () => {
+        let result = await DiscountService.saveOrUpdateDiscount(formattedResponse, empId).catch((error) => {
+            AlertService.showMessageError(error.message);
+            return;
+        });
+        if (result) {
+            AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
+        }
+    }
+
+    return (
+        <TableContainer
+            component={Paper}
+            elevation={1}
+            sx={{ padding: "1rem", marginTop: "4rem" }}
+        >
+            <Typography
+                color="#2A3547"
+                fontWeight={600}
+                sx={{
+                    fontSize: "18px",
+                    marginLeft: "1rem",
+                    paddingBottom: "1rem",
+                    marginTop: "1rem",
+                }}
+            >
+                Add Discount Rate
+            </Typography>
+            <Typography
+                variant="subtitle"
+                sx={{
+                    marginLeft: "1rem",
+                    paddingBottom: "1rem",
+                    marginTop: "1rem",
+                    color: "#9b9b9b",
+                }}
+            >
+                เพิ่มข้อมูลอัตราส่วนลดของสินค้า
+            </Typography>
+            <Grid container spacing={2} mt={3}>
+                <Grid item xs={4} md={4}>
+                    <Box p={2} component="form">
+                        <FormGroup>
+                            <InputLabel id="label-select-company" variant="subtitle1">
+                                รอบสัญญาบริษัท
+                            </InputLabel>
+                            <Select
+                                labelId="label-select-company"
+                                id="select-company"
+                                value={selectedContract}
+                                label="Company"
+                                onChange={handleCompanyChange}
+                                fullWidth
+                            >
+                                <MenuItem value="-1">กรุณาเลือก</MenuItem>
+                                {contractData.map((con) => (
+                                    <MenuItem key={con.contractId} value={con.contractId}>
+                                        {con.company.companyName} ({con.contractStart} - {con.contractEnd})
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FormGroup>
+                    </Box>
+                </Grid>
+                {selectedContract != -1 &&
+                    lots.map((lot) => (
+                        <React.Fragment key={lot.lotNo}>
+                            <Grid item xs={12} md={12}>
+                                <Typography
+                                    color="#2A3547"
+                                    fontWeight={600}
+                                    sx={{
+                                        fontSize: "18px",
+                                        marginLeft: "1rem",
+                                        paddingBottom: "1rem",
+                                        marginTop: "1rem",
+                                    }}
+                                >
+                                    เพิ่มข้อมูลรอบที่ {lot.lotNo}
+                                </Typography>
+                            </Grid>
+                            {lot.sequences.map((seq) => (
+                                <React.Fragment key={seq.discSeqId}>
+                                    <Grid item xs={12} md={12}>
+                                        <Typography
+                                            color="#2A3547"
+                                            fontWeight={600}
+                                            sx={{
+                                                fontSize: "18px",
+                                                marginLeft: "1rem",
+                                                paddingBottom: "1rem",
+                                                marginTop: "1rem",
+                                            }}
+                                        >
+                                            จำนวนการสั่งสินค้าในรอบที่ {lot.lotNo} ครั้งที่ {seq.discSeqId / 10}
+                                        </Typography>
+                                    </Grid>
+                                    <Grid item xs={3} md={3}>
+                                        <Box p={2} component="form">
+                                            <TextField
+                                                margin="normal"
+                                                id={`min-item-${lot.lotNo}-${seq.discSeqId}`}
+                                                label={`Min Item`}
+                                                name={`min-item-${lot.lotNo}-${seq.discSeqId}`}
+                                                autoComplete="off"
+                                                variant="standard"
+                                                fullWidth
+                                                value={seq.discMinItem}
+                                                onChange={(e) => handleSequenceChange(lot.lotNo, seq.discSeqId, 'discMinItem', e.target.value)}
+                                            />
+                                        </Box>
+                                    </Grid>
+                                    <Grid item xs={3} md={3}>
+                                        <Box p={2} component="form">
+                                            <TextField
+                                                margin="normal"
+                                                id={`max-item-${lot.lotNo}-${seq.discSeqId}`}
+                                                label={`Max Item`}
+                                                name={`max-item-${lot.lotNo}-${seq.discSeqId}`}
+                                                autoComplete="off"
+                                                variant="standard"
+                                                fullWidth
+                                                value={seq.discMaxItem}
+                                                onChange={(e) => handleSequenceChange(lot.lotNo, seq.discSeqId, 'discMaxItem', e.target.value)}
+                                            />
+                                        </Box>
+                                    </Grid>
+                                    <Grid item xs={3} md={3}>
+                                        <Box p={2} component="form">
+                                            <TextField
+                                                margin="normal"
+                                                id={`disc-rate-${lot.lotNo}-${seq.discSeqId}`}
+                                                label={`Disc. Rate (%)`}
+                                                name={`disc-rate-${lot.lotNo}-${seq.discSeqId}`}
+                                                autoComplete="off"
+                                                variant="standard"
+                                                fullWidth
+                                                value={seq.discPerRate}
+                                                onChange={(e) => handleSequenceChange(lot.lotNo, seq.discSeqId, 'discPerRate', e.target.value)}
+                                            />
+                                        </Box>
+                                    </Grid>
+                                    <Grid item xs={3} md={3}>
+                                        <Box p={2} component="form">
+                                            <IconButton
+                                                aria-label="delete"
+                                                color="secondary"
+                                                onClick={() => removeSequence(lot.lotNo, seq.discSeqId)}
+                                            >
+                                                <DeleteIcon color="error" />
+                                            </IconButton>
+                                        </Box>
+                                    </Grid>
+                                </React.Fragment>
+                            ))}
+                            <Grid item xs={12} md={12}>
+                                <Box p={2}>
+                                    <Button variant="contained" color="primary" onClick={() => addSequence(lot.lotNo)} 
+                                    sx={{ width: '200px', borderRadius: "10px" }}>
+                                        เพิ่มข้อมูลจำนวนการสั่งสินค้ารอบที่ {lot.lotNo}
+                                    </Button>
+                                    <IconButton
+                                        aria-label="delete"
+                                        color="secondary"
+                                        onClick={() => removeLot(lot.lotNo)}
+                                        style={{ marginLeft: '10px' }}
+                                    >
+                                        <DeleteIcon color="error" />
+                                    </IconButton>
+                                </Box>
+                            </Grid>
+                        </React.Fragment>
+                    ))
+                }
+
+                {selectedContract != -1 && (
+                    <Grid item xs={12} md={12}>
+                        <Box p={2}>
+                            <Button variant="contained" color="primary" onClick={addLot}
+                             sx={{ width: '200px', borderRadius: "10px" }}>
+                                เพิ่มข้อมูลรอบการสั่งสินค้า
+                            </Button>
+                        </Box>
+                    </Grid>
+                )}
+            </Grid>
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5, mb: 5 }}>
+                <Button variant="contained" sx={{ width: '200px', borderRadius: "10px" }}
+                    onClick={handleSaveNewDiscountRate}
+                >
+                    Save
+                </Button>
+            </Box>
+        </TableContainer>
+    )
 }
 
 export default AddDiscountRate;
