@@ -19,6 +19,7 @@ import moment from 'moment';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { enGB } from 'date-fns/locale';
 
 const AddContract = () => {
     const [companyData, setCompanyData] = useState([]);
@@ -139,11 +140,12 @@ const AddContract = () => {
                             <InputLabel id="label-select-company" variant="subtitle1">
                                 วันที่เริ่มต้น
                             </InputLabel>
-                            <LocalizationProvider dateAdapter={AdapterDateFns}>
+                            <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enGB}>
                                 <DatePicker
                                     value={startDate}
                                     onChange={(newValue) => setStartDate(newValue)}
                                     renderInput={(params) => <TextField {...params} fullWidth />}
+                                    maxDate={endDate}
                                 />
                             </LocalizationProvider>
                         </FormGroup>
@@ -156,11 +158,12 @@ const AddContract = () => {
                             <InputLabel id="label-select-company" variant="subtitle1">
                                 วันที่สิ้นสุด
                             </InputLabel>
-                            <LocalizationProvider dateAdapter={AdapterDateFns}>
+                            <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enGB}>
                                 <DatePicker
                                     value={endDate}
                                     onChange={(newValue) => setEndDate(newValue)}
                                     renderInput={(params) => <TextField {...params} fullWidth />}
+                                    minDate={startDate}
                                 />
                             </LocalizationProvider>
                         </FormGroup>
