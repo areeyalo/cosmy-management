@@ -1,6 +1,5 @@
 package com.business.cosmy.dto;
 
-import java.sql.Date;
 import java.time.LocalDateTime;
 
 import com.business.cosmy.entity.Company;

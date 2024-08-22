@@ -5,7 +5,6 @@ import {
   Paper,
   Table,
   TableBody,
-  TableCell,
   TableContainer,
   TableHead,
   TableRow,
@@ -14,19 +13,41 @@ import {
 import React, { useState } from "react";
 import AlertService from "../../../../services/AlertService";
 import DiscountService from "../../../../services/DiscountService";
+import AddDiscountRate from "./AddDiscountRate";
+import DiscountRateData from "./DiscountRateData";
+import { styled } from "@mui/material/styles";
+import TableCell, { tableCellClasses } from "@mui/material/TableCell";
+
+const StyledTableCell = styled(TableCell)(({ theme }) => ({
+    [`&.${tableCellClasses.head}`]: {
+        fontWeight: "bold",
+        backgroundColor: '#68939F',
+        color: theme.palette.common.white,
+        fontSize: "16px",
+        borderBottom: 'none',
+    },
+    [`&.${tableCellClasses.body}`]: {
+        fontWeight: "bold",
+        backgroundColor: '#f7f7f7', 
+        borderBottom: '2px solid',  
+    },
+}));
 
 const DiscountRate = () => {
   const [discountData, setDiscountData] = useState([]);
 
   const getDiscountData = async () => {
     let result = await DiscountService.getDiscountData().catch((error) => {
+      console.log(result)
       AlertService.showMessageError(error.message);
     });
     setDiscountData(result);
   };
+
   useState(() => {
     getDiscountData();
   }, []);
+
   return (
     <Grid
       container
@@ -47,19 +68,17 @@ const DiscountRate = () => {
           <Link underline="hover" color="inherit" href="#">
             Settings
           </Link>
-          <Typography color="white">Manage Discount Rate</Typography>
+          <Typography color="white" >Manage Discount Rate</Typography>
         </Breadcrumbs>
-        <br></br>
-
-        {/* Add Details */}
+        <AddDiscountRate />
         <TableContainer
           component={Paper}
           elevation={1}
-          sx={{ padding: "1rem" }}
+          sx={{ padding: "1rem", marginTop: "4rem"  }}
         >
           <Typography
             color="#2A3547"
-            fontWeight={400}
+            fontWeight={600}
             sx={{
               fontSize: "18px",
               marginLeft: "1rem",
@@ -84,42 +103,17 @@ const DiscountRate = () => {
           <Table aria-label="simple table">
             <TableHead>
               <TableRow>
-                <TableCell align="center">ID</TableCell>
-                <TableCell align="center">Company</TableCell>
-                <TableCell align="center">Contract Start</TableCell>
-                <TableCell align="center">Contract End</TableCell>
-                <TableCell align="center">Lot No.</TableCell>
-                <TableCell align="center">Seq ID</TableCell>
-                <TableCell align="center">Seq Cycle</TableCell>
-                <TableCell align="center">Min Item</TableCell>
-                <TableCell align="center">Max Item</TableCell>
-                <TableCell align="center">Disc. Rate(%)</TableCell>
-                <TableCell align="center">สถานะ</TableCell>
-                <TableCell align="center">แก้ไข</TableCell>
-                <TableCell align="center">ลบ</TableCell>
+                <StyledTableCell></StyledTableCell>
+                <StyledTableCell align="center">ID</StyledTableCell>
+                <StyledTableCell align="center">Company</StyledTableCell>
+                <StyledTableCell align="center">Contract Start</StyledTableCell>
+                <StyledTableCell align="center">Contract End</StyledTableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {discountData.map((row) => (
-                <TableRow
-                  key={row.empId}
-                  sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-                >
-                  <TableCell align="center">{row.discId}</TableCell>
-                  <TableCell align="center">{row.contracts.company.companyName}</TableCell>
-                  <TableCell align="center">{row.contracts.contractStart}</TableCell>
-                  <TableCell align="center">{row.contracts.contractEnd}</TableCell>
-                  <TableCell align="center">{row.lotNo}</TableCell>
-                  <TableCell align="center">{row.discSeqId}</TableCell>         
-                  <TableCell align="center">{row.discSeqCycle}</TableCell>    
-                  <TableCell align="center">{row.discMinItem}</TableCell>    
-                  <TableCell align="center">{row.discMaxItem}</TableCell>  
-                  <TableCell align="center">{row.discPerRate}</TableCell>
-                  <TableCell align="center">{row.active}</TableCell>
-                  <TableCell align="center">{row.active}</TableCell>
-                  <TableCell align="center">{row.active}</TableCell>
-                </TableRow>
-              ))}
+              {discountData.map((row, index) => {
+                return <DiscountRateData data={row} index={index} />;
+              })}
             </TableBody>
           </Table>
         </TableContainer>

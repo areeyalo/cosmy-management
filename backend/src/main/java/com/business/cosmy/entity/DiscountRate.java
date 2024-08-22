@@ -35,7 +35,6 @@ public class DiscountRate {
     @Column(name = "DISC_SEQ_CYCLE")
     private String discSeqCycle;
 
-    @Column(name = "CONTRACT_ID", insertable = false, updatable = false)
     private Integer contractId;
 
     @Column(name = "DISC_MIN_ITEM")
@@ -49,9 +48,5 @@ public class DiscountRate {
 
     @Column(name = "ACTIVE")
     private Integer active;
-
-    @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "CONTRACT_ID", referencedColumnName = "CONTRACT_ID")
-    private Contracts contracts;
 
 }
