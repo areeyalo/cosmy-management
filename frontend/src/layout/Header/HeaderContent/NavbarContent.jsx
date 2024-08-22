@@ -34,6 +34,7 @@ import authendService from "../../../services/AuthenService";
 import PaidIcon from '@mui/icons-material/Paid';
 import StoreIcon from '@mui/icons-material/Store';
 import PermContactCalendarIcon from '@mui/icons-material/PermContactCalendar';
+import DashboardIcon from '@mui/icons-material/Dashboard';
 const NavbarContent = (props) => {
   const [username, setUsername] = useState("");
   const [open, setOpen] = React.useState(false);
@@ -65,6 +66,11 @@ const NavbarContent = (props) => {
       name: "Profile",
       link: "/profile",
       icon: <PersonIcon />,
+    },
+    {
+      name: "Dashboard",
+      link: "/dashboard",
+      icon: <DashboardIcon />,
     },
   ];
 
