@@ -13,6 +13,7 @@
     "@fontsource/prompt": "^5.0.14",
     "@mui/icons-material": "^5.15.18",
     "@mui/material": "^5.15.18",
+    "@mui/x-charts": "^7.12.1",
     "@mui/x-date-pickers": "^7.11.1",
     "@reduxjs/toolkit": "^2.2.5",
     "@testing-library/jest-dom": "^5.17.0",

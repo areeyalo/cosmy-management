@@ -7,6 +7,7 @@ import DiscountRate from "../pages/setting/products/discount/DiscountRate";
 import Company from "../pages/Company/Company";
 import Customer from "../pages/Customer/Customer";
 import Contract from "../pages/Contract/Contract";
+import Dashboard from "../pages/Dashboard/Dashboard";
 
 const MainPageDefault = Loadable(lazy(() => import("../pages/Main")));
 
@@ -41,6 +42,10 @@ const MainRoutes = {
     {
       path: "company/contract",
       element: <Contract/>
+    },
+    {
+      path: "dashboard",
+      element: <Dashboard/>
     },
   ],
 };
