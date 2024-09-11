@@ -19,8 +19,6 @@ import {
     FormGroup,
     InputLabel
 } from "@mui/material";
-import EditIcon from "@mui/icons-material/Edit";
-import DeleteIcon from "@mui/icons-material/Delete";
 import { showLoading, unLoading } from "../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
 import CompanyService from "../../services/CompanyService";
@@ -29,6 +27,7 @@ import Swal from "sweetalert2";
 import AddCompany from "./AddCompany";
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
+import CompanyData from "./CompanyData"
 
 const modalStyle = {
     position: "absolute",
@@ -72,7 +71,7 @@ const Company = () => {
     useEffect(() => {
         getCompanyData();
     }, []);
-    
+
     const getCompanyData = async () => {
         let result = await CompanyService.getCompanyData().catch((error) => {
             if (error) {
@@ -91,7 +90,7 @@ const Company = () => {
             companyCode: companyCode,
             flagDel: flagDel
         };
-        let result = await CompanyService.saveOrUpdateCompany(datas,empId).catch((error) => {
+        let result = await CompanyService.saveOrUpdateCompany(datas, empId).catch((error) => {
             AlertService.showMessageError(error.message);
             return;
         });
@@ -100,63 +99,6 @@ const Company = () => {
             AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
         }
     }
-
-    const handleEditUser = (com) => {
-        console.log(com);
-        setCompanyName(com.companyName);
-        setCompanyDesc(com.companyDesc);
-        setCompanyCode(com.companyCode);
-        setFlagDel(com.flagDel);
-        dispatch(showLoading());
-        handleOpen();
-        dispatch(unLoading());
-    };
-
-    const handleCancelCompany = async (company, checked) => {
-        const flagDel = checked ? "0" : "1";
-        const data = {
-            companyCode: company.companyCode,
-            flagDel: flagDel,
-        };
-        let result = await CompanyService.updateFlagDel(data,empId).catch(
-            (error) => {
-                AlertService.showMessageError(error.message);
-                return;
-            }
-        );
-        if (result === "success") {
-            if (flagDel === "1") {
-                AlertService.showMessageSuccess("ปิดการใช้งานเรียบร้อยแล้ว");
-            } else {
-                AlertService.showMessageSuccess("เปิดการใช้งานเรียบร้อยแล้ว");
-            }
-        }
-    };
-
-    const handleDeleteUser = async (com) => {
-        Swal.fire({
-            icon: "question",
-            title: "คุณแน่ใจใช่หรือไม่?",
-            text: `คุณแน่ใจว่าต้องการลบข้อมูลของ ${com.companyName} (${com.companyCode}) โดยข้อมูลนี้จะถูกลบออกจากระบบถาวร`,
-            showCancelButton: true,
-            confirmButtonText: "ยืนยัน",
-            confirmButtonColor: "#003F51",
-            cancelButtonText: "ยกเลิก",
-        }).then(async (result) => {
-            if (result.isConfirmed) {
-                console.log(empId)
-                let result = await CompanyService.deleteCompany(com.companyCode,empId).catch(
-                    (error) => {
-                        AlertService.showMessageErrorAPI(error);
-                        return;
-                    }
-                );
-                if (result === "success") {
-                    AlertService.showMessageSuccess("ลบข้อมูลสำเร็จ");
-                }
-            }
-        });
-    };
 
     return (
         <Grid
@@ -179,7 +121,7 @@ const Company = () => {
                     </Link>
                     <Typography color="white">Companys</Typography>
                 </Breadcrumbs>
-                <AddCompany/>
+                <AddCompany />
                 <TableContainer
                     component={Paper}
                     elevation={1}
@@ -195,7 +137,7 @@ const Company = () => {
                             marginTop: "1rem",
                         }}
                     >
-                        Manage Companys
+                        Manage Parent Companys
                     </Typography>
                     <Typography
                         variant="subtitle"
@@ -206,12 +148,13 @@ const Company = () => {
                             color: "#9b9b9b",
                         }}
                     >
-                        จัดการข้อมูลบริษัท
+                        จัดการข้อมูลบริษัทหลัก
                     </Typography>
                     <br></br> <br></br>
                     <Table aria-label="simple table">
                         <TableHead>
                             <TableRow>
+                                <StyledTableCell></StyledTableCell>
                                 <StyledTableCell align="center">#</StyledTableCell>
                                 <StyledTableCell align="center">ชื่อบริษัท</StyledTableCell>
                                 <StyledTableCell align="center">รายละเอียดบริษัท</StyledTableCell>
@@ -222,45 +165,9 @@ const Company = () => {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {companyData.map((com) => (
-                                <TableRow
-                                    key={com.companyId}
-                                    sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-                                >
-                                    <TableCell align="center">{com.companyId}</TableCell>
-                                    <TableCell align="center">
-                                        {com.companyName}
-                                    </TableCell>
-                                    <TableCell align="center">{com.companyDesc}</TableCell>
-                                    <TableCell align="center">{com.companyCode}</TableCell>
-                                    <TableCell align="center">
-                                        <IconButton
-                                            aria-label="edit"
-                                            color="secondary"
-                                            onClick={() => handleEditUser(com)}
-                                        >
-                                            <EditIcon />
-                                        </IconButton>
-                                    </TableCell>
-                                    <TableCell align="center">
-                                        <Switch
-                                            defaultChecked={com.flagDel == 0 ? true : false}
-                                            inputProps={{ "aria-label": "controlled" }}
-                                            color="primary"
-                                            onChange={(e) => handleCancelCompany(com, e.target.checked)}
-                                        />
-                                    </TableCell>
-                                    <TableCell align="center">
-                                        <IconButton
-                                            aria-label="delete"
-                                            color="error"
-                                            onClick={() => handleDeleteUser(com)}
-                                        >
-                                            <DeleteIcon />
-                                        </IconButton>
-                                    </TableCell>
-                                </TableRow>
-                            ))}
+                            {companyData.map((row, index) => {
+                                return <CompanyData data={row} index={index} />;
+                            })}
                         </TableBody>
                     </Table>
                 </TableContainer>

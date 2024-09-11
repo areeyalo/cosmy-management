@@ -23,7 +23,7 @@ import { enGB } from 'date-fns/locale';
 
 const AddContract = () => {
     const [companyData, setCompanyData] = useState([]);
-    const [selectedCompany, setSelectedCompany] = React.useState("-1");
+    const [selectedCompany, setSelectedCompany] = useState("-1");
     const [selectedCompanyName, setSelectedCompanyName] = useState("");
     const [startDate, setStartDate] = useState(null);
     const [endDate, setEndDate] = useState(null);

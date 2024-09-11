@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.business.cosmy.dto.CompanyResponse;
 import com.business.cosmy.entity.Company;
 import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.services.CompanyService;
@@ -27,12 +28,22 @@ public class CompanyController {
 	    CompanyService companyService;
 
 	    @GetMapping("/list")
-	    public ResponseEntity<List<Company>> getAllCompanys() throws CustomException {
+	    public ResponseEntity<List<CompanyResponse>> getAllCompanys() throws CustomException {
 	        try {
-	            List<Company> result = companyService.findAll();
+	            List<CompanyResponse> result = companyService.findAll();
 	            return ResponseEntity.ok(result);
 	        } catch (Exception e) {
 	            throw new CustomException("Cannot Get Company Data: " + e.getMessage());
+	        }
+	    }
+	    
+	    @GetMapping("/list/parent/company")
+	    public ResponseEntity<List<Company>> getListParentCompany() throws CustomException {
+	        try {
+	            List<Company> result = companyService.findSelectParentCompany();
+	            return ResponseEntity.ok(result);
+	        } catch (Exception e) {
+	            throw new CustomException("Cannot Get List Parent Company Data: " + e.getMessage());
 	        }
 	    }
 	    

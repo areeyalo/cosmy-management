@@ -6,7 +6,12 @@ import {
     Typography,
     TableContainer,
     Paper,
-    TextField
+    TextField,
+    FormGroup,
+    InputLabel,
+    Select,
+    MenuItem
+
 } from "@mui/material";
 import { showLoading, unLoading } from "../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
@@ -19,26 +24,56 @@ const AddCompany = () => {
     const [companyDesc, setCompanyDesc] = useState('');
     const [companyCode, setCompanyCode] = useState('');
     const [flagDel, setFlagDel] = useState(0);
+    const [parentCompany, setParentCompany] = useState([]);
+    const [selectCompanyCode, setSelectCompanyCode] = useState("-1");
+    const [selectCompany, setSelectCompany] = useState("-1");
+
+    const dispatch = useDispatch();
 
     useEffect(() => {
         setEmpId(localStorage.getItem("empId"));
     }, []);
 
+    useEffect(() => {
+        getParentCompanyData();
+    }, []);
+
+    const getParentCompanyData = async () => {
+        dispatch(showLoading());
+        let result = await CompanyService.getParentCompanyData().catch((error) => {
+            if (error) {
+                AlertService.showMessageError(error.message);
+                return;
+            }
+        });
+        console.log(result);
+        setParentCompany(result);
+        dispatch(unLoading());
+    };
+
     const handleSaveNewCompany = async () => {
+        dispatch(showLoading());
         let datas = {
             companyName: companyName,
             companyDesc: companyDesc,
             companyCode: companyCode,
-            flagDel: flagDel
+            flagDel: flagDel,
+            parentCompany: selectCompanyCode !== "-1" &&  selectCompanyCode !== "ไม่มีบริษัทหลัก" ? selectCompanyCode : null
         };
+    
         let result = await CompanyService.saveOrUpdateCompany(datas, empId).catch((error) => {
+            dispatch(unLoading());
             AlertService.showMessageError(error.message);
             return;
         });
+    
         if (result) {
+            dispatch(unLoading());
             AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
+            window.location.reload();
         }
-    }
+    };
+    
 
     return (
         <TableContainer
@@ -116,6 +151,55 @@ const AddCompany = () => {
                         />
                     </Box>
                 </Grid>
+                <Grid item xs={4} md={4}>
+                    <Box p={2} component="form">
+                        <FormGroup>
+                            <InputLabel id="label-select-company" variant="subtitle1">
+                                เลือกลักษณะบริษัท
+                            </InputLabel>
+                            <Select
+                                labelId="label-select-company"
+                                id="select-company"
+                                value={selectCompany}
+                                label="Company"
+                                onChange={(e) => setSelectCompany(e.target.value)}
+                                fullWidth
+                            >
+                                <MenuItem value="-1">กรุณาเลือก</MenuItem>
+                                <MenuItem value="noParent">ไม่มีบริษัทหลัก</MenuItem>
+                                <MenuItem value="haveParent">มีบริษัทหลัก</MenuItem>
+                            </Select>
+                        </FormGroup>
+                    </Box>
+                </Grid>
+                <Grid item xs={8} md={8}>
+                </Grid>
+                {selectCompany != "noParent" && selectCompany != "-1" && (
+                    <Grid item xs={4} md={4}>
+                        <Box p={2} component="form">
+                            <FormGroup>
+                                <InputLabel id="label-select-company" variant="subtitle1">
+                                    บริษัทหลัก
+                                </InputLabel>
+                                <Select
+                                    labelId="label-select-company"
+                                    id="select-company"
+                                    value={selectCompanyCode}
+                                    label="Company"
+                                    onChange={(e) => setSelectCompanyCode(e.target.value)}
+                                    fullWidth
+                                >
+                                    <MenuItem value="-1">กรุณาเลือก</MenuItem>
+                                    {parentCompany.map((con) => (
+                                        <MenuItem key={con.companyId} value={con.companyCode}>
+                                            {con.companyName} ({con.companyCode})
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormGroup>
+                        </Box>
+                    </Grid>
+                )}
             </Grid>
             <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5, mb: 5 }}>
                 <Button variant="contained" sx={{ width: '200px', ml: 2, font: 'bold 16px NotoSansThai', borderRadius: "10px" }} onClick={handleSaveNewCompany}>

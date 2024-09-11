@@ -20,6 +20,18 @@ const getCompanyData = async () => {
         });
 };
 
+const getParentCompanyData = async () => {
+    return await axios
+        .get(`${baseURL}/api/company/list/parent/company`, { headers: headers })
+        .then((response) => {
+            return response.data;
+        })
+        .catch((error) => {
+            console.log(error.response);
+            return Promise.reject(error.response.data);
+        });
+};
+
 const saveOrUpdateCompany = async (body, empId) => {
     return await axios
         .post(`${baseURL}/api/company/saveorupdate?empId=${empId}`, body, { headers: headers })
@@ -65,7 +77,8 @@ const CompanyService = {
     getCompanyData,
     saveOrUpdateCompany,
     updateFlagDel,
-    deleteCompany
+    deleteCompany,
+    getParentCompanyData
 };
 
 export default CompanyService;
