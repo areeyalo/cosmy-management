@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import {
-    Grid,
     Box,
     Button,
     Table,
@@ -9,15 +8,9 @@ import {
     TableBody,
     Typography,
     TextField,
-    Breadcrumbs,
-    Link,
-    TableContainer,
-    Paper,
     IconButton,
     Switch,
     Modal,
-    FormGroup,
-    InputLabel,
     Collapse,
     Alert
 } from "@mui/material";
@@ -30,7 +23,6 @@ import { useDispatch } from "react-redux";
 import CompanyService from "../../services/CompanyService";
 import AlertService from "../../services/AlertService";
 import Swal from "sweetalert2";
-import AddCompany from "./AddCompany";
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 
@@ -84,6 +76,7 @@ const CompanyData = (props) => {
     const handleOpen = () => setOpen2(true);
     const handleClose = () => setOpen2(false);
     const dispatch = useDispatch();
+    const [isSubmitted, setIsSubmitted] = useState(false);
 
     useEffect(() => {
         setEmpId(localStorage.getItem("empId"));
@@ -105,6 +98,12 @@ const CompanyData = (props) => {
     };
 
     const handleSaveNewCompany = async () => {
+        setIsSubmitted(true);
+
+        if (!companyName || !companyDesc) {
+            return;
+        }
+        dispatch(showLoading());
         let datas = {
             companyName: companyName,
             companyDesc: companyDesc,
@@ -119,6 +118,7 @@ const CompanyData = (props) => {
             handleClose();
             AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
         }
+        dispatch(unLoading());
     }
 
     const handleEditUser = (com) => {
@@ -319,6 +319,9 @@ const CompanyData = (props) => {
                         autoComplete="companyName"
                         variant="standard"
                         fullWidth
+                        required
+                        error={isSubmitted && !companyName}
+                        helperText={isSubmitted && !companyName ? "กรุณากรอกชื่อบริษัท" : ""}
                         value={companyName}
                         onChange={(e) => setCompanyName(e.target.value)}
                     />
@@ -331,6 +334,9 @@ const CompanyData = (props) => {
                         autoComplete="companyDesc"
                         variant="standard"
                         fullWidth
+                        required
+                        error={isSubmitted && !companyDesc}
+                        helperText={isSubmitted && !companyDesc ? "กรุณากรอกรายละเอียดบริษัท" : ""}
                         value={companyDesc}
                         onChange={(e) => setCompanyDesc(e.target.value)}
                     />
@@ -341,7 +347,7 @@ const CompanyData = (props) => {
                         name="companyCode"
                         autoComplete="companyCode"
                         variant="standard"
-                        fullWidth
+                        fullWidth  
                         value={companyCode}
                         onChange={(e) => setCompanyCode(e.target.value)}
                         disabled

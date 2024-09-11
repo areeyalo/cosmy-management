@@ -14,6 +14,7 @@ import {
     Collapse,
     MenuItem,
     Select,
+    FormHelperText
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -74,6 +75,7 @@ const CustomerData = (props) => {
     const handleOpen = () => setOpen2(true);
     const handleClose = () => setOpen2(false);
     const dispatch = useDispatch();
+    const [isSubmitted, setIsSubmitted] = useState(false);
 
     useEffect(() => {
         setEmpId(localStorage.getItem("empId"));
@@ -131,6 +133,12 @@ const CustomerData = (props) => {
 
     const handleUpdateCustomer = async () => {
 
+        setIsSubmitted(true);
+
+        if (!username || !password || !custName || !custSurname || selectedCompany === '-1' || selectedRole === '-1') {
+            return;
+        }
+        dispatch(showLoading());
         const createdOn = moment().format('YYYY-MM-DDTHH:mm:ss.SSSZ');
         let datas = {
             username: username,
@@ -158,10 +166,17 @@ const CustomerData = (props) => {
             handleClose();
             AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
         }
+        dispatch(unLoading());
     }
 
     const handleUpdateLocationCustomer = async () => {
 
+        setIsSubmitted(true);
+
+        if (!phoneNo || !location || !district|| !province || !postcode ) {
+            return;
+        }
+        dispatch(showLoading());
         const createdOn = moment().format('YYYY-MM-DDTHH:mm:ss.SSSZ');
         let datas = {
             username: row.username,
@@ -189,6 +204,7 @@ const CustomerData = (props) => {
             handleClose();
             AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
         }
+        dispatch(unLoading());
     }
 
 
@@ -314,6 +330,9 @@ const CustomerData = (props) => {
                                             autoComplete="location"
                                             variant="standard"
                                             fullWidth
+                                            required
+                                            error={isSubmitted && !location}
+                                            helperText={isSubmitted && !location ? "กรุณากรอก สถานที่อยู่" : ""}
                                             value={location}
                                             onChange={(e) => setLocation(e.target.value)}
                                         />
@@ -335,6 +354,9 @@ const CustomerData = (props) => {
                                             autoComplete="district"
                                             variant="standard"
                                             fullWidth
+                                            required
+                                            error={isSubmitted && !district}
+                                            helperText={isSubmitted && !district ? "กรุณากรอก เขต" : ""}
                                             value={district}
                                             onChange={(e) => setDistrict(e.target.value)}
                                         />
@@ -356,6 +378,9 @@ const CustomerData = (props) => {
                                             autoComplete="province"
                                             variant="standard"
                                             fullWidth
+                                            required
+                                            error={isSubmitted && !province}
+                                            helperText={isSubmitted && !province ? "กรุณากรอก จังหวัด" : ""}
                                             value={province}
                                             onChange={(e) => setProvince(e.target.value)}
                                         />
@@ -377,6 +402,9 @@ const CustomerData = (props) => {
                                             autoComplete="postcode"
                                             variant="standard"
                                             fullWidth
+                                            required
+                                            error={isSubmitted && !postcode}
+                                            helperText={isSubmitted && !postcode ? "กรุณากรอก รหัสไปรษณีย์" : ""}
                                             value={postcode}
                                             onChange={(e) => setPostcode(e.target.value)}
                                         />
@@ -398,6 +426,9 @@ const CustomerData = (props) => {
                                             autoComplete="phoneNo"
                                             variant="standard"
                                             fullWidth
+                                            required
+                                            error={isSubmitted && !phoneNo}
+                                            helperText={isSubmitted && !phoneNo ? "กรุณากรอก เบอร์ติดต่อ" : ""}
                                             value={phoneNo}
                                             onChange={(e) => {
                                                 const onlyNums = e.target.value.replace(/\D/g, ''); 
@@ -437,7 +468,7 @@ const CustomerData = (props) => {
                             variant="subtitle1"
                             sx={{ color: "#5757ce" }}
                         >
-                            Username
+                            Username *
                         </InputLabel>
                         <TextField
                             margin="normal"
@@ -446,6 +477,9 @@ const CustomerData = (props) => {
                             autoComplete="username"
                             variant="standard"
                             fullWidth
+                            required
+                            error={isSubmitted && !username}
+                            helperText={isSubmitted && !username ? "กรุณากรอก username" : ""}
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
                         />
@@ -457,7 +491,7 @@ const CustomerData = (props) => {
                             variant="subtitle1"
                             sx={{ color: "#5757ce" }}
                         >
-                            Password
+                            Password *
                         </InputLabel>
                         <TextField
                             margin="normal"
@@ -466,6 +500,9 @@ const CustomerData = (props) => {
                             autoComplete="password"
                             variant="standard"
                             fullWidth
+                            required
+                            error={isSubmitted && !password}
+                            helperText={isSubmitted && !password ? "กรุณากรอก password" : ""}
                             type="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
@@ -498,7 +535,7 @@ const CustomerData = (props) => {
                             variant="subtitle1"
                             sx={{ color: "#5757ce" }}
                         >
-                            บริษัท
+                            บริษัท *
                         </InputLabel>
                         <Select
                             labelId="label-select-company"
@@ -507,12 +544,17 @@ const CustomerData = (props) => {
                             label="Company"
                             onChange={(e) => setSelectedCompany(e.target.value)}
                             fullWidth
+                            required
+                            error={isSubmitted && selectedCompany === '-1'}
                         >
                             <MenuItem value="-1">กรุณาเลือก</MenuItem>
                             {companyData.map((com) => (
                                 <MenuItem value={com.companyCode}>{com.companyName} ({com.companyCode})</MenuItem>
                             ))}
                         </Select>
+                        {isSubmitted && selectedCompany === '-1' && (
+                                <FormHelperText error>กรุณาเลือกบริษัท</FormHelperText>
+                            )}
                     </FormGroup>
                     <br />
                     <FormGroup>
@@ -521,11 +563,13 @@ const CustomerData = (props) => {
                             variant="subtitle1"
                             sx={{ color: "#5757ce" }}
                         >
-                            สถานะในระบบ
+                            สถานะในระบบ *
                         </InputLabel>
                         <Select
                             labelId="label-select-role"
                             id="select-role"
+                            required
+                            error={isSubmitted && selectedRole === '-1'}
                             value={selectedRole}
                             label="Role"
                             onChange={(e) => setSelectedRole(e.target.value)}
@@ -536,6 +580,9 @@ const CustomerData = (props) => {
                                 <MenuItem value={role.roleName}>{role.roleName}</MenuItem>
                             ))}
                         </Select>
+                        {isSubmitted && selectedRole === '-1' && (
+                                <FormHelperText error>กรุณาเลือกสถานะในระบบ</FormHelperText>
+                            )}
                     </FormGroup>
                     <br /><br />
                     <Typography id="modal-modal-title" variant="h6" component="h2" fontWeight={600}>
@@ -548,7 +595,7 @@ const CustomerData = (props) => {
                             variant="subtitle1"
                             sx={{ color: "#5757ce" }}
                         >
-                            ชื่อลูกค้า
+                            ชื่อลูกค้า *
                         </InputLabel>
                         <TextField
                             margin="normal"
@@ -557,6 +604,9 @@ const CustomerData = (props) => {
                             autoComplete="custName"
                             variant="standard"
                             fullWidth
+                            required
+                            error={isSubmitted && !custName}
+                            helperText={isSubmitted && !custName ? "กรุณากรอก ชื่อลูกค้า" : ""}
                             value={custName}
                             onChange={(e) => setCustName(e.target.value)}
                         />
@@ -568,7 +618,7 @@ const CustomerData = (props) => {
                             variant="subtitle1"
                             sx={{ color: "#5757ce" }}
                         >
-                            นามสกุลลูกค้า
+                            นามสกุลลูกค้า *
                         </InputLabel>
                         <TextField
                             margin="normal"
@@ -577,6 +627,9 @@ const CustomerData = (props) => {
                             autoComplete="custSurname"
                             variant="standard"
                             fullWidth
+                            required
+                            error={isSubmitted && !custSurname}
+                            helperText={isSubmitted && !custSurname ? "กรุณากรอก นามสกุลลูกค้า" : ""}
                             value={custSurname}
                             onChange={(e) => setCustSurname(e.target.value)}
                         />
