@@ -194,7 +194,7 @@ const CompanyData = (props) => {
                         )}
                     </IconButton>
                 </StyledTableCell2>
-                <StyledTableCell2 align="center">{row.companyId}</StyledTableCell2>
+                <StyledTableCell2 align="center">{props.index + 1}</StyledTableCell2>
                 <StyledTableCell2 align="center">{row.companyName}</StyledTableCell2>
                 <StyledTableCell2 align="center">{row.companyDesc}</StyledTableCell2>
                 <StyledTableCell2 align="center">{row.companyCode}</StyledTableCell2>

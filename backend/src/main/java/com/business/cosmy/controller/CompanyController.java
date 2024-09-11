@@ -27,6 +27,16 @@ public class CompanyController {
 	 	@Autowired
 	    CompanyService companyService;
 
+	 	@GetMapping("/list/all")
+		public ResponseEntity<List<Company>> getAllCompany() throws CustomException {
+		   try {
+		       List<Company> result = companyService.findAllCompany();
+		       return ResponseEntity.ok(result);
+		   } catch (Exception e) {
+		       throw new CustomException("Cannot Get List Company Data: " + e.getMessage());
+		   }
+		}
+	 	  
 	    @GetMapping("/list")
 	    public ResponseEntity<List<CompanyResponse>> getAllCompanys() throws CustomException {
 	        try {

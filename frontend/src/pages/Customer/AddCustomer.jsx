@@ -30,6 +30,11 @@ const AddCustomer = () => {
     const [empId, setEmpId] = useState("");
     const [custName, setCustName] = useState('');
     const [custSurname, setCustSurname] = useState('');
+    const [phoneNo, setPhoneNo] = useState('');
+    const [location, setLocation] = useState('');
+    const [district, setDistrict] = useState('');
+    const [province, setProvince] = useState('');
+    const [postcode, setPostcode] = useState('');
 
     useEffect(() => {
         setEmpId(localStorage.getItem("empId"));
@@ -45,7 +50,7 @@ const AddCustomer = () => {
     }, []);
 
     const getCompanyData = async () => {
-        let result = await CompanyService.getCompanyData().catch((error) => {
+        let result = await CompanyService.getCompanyAllData().catch((error) => {
             if (error) {
                 AlertService.showMessageError(error.message);
                 return;
@@ -78,7 +83,12 @@ const AddCustomer = () => {
             custSurname: custSurname,
             flagDel: flagDel,
             createdOn: createdOn,
-            createdBy: empId
+            createdBy: empId,
+            phoneNo: phoneNo,
+            location: location,
+            district: district,
+            province: province,
+            postcode: postcode
         };
         let result = await CustomerService.saveOrUpdateCustomer(datas, empId).catch((error) => {
             AlertService.showMessageError(error.message);
@@ -172,6 +182,7 @@ const AddCustomer = () => {
                             fullWidth
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
+                            type="password"
                         />
                     </Box>
                 </Grid>
@@ -256,6 +267,84 @@ const AddCustomer = () => {
                             fullWidth
                             value={custSurname}
                             onChange={(e) => setCustSurname(e.target.value)}
+                        />
+                    </Box>
+                </Grid>
+                <Grid item xs={4}>
+                    <Box p={2} component="form">
+                        <TextField
+                            margin="normal"
+                            id="phoneNo"
+                            label="เบอร์ติดต่อ (Ex. 0123456789)"
+                            name="phoneNo"
+                            autoComplete="phoneNo"
+                            variant="standard"
+                            fullWidth
+                            value={phoneNo}
+                            onChange={(e) => {
+                                const onlyNums = e.target.value.replace(/\D/g, ''); 
+                                setPhoneNo(onlyNums);
+                              }}
+                        />
+                    </Box>
+                </Grid>
+                <Grid item xs={4}>
+                    <Box p={2} component="form">
+                        <TextField
+                            margin="normal"
+                            id="location"
+                            label="สถานที่อยู่ (Ex. 132 ซอย เจริญราษฎร์ 7 แขวงบางโคล่)"
+                            name="location"
+                            autoComplete="location"
+                            variant="standard"
+                            fullWidth
+                            value={location}
+                            onChange={(e) => setLocation(e.target.value)}
+                        />
+                    </Box>
+                </Grid>
+                <Grid item xs={4}>
+                    <Box p={2} component="form">
+                        <TextField
+                            margin="normal"
+                            id="district"
+                            label="เขต (Ex. เขตบางคอแหลม)"
+                            name="district"
+                            autoComplete="district"
+                            variant="standard"
+                            fullWidth
+                            value={district}
+                            onChange={(e) => setDistrict(e.target.value)}
+                        />
+                    </Box>
+                </Grid>
+                <Grid item xs={4}>
+                    <Box p={2} component="form">
+                        <TextField
+                            margin="normal"
+                            id="province"
+                            label="จังหวัด (Ex. กรุงเทพมหานคร)"
+                            name="province"
+                            autoComplete="province"
+                            variant="standard"
+                            fullWidth
+                            value={province}
+                            onChange={(e) => setProvince(e.target.value)}
+                        />
+                    </Box>
+                </Grid>
+                <Grid item xs={4}>
+                    <Box p={2} component="form">
+                        <TextField
+                            margin="normal"
+                            id="postcode"
+                            label="รหัสไปรษณีย์ (Ex. 10120)"
+                            name="postcode"
+                            autoComplete="postcode"
+                            variant="standard"
+                            fullWidth
+                            value={postcode}
+                            onChange={(e) => setPostcode(e.target.value)}
                         />
                     </Box>
                 </Grid>

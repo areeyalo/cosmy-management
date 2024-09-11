@@ -59,6 +59,10 @@ public class CompanyService {
 		return arrayCompany;
 	}
 	
+	 public List<Company> findAllCompany(){
+		 return companyRepository.findAll();
+	 }
+	
 	public Company saveOrUpdate(Company company,String empId) throws CustomException {
 	    try {
 	        Company existingCompany = companyRepository.findByCompanyCode(company.getCompanyCode());
