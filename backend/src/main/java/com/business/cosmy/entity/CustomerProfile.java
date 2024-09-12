@@ -56,4 +56,21 @@ public class CustomerProfile {
 	@Column(name = "UPDATED_BY")
 	private String updatedBy;
 	
+	@Column(name = "PHONE_NO")
+	private String phoneNo;
+	
+	@Column(name = "LOCATION")
+	private String location;
+	
+	@Column(name = "COMPANY_CODE_MEMBER")
+	private String companyCodeMember;
+	
+	@Column(name = "DISTRICT")
+	private String district;
+	
+	@Column(name = "PROVINCE")
+	private String province;
+	
+	@Column(name = "POSTCODE")
+	private String postcode;
 }

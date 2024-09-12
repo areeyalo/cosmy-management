@@ -29,4 +29,7 @@ public class Company {
     
     @Column(name = "FLAG_DEL")
     private String flagDel;
+    
+    @Column(name = "PARENT_COMPANY")
+    private String parentCompany;
 }

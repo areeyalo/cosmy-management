@@ -1,10 +1,12 @@
 package com.business.cosmy.services;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.business.cosmy.dto.CompanyResponse;
 import com.business.cosmy.entity.Company;
 import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.repositories.CompanyRepository;
@@ -16,14 +18,50 @@ import jakarta.transaction.Transactional;
 public class CompanyService {
 
 	@Autowired
-	CompanyRepository companyRepository;
+	private CompanyRepository companyRepository;
 	
 	@Autowired
-	DatabaseLogger databaseLogger;
+	private DatabaseLogger databaseLogger;
 	
-	public List<Company> findAll() {
-		 return companyRepository.findAll();
+	public List<CompanyResponse> findAll(){
+		List<CompanyResponse> arrayCompany = new ArrayList<>();
+		List<Company> listData = companyRepository.findAll();
+		for(Company data :listData) {
+		List<Company> listDataSubsidiary = companyRepository.findByParentCompany(data.getCompanyCode());
+		if(data.getParentCompany() == null) {
+			CompanyResponse response = new CompanyResponse();
+			response.setCompanyId(data.getCompanyId());
+			response.setCompanyName(data.getCompanyName());
+			response.setCompanyCode(data.getCompanyCode());
+			response.setCompanyDesc(data.getCompanyDesc());
+			response.setFlagDel(data.getFlagDel());
+			response.setSubsidiaryCompany(listDataSubsidiary);
+			arrayCompany.add(response);
+		}
+		}
+		return arrayCompany;
 	}
+	
+	public List<Company> findSelectParentCompany() {
+		List<Company> arrayCompany = new ArrayList<>();
+		List<Company> listData = companyRepository.findAll();
+		for(Company data :listData) {
+			if(data.getParentCompany() == null) {
+				Company response = new Company();
+				response.setCompanyId(data.getCompanyId());
+				response.setCompanyName(data.getCompanyName());
+				response.setCompanyCode(data.getCompanyCode());
+				response.setCompanyDesc(data.getCompanyDesc());
+				response.setFlagDel(data.getFlagDel());
+				arrayCompany.add(response);
+			}
+		}
+		return arrayCompany;
+	}
+	
+	 public List<Company> findAllCompany(){
+		 return companyRepository.findAll();
+	 }
 	
 	public Company saveOrUpdate(Company company,String empId) throws CustomException {
 	    try {
@@ -33,6 +71,7 @@ public class CompanyService {
 	            existingCompany.setCompanyName(company.getCompanyName());
 	            existingCompany.setCompanyDesc(company.getCompanyDesc());
 	            existingCompany.setFlagDel(company.getFlagDel());
+	            existingCompany.setParentCompany(company.getParentCompany());
 	            response = companyRepository.save(existingCompany);
 	            databaseLogger.log("updateCompany", "/company/saveOrUpdate", company, 200, response, empId);
 	            return response;

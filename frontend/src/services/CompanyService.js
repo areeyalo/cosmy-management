@@ -8,9 +8,33 @@ const headers = {
     "Access-Control-Allow-Methods": "POST, GET, OPTIONS, PATCH, PUT, DELETE",
 };
 
+const getCompanyAllData = async () => {
+    return await axios
+        .get(`${baseURL}/api/company/list/all`, { headers: headers })
+        .then((response) => {
+            return response.data;
+        })
+        .catch((error) => {
+            console.log(error.response);
+            return Promise.reject(error.response.data);
+        });
+};
+
 const getCompanyData = async () => {
     return await axios
         .get(`${baseURL}/api/company/list`, { headers: headers })
+        .then((response) => {
+            return response.data;
+        })
+        .catch((error) => {
+            console.log(error.response);
+            return Promise.reject(error.response.data);
+        });
+};
+
+const getParentCompanyData = async () => {
+    return await axios
+        .get(`${baseURL}/api/company/list/parent/company`, { headers: headers })
         .then((response) => {
             return response.data;
         })
@@ -65,7 +89,9 @@ const CompanyService = {
     getCompanyData,
     saveOrUpdateCompany,
     updateFlagDel,
-    deleteCompany
+    deleteCompany,
+    getParentCompanyData,
+    getCompanyAllData
 };
 
 export default CompanyService;

@@ -13,5 +13,7 @@ public interface CompanyRepository extends JpaRepository<Company, Integer>{
 	Company findByCompanyCode(String companyCode);
 
 	void deleteByCompanyCode(String companyCode);
+	
+	List<Company> findByParentCompany(String parentCompany);
 
 }

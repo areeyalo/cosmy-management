@@ -10,7 +10,8 @@ import {
     FormGroup,
     InputLabel,
     MenuItem,
-    Select
+    Select,
+    FormHelperText
 } from "@mui/material";
 import CompanyService from "../../services/CompanyService";
 import AlertService from "../../services/AlertService";
@@ -20,14 +21,19 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { enGB } from 'date-fns/locale';
+import { showLoading, unLoading } from "../../redux/action/loadingAction";
+import { useDispatch } from "react-redux";
 
 const AddContract = () => {
     const [companyData, setCompanyData] = useState([]);
-    const [selectedCompany, setSelectedCompany] = React.useState("-1");
+    const [selectedCompany, setSelectedCompany] = useState("-1");
     const [selectedCompanyName, setSelectedCompanyName] = useState("");
     const [startDate, setStartDate] = useState(null);
     const [endDate, setEndDate] = useState(null);
     const [empId, setEmpId] = useState("");
+    const [isSubmitted, setIsSubmitted] = useState(false);
+
+    const dispatch = useDispatch();
 
     const handleCompanyChange = (event) => {
         const selectedCompanyCode = event.target.value;
@@ -47,6 +53,7 @@ const AddContract = () => {
     }, []);
 
     const getCompanyData = async () => {
+        dispatch(showLoading());
         let result = await CompanyService.getCompanyData().catch((error) => {
             if (error) {
                 AlertService.showMessageError(error.message);
@@ -55,9 +62,17 @@ const AddContract = () => {
         });
         console.log(result);
         setCompanyData(result);
+        dispatch(unLoading());
     };
 
     const handleSaveNewContract = async () => {
+        setIsSubmitted(true);
+
+        if (selectedCompany === '-1' || !startDate || !endDate) {
+            AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
+            return;
+        }
+
         let check = await ContractService.getCheckDate(selectedCompany, moment(startDate).format('YYYY-MM-DD'), moment(endDate).format('YYYY-MM-DD'))
         if (check == 'noactive') {
             let datas = {
@@ -65,7 +80,7 @@ const AddContract = () => {
                 contractStart: moment(startDate).format('YYYY-MM-DDTHH:mm:ss.SSSZ'),
                 contractEnd: moment(endDate).format('YYYY-MM-DDTHH:mm:ss.SSSZ')
             };
-
+            dispatch(showLoading());
             let result = await ContractService.saveOrUpdateContract(datas, empId).catch((error) => {
                 AlertService.showMessageError(error.message);
                 return;
@@ -76,7 +91,7 @@ const AddContract = () => {
         } else {
             AlertService.showMessageError("ระยะเวลาตรงกับสัญญาที่มีอยู่ของบริษัท : " + selectedCompanyName);
         }
-
+        dispatch(unLoading());
     }
 
     return (
@@ -120,6 +135,8 @@ const AddContract = () => {
                                 id="select-company"
                                 value={selectedCompany}
                                 label="Company"
+                                required
+                                error={isSubmitted && selectedCompany === '-1'}
                                 onChange={handleCompanyChange}
                                 fullWidth
                             >
@@ -130,6 +147,9 @@ const AddContract = () => {
                                     </MenuItem>
                                 ))}
                             </Select>
+                            {isSubmitted && selectedCompany === '-1' && (
+                            <FormHelperText error>กรุณาเลือกลักษณะบริษัท</FormHelperText>
+                        )}
                         </FormGroup>
                     </Box>
                 </Grid>
@@ -137,17 +157,22 @@ const AddContract = () => {
                 <Grid item xs={4} md={4}>
                     <Box p={2} component="form">
                         <FormGroup>
-                            <InputLabel id="label-select-company" variant="subtitle1">
+                            <InputLabel id="label-select-company" variant="subtitle1"  required> 
                                 วันที่เริ่มต้น
                             </InputLabel>
                             <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enGB}>
                                 <DatePicker
                                     value={startDate}
+                                    required
+                                    error={isSubmitted && !startDate}
                                     onChange={(newValue) => setStartDate(newValue)}
                                     renderInput={(params) => <TextField {...params} fullWidth />}
                                     maxDate={endDate}
                                 />
                             </LocalizationProvider>
+                            {isSubmitted && !startDate && (
+                            <FormHelperText error>กรุณาเลือกวันที่เริ่มต้น</FormHelperText>
+                        )}
                         </FormGroup>
                     </Box>
                 </Grid>
@@ -155,17 +180,22 @@ const AddContract = () => {
                 <Grid item xs={4} md={4}>
                     <Box p={2} component="form">
                         <FormGroup>
-                            <InputLabel id="label-select-company" variant="subtitle1">
+                            <InputLabel id="label-select-company" variant="subtitle1" required>
                                 วันที่สิ้นสุด
                             </InputLabel>
                             <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enGB}>
                                 <DatePicker
                                     value={endDate}
+                                    required
+                                    error={isSubmitted && !endDate}
                                     onChange={(newValue) => setEndDate(newValue)}
                                     renderInput={(params) => <TextField {...params} fullWidth />}
                                     minDate={startDate}
                                 />
                             </LocalizationProvider>
+                            {isSubmitted && !endDate && (
+                            <FormHelperText error>กรุณาเลือกวันที่สิ้นสุด</FormHelperText>
+                        )}
                         </FormGroup>
                     </Box>
                 </Grid>

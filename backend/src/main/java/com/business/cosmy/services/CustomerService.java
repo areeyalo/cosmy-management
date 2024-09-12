@@ -11,10 +11,12 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.business.cosmy.dto.CustomerDTO;
+import com.business.cosmy.entity.Company;
 import com.business.cosmy.entity.Customer;
 import com.business.cosmy.entity.CustomerProfile;
 import com.business.cosmy.entity.RoleCustomers;
 import com.business.cosmy.exception.CustomException;
+import com.business.cosmy.repositories.CompanyRepository;
 import com.business.cosmy.repositories.CustomerProfileRepository;
 import com.business.cosmy.repositories.CustomerRepository;
 import com.business.cosmy.repositories.RoleCustomersRepository;
@@ -27,22 +29,25 @@ import jakarta.transaction.Transactional;
 public class CustomerService {
 
 	@Autowired
-	CustomerRepository customerRepository;
+	private CustomerRepository customerRepository;
 	
 	@Autowired
-	CustomerRepositoryJdbc customerRepositoryJdbc;
+	private CustomerRepositoryJdbc customerRepositoryJdbc;
 	
 	@Autowired
-	CustomerProfileRepository customerProfileRepository;
+	private CustomerProfileRepository customerProfileRepository;
 	
 	@Autowired
-	RoleCustomersRepository roleCustomersRepository;
+	private RoleCustomersRepository roleCustomersRepository;
 	
 	@Autowired
-	DatabaseLogger databaseLogger;
+	private DatabaseLogger databaseLogger;
 	
 	@Autowired
-	HashingService hashingService;
+	private HashingService hashingService;
+	
+	@Autowired
+	private CompanyRepository companyRepository;
 	
 	public Page<CustomerDTO> findAll(Integer pageNo, Integer pageSize, String sortBy, String search) {
 		Sort sort = Sort.by(Sort.Direction.ASC, "customerId");
@@ -56,7 +61,12 @@ public class CustomerService {
 	
 	public CustomerDTO saveOrUpdate(CustomerDTO customer, String empId) throws CustomException {
 	    try {
-	        Optional<Customer> customerOpt = customerRepository.findByUsernameAndCompanyCode(customer.getUsername(), customer.getCompanyCode());
+	    	Company companyData = companyRepository.findByCompanyCode(customer.getCompanyCode());
+	    	
+	    	// Check if parent company is null
+	        String companyCodeToUse = companyData.getParentCompany() == null ? companyData.getCompanyCode() : companyData.getParentCompany();
+	        
+	        Optional<Customer> customerOpt = customerRepository.findByUsernameAndCompanyCode(customer.getUsername(), companyCodeToUse);
 	        
 	        Customer customerData;
 	        CustomerProfile customerProfileData;
@@ -68,12 +78,12 @@ public class CustomerService {
 	            if (customerProfileData == null) {
 	                throw new CustomException("Customer profile not found for the existing customer.");
 	            }
-
+	             
 	            // Update existing customer
 	            customerData.setUsername(customer.getUsername());
 	            customerData.setPassword(hashingService.HashStringToSHA256(customer.getPassword()));
 	            customerData.setFlagDel(customer.getFlagDel());
-	            customerData.setCompanyCode(customer.getCompanyCode());
+	            customerData.setCompanyCode(companyData.getParentCompany());
 	            customerData.setRole(customer.getRole());
 	            customerData.setUpdatedAt(customer.getUpdatedOn());
 	            customerRepository.save(customerData);
@@ -85,16 +95,25 @@ public class CustomerService {
 	            customerProfileData.setRole(customer.getRole());
 	            customerProfileData.setUpdatedOn(customer.getUpdatedOn());
 	            customerProfileData.setUpdatedBy(empId);
+	            customerProfileData.setCompanyCodeMember(companyData.getCompanyCode());
+	            
+	            // Update  Location profile
+	            customerProfileData.setPhoneNo(customer.getPhoneNo());
+	            customerProfileData.setLocation(customer.getLocation());
+	            customerProfileData.setDistrict(customer.getDistrict());
+	            customerProfileData.setProvince(customer.getProvince());
+	            customerProfileData.setPostcode(customer.getPostcode());
 	            customerProfileRepository.save(customerProfileData);
 
 	            databaseLogger.log("Update Customer", "/customer/saveOrUpdate", customer, 200, customerData, empId);
 	        } else {
+	        	
 	            // Save new customer
 	            customerData = new Customer();
 	            customerData.setUsername(customer.getUsername());
 	            customerData.setPassword(hashingService.HashStringToSHA256(customer.getPassword()));
 	            customerData.setFlagDel("0");
-	            customerData.setCompanyCode(customer.getCompanyCode());
+	            customerData.setCompanyCode(companyData.getParentCompany());
 	            customerData.setRole(customer.getRole());
 	            customerData.setEmail(customer.getEmail());
 	            customerData.setCreatedAt(customer.getCreatedOn());
@@ -103,13 +122,22 @@ public class CustomerService {
 	            // Save new customer profile
 	            customerProfileData = new CustomerProfile();
 	            customerProfileData.setCustId(customerData.getCustomerId());
-	            customerProfileData.setCompanyCode(customer.getCompanyCode());
+	            customerProfileData.setCompanyCode(companyData.getParentCompany());
 	            customerProfileData.setCustName(customer.getCustName());
 	            customerProfileData.setCustSurname(customer.getCustSurname());
 	            customerProfileData.setFlagDel("0");
 	            customerProfileData.setRole(customer.getRole());
 	            customerProfileData.setCreatedOn(customer.getCreatedOn());
 	            customerProfileData.setCreatedBy(empId);
+	            customerProfileData.setCompanyCodeMember(companyData.getCompanyCode());
+	            
+	            // Save new Location profile
+	            customerProfileData.setPhoneNo(customer.getPhoneNo());
+	            customerProfileData.setLocation(customer.getLocation());
+	            customerProfileData.setDistrict(customer.getDistrict());
+	            customerProfileData.setProvince(customer.getProvince());
+	            customerProfileData.setPostcode(customer.getPostcode());
+	            
 	            customerProfileRepository.save(customerProfileData);
 
 	            databaseLogger.log("Save Customer", "/customer/saveOrUpdate", customer, 200, customerData, empId);
