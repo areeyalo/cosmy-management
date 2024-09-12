@@ -22,7 +22,6 @@ import { showLoading, unLoading } from "../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
 import CompanyService from "../../services/CompanyService";
 import AlertService from "../../services/AlertService";
-import Swal from "sweetalert2";
 import AddCompany from "./AddCompany";
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
@@ -59,9 +58,9 @@ const Company = () => {
     const [flagDel, setFlagDel] = useState(0);
 
     const [open, setOpen] = useState(false);
-    const handleOpen = (com) => setOpen(true);
     const handleClose = () => setOpen(false);
     const dispatch = useDispatch();
+    const [isSubmitted, setIsSubmitted] = useState(false);
 
     useEffect(() => {
         setEmpId(localStorage.getItem("empId"));
@@ -72,6 +71,7 @@ const Company = () => {
     }, []);
 
     const getCompanyData = async () => {
+        dispatch(showLoading());
         let result = await CompanyService.getCompanyData().catch((error) => {
             if (error) {
                 AlertService.showMessageError(error.message);
@@ -80,15 +80,24 @@ const Company = () => {
         });
         console.log(result);
         setCompanyData(result);
+        dispatch(unLoading());
     };
 
     const handleSaveNewCompany = async () => {
+        setIsSubmitted(true);
+
+        if (!companyName || !companyDesc) {
+            AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
+            return;
+        }
+
         let datas = {
             companyName: companyName,
             companyDesc: companyDesc,
             companyCode: companyCode,
             flagDel: flagDel
         };
+        dispatch(showLoading());
         let result = await CompanyService.saveOrUpdateCompany(datas, empId).catch((error) => {
             AlertService.showMessageError(error.message);
             return;
@@ -96,7 +105,9 @@ const Company = () => {
         if (result) {
             handleClose();
             AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
+            window.location.reload();
         }
+        dispatch(unLoading());
     }
 
     return (
@@ -189,6 +200,9 @@ const Company = () => {
                             autoComplete="companyName"
                             variant="standard"
                             fullWidth
+                            required
+                            error={isSubmitted && !companyName}
+                            helperText={isSubmitted && !companyName ? "กรุณากรอกชื่อบริษัท" : ""}
                             value={companyName}
                             onChange={(e) => setCompanyName(e.target.value)}
                         />
@@ -201,6 +215,9 @@ const Company = () => {
                             autoComplete="companyDesc"
                             variant="standard"
                             fullWidth
+                            required
+                            error={isSubmitted && !companyDesc}
+                            helperText={isSubmitted && !companyDesc ? "กรุณากรอกรายละเอียดบริษัท" : ""}
                             value={companyDesc}
                             onChange={(e) => setCompanyDesc(e.target.value)}
                         />

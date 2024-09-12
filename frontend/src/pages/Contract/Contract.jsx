@@ -17,7 +17,8 @@ import {
     Switch,
     Modal,
     FormGroup,
-    InputLabel
+    InputLabel,
+    FormHelperText
 } from "@mui/material";
 import AddContract from "./AddContract";
 import { styled } from "@mui/material/styles";
@@ -70,6 +71,7 @@ const Contract = () => {
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
     const dispatch = useDispatch();
+    const [isSubmitted, setIsSubmitted] = useState(false);
 
     useEffect(() => {
         setEmpId(localStorage.getItem("empId"));
@@ -80,6 +82,7 @@ const Contract = () => {
     }, [])
 
     const getContractData = async () => {
+        dispatch(showLoading());
         let result = await ContractService.getContractData().catch((error) => {
             if (error) {
                 AlertService.showMessageError(error.message);
@@ -88,6 +91,7 @@ const Contract = () => {
         });
         serContractData(result);
         console.log(result);
+        dispatch(unLoading());
     };
 
     const handleEditContract = (con) => {
@@ -102,6 +106,13 @@ const Contract = () => {
     };
 
     const handleUpdateContract = async () => {
+        setIsSubmitted(true);
+
+        if (!startDate || !endDate) {
+            AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
+            return;
+        }
+
         let check = await ContractService.getCheckDate(companyCode, moment(startDate).format('YYYY-MM-DD'), moment(endDate).format('YYYY-MM-DD'))
         if (check == 'noactive') {
             let datas = {
@@ -110,7 +121,7 @@ const Contract = () => {
                 contractStart: moment(startDate).format('YYYY-MM-DDTHH:mm:ss.SSSZ'),
                 contractEnd: moment(endDate).format('YYYY-MM-DDTHH:mm:ss.SSSZ')
             };
-
+            dispatch(showLoading());
             let result = await ContractService.saveOrUpdateContract(datas, empId).catch((error) => {
                 handleClose();
                 AlertService.showMessageError(error.message);
@@ -124,7 +135,7 @@ const Contract = () => {
             handleClose();
             AlertService.showMessageError("ระยะเวลาตรงกับสัญญาที่มีอยู่ของบริษัท : " + companyName);
         }
-
+        dispatch(unLoading());
     }
 
     const handleCancelContract = async (con, checked) => {
@@ -134,6 +145,7 @@ const Contract = () => {
             contractId: con.contractId,
             active: active,
         };
+        dispatch(showLoading());
         let result = await ContractService.updateActive(data, empId).catch(
             (error) => {
                 AlertService.showMessageError(error.message);
@@ -147,6 +159,7 @@ const Contract = () => {
                 AlertService.showMessageSuccess("เปิดการใช้งานเรียบร้อยแล้ว");
             }
         }
+        dispatch(unLoading());
     };
 
     const handleDeleteContract = async (con) => {
@@ -161,6 +174,7 @@ const Contract = () => {
         }).then(async (result) => {
             if (result.isConfirmed) {
                 console.log(empId)
+                dispatch(showLoading());
                 let result = await ContractService.deleteContract(con.contractId, empId).catch(
                     (error) => {
                         AlertService.showMessageErrorAPI(error);
@@ -171,7 +185,8 @@ const Contract = () => {
                     AlertService.showMessageSuccess("ลบข้อมูลสำเร็จ");
                 }
             }
-        });
+            dispatch(showLoading());
+        });     
     };
 
     return (
@@ -313,6 +328,9 @@ const Contract = () => {
                                     maxDate={endDate}
                                 />
                             </LocalizationProvider>
+                            {isSubmitted && !startDate && (
+                            <FormHelperText error>กรุณาเลือกวันที่เริ่มต้น</FormHelperText>
+                        )}
                         </FormGroup>
                         <br />
                         <FormGroup>
@@ -331,6 +349,9 @@ const Contract = () => {
                                     minDate={startDate}
                                 />
                             </LocalizationProvider>
+                            {isSubmitted && !endDate && (
+                            <FormHelperText error>กรุณาเลือกวันที่สิ้นสุด</FormHelperText>
+                        )}
                         </FormGroup>
                         <br /> <br />
                         <Button

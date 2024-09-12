@@ -17,6 +17,8 @@ import AddDiscountRate from "./AddDiscountRate";
 import DiscountRateData from "./DiscountRateData";
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
+import { showLoading, unLoading } from "../../../../redux/action/loadingAction";
+import { useDispatch } from "react-redux";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
@@ -35,13 +37,16 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
 
 const DiscountRate = () => {
   const [discountData, setDiscountData] = useState([]);
+  const dispatch = useDispatch();
 
   const getDiscountData = async () => {
+    dispatch(showLoading());
     let result = await DiscountService.getDiscountData().catch((error) => {
       console.log(result)
       AlertService.showMessageError(error.message);
     });
     setDiscountData(result);
+    dispatch(unLoading());
   };
 
   useState(() => {

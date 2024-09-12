@@ -56,6 +56,7 @@ const AddCustomer = () => {
     }, []);
 
     const getCompanyData = async () => {
+        dispatch(showLoading());
         let result = await CompanyService.getCompanyAllData().catch((error) => {
             if (error) {
                 AlertService.showMessageError(error.message);
@@ -64,9 +65,11 @@ const AddCustomer = () => {
         });
         console.log(result);
         setCompanyData(result);
+        dispatch(unLoading());
     };
 
     const getRoleCustsData = async () => {
+        dispatch(showLoading());
         let result = await CustomerService.getRoleCustsData().catch((error) => {
             if (error) {
                 AlertService.showMessageError(error.message);
@@ -75,6 +78,7 @@ const AddCustomer = () => {
         });
         console.log(result);
         setRolesData(result);
+        dispatch(unLoading());
     };
 
     const handleSaveNewCustomer = async () => {
@@ -82,6 +86,7 @@ const AddCustomer = () => {
 
         if (!username || !password || !custName || !custSurname || !phoneNo || !location || !district
              || !province || !postcode || selectedCompany === '-1' || selectedRole === '-1') {
+            AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
             return;
         }
         dispatch(showLoading());

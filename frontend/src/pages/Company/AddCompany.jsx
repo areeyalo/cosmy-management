@@ -43,6 +43,7 @@ const AddCompany = () => {
         dispatch(showLoading());
         let result = await CompanyService.getParentCompanyData().catch((error) => {
             if (error) {
+                dispatch(unLoading());
                 AlertService.showMessageError(error.message);
                 return;
             }
@@ -56,6 +57,7 @@ const AddCompany = () => {
         setIsSubmitted(true);
 
         if (!companyName || !companyDesc || !companyCode || selectCompany === '-1' || (selectCompany !== "noParent" && selectCompanyCode === '-1')) {
+            AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
             return;
         }
         dispatch(showLoading());

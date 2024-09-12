@@ -101,15 +101,16 @@ const CompanyData = (props) => {
         setIsSubmitted(true);
 
         if (!companyName || !companyDesc) {
+            AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
             return;
         }
-        dispatch(showLoading());
         let datas = {
             companyName: companyName,
             companyDesc: companyDesc,
             companyCode: companyCode,
             flagDel: flagDel
         };
+        dispatch(showLoading());
         let result = await CompanyService.saveOrUpdateCompany(datas, empId).catch((error) => {
             AlertService.showMessageError(error.message);
             return;
@@ -117,17 +118,17 @@ const CompanyData = (props) => {
         if (result) {
             handleClose();
             AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
+            window.location.reload();
         }
         dispatch(unLoading());
     }
 
     const handleEditUser = (com) => {
-        console.log(com);
+        dispatch(showLoading());
         setCompanyName(com.companyName);
         setCompanyDesc(com.companyDesc);
         setCompanyCode(com.companyCode);
         setFlagDel(com.flagDel);
-        dispatch(showLoading());
         handleOpen();
         dispatch(unLoading());
     };
@@ -138,6 +139,7 @@ const CompanyData = (props) => {
             companyCode: company.companyCode,
             flagDel: flagDel,
         };
+        dispatch(showLoading());
         let result = await CompanyService.updateFlagDel(data, empId).catch(
             (error) => {
                 AlertService.showMessageError(error.message);
@@ -151,6 +153,7 @@ const CompanyData = (props) => {
                 AlertService.showMessageSuccess("เปิดการใช้งานเรียบร้อยแล้ว");
             }
         }
+        dispatch(unLoading());
     };
 
     const handleDeleteUser = async (com) => {
@@ -165,6 +168,7 @@ const CompanyData = (props) => {
         }).then(async (result) => {
             if (result.isConfirmed) {
                 console.log(empId)
+                dispatch(showLoading());
                 let result = await CompanyService.deleteCompany(com.companyCode, empId).catch(
                     (error) => {
                         AlertService.showMessageErrorAPI(error);
@@ -175,6 +179,7 @@ const CompanyData = (props) => {
                     AlertService.showMessageSuccess("ลบข้อมูลสำเร็จ");
                 }
             }
+            dispatch(unLoading());
         });
     };
 

@@ -78,23 +78,30 @@ const DiscountRateData = (props) => {
     const handleOpen = () => setOpen2(true);
     const handleClose = () => setOpen2(false);
     const dispatch = useDispatch();
+    const [isSubmitted, setIsSubmitted] = useState(false);
 
     useEffect(() => {
         setEmpId(localStorage.getItem("empId"));
     }, []);
 
     const handleEditDiscountRate = (row) => {
+        dispatch(showLoading());
         setDiscId(row.discId);
         setMinItem(row.discMinItem);
         setMaxItem(row.discMaxItem);
         setRate(row.discPerRate);
-        dispatch(showLoading());
+
         handleOpen();
         dispatch(unLoading());
     };
 
     const handleUpdateDiscountRate = async () => {
+        setIsSubmitted(true);
 
+        if (!minItem || !maxItem || !rate) {
+            return;
+        }
+        dispatch(showLoading());
         let datas = [{
             discId: discId,
             discMinItem: minItem,
@@ -109,7 +116,9 @@ const DiscountRateData = (props) => {
         if (result) {
             handleClose();
             AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
+            window.location.reload();
         }
+        dispatch(unLoading());
     }
 
     const handleCancelDiscountRate = async (row, checked) => {
@@ -118,6 +127,7 @@ const DiscountRateData = (props) => {
             discId: row.discId,
             active: active,
         };
+        dispatch(showLoading());
         let result = await DiscountService.updateActive(data, empId).catch(
             (error) => {
                 AlertService.showMessageError(error.message);
@@ -131,6 +141,7 @@ const DiscountRateData = (props) => {
                 AlertService.showMessageSuccess("เปิดการใช้งานเรียบร้อยแล้ว");
             }
         }
+        dispatch(unLoading());
     };
 
     const handleDeleteDiscountRate = async (row) => {
@@ -145,6 +156,7 @@ const DiscountRateData = (props) => {
         }).then(async (result) => {
             if (result.isConfirmed) {
                 console.log(empId)
+                dispatch(showLoading());
                 let result = await DiscountService.deleteDiscount(row.discId, empId).catch(
                     (error) => {
                         AlertService.showMessageErrorAPI(error);
@@ -155,6 +167,7 @@ const DiscountRateData = (props) => {
                     AlertService.showMessageSuccess("ลบข้อมูลสำเร็จ");
                 }
             }
+            dispatch(unLoading());
         });
     };
 
@@ -272,7 +285,7 @@ const DiscountRateData = (props) => {
                             variant="subtitle1"
                             sx={{ color: "#5757ce" }}
                         >
-                            Min Item
+                            Min Item *
                         </InputLabel>
                         <TextField
                             margin="normal"
@@ -282,6 +295,9 @@ const DiscountRateData = (props) => {
                             variant="standard"
                             fullWidth
                             value={minItem}
+                            required
+                            error={isSubmitted && !minItem}
+                            helperText={isSubmitted && !minItem ? "กรุณากรอก Min Item" : ""}
                             onChange={(e) => setMinItem(e.target.value)}
                         />
                     </FormGroup>
@@ -292,7 +308,7 @@ const DiscountRateData = (props) => {
                             variant="subtitle1"
                             sx={{ color: "#5757ce" }}
                         >
-                            Max Item
+                            Max Item *
                         </InputLabel>
                         <TextField
                             margin="normal"
@@ -302,6 +318,9 @@ const DiscountRateData = (props) => {
                             variant="standard"
                             fullWidth
                             value={maxItem}
+                            required
+                            error={isSubmitted && !maxItem}
+                            helperText={isSubmitted && !maxItem ? "กรุณากรอก Max Item" : ""}
                             onChange={(e) => setMaxItem(e.target.value)}
                         />
                     </FormGroup>
@@ -312,7 +331,7 @@ const DiscountRateData = (props) => {
                             variant="subtitle1"
                             sx={{ color: "#5757ce" }}
                         >
-                            Disc.Rate (%)
+                            Disc.Rate (%) *
                         </InputLabel>
                         <TextField
                             margin="normal"
@@ -322,6 +341,9 @@ const DiscountRateData = (props) => {
                             variant="standard"
                             fullWidth
                             value={rate}
+                            required
+                            error={isSubmitted && !rate}
+                            helperText={isSubmitted && !rate ? "กรุณากรอก Disc.Rate (%)" : ""}
                             onChange={(e) => setRate(e.target.value)}
                         />
                     </FormGroup>

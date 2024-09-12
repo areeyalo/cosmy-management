@@ -87,6 +87,7 @@ const CustomerData = (props) => {
     }, []);
 
     const getRoleCustsData = async () => {
+        dispatch(showLoading());
         let result = await CustomerService.getRoleCustsData().catch((error) => {
             if (error) {
                 AlertService.showMessageError(error.message);
@@ -94,9 +95,11 @@ const CustomerData = (props) => {
             }
         });
         setRolesData(result);
+        dispatch(unLoading());
     };
 
     const getCompanyData = async () => {
+        dispatch(showLoading());
         let result = await CompanyService.getCompanyAllData().catch((error) => {
             if (error) {
                 AlertService.showMessageError(error.message);
@@ -104,9 +107,11 @@ const CustomerData = (props) => {
             }
         });
         setCompanyData(result);
+        dispatch(unLoading());
     };
 
     const handleEditCustomer = (row) => {
+        dispatch(showLoading());
         setUsername(row.username);
         setPassword(row.password);
         setEmail(row.email);
@@ -115,7 +120,6 @@ const CustomerData = (props) => {
         setCustName(row.custName);
         setCustSurname(row.custSurname);
         setFlagDel(row.flagDel);
-        dispatch(showLoading());
         handleOpen();
         dispatch(unLoading());
     };
@@ -214,6 +218,7 @@ const CustomerData = (props) => {
             username: customer.username,
             flagDel: flagDel,
         };
+        dispatch(showLoading());
         let result = await CustomerService.updateFlagDel(data, empId).catch(
             (error) => {
                 AlertService.showMessageError(error.message);
@@ -227,6 +232,7 @@ const CustomerData = (props) => {
                 AlertService.showMessageSuccess("เปิดการใช้งานเรียบร้อยแล้ว");
             }
         }
+        dispatch(unLoading());
     };
 
     const handleDeleteCustomer = async (row) => {
@@ -241,6 +247,7 @@ const CustomerData = (props) => {
         }).then(async (result) => {
             if (result.isConfirmed) {
                 console.log(empId)
+                dispatch(showLoading());
                 let result = await CustomerService.deleteCustomer(row.username, empId).catch(
                     (error) => {
                         AlertService.showMessageErrorAPI(error);
@@ -251,6 +258,7 @@ const CustomerData = (props) => {
                     AlertService.showMessageSuccess("ลบข้อมูลสำเร็จ");
                 }
             }
+            dispatch(unLoading());
         });
     };
 

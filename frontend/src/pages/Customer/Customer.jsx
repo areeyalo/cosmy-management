@@ -53,6 +53,7 @@ const Customer = () => {
     }, [pageNo, rowsPerPage, searchQuery,empId]);
 
     const getCustomerData = async (pageNo, rowsPerPage, searchQuery) => {
+        dispatch(showLoading());
         let result = await CustomerService.getCustomerData(pageNo, rowsPerPage, searchQuery).catch((error) => {
             if (error) {
                 AlertService.showMessageError(error.message);
@@ -62,6 +63,7 @@ const Customer = () => {
         setCustomerData(result.customerList);
         setTotalCount(result.total);
         console.log(result);
+        dispatch(unLoading());
     };
 
     const handleChangePage = (event, newPage) => {

@@ -10,19 +10,25 @@ import {
     FormGroup,
     InputLabel,
     MenuItem,
-    Select
+    Select,
+    FormHelperText
 } from "@mui/material";
 import ContractService from "../../../../services/ContractService";
 import AlertService from "../../../../services/AlertService";
 import DeleteIcon from '@mui/icons-material/Delete';
 import IconButton from '@mui/material/IconButton';
 import DiscountService from "../../../../services/DiscountService";
+import { useDispatch } from "react-redux";
+import { showLoading, unLoading } from "../../../../redux/action/loadingAction";
 
 const AddDiscountRate = () => {
-    const [contractData, serContractData] = useState([]);
+    const [contractData, setContractData] = useState([]);
     const [empId, setEmpId] = useState("");
-    const [selectedContract, setSelectedContract] = React.useState("-1");
+    const [selectedContract, setSelectedContract] = useState("-1");
     const [lots, setLots] = useState([{ lotNo: 1, sequences: [{ discSeqId: 10, discSeqCycle: "ID1001", contractId: 0, discMinItem: 0, discMaxItem: 0, discPerRate: 0, }] }]);
+    const [isSubmitted, setIsSubmitted] = useState(false);
+
+    const dispatch = useDispatch();
 
     useEffect(() => {
         getContractData();
@@ -30,14 +36,17 @@ const AddDiscountRate = () => {
     }, [])
 
     const getContractData = async () => {
+        dispatch(showLoading());
         let result = await ContractService.getContractData().catch((error) => {
             if (error) {
+                dispatch(unLoading());
                 AlertService.showMessageError(error.message);
                 return;
             }
         });
-        serContractData(result);
+        setContractData(result);
         console.log(result);
+        dispatch(unLoading());
     };
 
     const handleCompanyChange = async (event) => {
@@ -171,20 +180,51 @@ const AddDiscountRate = () => {
         );
     };
 
-    // Usage
     const formattedResponse = formatResponse(lots);
-    console.log(formattedResponse);
-
+    
     const handleSaveNewDiscountRate = async () => {
-        let result = await DiscountService.saveOrUpdateDiscount(formattedResponse, empId).catch((error) => {
-            AlertService.showMessageError(error.message);
+        setIsSubmitted(true);
+        if (selectedContract === '-1') {
+            AlertService.showMessageError("กรุณาเลือกสัญญา");
             return;
-        });
-        if (result) {
-            AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
         }
-    }
-
+    
+        const hasInvalidData = formattedResponse.some(item => {
+            return (
+                item.discMinItem === undefined || 
+                item.discMaxItem === undefined || 
+                item.discPerRate === undefined ||
+                item.discMinItem === null || 
+                item.discMaxItem === null || 
+                item.discPerRate === null ||
+                isNaN(item.discMinItem) || 
+                isNaN(item.discMaxItem) || 
+                isNaN(item.discPerRate) ||
+                item.discMinItem <= 0 || 
+                item.discMaxItem <= 0 ||
+                item.discPerRate <= 0
+            );
+        });
+    
+        if (hasInvalidData) {
+            AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
+            return;
+        }
+    
+        dispatch(showLoading());
+    
+        try {
+            const result = await DiscountService.saveOrUpdateDiscount(formattedResponse, empId);
+            AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
+            window.location.reload();
+        } catch (error) {
+            AlertService.showMessageError(error.message);
+        }
+        dispatch(unLoading());
+    };
+    
+    
+    
     return (
         <TableContainer
             component={Paper}
@@ -214,7 +254,7 @@ const AddDiscountRate = () => {
             >
                 เพิ่มข้อมูลอัตราส่วนลดของสินค้า
             </Typography>
-            <Grid container spacing={2} mt={3}>
+            <Grid mt={3}>
                 <Grid item xs={4} md={4}>
                     <Box p={2} component="form">
                         <FormGroup>
@@ -226,6 +266,8 @@ const AddDiscountRate = () => {
                                 id="select-company"
                                 value={selectedContract}
                                 label="Company"
+                                required
+                                error={isSubmitted && selectedContract === '-1'}
                                 onChange={handleCompanyChange}
                                 fullWidth
                             >
@@ -236,6 +278,9 @@ const AddDiscountRate = () => {
                                     </MenuItem>
                                 ))}
                             </Select>
+                            {isSubmitted && selectedContract === '-1' && (
+                            <FormHelperText error>กรุณาเลือกรอบสัญญาบริษัท</FormHelperText>
+                        )}
                         </FormGroup>
                     </Box>
                 </Grid>
@@ -282,7 +327,10 @@ const AddDiscountRate = () => {
                                                 autoComplete="off"
                                                 variant="standard"
                                                 fullWidth
-                                                value={seq.discMinItem}
+                                                value={seq.discMinItem || ''}
+                                                required
+                                                error={isSubmitted && !seq.discMinItem}
+                                                helperText={isSubmitted && !seq.discMinItem ? "กรุณากรอก Min Item" : ""}
                                                 onChange={(e) => handleSequenceChange(lot.lotNo, seq.discSeqId, 'discMinItem', e.target.value)}
                                             />
                                         </Box>
@@ -297,7 +345,10 @@ const AddDiscountRate = () => {
                                                 autoComplete="off"
                                                 variant="standard"
                                                 fullWidth
-                                                value={seq.discMaxItem}
+                                                value={seq.discMaxItem || ''}
+                                                required
+                                                error={isSubmitted && !seq.discMaxItem}
+                                                helperText={isSubmitted && !seq.discMaxItem ? "กรุณากรอก Max Item" : ""}
                                                 onChange={(e) => handleSequenceChange(lot.lotNo, seq.discSeqId, 'discMaxItem', e.target.value)}
                                             />
                                         </Box>
@@ -312,7 +363,10 @@ const AddDiscountRate = () => {
                                                 autoComplete="off"
                                                 variant="standard"
                                                 fullWidth
-                                                value={seq.discPerRate}
+                                                value={seq.discPerRate || ''}
+                                                required
+                                                error={isSubmitted && !seq.discPerRate}
+                                                helperText={isSubmitted && !seq.discPerRate ? "กรุณากรอก Disc. Rate (%)" : ""}
                                                 onChange={(e) => handleSequenceChange(lot.lotNo, seq.discSeqId, 'discPerRate', e.target.value)}
                                             />
                                         </Box>
