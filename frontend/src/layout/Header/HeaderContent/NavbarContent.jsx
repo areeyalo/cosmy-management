@@ -21,6 +21,7 @@ import {
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import PersonIcon from "@mui/icons-material/Person";
+import PaletteIcon from "@mui/icons-material/Palette";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import React, { useEffect, useState } from "react";
@@ -87,6 +88,11 @@ const NavbarContent = (props) => {
       name: "Discount Rate",
       link: "/setting/discount",
       icon: <PaidIcon />,
+    },
+    {
+      name: "Color HEX",
+      link: "/setting/colorHex",
+      icon: <PaletteIcon />,
     },
   ];
 
@@ -270,7 +276,7 @@ const NavbarContent = (props) => {
               </ListItemButton>
             </ListItem>
           ))}
-           <Divider />
+          <Divider />
           <br></br>
           <Typography
             variant="subtitle"
