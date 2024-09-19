@@ -18,6 +18,7 @@ import {
   Toolbar,
   Typography,
   styled,
+  Link
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import PersonIcon from "@mui/icons-material/Person";
@@ -35,13 +36,18 @@ import authendService from "../../../services/AuthenService";
 import PaidIcon from '@mui/icons-material/Paid';
 import StoreIcon from '@mui/icons-material/Store';
 import PermContactCalendarIcon from '@mui/icons-material/PermContactCalendar';
+import logoPath from '../../../assets/images/logos/logo.png'
 import DashboardIcon from '@mui/icons-material/Dashboard';
+
 const NavbarContent = (props) => {
   const [username, setUsername] = useState("");
   const [open, setOpen] = React.useState(false);
+  const [linkname, setLinkname] = useState("");
 
   const drawerWidth = 240;
   useEffect(() => {
+    setLinkname(window.location.pathname);
+    console.log(window.location.pathname);
     setUsername(localStorage.getItem("nameTh"));
   });
 
@@ -62,7 +68,7 @@ const NavbarContent = (props) => {
     setAnchorEl(null);
   };
   const menuList = [
-    { name: "Main", link: "/main", icon: <AutoGraphIcon /> },
+    { name: "Dashboard", link: "/main", icon: <DashboardIcon /> },
     {
       name: "Profile",
       link: "/profile",
@@ -151,24 +157,32 @@ const NavbarContent = (props) => {
   return (
     <Box sx={{ flexGrow: 3, mt: -1, ml: -1, width: "102%", boxShadow: 0 }}>
       <AppBar position="static" sx={{ boxShadow: 2, borderRadius: "0px" }}>
-        <Toolbar>
+        <Toolbar sx={{backgroundColor:"white"}}>
           <IconButton
             size="large"
             edge="start"
-            color="inherit"
+            color="primary.main"
             aria-label="menu"
             onClick={handleDrawerOpen}
             sx={{ mr: 2 }}
           >
             <MenuIcon />
           </IconButton>
-          <Typography
+          <Link href="/main">
+            <img
+              src={logoPath}
+              style={{ height: "38px" }}
+              alt="Cosmy Management"
+            ></img>
+          </Link>
+          <Box sx={{ flexGrow: 1 }} />
+          {/* <Typography
             variant="h6"
             component="div"
-            sx={{ flexGrow: 1, fontWeight: 400 }}
+            sx={{ flexGrow: 1, fontWeight: 400, color:"primary.main" }}
           >
             Cosmy Management
-          </Typography>
+          </Typography> */}
           {/* <Typography variant="subtitle2">สวัสดี {username}</Typography> */}
 
           {/* Setting Part */}
@@ -176,7 +190,7 @@ const NavbarContent = (props) => {
           <ButtonBase onClick={handleClick}>
             <Typography
               variant="subtitle1"
-              sx={{ mr: "10px", textTransform: "capitalize" }}
+              sx={{ mr: "10px", textTransform: "capitalize" , color:"primary.main"}}
             >
               สวัสดี {username}
             </Typography>
@@ -236,7 +250,7 @@ const NavbarContent = (props) => {
         </DrawerHeader>
         <Divider />
         <List>
-          <Typography
+          {/* <Typography
             variant="subtitle"
             sx={{
               paddingLeft: "1rem",
@@ -246,16 +260,16 @@ const NavbarContent = (props) => {
             }}
           >
             Main Menu
-          </Typography>
+          </Typography> */}
           {menuList.map((menu, index) => (
-            <ListItem key={menu.name} disablePadding>
-              <ListItemButton href={menu.link}>
-                <ListItemIcon>{menu.icon}</ListItemIcon>
+            <ListItem key={menu.name} disablePadding sx={{"&:hover" : {color : "primary.main"}}}>
+              <ListItemButton href={menu.link} sx={{backgroundColor: linkname === menu.link ? "primary.main" : "white", color: linkname === menu.link ? "white" : "", "&:hover" : {color:"primary.main"}}}>
+                <ListItemIcon sx={{color: linkname === menu.link ? "white": "primary.main", "&:hover": {color:"primary.main"}}}>{menu.icon}</ListItemIcon>
                 <ListItemText primary={menu.name} />
               </ListItemButton>
             </ListItem>
           ))}
-          <Divider />
+          {/* <Divider />
           <br></br>
           <Typography
             variant="subtitle"
@@ -267,14 +281,27 @@ const NavbarContent = (props) => {
             }}
           >
             Companys
-          </Typography>
+          </Typography> */}
+ <Divider />
+ <br></br>
+<Typography
+            variant="subtitle"
+            sx={{
+              paddingLeft: "1rem",
+              marginTop: "1rem",
+              fontSize: "15px",
+              color: "primary.main",
+            }}
+          >
+            Settings Master Customers
+          </Typography> 
           {menusettingCompany.map((menu, index) => (
-            <ListItem key={menu.name} disablePadding>
-              <ListItemButton href={menu.link}>
-                <ListItemIcon>{menu.icon}</ListItemIcon>
-                <ListItemText primary={menu.name} />
-              </ListItemButton>
-            </ListItem>
+           <ListItem key={menu.name} disablePadding sx={{"&:hover" : {color : "primary.main"}}}>
+           <ListItemButton href={menu.link} sx={{backgroundColor: linkname === menu.link ? "primary.main" : "white", color: linkname === menu.link ? "white" : "", "&:hover" : {color:"primary.main"}}}>
+             <ListItemIcon sx={{color: linkname === menu.link ? "white": "primary.main", "&:hover": {color:"primary.main"}}}>{menu.icon}</ListItemIcon>
+             <ListItemText primary={menu.name} />
+           </ListItemButton>
+         </ListItem>
           ))}
           <Divider />
           <br></br>
@@ -288,17 +315,17 @@ const NavbarContent = (props) => {
             }}
           >
             Settings Master Product
-          </Typography>
+          </Typography> 
           {menusSettingProduct.map((menu, index) => (
-            <ListItem key={menu.name} disablePadding>
-              <ListItemButton href={menu.link}>
-                <ListItemIcon>{menu.icon}</ListItemIcon>
-                <ListItemText primary={menu.name} />
-              </ListItemButton>
-            </ListItem>
+             <ListItem key={menu.name} disablePadding sx={{"&:hover" : {color : "primary.main"}}}>
+             <ListItemButton href={menu.link} sx={{backgroundColor: linkname === menu.link ? "primary.main" : "white", color: linkname === menu.link ? "white" : "", "&:hover" : {color:"primary.main"}}}>
+               <ListItemIcon sx={{color: linkname === menu.link ? "white": "primary.main", "&:hover": {color:"primary.main"}}}>{menu.icon}</ListItemIcon>
+               <ListItemText primary={menu.name} />
+             </ListItemButton>
+           </ListItem>
           ))}
 
-          <br></br>
+          {/* <br></br>
           <Typography
             variant="subtitle"
             sx={{
@@ -309,14 +336,14 @@ const NavbarContent = (props) => {
             }}
           >
             Settings Master User
-          </Typography>
+          </Typography> */}
           {menusettinglist.map((menu, index) => (
-            <ListItem key={menu.name} disablePadding>
-              <ListItemButton href={menu.link}>
-                <ListItemIcon>{menu.icon}</ListItemIcon>
-                <ListItemText primary={menu.name} />
-              </ListItemButton>
-            </ListItem>
+           <ListItem key={menu.name} disablePadding sx={{"&:hover" : {color : "primary.main"}}}>
+           <ListItemButton href={menu.link} sx={{backgroundColor: linkname === menu.link ? "primary.main" : "white", color: linkname === menu.link ? "white" : "", "&:hover" : {color:"primary.main"}}}>
+             <ListItemIcon sx={{color: linkname === menu.link ? "white": "primary.main", "&:hover": {color:"primary.main"}}}>{menu.icon}</ListItemIcon>
+             <ListItemText primary={menu.name} />
+           </ListItemButton>
+         </ListItem>
           ))}
         </List>
 
@@ -326,7 +353,7 @@ const NavbarContent = (props) => {
         sx={{
           minHeight: "300px",
           maxHeight: "300px",
-          background: "#003F51",
+          background: "#f5f5f5",
           position: "absolute",
           width: "100%",
         }}

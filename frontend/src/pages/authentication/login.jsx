@@ -18,7 +18,7 @@ import {
 } from "@mui/material";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import Swal from "sweetalert2";
-import backgroundImage from "../../assets/images/bg/Cosmy_3.png";
+import backgroundImage from "../../assets/images/bg/bg_cosmy_backend.jpg";
 import { useDispatch } from "react-redux";
 import { showLoading, unLoading } from "../../redux/action/loadingAction";
 import PuffLoader from "react-spinners/PuffLoader";
@@ -26,7 +26,7 @@ import authendService from "../../services/AuthenService";
 import EventBus from "../../common/EventBus";
 import TokenService from "../../services/TokenService";
 import AlertService from "../../services/AlertService";
-
+import logoPath from "../../assets/images/logos/logo.png";
 const LinkStyled = styled(Link)(() => ({
   height: "70px",
   width: "180px",
@@ -150,7 +150,7 @@ export default function LoginPage() {
               ? t.palette.grey[50]
               : t.palette.grey[900],
           backgroundSize: "cover",
-          backgroundPosition: "center",
+          backgroundPosition: "left",
         }}
       />
 
@@ -161,15 +161,18 @@ export default function LoginPage() {
             mx: 4,
             display: "flex",
             flexDirection: "column",
-            alignItems: "center",
+            padding: 9,
           }}
         >
-          <Avatar sx={{ m: 1, bgcolor: "secondary.main" }}>
+          <Box sx={{ display: "flex", float: "left" }}>
+            <img src={logoPath} alt="Logo" height="55px" />
+          </Box>
+          {/* <Avatar sx={{ m: 1, bgcolor: "secondary.main" }}>
             <LockOutlinedIcon />
           </Avatar>
           <Typography component="h1" variant="h5" sx={{ mt: 2 }}>
             กรุณาล็อคอิน
-          </Typography>
+          </Typography> */}
           <Box
             component="form"
             noValidate
@@ -184,6 +187,7 @@ export default function LoginPage() {
               label="Username"
               name="username"
               autoComplete="username"
+              variant="standard"
               autoFocus
             />
             <TextField
@@ -195,8 +199,8 @@ export default function LoginPage() {
               type="password"
               id="password"
               autoComplete="current-password"
+              variant="standard"
             />
-
             <Button
               type="submit"
               fullWidth
@@ -205,10 +209,9 @@ export default function LoginPage() {
             >
               Log In
             </Button>
-
             <Copyright sx={{ mt: 5 }} />
             <br />
-            <br />   <br />
+            <br /> <br />
             <Typography
               variant="body1"
               sx={{
