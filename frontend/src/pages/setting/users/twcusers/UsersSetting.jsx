@@ -230,7 +230,7 @@ const UsersSetting = () => {
       md={12}
       sm={12}
       xs={12}
-      sx={{ marginTop: "2rem" }}
+      sx={{ marginTop: "2rem" ,backgroundColor:"#F5F5F5"}}
       alignItems="center"
       justifyContent="center"
     >
@@ -238,12 +238,12 @@ const UsersSetting = () => {
       <Grid item lg={8} md={12} sm={12} xs={12} p={1}>
         <Breadcrumbs
           aria-label="breadcrumb"
-          sx={{ color: "white", padding: "1rem" }}
+          sx={{ color: "primary.main", padding: "1rem" }}
         >
-          <Link underline="hover" color="inherit" href="#">
+          <Link underline="hover" color="primary.main" href="#">
             Settings
           </Link>
-          <Typography color="white">Manage Users</Typography>
+          <Typography color="primary.main">Manage Users</Typography>
         </Breadcrumbs>
         <br></br>
 

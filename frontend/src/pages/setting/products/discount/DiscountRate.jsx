@@ -21,18 +21,18 @@ import { showLoading, unLoading } from "../../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
-    [`&.${tableCellClasses.head}`]: {
-        fontWeight: "bold",
-        backgroundColor: '#68939F',
-        color: theme.palette.common.white,
-        fontSize: "16px",
-        borderBottom: 'none',
-    },
-    [`&.${tableCellClasses.body}`]: {
-        fontWeight: "bold",
-        backgroundColor: '#f7f7f7', 
-        borderBottom: '2px solid',  
-    },
+  [`&.${tableCellClasses.head}`]: {
+    fontWeight: "bold",
+    backgroundColor: "#68939F",
+    color: theme.palette.common.white,
+    fontSize: "16px",
+    borderBottom: "none",
+  },
+  [`&.${tableCellClasses.body}`]: {
+    fontWeight: "bold",
+    backgroundColor: "#f7f7f7",
+    borderBottom: "2px solid",
+  },
 }));
 
 const DiscountRate = () => {
@@ -42,7 +42,7 @@ const DiscountRate = () => {
   const getDiscountData = async () => {
     dispatch(showLoading());
     let result = await DiscountService.getDiscountData().catch((error) => {
-      console.log(result)
+      console.log(result);
       AlertService.showMessageError(error.message);
     });
     setDiscountData(result);
@@ -63,23 +63,23 @@ const DiscountRate = () => {
       sx={{ marginTop: "2rem" }}
       alignItems="center"
       justifyContent="center"
+      backgroundColor="#f5f5f5"
     >
-      <Grid item lg={10} md={12} sm={12} xs={12} p={1}>
-        {/* Add Breadcrumbs */}
+      <Grid item lg={8} md={12} sm={12} xs={12} p={1}>
         <Breadcrumbs
           aria-label="breadcrumb"
-          sx={{ color: "white", padding: "1rem" }}
+          sx={{ color: "primary.main", padding: "1rem" }}
         >
-          <Link underline="hover" color="inherit" href="#">
+          <Link underline="hover" color="primary.main" href="#">
             Settings
           </Link>
-          <Typography color="white" >Manage Discount Rate</Typography>
+          <Typography color="primary.main">Discount Rate</Typography>
         </Breadcrumbs>
         <AddDiscountRate />
         <TableContainer
           component={Paper}
           elevation={1}
-          sx={{ padding: "1rem", marginTop: "4rem"  }}
+          sx={{ padding: "1rem", marginTop: "1rem" }}
         >
           <Typography
             color="#2A3547"

@@ -86,25 +86,25 @@ const Customer = () => {
             md={12}
             sm={12}
             xs={12}
-            sx={{ marginTop: "2rem" }}
+            sx={{ marginTop: "2rem", backgroundColor: "#f5f5f5"}}
             alignItems="center"
             justifyContent="center"
         >
             <Grid item lg={8} md={12} sm={12} xs={12} p={1}>
                 <Breadcrumbs
                     aria-label="breadcrumb"
-                    sx={{ color: "white", padding: "1rem" }}
+                    sx={{ color: "primary.main", padding: "1rem" }}
                 >
                     <Link underline="hover" color="inherit" href="#">
-                        Company
+                        Settings
                     </Link>
-                    <Typography color="white">Customers</Typography>
+                    <Typography color="primary.main">Customers</Typography>
                 </Breadcrumbs>
                 <AddCustomer />
                 <TableContainer
                     component={Paper}
                     elevation={1}
-                    sx={{ padding: "1rem", marginTop: "4rem" }}
+                    sx={{ padding: "1rem", marginTop: "1rem" }}
                 >
                     <Typography
                         color="#2A3547"

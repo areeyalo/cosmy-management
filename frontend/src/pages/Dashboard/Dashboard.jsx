@@ -224,21 +224,21 @@ const Dashboard = () => {
             md={12}
             sm={12}
             xs={12}
-            sx={{ marginTop: "2rem" }}
+            sx={{ marginTop: "2rem", backgroundColor:"#f5f5f5" }}
             alignItems="center"
             justifyContent="center"
         >
             <Grid item lg={10} md={12} sm={12} xs={12} p={1}>
                 <Breadcrumbs
                     aria-label="breadcrumb"
-                    sx={{ color: "white", padding: "1rem" }}
+                    sx={{ color: "primary.main", padding: "1rem" }}
                 >
-                    <Typography color="white">Dashboard</Typography>
+                    <Typography color="primary.main">Dashboard</Typography>
                 </Breadcrumbs>
                 <TableContainer
                     component={Paper}
                     elevation={1}
-                    sx={{ padding: "1rem", marginTop: "4rem" }}
+                    sx={{ padding: "1rem", marginTop: "1rem" }}
                 >
                     <Grid container spacing={2} mt={3}>
                         <Grid item xs={2} md={2}>

@@ -20,9 +20,44 @@ const tokens = createTheme({
         },
       },
     },
-    MuiTypography:{
-      variants:{
-        
+    MuiTypography: {
+      variants: {},
+    },
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: "25px",
+        },
+      },
+    },
+    MuiListItem: {
+      styleOverrides: {
+        root: {
+          ":hover": {
+            color: "primary.main",
+            "& .MuiListItemIcon-root": {
+              color: "#003F51"
+            }
+          },
+          paddingLeft: "1rem",
+          paddingRight: "1rem",
+          paddingTop: "0.3rem",
+         
+        },
+      },
+    },
+    MuiListItemButton: {
+      styleOverrides: {
+        root: {
+         // borderRadius: "25px",
+        },
+      },
+    },
+    MuiListItemIcon:{
+      styleOverrides:{
+        root:{
+          ":hover": "#003F51"
+        }
       }
     }
   },

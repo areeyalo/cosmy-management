@@ -2,6 +2,7 @@ package com.business.cosmy.repositories;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -24,6 +25,8 @@ public interface TwcUserRepository extends JpaRepository<TwcUsers, Integer> {
     @Query("update TwcUsers u set u.role = :role, u.updatedOn = :updatedOn , u.updatedBy = :updatedBy where u.userId = :userId")
     void updateTwcUserData(@Param(value = "role") String role, @Param(value="updatedOn") LocalDateTime updatedOn, @Param(value = "updatedBy") String updatedBy, @Param(value = "userId") Integer userId);
 
+
+    Optional<TwcUsers> findByEmpId(String empId);
     // @Modifying
     // @Query("delete TwcUsers u where u.userId = :userId")
     // void deleteUser(@Param(value = "userId") Integer userId);

@@ -1,5 +1,40 @@
 # cosmy management
 
+### Command
+
+start project
+```
+npm start
+```
+
+build project
+```
+npm run build
+```
+
+install project
+```
+npm install (--force)
+```
+
+
+##### Maven
+
+Start Project
+```
+mvn spring-boot:run
+```
+
+Create Package Project
+```
+mvn package
+```
+
+Clean Project
+```
+mvn clean
+```
+
 
 
 ## Getting started

@@ -196,19 +196,19 @@ const Contract = () => {
             md={12}
             sm={12}
             xs={12}
-            sx={{ marginTop: "2rem" }}
+            sx={{ marginTop: "2rem", backgroundColor: "#F5F5F5"}}
             alignItems="center"
             justifyContent="center"
         >
             <Grid item lg={8} md={12} sm={12} xs={12} p={1}>
                 <Breadcrumbs
                     aria-label="breadcrumb"
-                    sx={{ color: "white", padding: "1rem" }}
+                    sx={{ color: "primary.main", padding: "1rem" }}
                 >
                     <Link underline="hover" color="inherit" href="#">
                         Company
                     </Link>
-                    <Typography color="white">Contracts</Typography>
+                    <Typography color="primary.main">Contracts</Typography>
                 </Breadcrumbs>
                 <AddContract />
                 <TableContainer
