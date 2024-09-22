@@ -9,6 +9,6 @@ import java.util.List;
 public interface TwcUserBusinessRepository extends JpaRepository<TwcUserBusiness, Integer>{
 
    List<TwcUserBusiness> findByEmpId(String empId);
-
+   
    Integer deleteByEmpId(String empId);
 } 
