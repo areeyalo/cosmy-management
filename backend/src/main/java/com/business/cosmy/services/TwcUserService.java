@@ -5,13 +5,19 @@ import java.util.List;
 
 import org.hibernate.Session;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Service;
 
-import com.business.cosmy.dto.TwcUserDTO;
+import com.business.cosmy.entity.TwcUserBusiness;
 import com.business.cosmy.entity.TwcUsers;
 import com.business.cosmy.exception.CustomException;
+import com.business.cosmy.repositories.TwcUserBusinessRepository;
 import com.business.cosmy.repositories.TwcUserRepository;
+import com.business.cosmy.repositories.jdbc.TwcUserRepositoryJdbc;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -22,6 +28,12 @@ public class TwcUserService {
 
     @Autowired
     TwcUserRepository twcUserRepository;
+
+    @Autowired
+    TwcUserRepositoryJdbc twcUserRepositoryJdbc;
+
+    @Autowired
+    TwcUserBusinessRepository twcUserBusinessRepository;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -37,6 +49,18 @@ public class TwcUserService {
         Session session = entityManager.unwrap(Session.class);
         session.enableFilter("filterFlag");
         return twcUserRepository.findAll();
+    }
+
+    public Page<TwcUsers> findAll(Integer pageNo, Integer pageSize, String sortBy, String search) {
+        Sort sort = Sort.by(Sort.Direction.ASC, "userId");
+        Pageable paging = PageRequest.of(pageNo, pageSize, sort);
+        Page<TwcUsers> users =  twcUserRepositoryJdbc.findAll(paging, search);
+        for(TwcUsers user: users){
+            String empId = user.getEmpId();
+            List<TwcUserBusiness> bus = twcUserBusinessRepository.findByEmpId(empId); 
+            user.setBusinessList(bus);
+        }
+        return users;
     }
 
     @Modifying

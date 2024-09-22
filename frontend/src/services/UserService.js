@@ -21,6 +21,22 @@ const getUserAll = async () => {
     });
 };
 
+const getUserAllSearch = async (pageNo, pageSize, search) => {
+  //http://localhost:8082/api/user/list/query?pageNo=0&pageSize=10&sortBy=empId
+  return await axios
+      .get(`${baseURL}/api/user/list/query`, {
+          params: { pageNo, pageSize, sortBy: 'empId', search },
+          headers: headers
+      })
+      .then((response) => {
+          return response.data;
+      })
+      .catch((error) => {
+          console.log(error.response);
+          return Promise.reject(error.response.data);
+      });
+};
+
 const getUserbyEmpId = async (empId)=> {
   return await axios
     .get(`${baseURL}/api/user/get?empId=${empId}`, { headers: headers })
@@ -49,6 +65,7 @@ const getRole = async ()=> {
 
 const UserService = {
   getUserAll,
+  getUserAllSearch,
   getUserbyEmpId,
   getRole,
 };

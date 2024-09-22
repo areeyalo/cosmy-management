@@ -15,6 +15,8 @@ import {
   Paper,
   Select,
   Switch,
+  TablePagination,
+  TextField,
   Typography,
 } from "@mui/material";
 import React, { useEffect, useState } from "react";
@@ -56,16 +58,30 @@ const UsersSetting = () => {
   const [selectRole, setSelectRole] = useState("-1");
   const [business, setBusiness] = useState([]);
 
+  const [pageNo, setPageNo] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [totalCount, setTotalCount] = useState(0);
+  const [searchQuery, setSearchQuery] = useState("");
+
   const dispatch = useDispatch();
   const handleOpen = (row) => setOpen(true);
   const handleClose = () => setOpen(false);
 
-  const GetUserData = async () => {
-    let result = await UserService.getUserAll().catch((error) => {
-      AlertService.showMessageError(error.response.data.message);
+  const GetUserData = async (pageNo, rowsPerPage, searchQuery) => {
+    let result = await UserService.getUserAllSearch(
+      pageNo,
+      rowsPerPage,
+      searchQuery
+    ).catch((error) => {
+      if (error) {
+        AlertService.showMessageError(error.message);
+        return;
+      }
     });
-    console.log(result);
-    setUsers(result);
+    // console.log(result);
+    console.log(result.twcUserDTOs);
+    setUsers(result.twcUserDTOs);
+    setTotalCount(result.total);
   };
 
   const handleCancelUser = async (e) => {
@@ -132,7 +148,10 @@ const UsersSetting = () => {
     let checkboxVal = e.target.value;
 
     if (isCheck === true) {
-      setCurrentBusiness((currentBusiness) => [...currentBusiness, checkboxVal]);
+      setCurrentBusiness((currentBusiness) => [
+        ...currentBusiness,
+        checkboxVal,
+      ]);
     } else if (isCheck === false) {
       // const index = selectBusiness.indexOf(checkboxVal);
       // if (index > -1) {
@@ -140,7 +159,9 @@ const UsersSetting = () => {
       //  let item =  selectBusiness.splice(index, 1); // 2nd parameter means remove one item only
       //  setCurrentBusiness(item);
       // }
-      setCurrentBusiness(currentBusiness.filter((item) => item !== checkboxVal));
+      setCurrentBusiness(
+        currentBusiness.filter((item) => item !== checkboxVal)
+      );
     }
   };
 
@@ -164,7 +185,7 @@ const UsersSetting = () => {
         );
         if (result === "success") {
           AlertService.showMessageSuccess("ลบข้อมูลสำเร็จ");
-          GetUserData();
+          GetUserData(pageNo, rowsPerPage, searchQuery);
         }
       }
     });
@@ -216,13 +237,25 @@ const UsersSetting = () => {
       handleClose();
       setCurrentBusiness([]); //clear data
       setSelectRole("");
-      GetUserData();
+      GetUserData(pageNo, rowsPerPage, searchQuery);
       AlertService.showMessageSuccess("แก้ไขข้อมูลสำเร็จแล้ว");
     }
   };
+
+  const handleSearch = (event) => {
+    setSearchQuery(event.target.value);
+  };
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPageNo(0);
+  };
+  const handleChangePage = (event, newPage) => {
+    setPageNo(newPage);
+  };
   useEffect(() => {
-    GetUserData();
-  }, []);
+    GetUserData(pageNo, rowsPerPage, searchQuery);
+  }, [pageNo, rowsPerPage, searchQuery]);
   return (
     <Grid
       container
@@ -230,7 +263,7 @@ const UsersSetting = () => {
       md={12}
       sm={12}
       xs={12}
-      sx={{ marginTop: "2rem" ,backgroundColor:"#F5F5F5"}}
+      sx={{ marginTop: "2rem", backgroundColor: "#F5F5F5", width: "inherit" }}
       alignItems="center"
       justifyContent="center"
     >
@@ -254,29 +287,45 @@ const UsersSetting = () => {
           elevation={1}
           sx={{ padding: "1rem", marginTop: "4rem" }}
         >
-          <Typography
-            color="#2A3547"
-            fontWeight={400}
-            sx={{
-              fontSize: "18px",
-              marginLeft: "1rem",
-              paddingBottom: "1rem",
-              marginTop: "1rem",
-            }}
-          >
-            Manage Users
-          </Typography>
-          <Typography
-            variant="subtitle"
-            sx={{
-              marginLeft: "1rem",
-              paddingBottom: "1rem",
-              marginTop: "1rem",
-              color: "#9b9b9b",
-            }}
-          >
-            จัดการข้อมูลผู้ใช้งาน
-          </Typography>
+          <Grid container spacing={2} mt={1}>
+            <Grid item xs={12} md={8}>
+              <Typography
+                color="#2A3547"
+                fontWeight={600}
+                sx={{
+                  fontSize: "18px",
+                  marginLeft: "1rem",
+                  paddingBottom: "1rem",
+                  marginTop: "1rem",
+                }}
+              >
+                Manage Users
+              </Typography>
+              <Typography
+                variant="subtitle"
+                sx={{
+                  marginLeft: "1rem",
+                  paddingBottom: "1rem",
+                  marginTop: "1rem",
+                  color: "#9b9b9b",
+                }}
+              >
+                จัดการข้อมูลผู้ใช้งาน
+              </Typography>
+            </Grid>
+            <Grid item xs={12} md={4}>
+              <Box display="flex" justifyContent="flex-end" mb={2}>
+                <TextField
+                  label="Search"
+                  variant="outlined"
+                  margin="normal"
+                  value={searchQuery}
+                  onChange={handleSearch}
+                  sx={{ width: "300px" }}
+                />
+              </Box>
+            </Grid>
+          </Grid>
           <br></br> <br></br>
           <Table aria-label="simple table">
             <TableHead>
@@ -291,56 +340,70 @@ const UsersSetting = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {users.map((row) => (
-                <TableRow
-                  key={row.empId}
-                  sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-                >
-                  <TableCell align="center">{row.empId}</TableCell>
-                  <TableCell align="center">
-                    {row.empName} {row.empSurname}
-                  </TableCell>
-                  <TableCell align="center">{row.role}</TableCell>
-                  <TableCell align="center">
-                    {row.businessList.map((bus) => (
-                      <Chip
-                        label={bus.busName}
+              {users !== null && users.length > 0 ? (
+                users.map((row,index) => (
+                  <TableRow
+                    key={row.empId}
+                    sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                  >
+                    <TableCell align="center">{row.empId}</TableCell>
+                    <TableCell align="center">
+                      {row.empName} {row.empSurname}
+                    </TableCell>
+                    <TableCell align="center">{row.role}</TableCell>
+                    <TableCell align="center">
+                      {row.businessList.map((bus) => (
+                        <Chip
+                          label={bus.busName}
+                          color="secondary"
+                          sx={{ margin: "2px", height: "28px" }}
+                        ></Chip>
+                      ))}
+                    </TableCell>
+                    <TableCell align="center">
+                      <IconButton
+                        aria-label="edit"
                         color="secondary"
-                        sx={{ margin: "2px", height: "28px" }}
-                      ></Chip>
-                    ))}
-                  </TableCell>
-                  <TableCell align="center">
-                    <IconButton
-                      aria-label="edit"
-                      color="secondary"
-                      onClick={() => handleEditUser(row)}
-                    >
-                      <EditIcon />
-                    </IconButton>
-                  </TableCell>
-                  <TableCell align="center">
-                    <Switch
-                      defaultChecked={row.flagDel === 0 ? true : false}
-                      inputProps={{ "aria-label": "controlled" }}
-                      color="primary"
-                      value={row.userId}
-                      onClick={handleCancelUser}
-                    />
-                  </TableCell>
-                  <TableCell align="center">
-                    <IconButton
-                      aria-label="delete"
-                      color="error"
-                      onClick={() => handleDeleteUser(row)}
-                    >
-                      <DeleteIcon />
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
-              ))}
+                        onClick={() => handleEditUser(row)}
+                      >
+                        <EditIcon />
+                      </IconButton>
+                    </TableCell>
+                    <TableCell align="center">
+                      <Switch
+                        defaultChecked={row.flagDel === 0 ? true : false}
+                        inputProps={{ "aria-label": "controlled" }}
+                        color="primary"
+                        value={row.userId}
+                        onClick={handleCancelUser}
+                      />
+                    </TableCell>
+                    <TableCell align="center">
+                      <IconButton
+                        aria-label="delete"
+                        color="error"
+                        onClick={() => handleDeleteUser(row)}
+                      >
+                        <DeleteIcon />
+                      </IconButton>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <Typography>Not Found</Typography>
+              )}
             </TableBody>
           </Table>
+        
+          <TablePagination
+            rowsPerPageOptions={[10, 15, 20]}
+            component="div"
+            count={totalCount}
+            rowsPerPage={rowsPerPage}
+            page={pageNo}
+            onPageChange={handleChangePage}
+            onRowsPerPageChange={handleChangeRowsPerPage}
+          />
         </TableContainer>
         <Modal
           open={open}
