@@ -51,6 +51,7 @@ const modalStyle = {
 };
 
 const CustomerData = (props) => {
+    const { getCustomerData } = props;
     const [empId, setEmpId] = useState("");
     const row = props.data;
 
@@ -256,6 +257,7 @@ const CustomerData = (props) => {
                 );
                 if (result === "success") {
                     AlertService.showMessageSuccess("ลบข้อมูลสำเร็จ");
+                    getCustomerData();
                 }
             }
             dispatch(unLoading());
