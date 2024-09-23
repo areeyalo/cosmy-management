@@ -110,6 +110,7 @@ const DiscountRate = () => {
               <TableRow>
                 <StyledTableCell></StyledTableCell>
                 <StyledTableCell align="center">ID</StyledTableCell>
+                <StyledTableCell align="center">Company Code</StyledTableCell>
                 <StyledTableCell align="center">Company</StyledTableCell>
                 <StyledTableCell align="center">Contract Start</StyledTableCell>
                 <StyledTableCell align="center">Contract End</StyledTableCell>

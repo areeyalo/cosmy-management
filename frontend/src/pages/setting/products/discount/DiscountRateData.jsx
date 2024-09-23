@@ -189,6 +189,7 @@ const DiscountRateData = (props) => {
                     </IconButton>
                 </StyledTableCell2>
                 <StyledTableCell2 align="center">{row.contractId}</StyledTableCell2>
+                <StyledTableCell2 align="center">{row.company.companyCode}</StyledTableCell2>
                 <StyledTableCell2 align="center">{row.company.companyName}</StyledTableCell2>
                 <StyledTableCell2 align="center">{row.contractStart}</StyledTableCell2>
                 <StyledTableCell2 align="center">{row.contractEnd}</StyledTableCell2>
@@ -200,16 +201,16 @@ const DiscountRateData = (props) => {
                 >
                     <Collapse in={open} timeout="auto" unmountOnExit>
                         <Box sx={{ margin: 1 }}>
-                            <Typography variant="h6" fontWeight={600} color="primary">Discount Rate</Typography>
+                            <Typography variant="h6" fontWeight={600} color="primary">รายการส่วนลด</Typography>
                             <Table size="small" aria-label="discount-rates">
                                 <TableHead>
                                     <TableRow>
                                         <StyledTableCell align="center">ID</StyledTableCell>
-                                        <StyledTableCell align="center">SeqID</StyledTableCell>
-                                        <StyledTableCell align="center">Seq Cycle</StyledTableCell>
-                                        <StyledTableCell align="center">Min Item</StyledTableCell>
-                                        <StyledTableCell align="center">Max Item</StyledTableCell>
-                                        <StyledTableCell align="center">Disc. Rate(%)</StyledTableCell>
+                                        <StyledTableCell align="center">ลำดับที่</StyledTableCell>
+                                        <StyledTableCell align="center">รอบที่สัญญา</StyledTableCell>
+                                        <StyledTableCell align="center">ลำดับที่เริ่มต้น</StyledTableCell>
+                                        <StyledTableCell align="center">ลำดับที่สิ้นสุด</StyledTableCell>
+                                        <StyledTableCell align="center">ส่วนลด (%)</StyledTableCell>
                                         <StyledTableCell align="center">สถานะ</StyledTableCell>
                                         <StyledTableCell align="center">แก้ไข</StyledTableCell>
                                         <StyledTableCell align="center">ลบ</StyledTableCell>
@@ -285,7 +286,7 @@ const DiscountRateData = (props) => {
                             variant="subtitle1"
                             sx={{ color: "#5757ce" }}
                         >
-                            Min Item *
+                            ลำดับที่เริ่มต้น *
                         </InputLabel>
                         <TextField
                             margin="normal"
@@ -308,7 +309,7 @@ const DiscountRateData = (props) => {
                             variant="subtitle1"
                             sx={{ color: "#5757ce" }}
                         >
-                            Max Item *
+                            ลำดับที่สิ้นสุด *
                         </InputLabel>
                         <TextField
                             margin="normal"
@@ -331,7 +332,7 @@ const DiscountRateData = (props) => {
                             variant="subtitle1"
                             sx={{ color: "#5757ce" }}
                         >
-                            Disc.Rate (%) *
+                            ส่วนลด (%) *
                         </InputLabel>
                         <TextField
                             margin="normal"
