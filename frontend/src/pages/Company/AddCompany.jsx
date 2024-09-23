@@ -127,6 +127,7 @@ const AddCompany = () => {
                         helperText={isSubmitted && !companyName ? "กรุณากรอกชื่อบริษัท" : ""}
                         value={companyName}
                         onChange={(e) => setCompanyName(e.target.value)}
+                        inputProps={{ maxLength: 200 }} 
                     />
                 </Box>
             </Grid>
@@ -145,6 +146,7 @@ const AddCompany = () => {
                         helperText={isSubmitted && !companyDesc ? "กรุณากรอกรายละเอียดบริษัท" : ""}
                         value={companyDesc}
                         onChange={(e) => setCompanyDesc(e.target.value)}
+                        inputProps={{ maxLength: 200 }} 
                     />
                 </Box>
             </Grid>
@@ -164,6 +166,7 @@ const AddCompany = () => {
                         helperText={isSubmitted && !companyCode ? "กรุณากรอกรหัสบริษัท" : ""}
                         value={companyCode}
                         onChange={(e) => setCompanyCode(e.target.value)}
+                        inputProps={{ maxLength: 50 }} 
                     />
                 </Box>
             </Grid>
