@@ -13,6 +13,8 @@ import {
 } from "@mui/material";
 import ColorHexService from "../../../../services/ColorHexService";
 import AlertService from "../../../../services/AlertService";
+import { showLoading, unLoading } from "../../../../redux/action/loadingAction";
+import { useDispatch } from "react-redux";
 
 const AddColorHex = () => {
     const [empId, setEmpId] = useState("");
@@ -23,6 +25,9 @@ const AddColorHex = () => {
     const [colorCodeHex, setColorCodeHex] = useState('');
     const [isIso, setIsIso] = useState('');
     const [flagDel, setFlagDel] = useState(0);
+    const [isSubmitted, setIsSubmitted] = useState(false);
+
+    const dispatch = useDispatch();
 
     const handleClear = () => {
         setColorGroup('');
@@ -38,6 +43,18 @@ const AddColorHex = () => {
     }, []);
 
     const handleSaveNewColorHex = async () => {
+        setIsSubmitted(true);
+ 
+        if (!colorGroup || !colorCode || !colorCodeHex) {
+            AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
+            return;
+        } else if (colorGroup.trim().length == 0 || colorCode.trim().length == 0 || colorCodeHex.trim().length == 0) {
+            AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
+            return;
+        }
+
+        dispatch(showLoading());
+
         let datas = {
             colorGroup: colorGroup,
             colorNameTh: colorNameTh,
@@ -48,10 +65,12 @@ const AddColorHex = () => {
             flagDel: flagDel
         };
         let result = await ColorHexService.saveOrUpdateColorHex(datas, empId).catch((error) => {
+            dispatch(unLoading());
             AlertService.showMessageError(error.message);
             return;
         });
         if (result) {
+            dispatch(unLoading());
             AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
             handleClear();
         }
@@ -90,6 +109,9 @@ const AddColorHex = () => {
                 <Grid item xs={4} md={4}>
                     <Box p={2} component="form">
                         <TextField
+                            required
+                            error={isSubmitted && (!colorGroup || colorGroup.trim().length == 0)}
+                            helperText={isSubmitted && (!colorGroup || colorGroup.trim().length == 0) ? "กรุณากรอกชื่อกลุ่มสี" : ""}
                             margin="normal"
                             id="colorGroup"
                             label="ชื่อกลุ่มสี"
@@ -99,6 +121,7 @@ const AddColorHex = () => {
                             fullWidth
                             value={colorGroup}
                             onChange={(e) => setColorGroup(e.target.value)}
+                            inputProps={{ maxLength: 255 }}
                         />
                     </Box>
                 </Grid>
@@ -114,6 +137,7 @@ const AddColorHex = () => {
                             fullWidth
                             value={colorNameTh}
                             onChange={(e) => setColorNameTh(e.target.value)}
+                            inputProps={{ maxLength: 255 }}
                         />
                     </Box>
                 </Grid>
@@ -129,6 +153,7 @@ const AddColorHex = () => {
                             fullWidth
                             value={colorNameEn}
                             onChange={(e) => setColorNameEn(e.target.value)}
+                            inputProps={{ maxLength: 255 }}
                         />
                     </Box>
                 </Grid>
@@ -136,6 +161,9 @@ const AddColorHex = () => {
                 <Grid item xs={4}>
                     <Box p={2} component="form">
                         <TextField
+                            required
+                            error={isSubmitted && (!colorCode || colorCode.trim().length == 0)}
+                            helperText={isSubmitted && (!colorCode || colorCode.trim().length == 0) ? "กรุณากรอกรหัสสี" : ""}
                             margin="normal"
                             id="colorCode"
                             label="รหัสสี"
@@ -145,12 +173,16 @@ const AddColorHex = () => {
                             fullWidth
                             value={colorCode}
                             onChange={(e) => setColorCode(e.target.value)}
+                            inputProps={{ maxLength: 255 }}
                         />
                     </Box>
                 </Grid>
                 <Grid item xs={4}>
                     <Box p={2} component="form">
                         <TextField
+                            required
+                            error={isSubmitted && (!colorCodeHex || colorCodeHex.trim().length == 0)}
+                            helperText={isSubmitted && (!colorCodeHex || colorCodeHex.trim().length == 0) ? "กรุณากรอกรหัสสี(HEX)" : ""}
                             margin="normal"
                             id="colorCodeHex"
                             label="รหัสสี(HEX)"
@@ -160,6 +192,7 @@ const AddColorHex = () => {
                             fullWidth
                             value={colorCodeHex}
                             onChange={(e) => setColorCodeHex(e.target.value)}
+                            inputProps={{ maxLength: 7 }}
                         />
                     </Box>
                 </Grid>

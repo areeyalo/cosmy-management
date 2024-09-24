@@ -75,6 +75,7 @@ const ColorHex = () => {
   const handleOpen = (colhex) => setOpen(true);
   const handleClose = () => setOpen(false);
   const dispatch = useDispatch();
+  const [isSubmitted, setIsSubmitted] = useState(false);
 
   useEffect(() => {
     setColorId(localStorage.getItem("colorId"));
@@ -86,6 +87,7 @@ const ColorHex = () => {
   }, [pageNo, rowsPerPage, searchQuery, empId]);
 
   const getColorHexData = async (pageNo, rowsPerPage, searchQuery) => {
+    dispatch(showLoading());
     let result = await ColorHexService.getColorHexData(
       pageNo,
       rowsPerPage,
@@ -99,6 +101,7 @@ const ColorHex = () => {
     // console.log(result);
     setColorHexData(result.colorHexList);
     setTotalCount(result.total);
+    dispatch(unLoading());
   };
 
   const handleChangePage = (event, newPage) => {
@@ -115,6 +118,14 @@ const ColorHex = () => {
   };
 
   const handleSaveNewColorHex = async () => {
+    setIsSubmitted(true);
+
+    if (!colorGroup || !colorCode || !colorCodeHex) {
+      return;
+    } else if (colorGroup.trim().length == 0 || colorCode.trim().length == 0 || colorCodeHex.trim().length == 0) {
+      return;
+    }
+
     let datas = {
       colorId: colorId,
       colorGroup: colorGroup,
@@ -125,6 +136,9 @@ const ColorHex = () => {
       isIso: isIso,
       flagDel: flagDel,
     };
+
+    dispatch(showLoading());
+
     let result = await ColorHexService.saveOrUpdateColorHex(datas, empId).catch(
       (error) => {
         AlertService.showMessageError(error.message);
@@ -136,10 +150,11 @@ const ColorHex = () => {
       AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
       getColorHexData(pageNo, rowsPerPage, searchQuery, empId);
     }
+    dispatch(unLoading());
   };
 
   const handleEditColorHex = (colhex) => {
-    console.log(colhex);
+    dispatch(showLoading());
     setColorId(colhex.colorId);
     setColorGroup(colhex.colorGroup);
     setColorNameTh(colhex.colorNameTh);
@@ -159,6 +174,9 @@ const ColorHex = () => {
       colorId: colhex.colorId,
       flagDel: flagDel,
     };
+
+    dispatch(showLoading());
+
     let result = await ColorHexService.updateFlagDel(data, empId).catch(
       (error) => {
         AlertService.showMessageError(error.message);
@@ -172,6 +190,8 @@ const ColorHex = () => {
         AlertService.showMessageSuccess("เปิดการใช้งานเรียบร้อยแล้ว");
       }
     }
+
+    dispatch(unLoading());
   };
 
   const handleDeleteUser = async (colhex) => {
@@ -185,7 +205,7 @@ const ColorHex = () => {
       cancelButtonText: "ยกเลิก",
     }).then(async (result) => {
       if (result.isConfirmed) {
-        console.log(empId);
+        dispatch(showLoading());
         let result = await ColorHexService.deleteColorHex(
           colhex.colorId,
           empId
@@ -198,6 +218,7 @@ const ColorHex = () => {
           getColorHexData(pageNo, rowsPerPage, searchQuery, empId);
         }
       }
+      dispatch(unLoading());
     });
   };
 
@@ -346,7 +367,7 @@ const ColorHex = () => {
             </TableBody>
           </Table>
           <TablePagination
-            rowsPerPageOptions={[10, 15, 20]}
+            rowsPerPageOptions={[10, 20, 50, 100]}
             component="div"
             count={totalCount}
             rowsPerPage={rowsPerPage}
@@ -376,6 +397,9 @@ const ColorHex = () => {
             ></Icon>
             <br />
             <TextField
+              required
+              error={isSubmitted && (!colorGroup || colorGroup.trim().length == 0)}
+              helperText={isSubmitted && (!colorGroup || colorGroup.trim().length == 0) ? "กรุณากรอกชื่อกลุ่มสี" : ""}
               margin="normal"
               id="colorGroup"
               label="ชื่อกลุ่มสี"
@@ -385,6 +409,7 @@ const ColorHex = () => {
               fullWidth
               value={colorGroup}
               onChange={(e) => setColorGroup(e.target.value)}
+              inputProps={{ maxLength: 255 }}
             />
             <br />
             <TextField
@@ -397,6 +422,7 @@ const ColorHex = () => {
               fullWidth
               value={colorNameTh}
               onChange={(e) => setColorNameTh(e.target.value)}
+              inputProps={{ maxLength: 255 }}
             />
             <TextField
               margin="normal"
@@ -408,9 +434,13 @@ const ColorHex = () => {
               fullWidth
               value={colorNameEn}
               onChange={(e) => setColorNameEn(e.target.value)}
+              inputProps={{ maxLength: 255 }}
             />
             <br />
             <TextField
+              required
+              error={isSubmitted && (!colorCode || colorCode.trim().length == 0)}
+              helperText={isSubmitted && (!colorCode || colorCode.trim().length == 0) ? "กรุณากรอกรหัสสี" : ""}
               margin="normal"
               id="colorCode"
               label="รหัสสี"
@@ -420,8 +450,12 @@ const ColorHex = () => {
               fullWidth
               value={colorCode}
               onChange={(e) => setColorCode(e.target.value)}
+              inputProps={{ maxLength: 255 }}
             />
             <TextField
+              required
+              error={isSubmitted && (!colorCodeHex || colorCodeHex.trim().length == 0)}
+              helperText={isSubmitted && (!colorCodeHex || colorCodeHex.trim().length == 0) ? "กรุณากรอกรหัสสี(HEX)" : ""}
               margin="normal"
               id="colorCodeHex"
               label="รหัสสี (HEX)"
@@ -431,6 +465,7 @@ const ColorHex = () => {
               fullWidth
               value={colorCodeHex}
               onChange={(e) => setColorCodeHex(e.target.value)}
+              inputProps={{ maxLength: 7 }}
             />
             <FormControlLabel
               control={<Checkbox defaultChecked={isIso == 1 ? true : false} />}
