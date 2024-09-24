@@ -22,6 +22,7 @@ import AddCustomer from "./AddCustomer";
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import CustomerData from "./CustomerData";
+import { useLocation } from 'react-router-dom';
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
@@ -43,10 +44,17 @@ const Customer = () => {
     const [searchQuery, setSearchQuery] = useState("");
 
     const dispatch = useDispatch();
+    const location = useLocation();
 
     useEffect(() => {
         setEmpId(localStorage.getItem("empId"));
     }, []);
+
+    useEffect(() => {
+        if (location.state?.refresh) {
+            getCustomerData(pageNo, rowsPerPage, searchQuery, empId);
+        }
+    }, [location.state]);
 
     useEffect(() => {
         getCustomerData(pageNo, rowsPerPage, searchQuery,empId);
@@ -57,12 +65,17 @@ const Customer = () => {
         let result = await CustomerService.getCustomerData(pageNo, rowsPerPage, searchQuery).catch((error) => {
             if (error) {
                 AlertService.showMessageError(error.message);
+                dispatch(unLoading());
                 return;
             }
         });
-        setCustomerData(result.customerList);
-        setTotalCount(result.total);
-        console.log(result);
+
+        if (result) {
+            setCustomerData(result.customerList || []); 
+            setTotalCount(result.total || 0);           
+            console.log(result);
+        }
+
         dispatch(unLoading());
     };
 
@@ -155,7 +168,8 @@ const Customer = () => {
                         </TableHead>
                         <TableBody>
                         {customerData.map((row, index) => {
-                                return <CustomerData data={row} index={index} />;
+                                return <CustomerData data={row} index={index} 
+                                getCustomerData={getCustomerData} />;
                             })}
                         </TableBody>
                     </Table>

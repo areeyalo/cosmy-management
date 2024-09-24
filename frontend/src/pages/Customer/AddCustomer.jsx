@@ -19,6 +19,7 @@ import CustomerService from "../../services/CustomerService";
 import moment from 'moment';
 import { showLoading, unLoading } from "../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
+import { useNavigate } from 'react-router-dom';
 
 const AddCustomer = () => {
     const [companyData, setCompanyData] = useState([]);
@@ -41,6 +42,7 @@ const AddCustomer = () => {
     const [isSubmitted, setIsSubmitted] = useState(false);
 
     const dispatch = useDispatch();
+    const navigate = useNavigate();
 
     useEffect(() => {
         setEmpId(localStorage.getItem("empId"));
@@ -85,7 +87,7 @@ const AddCustomer = () => {
         setIsSubmitted(true);
 
         if (!username || !password || !custName || !custSurname || !phoneNo || !location || !district
-             || !province || !postcode || selectedCompany === '-1' || selectedRole === '-1') {
+             || !province || !postcode || selectedCompany === '-1' || selectedRole === '-1' || !email) {
             AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
             return;
         }
@@ -114,6 +116,8 @@ const AddCustomer = () => {
         });
         if (result) {
             AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
+            navigate('/company/customer', { state: { refresh: true } });
+            
         }
         dispatch(unLoading());
     }
@@ -256,7 +260,10 @@ const AddCustomer = () => {
                             autoComplete="email"
                             variant="standard"
                             fullWidth
+                            required
                             value={email}
+                            error={isSubmitted && !email}
+                            helperText={isSubmitted && !email ? "กรุณากรอก email" : ""}
                             onChange={(e) => setEmail(e.target.value)}
                         />
                     </Box>
