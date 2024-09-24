@@ -23,6 +23,7 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { enGB } from 'date-fns/locale';
 import { showLoading, unLoading } from "../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
+import { useNavigate } from 'react-router-dom';
 
 const AddContract = () => {
     const [companyData, setCompanyData] = useState([]);
@@ -34,6 +35,7 @@ const AddContract = () => {
     const [isSubmitted, setIsSubmitted] = useState(false);
 
     const dispatch = useDispatch();
+    const navigate = useNavigate();
 
     const handleCompanyChange = (event) => {
         const selectedCompanyCode = event.target.value;
@@ -87,6 +89,11 @@ const AddContract = () => {
             });
             if (result) {
                 AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
+                setSelectedCompany("-1");
+                setStartDate(null);
+                setEndDate(null);
+                setIsSubmitted(false);
+                navigate('/company/contract', { state: { refresh: true } });
             }
         } else {
             AlertService.showMessageError("ระยะเวลาตรงกับสัญญาที่มีอยู่ของบริษัท : " + selectedCompanyName);

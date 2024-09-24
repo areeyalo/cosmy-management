@@ -35,6 +35,7 @@ import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import Swal from "sweetalert2";
 import { enGB } from 'date-fns/locale';
+import { useLocation } from 'react-router-dom';
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
@@ -70,8 +71,10 @@ const Contract = () => {
     const [open, setOpen] = useState(false);
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
-    const dispatch = useDispatch();
     const [isSubmitted, setIsSubmitted] = useState(false);
+
+    const dispatch = useDispatch();
+    const location = useLocation();
 
     useEffect(() => {
         setEmpId(localStorage.getItem("empId"));
@@ -80,6 +83,12 @@ const Contract = () => {
     useEffect(() => {
         getContractData();
     }, [])
+
+    useEffect(() => {
+        if (location.state?.refresh) {
+            getContractData();
+        }
+    }, [location.state]);
 
     const getContractData = async () => {
         dispatch(showLoading());
@@ -130,6 +139,7 @@ const Contract = () => {
             if (result) {
                 handleClose();
                 AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
+                getContractData();
             }
         } else {
             handleClose();
@@ -183,9 +193,10 @@ const Contract = () => {
                 );
                 if (result === "success") {
                     AlertService.showMessageSuccess("ลบข้อมูลสำเร็จ");
+                    getContractData();
                 }
-            }
-            dispatch(showLoading());
+                dispatch(unLoading());
+            }          
         });     
     };
 
