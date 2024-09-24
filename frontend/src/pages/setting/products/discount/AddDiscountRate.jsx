@@ -59,10 +59,10 @@ const AddDiscountRate = () => {
                 const response = await DiscountService.getByContractId(newSelectedContract);
                 console.log(response)
                 if (response.length > 0) {
-                    const existingLots = response; 
+                    const existingLots = response;
                     const maxLotNo = Math.max(...existingLots.map(lot => lot.lotNo), 0);
                     const nextLotNo = maxLotNo + 1;
-        
+
                     // Set the lots with the next available lotNo
                     setLots([
                         {
@@ -181,38 +181,38 @@ const AddDiscountRate = () => {
     };
 
     const formattedResponse = formatResponse(lots);
-    
+
     const handleSaveNewDiscountRate = async () => {
         setIsSubmitted(true);
         if (selectedContract === '-1') {
             AlertService.showMessageError("กรุณาเลือกสัญญา");
             return;
         }
-    
+
         const hasInvalidData = formattedResponse.some(item => {
             return (
-                item.discMinItem === undefined || 
-                item.discMaxItem === undefined || 
+                item.discMinItem === undefined ||
+                item.discMaxItem === undefined ||
                 item.discPerRate === undefined ||
-                item.discMinItem === null || 
-                item.discMaxItem === null || 
+                item.discMinItem === null ||
+                item.discMaxItem === null ||
                 item.discPerRate === null ||
-                isNaN(item.discMinItem) || 
-                isNaN(item.discMaxItem) || 
+                isNaN(item.discMinItem) ||
+                isNaN(item.discMaxItem) ||
                 isNaN(item.discPerRate) ||
-                item.discMinItem <= 0 || 
+                item.discMinItem <= 0 ||
                 item.discMaxItem <= 0 ||
                 item.discPerRate <= 0
             );
         });
-    
+
         if (hasInvalidData) {
             AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
             return;
         }
-    
+
         dispatch(showLoading());
-    
+
         try {
             const result = await DiscountService.saveOrUpdateDiscount(formattedResponse, empId);
             AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
@@ -222,9 +222,9 @@ const AddDiscountRate = () => {
         }
         dispatch(unLoading());
     };
-    
-    
-    
+
+
+
     return (
         <TableContainer
             component={Paper}
@@ -279,8 +279,8 @@ const AddDiscountRate = () => {
                                 ))}
                             </Select>
                             {isSubmitted && selectedContract === '-1' && (
-                            <FormHelperText error>กรุณาเลือกรอบสัญญาบริษัท</FormHelperText>
-                        )}
+                                <FormHelperText error>กรุณาเลือกรอบสัญญาบริษัท</FormHelperText>
+                            )}
                         </FormGroup>
                     </Box>
                 </Grid>
@@ -303,112 +303,132 @@ const AddDiscountRate = () => {
                             </Grid>
                             {lot.sequences.map((seq) => (
                                 <React.Fragment key={seq.discSeqId}>
-                                    <Grid item xs={12} md={12}>
-                                        <Typography
-                                            color="#2A3547"
-                                            fontWeight={600}
-                                            sx={{
-                                                fontSize: "18px",
-                                                marginLeft: "1rem",
-                                                paddingBottom: "1rem",
-                                                marginTop: "1rem",
-                                            }}
-                                        >
-                                            จำนวนการสั่งสินค้าในรอบที่ {lot.lotNo} ครั้งที่ {seq.discSeqId / 10}
-                                        </Typography>
-                                    </Grid>
-                                    <Grid item xs={3} md={3}>
-                                        <Box p={2} component="form">
-                                            <TextField
-                                                margin="normal"
-                                                id={`min-item-${lot.lotNo}-${seq.discSeqId}`}
-                                                label={`Min Item`}
-                                                name={`min-item-${lot.lotNo}-${seq.discSeqId}`}
-                                                autoComplete="off"
-                                                variant="standard"
-                                                fullWidth
-                                                value={seq.discMinItem || ''}
-                                                required
-                                                error={isSubmitted && !seq.discMinItem}
-                                                helperText={isSubmitted && !seq.discMinItem ? "กรุณากรอก Min Item" : ""}
-                                                onChange={(e) => handleSequenceChange(lot.lotNo, seq.discSeqId, 'discMinItem', e.target.value)}
-                                            />
-                                        </Box>
-                                    </Grid>
-                                    <Grid item xs={3} md={3}>
-                                        <Box p={2} component="form">
-                                            <TextField
-                                                margin="normal"
-                                                id={`max-item-${lot.lotNo}-${seq.discSeqId}`}
-                                                label={`Max Item`}
-                                                name={`max-item-${lot.lotNo}-${seq.discSeqId}`}
-                                                autoComplete="off"
-                                                variant="standard"
-                                                fullWidth
-                                                value={seq.discMaxItem || ''}
-                                                required
-                                                error={isSubmitted && !seq.discMaxItem}
-                                                helperText={isSubmitted && !seq.discMaxItem ? "กรุณากรอก Max Item" : ""}
-                                                onChange={(e) => handleSequenceChange(lot.lotNo, seq.discSeqId, 'discMaxItem', e.target.value)}
-                                            />
-                                        </Box>
-                                    </Grid>
-                                    <Grid item xs={3} md={3}>
-                                        <Box p={2} component="form">
-                                            <TextField
-                                                margin="normal"
-                                                id={`disc-rate-${lot.lotNo}-${seq.discSeqId}`}
-                                                label={`Disc. Rate (%)`}
-                                                name={`disc-rate-${lot.lotNo}-${seq.discSeqId}`}
-                                                autoComplete="off"
-                                                variant="standard"
-                                                fullWidth
-                                                value={seq.discPerRate || ''}
-                                                required
-                                                error={isSubmitted && !seq.discPerRate}
-                                                helperText={isSubmitted && !seq.discPerRate ? "กรุณากรอก Disc. Rate (%)" : ""}
-                                                onChange={(e) => handleSequenceChange(lot.lotNo, seq.discSeqId, 'discPerRate', e.target.value)}
-                                            />
-                                        </Box>
-                                    </Grid>
-                                    <Grid item xs={3} md={3}>
-                                        <Box p={2} component="form">
-                                            <IconButton
-                                                aria-label="delete"
-                                                color="secondary"
-                                                onClick={() => removeSequence(lot.lotNo, seq.discSeqId)}
+                                    <Box sx={{
+                                        border: '1px solid #B0B0B0',
+                                        borderRadius: '8px',
+                                        backgroundColor: '#F9F9F9',
+                                        padding: '1rem',
+                                        marginBottom: '1rem'
+                                    }}
+                                    >
+                                        <Grid item xs={12} md={12}>
+                                            <Typography
+                                                color="#2A3547"
+                                                fontWeight={600}
+                                                sx={{
+                                                    fontSize: "18px",
+                                                    marginLeft: "1rem",
+                                                    paddingBottom: "1rem",
+                                                    marginTop: "1rem",
+                                                }}
                                             >
-                                                <DeleteIcon color="error" />
-                                            </IconButton>
-                                        </Box>
-                                    </Grid>
+                                                จำนวนการสั่งสินค้าในรอบที่ {lot.lotNo} ครั้งที่ {seq.discSeqId / 10}
+                                            </Typography>
+                                        </Grid>
+                                        <Grid container spacing={2}>
+                                            <Grid item lg={3} md={3} sx={12}>
+                                                <Box p={2} component="form">
+                                                    <TextField
+                                                        margin="normal"
+                                                        id={`min-item-${lot.lotNo}-${seq.discSeqId}`}
+                                                        label={`ลำดับที่เริ่มต้น`}
+                                                        name={`min-item-${lot.lotNo}-${seq.discSeqId}`}
+                                                        autoComplete="off"
+                                                        variant="standard"
+                                                        fullWidth
+                                                        value={seq.discMinItem || ''}
+                                                        required
+                                                        error={isSubmitted && !seq.discMinItem}
+                                                        helperText={isSubmitted && !seq.discMinItem ? "กรุณากรอก Min Item" : ""}
+                                                        onChange={(e) => handleSequenceChange(lot.lotNo, seq.discSeqId, 'discMinItem', e.target.value)}
+                                                    />
+                                                </Box>
+                                            </Grid>
+                                            <Grid item lg={3} md={3} sx={12}>
+                                                <Box p={2} component="form">
+                                                    <TextField
+                                                        margin="normal"
+                                                        id={`max-item-${lot.lotNo}-${seq.discSeqId}`}
+                                                        label={`ลำดับที่สิ้นสุด`}
+                                                        name={`max-item-${lot.lotNo}-${seq.discSeqId}`}
+                                                        autoComplete="off"
+                                                        variant="standard"
+                                                        fullWidth
+                                                        value={seq.discMaxItem || ''}
+                                                        required
+                                                        error={isSubmitted && !seq.discMaxItem}
+                                                        helperText={isSubmitted && !seq.discMaxItem ? "กรุณากรอก Max Item" : ""}
+                                                        onChange={(e) => handleSequenceChange(lot.lotNo, seq.discSeqId, 'discMaxItem', e.target.value)}
+                                                    />
+                                                </Box>
+                                            </Grid>
+                                            <Grid item lg={3} md={3} sx={12}>
+                                                <Box p={2} component="form">
+                                                    <TextField
+                                                        margin="normal"
+                                                        id={`disc-rate-${lot.lotNo}-${seq.discSeqId}`}
+                                                        label={`ส่วนลด (%)`}
+                                                        name={`disc-rate-${lot.lotNo}-${seq.discSeqId}`}
+                                                        autoComplete="off"
+                                                        variant="standard"
+                                                        fullWidth
+                                                        value={seq.discPerRate || ''}
+                                                        required
+                                                        error={isSubmitted && !seq.discPerRate}
+                                                        helperText={isSubmitted && !seq.discPerRate ? "กรุณากรอก Disc. Rate (%)" : ""}
+                                                        onChange={(e) => handleSequenceChange(lot.lotNo, seq.discSeqId, 'discPerRate', e.target.value)}
+                                                    />
+                                                </Box>
+                                            </Grid>
+                                            <Grid item lg={3} md={3} sx={12}>
+                                                <Box p={4} component="form">
+                                                    <Button
+                                                        variant="contained"
+                                                        color="error"
+                                                        startIcon={<DeleteIcon />}
+                                                        sx={{ width: '250px', borderRadius: "10px" }}
+                                                        onClick={() => removeSequence(lot.lotNo, seq.discSeqId)}
+                                                    >
+                                                        ลบการเพิ่มข้อมูลรอบที่ {lot.lotNo} ครั้งที่ {seq.discSeqId / 10}
+                                                    </Button>
+                                                </Box>
+                                            </Grid>
+                                        </Grid>
+                                    </Box>
                                 </React.Fragment>
                             ))}
                             <Grid item xs={12} md={12}>
-                                <Box p={2}>
-                                    <Button variant="contained" color="primary" onClick={() => addSequence(lot.lotNo)} 
-                                    sx={{ width: '200px', borderRadius: "10px" }}>
-                                        เพิ่มข้อมูลจำนวนการสั่งสินค้ารอบที่ {lot.lotNo}
-                                    </Button>
-                                    <IconButton
-                                        aria-label="delete"
-                                        color="secondary"
-                                        onClick={() => removeLot(lot.lotNo)}
-                                        style={{ marginLeft: '10px' }}
-                                    >
-                                        <DeleteIcon color="error" />
-                                    </IconButton>
-                                </Box>
+                                <Grid container spacing={2}>
+                                    <Grid item lg={3} md={3} sx={12}>
+                                        <Box p={2}>
+                                            <Button variant="contained" color="primary" onClick={() => addSequence(lot.lotNo)}
+                                                sx={{ width: '250px', borderRadius: "10px" }}>
+                                                เพิ่มข้อมูลจำนวนการสั่งสินค้ารอบที่ {lot.lotNo}
+                                            </Button>
+                                        </Box>
+                                        </Grid>
+                                        <Grid item lg={3} md={3} sx={12}>
+                                        <Box p={2}>
+                                        <Button
+                                            variant="contained"
+                                            color="error"
+                                            startIcon={<DeleteIcon />}
+                                            sx={{ width: '250px', borderRadius: "10px" }}
+                                            onClick={() => removeLot(lot.lotNo)}
+                                        >
+                                            ลบการเพิ่มข้อมูลรอบที่ {lot.lotNo}
+                                        </Button>
+                                        </Box>
+                                    </Grid>
+                                </Grid>
                             </Grid>
                         </React.Fragment>
-                    ))
-                }
-
+                    ))}
                 {selectedContract != -1 && (
                     <Grid item xs={12} md={12}>
                         <Box p={2}>
                             <Button variant="contained" color="primary" onClick={addLot}
-                             sx={{ width: '200px', borderRadius: "10px" }}>
+                                sx={{ width: '200px', borderRadius: "10px" }}>
                                 เพิ่มข้อมูลรอบการสั่งสินค้า
                             </Button>
                         </Box>
