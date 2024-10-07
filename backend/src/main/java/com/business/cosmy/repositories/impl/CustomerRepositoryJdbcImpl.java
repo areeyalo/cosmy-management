@@ -32,28 +32,26 @@ public class CustomerRepositoryJdbcImpl implements CustomerRepositoryJdbc {
 
     @Override
     public Page<CustomerDTO> findAll(Pageable pageable, String search) {
-        String baseSql = "SELECT C.CUSTOMER_ID, C.USERNAME, C.PASSWORD, C.[ROLE], C.EMAIL, "
-                + "C.COMPANY_CODE, CM1.COMPANY_NAME AS COMPANY_NAME, CP.CUST_NAME, CP.CUST_SURNAME, "
-                + "C.FLAG_DEL, CP.COMPANY_CODE_MEMBER, "
-                + "CASE WHEN CP.COMPANY_CODE_MEMBER IS NOT NULL THEN CM2.COMPANY_NAME "
-                + "ELSE NULL END AS COMPANY_CODE_MEMBER_NAME, CP.PHONE_NO, CP.LOCATION, CP.DISTRICT, CP.PROVINCE, CP.POSTCODE "
-                + "FROM CM_MAS_CUSTOMERS C "
-                + "INNER JOIN CM_MAS_CUSTOMER_PROFILES CP ON CP.CUST_ID = C.CUSTOMER_ID "
-                + "LEFT JOIN CM_MAS_COMPANY CM1 ON CM1.COMPANY_CODE = C.COMPANY_CODE "
-                + "LEFT JOIN CM_MAS_COMPANY CM2 ON CM2.COMPANY_CODE = CP.COMPANY_CODE_MEMBER ";
+        String baseSql = "SELECT C.CUSTOMER_ID, C.USERNAME, C.PASSWORD, C.[ROLE], C.EMAIL,  "
+                + "C.COMPANY_ID,CM1.COMPANY_NAME , C.CUST_NAME, C.CUST_SURNAME,  "
+                + "C.FLAG_DEL, CM1.CUSTOMER_SAP  "
+                + "FROM CM_MAS_CUSTOMERS C  "
+                + "LEFT JOIN CM_MAS_COMPANY CM1 ON CM1.COMPANY_ID = C.COMPANY_ID ";
 
         List<Object> params = new ArrayList<>();
 
         if (search != null && !search.trim().isEmpty()) {
             baseSql += "WHERE (C.CUSTOMER_ID LIKE ? "
-                    + "OR CP.CUST_NAME LIKE ? "
-                    + "OR CP.CUST_SURNAME LIKE ? "
+                    + "OR C.CUST_NAME LIKE ? "
+                    + "OR C.CUST_SURNAME LIKE ? "
                     + "OR C.EMAIL LIKE ? "
                     + "OR CM1.COMPANY_NAME LIKE ? "
-                    + "OR C.COMPANY_CODE LIKE ? "
-                    + "OR C.[ROLE] LIKE ?) ";
+                    + "OR C.COMPANY_ID LIKE ? "
+                    + "OR C.[ROLE] LIKE ? "
+                    + "OR CM1.CUSTOMER_SAP LIKE ?) ";
 
             String searchPattern = "%" + search + "%";
+            params.add(searchPattern);
             params.add(searchPattern);
             params.add(searchPattern);
             params.add(searchPattern);
@@ -78,9 +76,11 @@ public class CustomerRepositoryJdbcImpl implements CustomerRepositoryJdbc {
                         case "companyName":
                             return "CM1.COMPANY_NAME " + order.getDirection().name();
                         case "companyCode":
-                            return "C.COMPANY_CODE " + order.getDirection().name();
+                            return "C.COMPANY_ID " + order.getDirection().name();
                         case "role":
                             return "C.[ROLE] " + order.getDirection().name();
+                        case "customerSap":
+                            return "CM1.CUSTOMER_SAP " + order.getDirection().name();
                         default:
                             throw new IllegalArgumentException("Invalid sort field: " + order.getProperty());
                     }
@@ -104,19 +104,17 @@ public class CustomerRepositoryJdbcImpl implements CustomerRepositoryJdbc {
 
         // Count query logic remains the same...
         String countSql = "SELECT COUNT(*) FROM CM_MAS_CUSTOMERS C "
-                + "INNER JOIN CM_MAS_CUSTOMER_PROFILES CP ON CP.CUST_ID = C.CUSTOMER_ID "
-                + "LEFT JOIN CM_MAS_COMPANY CM1 ON CM1.COMPANY_CODE = C.COMPANY_CODE "
-                + "LEFT JOIN CM_MAS_COMPANY CM2 ON CM2.COMPANY_CODE = CP.COMPANY_CODE_MEMBER ";
+                + "LEFT JOIN CM_MAS_COMPANY CM1 ON CM1.COMPANY_CODE = C.COMPANY_CODE ";
 
         if (search != null && !search.trim().isEmpty()) {
-            countSql += "WHERE CP.COMPANY_CODE_MEMBER IS NOT NULL OR C.COMPANY_CODE IS NOT NULL "
-                    + "AND (C.CUSTOMER_ID LIKE ? "
-                    + "OR CP.CUST_NAME LIKE ? "
-                    + "OR CP.CUST_SURNAME LIKE ? "
+            countSql += "WHERE (C.CUSTOMER_ID LIKE ? "
+                    + "OR C.CUST_NAME LIKE ? "
+                    + "OR C.CUST_SURNAME LIKE ? "
                     + "OR C.EMAIL LIKE ? "
                     + "OR CM1.COMPANY_NAME LIKE ? "
-                    + "OR C.COMPANY_CODE LIKE ? "
-                    + "OR C.[ROLE] LIKE ?) ";
+                    + "OR CM1.COMPANY_ID LIKE ? "
+                    + "OR C.[ROLE] LIKE ? "
+                    + "OR CM1.CUSTOMER_SAP LIKE ?) ";
         }
 
         int total = jdbcTemplate.queryForObject(countSql, Integer.class,

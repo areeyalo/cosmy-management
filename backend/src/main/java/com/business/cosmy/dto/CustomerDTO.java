@@ -21,12 +21,7 @@ public class CustomerDTO {
 	private String createdBy;
 	private Date updatedOn;
 	private String updateBy;
-	private String companyCodeMember;
-	private String companyCodeMemberName;
-	
-	private String phoneNo;
-	private String location;
-	private String district;
-	private String province;
-	private String postcode;
+	private String companyId;
+	private String customerSap;
+
 }

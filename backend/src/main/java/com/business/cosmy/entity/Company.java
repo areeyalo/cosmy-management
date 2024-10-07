@@ -32,4 +32,10 @@ public class Company {
     
     @Column(name = "PARENT_COMPANY")
     private String parentCompany;
+    
+    @Column(name = "CUSTOMER_SAP")
+    private String customerSap;
+    
+    @Column(name = "SHIP_NO")
+    private Integer shipNo;
 }
