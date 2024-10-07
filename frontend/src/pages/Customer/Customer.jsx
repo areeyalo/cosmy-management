@@ -221,6 +221,7 @@ const Customer = () => {
         if (result) {
             handleClose();
             AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
+            getCustomerData();
         }
         dispatch(unLoading());
     }
