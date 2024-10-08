@@ -44,4 +44,13 @@ public class Customer {
 	@Column(name = "COMPANY_CODE")
 	private String companyCode;
 	
+	@Column(name = "CUST_NAME")
+	private String custName;
+	
+	@Column(name = "CUST_SURNAME")
+	private String custSurname;
+	
+	@Column(name = "COMPANY_ID")
+	private Integer companyId;
+	
 }

@@ -13,6 +13,15 @@ import {
     TableContainer,
     Paper,
     TablePagination,
+    IconButton,
+    Switch,
+    Modal,
+    FormGroup,
+    InputLabel,
+    FormHelperText,
+    MenuItem,
+    Select,
+    Button
 } from "@mui/material";
 import AlertService from "../../services/AlertService";
 import CustomerService from "../../services/CustomerService";
@@ -21,8 +30,12 @@ import { useDispatch } from "react-redux";
 import AddCustomer from "./AddCustomer";
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
-import CustomerData from "./CustomerData";
 import { useLocation } from 'react-router-dom';
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
+import Swal from "sweetalert2";
+import CompanyService from "../../services/CompanyService";
+import moment from 'moment';
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
@@ -34,6 +47,28 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
     }
 }));
 
+const modalStyle = {
+    position: "absolute",
+    top: "50%",
+    left: "50%",
+    transform: "translate(-50%, -50%)",
+    width: "90%", 
+    maxWidth: 600, 
+    bgcolor: "background.paper",
+    borderRadius: "15px",
+    boxShadow: 24,
+    p: 4,
+    '@media (min-width: 600px)': {
+        width: '80%', 
+    },
+    '@media (min-width: 960px)': {
+        width: '60%', 
+    },
+    '@media (min-width: 1280px)': {
+        width: '50%', 
+    },
+};
+
 const Customer = () => {
     const [customerData, setCustomerData] = useState([]);
     const [empId, setEmpId] = useState("");
@@ -43,11 +78,33 @@ const Customer = () => {
     const [totalCount, setTotalCount] = useState(0);
     const [searchQuery, setSearchQuery] = useState("");
 
+    const [companyData, setCompanyData] = useState([]);
+    const [rolesData, setRolesData] = useState([]);
+    const [selectedCompany, setSelectedCompany] = React.useState("0");
+    const [selectedRole, setSelectedRole] = React.useState("-1");
+
+    const [customerId, setCustomerId] = useState('');
+    const [username, setUsername] = useState('');
+    const [password, setPassword] = useState('');
+    const [email, setEmail] = useState('');
+    const [flagDel, setFlagDel] = useState(0);
+    const [custName, setCustName] = useState('');
+    const [custSurname, setCustSurname] = useState('');
+
+    const handleOpen = () => setOpen(true);
+    const handleClose = () => setOpen(false);
+    const [open, setOpen] = useState(false);
     const dispatch = useDispatch();
     const location = useLocation();
+    const [isSubmitted, setIsSubmitted] = useState(false);
 
     useEffect(() => {
         setEmpId(localStorage.getItem("empId"));
+    }, []);
+
+    useEffect(() => {
+        getCompanyData();
+        getRoleCustsData();
     }, []);
 
     useEffect(() => {
@@ -57,8 +114,32 @@ const Customer = () => {
     }, [location.state]);
 
     useEffect(() => {
-        getCustomerData(pageNo, rowsPerPage, searchQuery,empId);
-    }, [pageNo, rowsPerPage, searchQuery,empId]);
+        getCustomerData(pageNo, rowsPerPage, searchQuery, empId);
+    }, [pageNo, rowsPerPage, searchQuery, empId]);
+
+    const getRoleCustsData = async () => {
+        dispatch(showLoading());
+        let result = await CustomerService.getRoleCustsData().catch((error) => {
+            if (error) {
+                AlertService.showMessageError(error.message);
+                return;
+            }
+        });
+        setRolesData(result);
+        dispatch(unLoading());
+    };
+
+    const getCompanyData = async () => {
+        dispatch(showLoading());
+        let result = await CompanyService.getCompanyAllData().catch((error) => {
+            if (error) {
+                AlertService.showMessageError(error.message);
+                return;
+            }
+        });
+        setCompanyData(result);
+        dispatch(unLoading());
+    };
 
     const getCustomerData = async (pageNo, rowsPerPage, searchQuery) => {
         dispatch(showLoading());
@@ -71,13 +152,15 @@ const Customer = () => {
         });
 
         if (result) {
-            setCustomerData(result.customerList || []); 
-            setTotalCount(result.total || 0);           
+            setCustomerData(result.customerList || []);
+            setTotalCount(result.total || 0);
             console.log(result);
         }
 
         dispatch(unLoading());
     };
+
+    console.log(customerData);
 
     const handleChangePage = (event, newPage) => {
         setPageNo(newPage);
@@ -92,6 +175,108 @@ const Customer = () => {
         setSearchQuery(event.target.value);
     };
 
+    const handleEditCustomer = (row) => {
+        dispatch(showLoading());
+        setCustomerId(row.customerId);
+        setUsername(row.username);
+        setPassword(row.password);
+        setEmail(row.email);
+        setSelectedCompany(row.companyId);
+        setSelectedRole(row.role);
+        setCustName(row.custName);
+        setCustSurname(row.custSurname);
+        setFlagDel(row.flagDel);
+        handleOpen();
+        dispatch(unLoading());
+    };
+
+    const handleUpdateCustomer = async () => {
+
+        setIsSubmitted(true);
+
+        if (!username || !password || !custName || !custSurname || selectedCompany === '-1' || selectedRole === '-1') {
+            return;
+        }
+        dispatch(showLoading());
+        const createdOn = moment().format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+        let datas = {
+            customerId: customerId,
+            username: username,
+            password: password,
+            role: selectedRole,
+            companyId: selectedCompany,
+            custName: custName,
+            custSurname: custSurname,
+            flagDel: flagDel,
+            createdOn: createdOn,
+            createdBy: empId,
+            email : email
+        };
+        console.log(datas)
+        let result = await CustomerService.saveOrUpdateCustomer(datas, empId).catch((error) => {
+            handleClose();
+            AlertService.showMessageError(error.message);
+            return;
+        });
+        if (result) {
+            handleClose();
+            AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
+            getCustomerData();
+        }
+        dispatch(unLoading());
+    }
+
+    const handleCancelCustomer = async (customer, checked) => {
+        const flagDel = checked ? "0" : "1";
+        const data = {
+            username: customer.username,
+            flagDel: flagDel,
+        };
+        dispatch(showLoading());
+        let result = await CustomerService.updateFlagDel(data, empId).catch(
+            (error) => {
+                AlertService.showMessageError(error.message);
+                return;
+            }
+        );
+        if (result === "success") {
+            if (flagDel === "1") {
+                AlertService.showMessageSuccess("ปิดการใช้งานเรียบร้อยแล้ว");
+            } else {
+                AlertService.showMessageSuccess("เปิดการใช้งานเรียบร้อยแล้ว");
+            }
+        }
+        dispatch(unLoading());
+    };
+
+    const handleDeleteCustomer = async (row) => {
+        Swal.fire({
+            icon: "question",
+            title: "คุณแน่ใจใช่หรือไม่?",
+            text: `คุณแน่ใจว่าต้องการลบข้อมูลของ ${row.username} (${row.role}) โดยข้อมูลนี้จะถูกลบออกจากระบบถาวร`,
+            showCancelButton: true,
+            confirmButtonText: "ยืนยัน",
+            confirmButtonColor: "#003F51",
+            cancelButtonText: "ยกเลิก",
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                console.log(empId)
+                dispatch(showLoading());
+                let result = await CustomerService.deleteCustomer(row.username, empId).catch(
+                    (error) => {
+                        AlertService.showMessageErrorAPI(error);
+                        return;
+                    }
+                );
+                if (result === "success") {
+                    AlertService.showMessageSuccess("ลบข้อมูลสำเร็จ");
+                    getCustomerData();
+                }
+            }
+            dispatch(unLoading());
+        });
+    };
+
     return (
         <Grid
             container
@@ -99,7 +284,7 @@ const Customer = () => {
             md={12}
             sm={12}
             xs={12}
-            sx={{ marginTop: "2rem", backgroundColor: "#f5f5f5"}}
+            sx={{ marginTop: "2rem", backgroundColor: "#f5f5f5" }}
             alignItems="center"
             justifyContent="center"
         >
@@ -155,7 +340,6 @@ const Customer = () => {
                     <Table aria-label="simple table">
                         <TableHead>
                             <TableRow>
-                                <StyledTableCell></StyledTableCell>
                                 <StyledTableCell align="center">รหัสลูกค้า</StyledTableCell>
                                 <StyledTableCell align="center">ชื่อ-สกุล</StyledTableCell>
                                 <StyledTableCell align="center">Email</StyledTableCell>
@@ -167,10 +351,40 @@ const Customer = () => {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                        {customerData.map((row, index) => {
-                                return <CustomerData data={row} index={index} 
-                                getCustomerData={getCustomerData} />;
-                            })}
+                            {customerData.map((row, index) => (
+                                <TableRow key={index}>
+                                    <StyledTableCell align="center">{row.customerId}</StyledTableCell>
+                                    <StyledTableCell align="center">{row.custName} {row.custSurname}</StyledTableCell>
+                                    <StyledTableCell align="center">{row.email}</StyledTableCell>
+                                    <StyledTableCell align="center">{row.companyName} ({row.customerSap})
+                                    </StyledTableCell>
+                                    <StyledTableCell align="center">{row.role}</StyledTableCell>
+                                    <StyledTableCell align="center">
+                                        <IconButton
+                                            aria-label="edit"
+                                            color="secondary"
+                                            onClick={() => handleEditCustomer(row)}
+                                        >
+                                            <EditIcon />
+                                        </IconButton>
+                                    </StyledTableCell>
+                                    <StyledTableCell align="center">
+                                        <Switch
+                                            defaultChecked={row.flagDel == 0 ? true : false}
+                                            inputProps={{ "aria-label": "controlled" }}
+                                            color="primary"
+                                            onChange={(e) => handleCancelCustomer(row, e.target.checked)}
+                                        /></StyledTableCell>
+                                    <StyledTableCell align="center">
+                                        <IconButton
+                                            aria-label="delete"
+                                            color="error"
+                                            onClick={() => handleDeleteCustomer(row)}
+                                        >
+                                            <DeleteIcon />
+                                        </IconButton></StyledTableCell>
+                                </TableRow>
+                            ))}
                         </TableBody>
                     </Table>
                     <TablePagination
@@ -184,6 +398,223 @@ const Customer = () => {
                     />
                 </TableContainer>
             </Grid>
+            <Modal
+                open={open}
+                onClose={handleClose}
+                aria-labelledby="modal-modal-title"
+                aria-describedby="modal-modal-description"
+            >
+                <Box sx={modalStyle}>
+                    <Typography id="modal-modal-title" variant="h6" component="h2" fontWeight={600}>
+                        แก้ไขข้อมูลลูกค้า
+                    </Typography>
+                    <br />
+                    <Grid container spacing={2}>
+                        <Grid item xs={12} sm={6}>
+                            <FormGroup>
+                                <InputLabel
+                                    id="label-select-role"
+                                    variant="subtitle1"
+                                    sx={{ color: "#5757ce" }}
+                                >
+                                    Username *
+                                </InputLabel>
+                                <TextField
+                                    margin="normal"
+                                    id="username"
+                                    name="username"
+                                    autoComplete="username"
+                                    variant="standard"
+                                    fullWidth
+                                    required
+                                    error={isSubmitted && !username}
+                                    helperText={isSubmitted && !username ? "กรุณากรอก username" : ""}
+                                    value={username}
+                                    onChange={(e) => setUsername(e.target.value)}
+                                />
+                            </FormGroup>
+                        </Grid>
+                        <Grid item xs={12} sm={6}>
+                            <FormGroup>
+                                <InputLabel
+                                    id="label-select-role"
+                                    variant="subtitle1"
+                                    sx={{ color: "#5757ce" }}
+                                >
+                                    Password *
+                                </InputLabel>
+                                <TextField
+                                    margin="normal"
+                                    id="password"
+                                    name="password"
+                                    autoComplete="password"
+                                    variant="standard"
+                                    fullWidth
+                                    required
+                                    error={isSubmitted && !password}
+                                    helperText={isSubmitted && !password ? "กรุณากรอก password" : ""}
+                                    type="password"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                />
+                            </FormGroup>
+                        </Grid>
+                    </Grid>
+
+                    <br />
+                    <Grid container spacing={2}>
+                        <Grid item xs={12} sm={6}>
+                            <FormGroup>
+                                <InputLabel
+                                    id="label-select-role"
+                                    variant="subtitle1"
+                                    sx={{ color: "#5757ce" }}
+                                >
+                                    Email
+                                </InputLabel>
+                                <TextField
+                                    margin="normal"
+                                    id="email"
+                                    name="email"
+                                    autoComplete="email"
+                                    variant="standard"
+                                    fullWidth
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                />
+                            </FormGroup>
+                        </Grid>
+                        <Grid item xs={12} sm={6}>
+                            <FormGroup>
+                                <InputLabel
+                                    id="label-select-company"
+                                    variant="subtitle1"
+                                    sx={{ color: "#5757ce" }}
+                                >
+                                    บริษัท *
+                                </InputLabel>
+                                <Select
+                                    labelId="label-select-company"
+                                    id="select-company"
+                                    value={selectedCompany}
+                                    label="Company"
+                                    onChange={(e) => setSelectedCompany(e.target.value)}
+                                    fullWidth
+                                    required
+                                    error={isSubmitted && selectedCompany === '0'}
+                                >
+                                    <MenuItem value="0">กรุณาเลือก</MenuItem>
+                                    {companyData.map((com) => (
+                                        <MenuItem value={com.companyId}>{com.companyName} ({com.customerSap})</MenuItem>
+                                    ))}
+                                </Select>
+                                {isSubmitted && selectedCompany === '0' && (
+                                    <FormHelperText error>กรุณาเลือกบริษัท</FormHelperText>
+                                )}
+                            </FormGroup>
+                        </Grid>
+                    </Grid>
+
+                    <br />
+                    <Grid container spacing={2}>
+                        <Grid item xs={12} sm={6}>
+                            <FormGroup>
+                                <InputLabel
+                                    id="label-select-role"
+                                    variant="subtitle1"
+                                    sx={{ color: "#5757ce" }}
+                                >
+                                    สถานะในระบบ *
+                                </InputLabel>
+                                <Select
+                                    labelId="label-select-role"
+                                    id="select-role"
+                                    required
+                                    error={isSubmitted && selectedRole === '-1'}
+                                    value={selectedRole}
+                                    label="Role"
+                                    onChange={(e) => setSelectedRole(e.target.value)}
+                                    fullWidth
+                                >
+                                    <MenuItem value="-1">กรุณาเลือก</MenuItem>
+                                    {rolesData.map((role) => (
+                                        <MenuItem value={role.roleName}>{role.roleName}</MenuItem>
+                                    ))}
+                                </Select>
+                                {isSubmitted && selectedRole === '-1' && (
+                                    <FormHelperText error>กรุณาเลือกสถานะในระบบ</FormHelperText>
+                                )}
+                            </FormGroup>
+                        </Grid>
+                    </Grid>
+
+                    <br />
+                    <Typography id="modal-modal-title" variant="h6" component="h2" fontWeight={600}>
+                        แก้ไขรายละเอียดลูกค้า
+                    </Typography>
+                    <br />
+                    <Grid container spacing={2}>
+                        <Grid item xs={12} sm={6}>
+                            <FormGroup>
+                                <InputLabel
+                                    id="label-select-role"
+                                    variant="subtitle1"
+                                    sx={{ color: "#5757ce" }}
+                                >
+                                    ชื่อลูกค้า *
+                                </InputLabel>
+                                <TextField
+                                    margin="normal"
+                                    id="custName"
+                                    name="custName"
+                                    autoComplete="custName"
+                                    variant="standard"
+                                    fullWidth
+                                    required
+                                    error={isSubmitted && !custName}
+                                    helperText={isSubmitted && !custName ? "กรุณากรอก ชื่อลูกค้า" : ""}
+                                    value={custName}
+                                    onChange={(e) => setCustName(e.target.value)}
+                                />
+                            </FormGroup>
+                        </Grid>
+                        <Grid item xs={12} sm={6}>
+                            <FormGroup>
+                                <InputLabel
+                                    id="label-select-role"
+                                    variant="subtitle1"
+                                    sx={{ color: "#5757ce" }}
+                                >
+                                    นามสกุลลูกค้า *
+                                </InputLabel>
+                                <TextField
+                                    margin="normal"
+                                    id="custSurname"
+                                    name="custSurname"
+                                    autoComplete="custSurname"
+                                    variant="standard"
+                                    fullWidth
+                                    required
+                                    error={isSubmitted && !custSurname}
+                                    helperText={isSubmitted && !custSurname ? "กรุณากรอก นามสกุลลูกค้า" : ""}
+                                    value={custSurname}
+                                    onChange={(e) => setCustSurname(e.target.value)}
+                                />
+                            </FormGroup>
+                        </Grid>
+                    </Grid>
+
+                    <br></br>
+                    <Button
+                        variant="contained"
+                        sx={{ float: "right" }}
+                        onClick={handleUpdateCustomer}
+                    >
+                        Save
+                    </Button>
+                </Box>
+            </Modal>
+
         </Grid>
     );
 };

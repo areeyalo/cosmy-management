@@ -61,9 +61,9 @@ public class CustomerController {
     }
     
     @PostMapping("/saveorupdate")
-    public ResponseEntity<CustomerDTO> saveOrUpdateCustomer(@RequestBody CustomerDTO customerDTO, @RequestParam String empId) throws CustomException {
+    public ResponseEntity<Customer> saveOrUpdateCustomer(@RequestBody Customer customer, @RequestParam String empId) throws CustomException {
         try {
-            CustomerDTO result = customerService.saveOrUpdate(customerDTO, empId);
+            Customer result = customerService.saveOrUpdate(customer, empId);
             return ResponseEntity.ok(result);
   	        } catch (Exception e) {
   	            throw new CustomException("Cannot Get Customer Data: " + e.getMessage());
