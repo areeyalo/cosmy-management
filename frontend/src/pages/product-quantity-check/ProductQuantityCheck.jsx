@@ -191,7 +191,7 @@ const ProductQuantityCheck = () => {
                             color: "#9b9b9b",
                         }}
                     >
-                        ตรวจสอบปริมาณสินค้า
+                        หน้าจอตรวจสอบปริมาณสินค้า
                     </Typography>
                     <br></br> <br></br>
                     <Grid item lg={6} mb={3}>

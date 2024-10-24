@@ -56,21 +56,21 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	            "SUBSTRING(item_code, 8, 1) " +
 	            "), " +
 	            "DemandData AS ( " +
-	            "SELECT H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], D.CUP, D.[SIZE], D.COLOR, " +
+	            "SELECT H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], D.CUP, D.[SIZE], D.COLOR, (D.REQ_QTY * C.PRICE) AS PRICE, " +
 	            "C.CUP_SAP, C.SIZE_SAP " +
 	            "FROM CMY_DEMAND_ORDER_H H " +
 	            "LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO " +
 	            "LEFT JOIN CM_MAS_CUP_SIZES C ON D.CUP = C.CUP AND D.[SIZE] = C.[SIZE] AND C.PRODUCT_ID = D.PRODUCT_ID " +
 	            "WHERE H.STEP_ID IN ('20', '22', '24') AND H.STATUS_ID = 'A' " +
-	            "GROUP BY H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], D.CUP, D.[SIZE], D.COLOR, C.CUP_SAP, C.SIZE_SAP " +
+	            "GROUP BY H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], D.CUP, D.[SIZE], D.COLOR, C.CUP_SAP, C.SIZE_SAP, C.PRICE " +
 	            "), " +
-	            "OrderData AS (SELECT DISTINCT D.ORDER_NO, D.ORDER_DATE, D.CUP, D.[STYLE], D.SIZE, D.COLOR, S.ITEM_STYLE, " +
+	            "OrderData AS (SELECT DISTINCT D.ORDER_NO, D.ORDER_DATE, D.CUP, D.[STYLE], D.SIZE, D.COLOR, S.ITEM_STYLE, D.PRICE, " +
 	            "S.ITEM_CUP, S.ITEM_SIZE, S.ITEM_COLOR, D.REQ_QTY, S.STOCK_QTY_BGK5, S.STOCK_QTY_G, D.STEP_ID, " +
 	            "CASE WHEN D.REQ_QTY > S.STOCK_QTY_BGK5 THEN D.REQ_QTY - S.STOCK_QTY_BGK5 ELSE 0 END AS overReqQty " +
 	            "FROM DemandData D " +
 	            "LEFT JOIN StockData S ON S.ITEM_STYLE = D.[STYLE] AND S.ITEM_CUP = D.CUP AND S.ITEM_SIZE = D.SIZE_SAP AND S.ITEM_COLOR = D.COLOR " +
 	            ") " +
-	            "SELECT O.ORDER_NO, O.ORDER_DATE, SUM(O.REQ_QTY) AS REQ_QTY, SUM(O.overReqQty) AS overReqQty, O.STEP_ID " +
+	            "SELECT O.ORDER_NO, O.ORDER_DATE, SUM(O.REQ_QTY) AS REQ_QTY, SUM(O.overReqQty) AS overReqQty, O.STEP_ID, SUM(O.PRICE) AS TOTAL_PRICE " +
 	            "FROM OrderData O " +
 	            "GROUP BY O.ORDER_NO, O.ORDER_DATE, O.STEP_ID " +
 	            "ORDER BY O.ORDER_DATE ASC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";

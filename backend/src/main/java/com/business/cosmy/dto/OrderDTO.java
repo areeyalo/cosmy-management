@@ -12,5 +12,6 @@ public class OrderDTO {
 	private Integer reqQty;
 	private Integer overReqQty;
 	private Integer stepId;
+	private Integer totalPrice;
 	
 }

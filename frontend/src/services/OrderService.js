@@ -35,9 +35,20 @@ const getOrderDataDetail = async (orderNo) => {
     });
 };
 
+const updateStatusCheckQty = (orderNo) => {
+  return axios.put(`${baseURL}/api/order/${orderNo}/status`).then((response) => {
+    return response.data;
+  })
+  .catch((error) => {
+    console.log(error.response);
+    return Promise.reject(error.response.data);
+  });
+};
+
 const OrderService = {
   getOrderData,
-  getOrderDataDetail
+  getOrderDataDetail,
+  updateStatusCheckQty
 };
 
 export default OrderService;

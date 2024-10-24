@@ -16,6 +16,7 @@ import OrderService from "../../services/OrderService";
 import { showLoading, unLoading } from "../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
 import AlertService from "../../services/AlertService";
+import Swal from "sweetalert2";
 
 const ProductQuantityCheckDetail = () => {
     const { orderNo } = useParams();
@@ -73,6 +74,32 @@ const ProductQuantityCheckDetail = () => {
         return phoneNumber;
     }
 
+    const updateStatusCheckQty = async () => {
+        Swal.fire({
+            title: "Do you want to confirm?",
+            showDenyButton: true,
+            showCancelButton: true,
+            confirmButtonText: "Save",
+            denyButtonText: `Don't save`,
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    dispatch(showLoading());
+                    const res = await OrderService.updateStatusCheckQty(orderNo);
+                    dispatch(unLoading());
+                } catch (err) {
+                    console.error("Error fetching shipping address:", err);
+                    Swal.fire("Failed to fetch shipping address", "", "error");
+                    dispatch(unLoading());
+                    return;
+                }
+
+            } else if (result.isDenied) {
+                Swal.fire("Order was not saved", "", "info");
+            }
+        });
+    };
+
     return (
         <Grid container lg={12} spacing={3} sx={{ marginTop: "2rem", backgroundColor: "#F5F5F5" }}>
             <Grid item lg={2} md={12} sm={12} xs={12}>
@@ -123,26 +150,27 @@ const ProductQuantityCheckDetail = () => {
                 >
                     <OrderSummary orderData={orderData} />
                 </TableContainer>
-                    <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={16}>
-                        <Button
-                            variant="contained"
-                            color="primary"
-                            fontSize={18}
-                            sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
-                        >
-                            อัพเดท คลังสินค้า
-                        </Button>
-                    </Box>
-                    <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={1}>
-                        <Button
-                            variant="contained"
-                            color="success"
-                            fontSize={18}
-                            sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
-                        >
-                            ยืนยัน
-                        </Button>
-                    </Box>
+                <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={16}>
+                    <Button
+                        variant="contained"
+                        color="primary"
+                        fontSize={18}
+                        sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
+                    >
+                        อัพเดท คลังสินค้า
+                    </Button>
+                </Box>
+                <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={1}>
+                    <Button
+                        variant="contained"
+                        color="success"
+                        fontSize={18}
+                        sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
+                        onClick={updateStatusCheckQty}
+                    >
+                        ยืนยัน
+                    </Button>
+                </Box>
             </Grid>
         </Grid>
     )
