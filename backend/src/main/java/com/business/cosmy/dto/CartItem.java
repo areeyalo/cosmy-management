@@ -1,0 +1,23 @@
+package com.business.cosmy.dto;
+
+import java.util.List;
+
+import lombok.Data;
+
+@Data
+public class CartItem {
+
+	private Integer seqNo;
+    private String cup;
+    private Integer size;
+    private String cupSap;
+    private Integer sizeSap;
+    private Integer reqQty;
+    private Double price;
+    private Integer stockQtyBgk5;
+    private Integer stockQtyG;
+    private Integer overReqQty;
+    
+    List<StockItem> stockItem;
+
+}
