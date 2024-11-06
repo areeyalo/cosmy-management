@@ -87,7 +87,8 @@ export default function LoginPage() {
       console.log(result);
       authendService.setUserDetail(result);
       //TokenService.setUser(result.nameTh);
-      localStorage.setItem("empId", result.empId); //set session username
+      localStorage.setItem("empId", result.empId); 
+      localStorage.setItem("role", result.role); 
       TokenService.setAccessToken(result.accessToken);
       let access_token = result.accessToken;
       if (access_token == null || access_token.length == 0) {
