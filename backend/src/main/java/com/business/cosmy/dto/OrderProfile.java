@@ -3,9 +3,12 @@ package com.business.cosmy.dto;
 import java.util.Date;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import lombok.Data;
 
 @Data
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class OrderProfile {
 
 	private String orderNo;
@@ -20,4 +23,5 @@ public class OrderProfile {
 	private Date orderDate;
 	private Integer stepId;
 	private List<Product> products;
+	private List<DiscountRateOrder> discountData;
 }
