@@ -33,7 +33,7 @@ const MainRoutes = {
       element: <UsersSetting />,
     },
     {
-      path: "setting/discount",
+      path: "setting/discounts",
       element: <DiscountRate />
     },
     {
@@ -41,15 +41,15 @@ const MainRoutes = {
       element: <ColorHex />
     },
     {
-      path: "company/companys",
+      path: "setting/companys",
       element: <Company />
     },
     {
-      path: "company/customer",
+      path: "setting/customers",
       element: <Customer />
     },
     {
-      path: "company/contract",
+      path: "setting/contracts",
       element: <Contract />
     },
     {
@@ -57,19 +57,19 @@ const MainRoutes = {
       element: <Dashboard/>
     },
     {
-      path: "product-quantity-check",
+      path: "order/quantity-check",
       element: <ProductQuantityCheck/>
     },
     {
-      path: "product-quantity-check/detail/:orderNo",
+      path: "order/quantity-check/detail/:orderNo",
       element: <ProductQuantityCheckDetail/>
     },
     {
-      path: "calculate-discount-rate",
+      path: "order/calculate-discount",
       element: <CalculateDiscountRate/>
     },
     {
-      path: "calculate-discount-rate/detail/:orderNo",
+      path: "order/calculate-discount/detail/:orderNo",
       element: <CalculateDiscountRateDetail/>
     },
   ],
