@@ -35,6 +35,7 @@ public class DiscountRate {
     @Column(name = "DISC_SEQ_CYCLE")
     private String discSeqCycle;
 
+    @Column(name = "DISCOUNT_ID")
     private Integer contractId;
 
     @Column(name = "DISC_MIN_ITEM")

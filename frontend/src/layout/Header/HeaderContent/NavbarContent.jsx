@@ -39,7 +39,7 @@ import PermContactCalendarIcon from '@mui/icons-material/PermContactCalendar';
 import logoPath from '../../../assets/images/logos/logo.png'
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import DiscountIcon from '@mui/icons-material/Discount';
-
+import InventoryIcon from '@mui/icons-material/Inventory';
 const NavbarContent = (props) => {
   const [username, setUsername] = useState("");
   const [open, setOpen] = React.useState(false);
@@ -123,6 +123,11 @@ const NavbarContent = (props) => {
     {
       name: "Quantity Check",
       link: "/product-quantity-check",
+      icon: <InventoryIcon />,
+    },
+    {
+      name: "Calculate DiscountRate",
+      link: "/calculate-discount-rate",
       icon: <DiscountIcon />,
     }
   ]

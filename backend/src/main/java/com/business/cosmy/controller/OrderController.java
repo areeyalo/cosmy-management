@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.business.cosmy.dto.OrderDTO;
 import com.business.cosmy.dto.OrderProfile;
 import com.business.cosmy.dto.OrderResponse;
-import com.business.cosmy.entity.RoleCustomers;
 import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.services.OrderService;
 
@@ -64,6 +63,66 @@ public class OrderController {
             return ResponseEntity.ok().build(); 
         } catch (Exception e) {
             return ResponseEntity.status(500).build();
+        }
+    }
+    
+    @GetMapping("/list/detail/discount/nocal")
+    public ResponseEntity<OrderProfile> OrderDetailDiscountRate(@RequestParam String orderNo) throws CustomException {
+        try {
+            OrderProfile result = orderService.OrderDetailDiscountRate(orderNo);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            throw new CustomException("Cannot Get Order Detail: " + e.getMessage());
+        }
+    }
+    
+    @GetMapping("/list/detail/discount/temp/cal")
+    public ResponseEntity<OrderProfile> OrderDetailCalTempDiscountRate(@RequestParam String orderNo) throws CustomException {
+        try {
+            OrderProfile result = orderService.OrderDetailCalTempDiscountRate(orderNo);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            throw new CustomException("Cannot Get Order Detail: " + e.getMessage());
+        }
+    }
+    
+    @GetMapping("/list/detail/discount/cal")
+    public ResponseEntity<OrderProfile> OrderDetailCalDiscountRate(@RequestParam String orderNo) throws CustomException {
+        try {
+            OrderProfile result = orderService.OrderDetailCalDiscountRate(orderNo);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            throw new CustomException("Cannot Get Order Detail: " + e.getMessage());
+        }
+    }
+      
+    @PutMapping("/{orderNo}/delete/total")
+    public ResponseEntity<Integer> deleteToTemp(@PathVariable String orderNo,@RequestParam String createdBy) {
+        try {
+            int delete = orderService.cancelCalculateDiscountRate(orderNo, createdBy);
+            return ResponseEntity.ok(delete); 
+        } catch (Exception e) {
+            return ResponseEntity.status(500).build(); 
+        }
+    }
+    
+    @PutMapping("/{orderNo}/cal/discount")
+    public ResponseEntity<Integer> calculateDiscountRate(@PathVariable String orderNo, @RequestParam String createdBy) {
+        try {
+            int insertCount = orderService.calculateDiscountRate(orderNo,createdBy);
+            return ResponseEntity.ok(insertCount); 
+        } catch (Exception e) {
+            return ResponseEntity.status(500).build(); 
+        }
+    }
+    
+    @PutMapping("/{orderNo}/update/cal/discount")
+    public ResponseEntity<Integer> updateCalDiscountRate(@PathVariable String orderNo, @RequestParam String createdBy) {
+        try {
+            int insertCount = orderService.updateCalDiscountRate(orderNo,createdBy);
+            return ResponseEntity.ok(insertCount); 
+        } catch (Exception e) {
+            return ResponseEntity.status(500).build(); 
         }
     }
 }

@@ -39,16 +39,82 @@ const updateStatusCheckQty = (orderNo) => {
   return axios.put(`${baseURL}/api/order/${orderNo}/status`).then((response) => {
     return response.data;
   })
-  .catch((error) => {
-    console.log(error.response);
-    return Promise.reject(error.response.data);
-  });
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
 };
+
+const getOrderDetailDiscountRateNoCal = (orderNo) => {
+  return axios.get(`${baseURL}/api/order/list/detail/discount/nocal?orderNo=${orderNo}`).then((response) => {
+    return response.data;
+  })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+}
+
+const getTempOrderDetailDiscountRateCal = (orderNo) => {
+  return axios.get(`${baseURL}/api/order/list/detail/discount/temp/cal?orderNo=${orderNo}`).then((response) => {
+    return response.data;
+  })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+}
+
+const getOrderDetailDiscountRateCal = (orderNo) => {
+  return axios.get(`${baseURL}/api/order/list/detail/discount/cal?orderNo=${orderNo}`).then((response) => {
+    return response.data;
+  })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+}
+
+const calculateDiscountRate = (orderNo,createdBy) => {
+  return axios.put(`${baseURL}/api/order/${orderNo}/cal/discount?createdBy=${createdBy}`).then((response) => {
+    return response.data;
+  })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+}
+
+const deleteCalculateDiscountRate = (orderNo,createdBy) => {
+  return axios.put(`${baseURL}/api/order/${orderNo}/delete/total?createdBy=${createdBy}`).then((response) => {
+    return response.data;
+  })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+}
+
+const updateCalculateDiscountRate = (orderNo,createdBy) => {
+  return axios.put(`${baseURL}/api/order/${orderNo}/update/cal/discount?createdBy=${createdBy}`).then((response) => {
+    return response.data;
+  })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+}
 
 const OrderService = {
   getOrderData,
   getOrderDataDetail,
-  updateStatusCheckQty
+  updateStatusCheckQty,
+  getOrderDetailDiscountRateNoCal,
+  getTempOrderDetailDiscountRateCal,
+  getOrderDetailDiscountRateCal,
+  calculateDiscountRate,
+  deleteCalculateDiscountRate,
+  updateCalculateDiscountRate
 };
 
 export default OrderService;

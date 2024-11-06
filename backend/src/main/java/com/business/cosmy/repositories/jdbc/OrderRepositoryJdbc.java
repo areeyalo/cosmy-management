@@ -6,8 +6,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import com.business.cosmy.dto.CartItem;
+import com.business.cosmy.dto.CartItemDiscountRate;
+import com.business.cosmy.dto.DiscountRateOrder;
 import com.business.cosmy.dto.OrderDTO;
 import com.business.cosmy.dto.OrderProfile;
+import com.business.cosmy.dto.OrderRateDTO;
 import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.StockItem;
@@ -27,4 +30,46 @@ public interface OrderRepositoryJdbc {
 	List<StockItem> findStockItemByProductNameAndCupAndSizeAndColor(String productName, String cup, Integer size, String color);
 	
 	void updateStatusCheckQtyByOrderNo(String orderNo);
+	
+	void updateStatusCalDiscountByOrderNo(String orderNo);
+	
+	List<DiscountRateOrder> findTempByOrderNo(String orderNo);
+	
+	List<DiscountRateOrder> findByOrderNo(String orderNo);
+	
+	List<Product> findProductByOrderNoAndCheckQty(String orderNo);
+	
+	List<Product> findCalProductByOrderNoAndCheckQty(String orderNo);
+	
+	List<ProductDetail> findProductDetailByOrderNoAndDiscountRateAndProductId(String orderNo ,Integer discountRate, Integer productId);
+	
+	List<CartItemDiscountRate> findTempCartItemByOrderNoAndDiscountRateAndProductIdAndColor(
+			String orderNo,Integer discountRate, Integer productId, String color);
+	
+	List<CartItemDiscountRate> findCartItemByOrderNoAndDiscountRateAndProductIdAndColor(
+			String orderNo,Integer discountRate, Integer productId, String color);
+	
+	List<ProductDetail> findCalProductDetailByOrderNoAndDiscountRateAndProductId(String orderNo,
+			Integer discountRate, Integer productId);
+	
+	List<CartItemDiscountRate> findCartItemNoCalByOrderNoAndProductIdAndColor(
+			String orderNo, Integer productId, String color);
+	
+	List<OrderRateDTO> findOrderRateByOrderNo(String orderNo);
+	
+	int insertToTempOrderRate(String orderNo);
+	
+	int insertToTempTotalOrder(int contractId);
+	
+	int deleteByOrderNoAndContractId(String orderNo, int contractId);
+	
+	int deleteOrderRateByOrderNo(String orderNo);
+	
+	int findContractId(String orderNo);
+	
+	int testRunCalDiscountRate(int contractId, String orderNo, String createdBy);
+	
+	int updateCalDiscountRate(String orderNo);
+	
+	int updateCalTotalOrder();
 }

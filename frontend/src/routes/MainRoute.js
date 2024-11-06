@@ -11,6 +11,8 @@ import Dashboard from "../pages/Dashboard/Dashboard";
 import ColorHex from "../pages/setting/products/ColorHex/ColorHex";
 import ProductQuantityCheck from "../pages/product-quantity-check/ProductQuantityCheck";
 import ProductQuantityCheckDetail from "../pages/product-quantity-check/ProductQuantityCheckDetail";
+import CalculateDiscountRate from "../pages/calculate-discount-rate/CalculateDiscountRate";
+import CalculateDiscountRateDetail from "../pages/calculate-discount-rate/CalculateDiscountRateDetail";
 
 const MainPageDefault = Loadable(lazy(() => import("../pages/Main")));
 
@@ -61,6 +63,14 @@ const MainRoutes = {
     {
       path: "product-quantity-check/detail/:orderNo",
       element: <ProductQuantityCheckDetail/>
+    },
+    {
+      path: "calculate-discount-rate",
+      element: <CalculateDiscountRate/>
+    },
+    {
+      path: "calculate-discount-rate/detail/:orderNo",
+      element: <CalculateDiscountRateDetail/>
     },
   ],
 };
