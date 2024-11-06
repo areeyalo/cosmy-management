@@ -9,6 +9,8 @@ import Customer from "../pages/Customer/Customer";
 import Contract from "../pages/Contract/Contract";
 import Dashboard from "../pages/Dashboard/Dashboard";
 import ColorHex from "../pages/setting/products/ColorHex/ColorHex";
+import ProductQuantityCheck from "../pages/product-quantity-check/ProductQuantityCheck";
+import ProductQuantityCheckDetail from "../pages/product-quantity-check/ProductQuantityCheckDetail";
 
 const MainPageDefault = Loadable(lazy(() => import("../pages/Main")));
 
@@ -51,6 +53,14 @@ const MainRoutes = {
     {
       path: "dashboard",
       element: <Dashboard/>
+    },
+    {
+      path: "product-quantity-check",
+      element: <ProductQuantityCheck/>
+    },
+    {
+      path: "product-quantity-check/detail/:orderNo",
+      element: <ProductQuantityCheckDetail/>
     },
   ],
 };

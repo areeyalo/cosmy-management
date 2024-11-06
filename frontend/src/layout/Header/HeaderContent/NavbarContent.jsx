@@ -38,6 +38,7 @@ import StoreIcon from '@mui/icons-material/Store';
 import PermContactCalendarIcon from '@mui/icons-material/PermContactCalendar';
 import logoPath from '../../../assets/images/logos/logo.png'
 import DashboardIcon from '@mui/icons-material/Dashboard';
+import DiscountIcon from '@mui/icons-material/Discount';
 
 const NavbarContent = (props) => {
   const [username, setUsername] = useState("");
@@ -118,6 +119,14 @@ const NavbarContent = (props) => {
     },
   ];
 
+  const menuManageOrder = [
+    {
+      name: "Quantity Check",
+      link: "/product-quantity-check",
+      icon: <DiscountIcon />,
+    }
+  ]
+
   const DrawerHeader = styled("div")(({ theme }) => ({
     display: "flex",
     alignItems: "center",
@@ -157,7 +166,7 @@ const NavbarContent = (props) => {
   return (
     <Box sx={{ flexGrow: 3, mt: -1, ml: -1, width: "102%", boxShadow: 0 }}>
       <AppBar position="static" sx={{ boxShadow: 2, borderRadius: "0px" }}>
-        <Toolbar sx={{backgroundColor:"white"}}>
+        <Toolbar sx={{ backgroundColor: "white" }}>
           <IconButton
             size="large"
             edge="start"
@@ -190,7 +199,7 @@ const NavbarContent = (props) => {
           <ButtonBase onClick={handleClick}>
             <Typography
               variant="subtitle1"
-              sx={{ mr: "10px", textTransform: "capitalize" , color:"primary.main"}}
+              sx={{ mr: "10px", textTransform: "capitalize", color: "primary.main" }}
             >
               สวัสดี {username}
             </Typography>
@@ -262,9 +271,9 @@ const NavbarContent = (props) => {
             Main Menu
           </Typography> */}
           {menuList.map((menu, index) => (
-            <ListItem key={menu.name} disablePadding sx={{"&:hover" : {color : "primary.main"}}}>
-              <ListItemButton href={menu.link} sx={{backgroundColor: linkname === menu.link ? "primary.main" : "white", color: linkname === menu.link ? "white" : "", "&:hover" : {color:"primary.main"}}}>
-                <ListItemIcon sx={{color: linkname === menu.link ? "white": "primary.main", "&:hover": {color:"primary.main"}}}>{menu.icon}</ListItemIcon>
+            <ListItem key={menu.name} disablePadding sx={{ "&:hover": { color: "primary.main" } }}>
+              <ListItemButton href={menu.link} sx={{ backgroundColor: linkname === menu.link ? "primary.main" : "white", color: linkname === menu.link ? "white" : "", "&:hover": { color: "primary.main" } }}>
+                <ListItemIcon sx={{ color: linkname === menu.link ? "white" : "primary.main", "&:hover": { color: "primary.main" } }}>{menu.icon}</ListItemIcon>
                 <ListItemText primary={menu.name} />
               </ListItemButton>
             </ListItem>
@@ -282,9 +291,30 @@ const NavbarContent = (props) => {
           >
             Companys
           </Typography> */}
- <Divider />
- <br></br>
-<Typography
+           <Divider />
+          <br></br>
+          <Typography
+            variant="subtitle"
+            sx={{
+              paddingLeft: "1rem",
+              marginTop: "1rem",
+              fontSize: "15px",
+              color: "primary.main",
+            }}
+          >
+            Manage Order
+          </Typography>
+          {menuManageOrder.map((menu, index) => (
+            <ListItem key={menu.name} disablePadding sx={{ "&:hover": { color: "primary.main" } }}>
+              <ListItemButton href={menu.link} sx={{ backgroundColor: linkname === menu.link ? "primary.main" : "white", color: linkname === menu.link ? "white" : "", "&:hover": { color: "primary.main" } }}>
+                <ListItemIcon sx={{ color: linkname === menu.link ? "white" : "primary.main", "&:hover": { color: "primary.main" } }}>{menu.icon}</ListItemIcon>
+                <ListItemText primary={menu.name} />
+              </ListItemButton>
+            </ListItem>
+          ))}
+          <Divider />
+          <br></br>
+          <Typography
             variant="subtitle"
             sx={{
               paddingLeft: "1rem",
@@ -294,14 +324,14 @@ const NavbarContent = (props) => {
             }}
           >
             Settings Master Customers
-          </Typography> 
+          </Typography>
           {menusettingCompany.map((menu, index) => (
-           <ListItem key={menu.name} disablePadding sx={{"&:hover" : {color : "primary.main"}}}>
-           <ListItemButton href={menu.link} sx={{backgroundColor: linkname === menu.link ? "primary.main" : "white", color: linkname === menu.link ? "white" : "", "&:hover" : {color:"primary.main"}}}>
-             <ListItemIcon sx={{color: linkname === menu.link ? "white": "primary.main", "&:hover": {color:"primary.main"}}}>{menu.icon}</ListItemIcon>
-             <ListItemText primary={menu.name} />
-           </ListItemButton>
-         </ListItem>
+            <ListItem key={menu.name} disablePadding sx={{ "&:hover": { color: "primary.main" } }}>
+              <ListItemButton href={menu.link} sx={{ backgroundColor: linkname === menu.link ? "primary.main" : "white", color: linkname === menu.link ? "white" : "", "&:hover": { color: "primary.main" } }}>
+                <ListItemIcon sx={{ color: linkname === menu.link ? "white" : "primary.main", "&:hover": { color: "primary.main" } }}>{menu.icon}</ListItemIcon>
+                <ListItemText primary={menu.name} />
+              </ListItemButton>
+            </ListItem>
           ))}
           <Divider />
           <br></br>
@@ -315,14 +345,14 @@ const NavbarContent = (props) => {
             }}
           >
             Settings Master Product
-          </Typography> 
+          </Typography>
           {menusSettingProduct.map((menu, index) => (
-             <ListItem key={menu.name} disablePadding sx={{"&:hover" : {color : "primary.main"}}}>
-             <ListItemButton href={menu.link} sx={{backgroundColor: linkname === menu.link ? "primary.main" : "white", color: linkname === menu.link ? "white" : "", "&:hover" : {color:"primary.main"}}}>
-               <ListItemIcon sx={{color: linkname === menu.link ? "white": "primary.main", "&:hover": {color:"primary.main"}}}>{menu.icon}</ListItemIcon>
-               <ListItemText primary={menu.name} />
-             </ListItemButton>
-           </ListItem>
+            <ListItem key={menu.name} disablePadding sx={{ "&:hover": { color: "primary.main" } }}>
+              <ListItemButton href={menu.link} sx={{ backgroundColor: linkname === menu.link ? "primary.main" : "white", color: linkname === menu.link ? "white" : "", "&:hover": { color: "primary.main" } }}>
+                <ListItemIcon sx={{ color: linkname === menu.link ? "white" : "primary.main", "&:hover": { color: "primary.main" } }}>{menu.icon}</ListItemIcon>
+                <ListItemText primary={menu.name} />
+              </ListItemButton>
+            </ListItem>
           ))}
 
           {/* <br></br>
@@ -338,12 +368,12 @@ const NavbarContent = (props) => {
             Settings Master User
           </Typography> */}
           {menusettinglist.map((menu, index) => (
-           <ListItem key={menu.name} disablePadding sx={{"&:hover" : {color : "primary.main"}}}>
-           <ListItemButton href={menu.link} sx={{backgroundColor: linkname === menu.link ? "primary.main" : "white", color: linkname === menu.link ? "white" : "", "&:hover" : {color:"primary.main"}}}>
-             <ListItemIcon sx={{color: linkname === menu.link ? "white": "primary.main", "&:hover": {color:"primary.main"}}}>{menu.icon}</ListItemIcon>
-             <ListItemText primary={menu.name} />
-           </ListItemButton>
-         </ListItem>
+            <ListItem key={menu.name} disablePadding sx={{ "&:hover": { color: "primary.main" } }}>
+              <ListItemButton href={menu.link} sx={{ backgroundColor: linkname === menu.link ? "primary.main" : "white", color: linkname === menu.link ? "white" : "", "&:hover": { color: "primary.main" } }}>
+                <ListItemIcon sx={{ color: linkname === menu.link ? "white" : "primary.main", "&:hover": { color: "primary.main" } }}>{menu.icon}</ListItemIcon>
+                <ListItemText primary={menu.name} />
+              </ListItemButton>
+            </ListItem>
           ))}
         </List>
 

@@ -1,0 +1,126 @@
+package com.business.cosmy.services;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+
+import com.business.cosmy.dto.CartItem;
+import com.business.cosmy.dto.OrderDTO;
+import com.business.cosmy.dto.OrderProfile;
+import com.business.cosmy.dto.Product;
+import com.business.cosmy.dto.ProductDetail;
+import com.business.cosmy.dto.StockItem;
+import com.business.cosmy.repositories.jdbc.OrderRepositoryJdbc;
+
+@Service
+public class OrderService {
+
+	@Autowired
+	private OrderRepositoryJdbc orderRepositoryJdbc;
+
+	public Page<OrderDTO> findAll(Integer pageNo, Integer pageSize, String sortBy) {
+		Sort sort = Sort.by(Sort.Direction.ASC, "orderNo");
+		Pageable paging = PageRequest.of(pageNo, pageSize, sort);
+		return orderRepositoryJdbc.findAll(paging);
+	}
+
+	public OrderProfile findByOrderNo(String orderNo) {
+		OrderProfile response = new OrderProfile();
+		OrderProfile opData = orderRepositoryJdbc.findOrderProfileByOrderNo(orderNo);
+
+		response.setOrderNo(orderNo);
+		response.setCustomerId(opData.getCustomerId());
+		response.setCustName(opData.getCustName());
+		response.setCustSurname(opData.getCustSurname());
+		response.setOrderDate(opData.getOrderDate());
+		response.setShipAddress(opData.getShipAddress());
+		response.setShipDistrict(opData.getShipDistrict());
+		response.setShipProvince(opData.getShipProvince());
+		response.setShipPostcode(opData.getShipPostcode());
+		response.setShipPhone(opData.getShipPhone());
+		response.setStepId(opData.getStepId());
+
+		List<Product> productList = new ArrayList<>();
+		List<Product> pdData = orderRepositoryJdbc.findProductByOrderNo(orderNo);
+		for (Product prod : pdData) {
+			Product product = new Product();
+			product.setProductId(prod.getProductId());
+			product.setProductName(prod.getProductName());
+			product.setProductTypeId(prod.getProductTypeId());
+			product.setProductTypeName(prod.getProductTypeName());
+
+			List<ProductDetail> productDetailList = new ArrayList<>();
+			List<ProductDetail> pdDetailData = orderRepositoryJdbc.findProductDetailByOrderNoAndProductId(orderNo,
+					prod.getProductId());
+			for (ProductDetail pdDetail : pdDetailData) {
+				ProductDetail productDetail = new ProductDetail();
+				productDetail.setColor(pdDetail.getColor());
+
+				if (pdDetail.getFilePath() != null && !pdDetail.getFilePath().isEmpty()) {
+					productDetail.setFilePath(pdDetail.getFilePath());
+				} else {
+					productDetail.setFilePath("");
+				}
+
+				List<CartItem> itemList = new ArrayList<>();
+				List<CartItem> itemData = orderRepositoryJdbc.findCartItemByOrderNoAndProductIdAndColor(orderNo,
+						prod.getProductId(), pdDetail.getColor());
+				if (itemData != null) {
+					for (CartItem imDetail : itemData) {
+						CartItem item = new CartItem();
+						item.setSeqNo(imDetail.getSeqNo());
+						item.setCup(imDetail.getCup());
+						item.setSize(imDetail.getSize());
+						item.setCupSap(imDetail.getCupSap());
+						item.setSizeSap(imDetail.getSizeSap());
+						item.setReqQty(imDetail.getReqQty());
+						item.setPrice(imDetail.getPrice());
+						item.setStockQtyBgk5(imDetail.getStockQtyBgk5());
+						item.setStockQtyG(imDetail.getStockQtyG());
+						item.setOverReqQty(imDetail.getOverReqQty());
+
+						List<StockItem> stockList = new ArrayList<>();
+						List<StockItem> stockData = orderRepositoryJdbc.findStockItemByProductNameAndCupAndSizeAndColor(
+						        prod.getProductName(), imDetail.getCupSap(), imDetail.getSizeSap(), pdDetail.getColor());
+
+						if (stockData != null && !stockData.isEmpty()) {
+						    for (StockItem stDetail : stockData) {
+						        StockItem stock = new StockItem();
+						        stock.setLot(stDetail.getLot());
+						        stock.setStockQtyBgk5(stDetail.getStockQtyBgk5());
+						        stock.setStockQtyG(stDetail.getStockQtyG());
+						        stockList.add(stock);
+						    }
+						} else {
+						    StockItem defaultStock = new StockItem();
+						    defaultStock.setLot("Lot 1");
+						    defaultStock.setStockQtyBgk5(0);
+						    defaultStock.setStockQtyG(0);
+						    stockList.add(defaultStock);
+						}
+
+						item.setStockItem(stockList);
+						itemList.add(item);
+					}
+				}
+
+				productDetail.setItems(itemList);
+				productDetailList.add(productDetail);
+			}
+			product.setProductDetails(productDetailList);
+			productList.add(product);
+		}
+		response.setProducts(productList);
+		return response;
+	}
+	
+	 public void updateStatusCheckQtyByOrderNo(String orderNo) {
+	        orderRepositoryJdbc.updateStatusCheckQtyByOrderNo(orderNo);
+	    }
+}
