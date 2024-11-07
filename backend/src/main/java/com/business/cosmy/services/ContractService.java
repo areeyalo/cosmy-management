@@ -35,10 +35,10 @@ public class ContractService {
 	public List<ContractDTO> findAll() {
         List<Contracts> contractList = contractRepository.findAll();
         return contractList.stream().map(con -> {
-            Company company = companyRepository.findByCompanyCode(con.getCompanyCode());
+            Company company = companyRepository.findByCompanyId(con.getCompanyId());
             ContractDTO contractDTO = new ContractDTO();
             contractDTO.setContractId(con.getContractId());
-            contractDTO.setCompanyCode(con.getCompanyCode());
+            contractDTO.setCompanyId(con.getCompanyId());
             contractDTO.setContractStart(con.getContractStart());
             contractDTO.setContractEnd(con.getContractEnd());
             contractDTO.setActive(con.getActive());
@@ -57,7 +57,7 @@ public class ContractService {
 	        if (contracts.getContractId() == null) {
 	            // Handle save
 	            int total = contractRepositoryJdbc.findTotalContract(
-	                contracts.getCompanyCode(), 
+	                contracts.getCompanyId(), 
 	                contracts.getContractStart(), 
 	                contracts.getContractEnd()
 	            );
@@ -76,7 +76,7 @@ public class ContractService {
 	            
 	            if (existingContract != null) {
 	                int total = contractRepositoryJdbc.findTotalContract(
-	                    contracts.getCompanyCode(), 
+	                    contracts.getCompanyId(), 
 	                    contracts.getContractStart(), 
 	                    contracts.getContractEnd()
 	                );
@@ -131,7 +131,7 @@ public class ContractService {
 	      }
 	}
 	
-	public int findTotalContract(String companyCode, String contractStart, String contractEnd) {
-		return contractRepositoryJdbc.findTotalContract(companyCode, contractStart, contractEnd);
+	public int findTotalContract(Integer companyId, String contractStart, String contractEnd) {
+		return contractRepositoryJdbc.findTotalContract(companyId, contractStart, contractEnd);
 	}
 }

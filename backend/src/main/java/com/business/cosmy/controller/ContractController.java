@@ -70,9 +70,9 @@ public class ContractController {
     }
     
     @GetMapping("/checkdate")
-    public String getCompanyByCompanyCode(@RequestParam String companyCode,@RequestParam String contractStart, @RequestParam String contractEnd) throws CustomException {
+    public String getCompanyByCompanyCode(@RequestParam Integer companyId,@RequestParam String contractStart, @RequestParam String contractEnd) throws CustomException {
         try {
-        	int result = contractService.findTotalContract(companyCode,contractStart, contractEnd);
+        	int result = contractService.findTotalContract(companyId,contractStart, contractEnd);
         	if(result != 0) {
         		return "active";
         	}else {
