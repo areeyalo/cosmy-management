@@ -21,23 +21,33 @@ import Swal from "sweetalert2";
 const ProductQuantityCheckDetail = () => {
     const { orderNo } = useParams();
     const [orderData, setOrderData] = useState("");
-
+    const [listBusName, setListBusName] = useState([]);
     const dispatch = useDispatch();
 
     useEffect(() => {
-        getOrderDataDetail(orderNo);
-    }, [orderNo]);
+        const storedListBusName = localStorage.getItem("listBusName");
+        if (storedListBusName) {
+            setListBusName(JSON.parse(storedListBusName)); 
+        }
+    }, []);
 
-    const getOrderDataDetail = async (orderNo) => {
+    useEffect(() => {
+        if (orderNo && listBusName.length > 0) {
+            getOrderDataDetail(orderNo, listBusName);
+        }
+    }, [orderNo, listBusName]);
+
+    const getOrderDataDetail = async (orderNo, listBusName) => {
         dispatch(showLoading());
-        let result = await OrderService.getOrderDataDetail(orderNo).catch((error) => {
+        const busNamesArray = listBusName.map(item => item.busName);
+        let result = await OrderService.getOrderDataDetail(orderNo,busNamesArray).catch((error) => {
             if (error) {
                 AlertService.showMessageError(error.message);
                 return;
             }
         });
+        console.log(result)
         setOrderData(result);
-        console.log(result);
         dispatch(unLoading());
     };
 
@@ -132,16 +142,16 @@ const ProductQuantityCheckDetail = () => {
                 <TableContainer
                     component={Paper}
                     elevation={1}
-                    sx={{ border: "1rem solid transparent", boxSizing: "border-box", minHeight: "35vh" }}
+                    sx={{ border: "1rem solid transparent", boxSizing: "border-box", minHeight: "30vh" }}
                 >
                     <Box sx={{ borderBottom: '2px solid #68939F' }}>
-                        <Typography fontSize={18} color="primary.main" fontWeight={600} mt={3}>{orderData.custName} {orderData.custSurname}</Typography>
-                        <Typography fontSize={16} color="primary.main" mt={2}>{orderData.shipAddress} {orderData.shipDistrict}</Typography>
-                        <Typography fontSize={16} color="primary.main" mt={1}>{orderData.shipProvince} {orderData.shipPostcode}</Typography>
-                        <Typography fontSize={16} color="primary.main" fontWeight={600} mt={2} mb={1}>{formatPhoneNumber(orderData.shipPhone)}</Typography>
+                        <Typography fontSize={14} color="primary.main" fontWeight={600} mt={3}>{orderData.custName} {orderData.custSurname}</Typography>
+                        <Typography fontSize={12} color="primary.main" mt={2}>{orderData.shipAddress} {orderData.shipDistrict}</Typography>
+                        <Typography fontSize={12} color="primary.main" mt={1}>{orderData.shipProvince} {orderData.shipPostcode}</Typography>
+                        <Typography fontSize={12} color="primary.main" fontWeight={600} mt={2} mb={1}>{formatPhoneNumber(orderData.shipPhone)}</Typography>
                     </Box>
-                    <Typography fontSize={16} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography>
-                    <Typography fontSize={16} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>
+                    <Typography fontSize={12} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography>
+                    <Typography fontSize={12} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>
                 </TableContainer>
                 <TableContainer
                     component={Paper}
@@ -150,7 +160,7 @@ const ProductQuantityCheckDetail = () => {
                 >
                     <OrderSummary orderData={orderData} />
                 </TableContainer>
-                <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={16}>
+                <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
                     <Button
                         variant="contained"
                         color="primary"

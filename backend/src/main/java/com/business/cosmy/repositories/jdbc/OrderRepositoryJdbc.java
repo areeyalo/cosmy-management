@@ -21,7 +21,7 @@ public interface OrderRepositoryJdbc {
 	
 	OrderProfile findOrderProfileByOrderNo(String orderNo);
 	
-	List<Product> findProductByOrderNo(String orderNo);
+	List<Product> findProductByOrderNoAndBusName(String orderNo, List<String> busName);
 	
 	List<ProductDetail> findProductDetailByOrderNoAndProductId(String orderNo , Integer productId);
 	
@@ -72,4 +72,8 @@ public interface OrderRepositoryJdbc {
 	int updateCalDiscountRate(String orderNo);
 	
 	int updateCalTotalOrder();
+	
+	int updateOrderDetailbyOrderNoAndEmpId(String orderNo, String busName, String empId);
+	
+	
 }
