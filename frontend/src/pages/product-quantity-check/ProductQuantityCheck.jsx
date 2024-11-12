@@ -29,7 +29,7 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
         fontWeight: "bold",
         backgroundColor: '#68939F',
         color: theme.palette.common.white,
-        fontSize: "16px",
+        fontSize: "14px",
     },
     [`&.${tableCellClasses.body}`]: {
         fontWeight: "bold",
@@ -194,12 +194,12 @@ const ProductQuantityCheck = () => {
                         หน้าจอตรวจสอบปริมาณสินค้า
                     </Typography>
                     <br></br> <br></br>
-                    <Grid item lg={6} mb={3}>
+                    <Grid item lg={8} mb={3}>
                         <Box>
                             <Box className="button-container" sx={{ display: 'flex', justifyContent: 'space-between' }}>
                                 <Button
                                     sx={{
-                                        font: 'normal normal bold 16px NotoSansThai',
+                                        font: 'normal normal bold 14px NotoSansThai',
                                         flex: 1,
                                         backgroundColor: filter === 'All' ? '#003F51' : 'initial',
                                         color: filter === 'All' ? '#fff' : 'initial',
@@ -212,7 +212,7 @@ const ProductQuantityCheck = () => {
                                 </Button>
                                 <Button
                                     sx={{
-                                        font: 'normal normal bold 16px NotoSansThai',
+                                        font: 'normal normal bold 14px NotoSansThai',
                                         flex: 1,
                                         backgroundColor: filter === 'ยังไม่ตรวจสอบปริมาณ' ? '#003F51' : 'initial',
                                         color: filter === 'ยังไม่ตรวจสอบปริมาณ' ? '#fff' : 'initial',
@@ -225,7 +225,7 @@ const ProductQuantityCheck = () => {
                                 </Button>
                                 <Button
                                     sx={{
-                                        font: 'normal normal bold 16px NotoSansThai',
+                                        font: 'normal normal bold 14px NotoSansThai',
                                         flex: 1,
                                         backgroundColor: filter === 'ตรวจสอบปริมาณแล้ว/คำนวนส่วนลดแล้ว' ? '#003F51' : 'initial',
                                         color: filter === 'ตรวจสอบปริมาณแล้ว/คำนวนส่วนลดแล้ว' ? '#fff' : 'initial',

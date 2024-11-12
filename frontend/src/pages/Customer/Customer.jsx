@@ -42,7 +42,7 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
         fontWeight: "bold",
         backgroundColor: '#68939F',
         color: theme.palette.common.white,
-        fontSize: "16px",
+        fontSize: "12px",
         borderBottom: 'none',
     }
 }));
@@ -52,20 +52,20 @@ const modalStyle = {
     top: "50%",
     left: "50%",
     transform: "translate(-50%, -50%)",
-    width: "90%", 
-    maxWidth: 600, 
+    width: "90%",
+    maxWidth: 600,
     bgcolor: "background.paper",
     borderRadius: "15px",
     boxShadow: 24,
     p: 4,
     '@media (min-width: 600px)': {
-        width: '80%', 
+        width: '80%',
     },
     '@media (min-width: 960px)': {
-        width: '60%', 
+        width: '60%',
     },
     '@media (min-width: 1280px)': {
-        width: '50%', 
+        width: '50%',
     },
 };
 
@@ -85,6 +85,8 @@ const Customer = () => {
 
     const [customerId, setCustomerId] = useState('');
     const [username, setUsername] = useState('');
+    const [usernameError, setUsernameError] = useState("");
+    const [usernameSuccess, setUsernameSuccess] = useState(false);
     const [password, setPassword] = useState('');
     const [email, setEmail] = useState('');
     const [flagDel, setFlagDel] = useState(0);
@@ -210,7 +212,7 @@ const Customer = () => {
             flagDel: flagDel,
             createdOn: createdOn,
             createdBy: empId,
-            email : email
+            email: email
         };
         console.log(datas)
         let result = await CustomerService.saveOrUpdateCustomer(datas, empId).catch((error) => {
@@ -277,6 +279,38 @@ const Customer = () => {
         });
     };
 
+    const handleCheckUsername = async (username) => {
+        const isValidUsername = /^[A-Za-z0-9]+$/.test(username);
+    
+        if (!username) {
+            setUsernameError("กรุณากรอก username");
+            setUsernameSuccess(false);
+            return;
+        }
+        
+        if (!isValidUsername) {
+            setUsernameError("กรุณากรอกเฉพาะตัวอักษรภาษาอังกฤษและตัวเลข");
+            setUsernameSuccess(false);
+            return;
+        }
+
+        try {
+            const response = await CustomerService.getCheckUsername(username);
+            if (response.status === true) {
+                setUsernameError("");
+                setUsernameSuccess(true);
+            } else {
+                setUsernameError(response.message);
+                setUsernameSuccess(false);
+            }
+        } catch (error) {
+            console.error(error);
+            setUsernameError("Error checking username.");
+            setUsernameSuccess(false);
+        }
+    };
+
+    console.log(username)
     return (
         <Grid
             container
@@ -342,6 +376,7 @@ const Customer = () => {
                             <TableRow>
                                 <StyledTableCell align="center">รหัสลูกค้า</StyledTableCell>
                                 <StyledTableCell align="center">ชื่อ-สกุล</StyledTableCell>
+                                <StyledTableCell align="center">Username</StyledTableCell>
                                 <StyledTableCell align="center">Email</StyledTableCell>
                                 <StyledTableCell align="center">บริษัท</StyledTableCell>
                                 <StyledTableCell align="center">สถานะในระบบ</StyledTableCell>
@@ -355,6 +390,7 @@ const Customer = () => {
                                 <TableRow key={index}>
                                     <StyledTableCell align="center">{row.customerId}</StyledTableCell>
                                     <StyledTableCell align="center">{row.custName} {row.custSurname}</StyledTableCell>
+                                    <StyledTableCell align="center">{row.username}</StyledTableCell>
                                     <StyledTableCell align="center">{row.email}</StyledTableCell>
                                     <StyledTableCell align="center">{row.companyName} ({row.customerSap})
                                     </StyledTableCell>
@@ -427,10 +463,15 @@ const Customer = () => {
                                     variant="standard"
                                     fullWidth
                                     required
-                                    error={isSubmitted && !username}
-                                    helperText={isSubmitted && !username ? "กรุณากรอก username" : ""}
+                                    error={!!usernameError && !usernameSuccess}
+                                    helperText={
+                                        usernameSuccess
+                                            ? <span style={{ color: "green" }}>Username is available</span>
+                                            : (usernameError || (isSubmitted && !username ? "กรุณากรอก username" : ""))
+                                    }
                                     value={username}
                                     onChange={(e) => setUsername(e.target.value)}
+                                    onBlur={() => handleCheckUsername(username)}
                                 />
                             </FormGroup>
                         </Grid>

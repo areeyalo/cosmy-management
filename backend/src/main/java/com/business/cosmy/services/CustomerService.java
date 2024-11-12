@@ -12,10 +12,8 @@ import org.springframework.stereotype.Service;
 
 import com.business.cosmy.dto.CustomerDTO;
 import com.business.cosmy.entity.Customer;
-import com.business.cosmy.entity.CustomerProfile;
 import com.business.cosmy.entity.RoleCustomers;
 import com.business.cosmy.exception.CustomException;
-import com.business.cosmy.repositories.CustomerProfileRepository;
 import com.business.cosmy.repositories.CustomerRepository;
 import com.business.cosmy.repositories.RoleCustomersRepository;
 import com.business.cosmy.repositories.jdbc.CustomerRepositoryJdbc;
@@ -31,9 +29,6 @@ public class CustomerService {
 	
 	@Autowired
 	private CustomerRepositoryJdbc customerRepositoryJdbc;
-	
-	@Autowired
-	private CustomerProfileRepository customerProfileRepository;
 	
 	@Autowired
 	private RoleCustomersRepository roleCustomersRepository;
@@ -131,4 +126,8 @@ public class CustomerService {
 	            throw e;
 	        }
 	    }
+	   
+	   public Customer findByUsername(String username) {
+		   return customerRepository.findByUsername(username);
+	   }
 }
