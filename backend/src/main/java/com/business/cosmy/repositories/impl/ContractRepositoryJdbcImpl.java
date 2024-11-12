@@ -23,11 +23,11 @@ public class ContractRepositoryJdbcImpl implements ContractRepositoryJdbc {
     }
     
     @Override
-    public int findTotalContract(String companyCode, String contractStart, String contractEnd) {
+    public int findTotalContract(Integer companyId, String contractStart, String contractEnd) {
         String sSql = "WITH DateOverlapCheck AS ( " +
                       "    SELECT COUNT(*) AS Case1Result " +
                       "    FROM CM_MAS_CONTRACTS " +
-                      "    WHERE COMPANY_CODE = ? " +
+                      "    WHERE COMPANY_ID = ? " +
                       "      AND ( " +
                       "          (? BETWEEN CONTRACT_START AND CONTRACT_END) OR " +
                       "          (? BETWEEN CONTRACT_START AND CONTRACT_END) " +
@@ -39,7 +39,7 @@ public class ContractRepositoryJdbcImpl implements ContractRepositoryJdbc {
                       "        ELSE 1 " +
                       "    END AS Case2Result " +
                       "    FROM CM_MAS_CONTRACTS " +
-                      "    WHERE COMPANY_CODE = ? " +
+                      "    WHERE COMPANY_ID = ? " +
                       "      AND CONTRACT_START = ? " +
                       "      AND CONTRACT_END < ? " +
                       ") " +
@@ -55,8 +55,8 @@ public class ContractRepositoryJdbcImpl implements ContractRepositoryJdbc {
         int total = 0;
 
         try {
-            total = jdbcTemplate.queryForObject(sSql, Integer.class, companyCode, contractStart, contractEnd, 
-                                                              companyCode, contractStart, contractEnd);
+            total = jdbcTemplate.queryForObject(sSql, Integer.class, companyId, contractStart, contractEnd, 
+            		companyId, contractStart, contractEnd);
         } catch (DataAccessException e) {
             System.out.println(e);
         }

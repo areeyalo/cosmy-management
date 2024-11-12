@@ -269,7 +269,7 @@ const Contract = () => {
                                 <TableRow key={con.companyId}>
                                     <TableCell align="center">{con.contractId}</TableCell>
                                     <TableCell align="center">
-                                        {con.company.companyName} ({con.company.companyCode})
+                                        {con.company.companyName} ({con.company.customerSap})
                                     </TableCell>
                                     <TableCell align="center">{con.contractStart}</TableCell>
                                     <TableCell align="center">{con.contractEnd}</TableCell>
