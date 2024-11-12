@@ -1,18 +1,10 @@
 package com.business.cosmy.entity;
 
-import java.util.List;
-
-import org.hibernate.annotations.Filter;
-
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.Data;
 
@@ -35,13 +27,13 @@ public class DiscountRate {
     @Column(name = "DISC_SEQ_CYCLE")
     private String discSeqCycle;
 
-    @Column(name = "DISCOUNT_ID")
+    @Column(name = "CONTRACT_ID")
     private Integer contractId;
 
-    @Column(name = "DISC_MIN_ITEM")
+    @Column(name = "DISC_MIN_ITEM_QTY")
     private Integer discMinItem;
 
-    @Column(name = "DISC_MAX_ITEM")
+    @Column(name = "DISC_MAX_ITEM_QTY")
     private Integer discMaxItem;
 
     @Column(name = "DISC_PER_RATE")
