@@ -19,7 +19,10 @@ import com.business.cosmy.dto.OrderProfile;
 import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.StockItem;
+import com.business.cosmy.entity.OrderDetail;
 import com.business.cosmy.entity.TotalOrderDiscounted;
+import com.business.cosmy.repositories.OrderDetailRepository;
+import com.business.cosmy.repositories.OrderHeadRepository;
 import com.business.cosmy.repositories.TotalOrderDiscountedRepository;
 import com.business.cosmy.repositories.jdbc.OrderRepositoryJdbc;
 import com.business.cosmy.utils.DatabaseLogger;
@@ -34,6 +37,12 @@ public class OrderService {
 	private TotalOrderDiscountedRepository totalOrderDiscountedRepository;
 	
 	@Autowired
+	private OrderHeadRepository orderHeadRepository;
+	
+	@Autowired
+	private OrderDetailRepository orderDetailRepository;
+	
+	@Autowired
 	private DatabaseLogger databaseLogger;
 
 	public Page<OrderDTO> findAll(Integer pageNo, Integer pageSize, String sortBy) {
@@ -42,7 +51,7 @@ public class OrderService {
 		return orderRepositoryJdbc.findAll(paging);
 	}
 
-	public OrderProfile findByOrderNo(String orderNo) {
+	public OrderProfile findByOrderNo(String orderNo, List<String> busName) {
 		OrderProfile response = new OrderProfile();
 		OrderProfile opData = orderRepositoryJdbc.findOrderProfileByOrderNo(orderNo);
 
@@ -59,7 +68,7 @@ public class OrderService {
 		response.setStepId(opData.getStepId());
 
 		List<Product> productList = new ArrayList<>();
-		List<Product> pdData = orderRepositoryJdbc.findProductByOrderNo(orderNo);
+		List<Product> pdData = orderRepositoryJdbc.findProductByOrderNoAndBusName(orderNo, busName);
 		for (Product prod : pdData) {
 			Product product = new Product();
 			product.setProductId(prod.getProductId());
@@ -93,8 +102,8 @@ public class OrderService {
 						item.setSizeSap(imDetail.getSizeSap());
 						item.setReqQty(imDetail.getReqQty());
 						item.setPrice(imDetail.getPrice());
-						item.setStockQtyBgk5(imDetail.getStockQtyBgk5());
-						item.setStockQtyG(imDetail.getStockQtyG());
+						item.setStockQtyBgk5(imDetail.getStockQtyBgk5() != null ? imDetail.getStockQtyBgk5() : 0);
+						item.setStockQtyG(imDetail.getStockQtyG() != null ? imDetail.getStockQtyG() : 0);
 						item.setOverReqQty(imDetail.getOverReqQty());
 
 						List<StockItem> stockList = new ArrayList<>();
@@ -470,6 +479,52 @@ public class OrderService {
 		}
 		databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 200, response, createdBy);
 		return response;
+	}
+	
+	public List<OrderDetail> checkStock(String orderNo, String busName, String empId) {
+	    List<OrderDetail> response = new ArrayList<>();
+	    int total = 0;
+	    int totalUpdate = 0;
+
+	    try {
+	        // Step 1: Update order details by Order No and Emp Id
+	        total = orderRepositoryJdbc.updateOrderDetailbyOrderNoAndEmpId(orderNo, busName, empId);
+
+	        if (total > 0) {
+	            // Step 2: Fetch order details to check stock status
+	            List<OrderDetail> orderData = orderDetailRepository.findByOrderNo(orderNo);
+
+	            // Step 3: Verify that all order details have been checked for stock
+	            boolean allChecked = orderData.stream().allMatch(od -> od.getCheckStockBy() != null);
+
+	            if (allChecked) {
+	                // Step 4: Update the stepId if all checks are completed
+	                totalUpdate = orderHeadRepository.updateStepIdByOrderNo(orderNo, empId);
+	                
+	                List<OrderDetail> res = orderDetailRepository.findByOrderNo(orderNo);
+	                response.addAll(res);
+	                // Log success if the update was applied
+	                if (totalUpdate > 0) {
+	                    System.out.println("Successfully updated stepId to 22 for orderNo: " + orderNo);
+	                } else {
+	                    System.out.println("No order found or stepId was not updated for orderNo: " + orderNo);
+	                }
+	            }else {
+	            	  List<OrderDetail> res = orderDetailRepository.findByOrderNo(orderNo);
+		              response.addAll(res);
+	            }
+	        }
+	    } catch (DataAccessException e) {
+	        System.out.println("Database access error: " + e.getMessage());
+//	        databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), empId);
+	    } catch (Exception e) {
+	        System.out.println("An error occurred: " + e.getMessage());
+//	        databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), empId);
+	    }
+
+	    // Final logging regardless of update status
+//	    databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 200, response, empId);
+	    return response;
 	}
 
 }

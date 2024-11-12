@@ -24,10 +24,10 @@ const OrderSummary = (props) => {
             backgroundColor: '#68939F',
             color: theme.palette.common.white,
             fontFamily: "NotoSansThai",
-            fontSize: "14px",
+            fontSize: "12px",
         },
         [`&.${tableCellClasses.body}`]: {
-            font: "bold 16px NotoSansThai",
+            font: "bold 12px NotoSansThai",
             color: '#003F51'
         },
     }));

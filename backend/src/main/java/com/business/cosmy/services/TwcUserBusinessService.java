@@ -39,4 +39,9 @@ public class TwcUserBusinessService {
         return result;
     }
 
+	public List<TwcUserBusiness> findByEmpIdAndFlagDel(String empId, Boolean flagDel) {
+		List<TwcUserBusiness> bus = twcUserBusinessRepository.findByEmpIdAndFlagDel(empId, false);
+        return bus;
+	}
+
 }

@@ -296,7 +296,7 @@ const ProductQuantityCheck = () => {
                                             sx={{
                                                 color: "#E6B100"
                                             }}
-                                        href={`product-quantity-check/detail/${order.orderNo}`}
+                                        href={`quantity-check/detail/${order.orderNo}`}
                                         >
                                             <FilePresentIcon />
                                         </Button></StyledTableCell>

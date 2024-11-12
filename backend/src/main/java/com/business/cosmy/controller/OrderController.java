@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.business.cosmy.dto.OrderDTO;
 import com.business.cosmy.dto.OrderProfile;
 import com.business.cosmy.dto.OrderResponse;
+import com.business.cosmy.entity.Company;
+import com.business.cosmy.entity.OrderDetail;
 import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.services.OrderService;
 
@@ -47,9 +49,9 @@ public class OrderController {
 	}
 	
     @GetMapping("/list/detail")
-    public ResponseEntity<OrderProfile> getByOrderNo(@RequestParam String orderNo) throws CustomException {
+    public ResponseEntity<OrderProfile> getByOrderNo(@RequestParam String orderNo,@RequestParam List<String> busName) throws CustomException {
         try {
-            OrderProfile result = orderService.findByOrderNo(orderNo);
+            OrderProfile result = orderService.findByOrderNo(orderNo, busName);
             return ResponseEntity.ok(result);
         } catch (Exception e) {
             throw new CustomException("Cannot Get Order Detail: " + e.getMessage());
@@ -125,4 +127,14 @@ public class OrderController {
             return ResponseEntity.status(500).build(); 
         }
     }
+    
+	@PutMapping("/check-stock")
+	public ResponseEntity<List<OrderDetail>> checkStock(@RequestParam String orderNo, @RequestParam String busName, @RequestParam String empId) throws CustomException {
+	   try {
+	       List<OrderDetail> result = orderService.checkStock(orderNo, busName, empId);
+	       return ResponseEntity.ok(result);
+	   } catch (Exception e) {
+	       throw new CustomException("Cannot Get List Company Data: " + e.getMessage());
+	   }
+	}
 }
