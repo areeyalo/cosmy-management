@@ -40,7 +40,7 @@ const AddCustomer = () => {
 
     const dispatch = useDispatch();
     const navigate = useNavigate();
-
+    
     useEffect(() => {
         setEmpId(localStorage.getItem("empId"));
     }, []);
@@ -62,7 +62,6 @@ const AddCustomer = () => {
                 return;
             }
         });
-        console.log(result);
         setCompanyData(result);
         dispatch(unLoading());
     };
@@ -75,45 +74,9 @@ const AddCustomer = () => {
                 return;
             }
         });
-        console.log(result);
         setRolesData(result);
         dispatch(unLoading());
     };
-
-    const handleSaveNewCustomer = async () => {
-        setIsSubmitted(true);
-
-        if (!username || !password || !custName || !custSurname || selectedCompany === '-1' || selectedRole === '-1' || !email) {
-            AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
-            return;
-        }
-        dispatch(showLoading());
-        const createdAt = moment().format('YYYY-MM-DDTHH:mm:ss.SSSZ');
-        let datas = {
-            username: username,
-            password: password,
-            role: selectedRole,
-            email: email,
-            companyId: selectedCompany,
-            custName: custName,
-            custSurname: custSurname,
-            flagDel: flagDel,
-            createdAt: createdAt,
-            createdBy: empId
-        };
-        console.log(datas)
-        let result = await CustomerService.saveOrUpdateCustomer(datas, empId).catch((error) => {
-            AlertService.showMessageError(error.message);
-            return;
-        });
-        if (result) {
-            AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
-            navigate('/setting/customers', { state: { refresh: true } });
-            window.location.reload();
-
-        }
-        dispatch(unLoading());
-    }
 
     const handleCheckUsername = async (username) => {
         const isValidUsername = /^[A-Za-z0-9]+$/.test(username);
@@ -145,6 +108,40 @@ const AddCustomer = () => {
             setUsernameSuccess(false);
         }
     };
+
+    const handleSaveNewCustomer = async () => {
+        setIsSubmitted(true);
+
+        if (!username || !password || !custName || !custSurname || selectedCompany === '-1' || selectedRole === '-1' || !email || usernameError) {
+            AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
+            return;
+        }
+        dispatch(showLoading());
+        const createdAt = moment().format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+        let datas = {
+            username: username,
+            password: password,
+            role: selectedRole,
+            email: email,
+            companyId: selectedCompany,
+            custName: custName,
+            custSurname: custSurname,
+            flagDel: flagDel,
+            createdAt: createdAt,
+            createdBy: empId
+        };
+        let result = await CustomerService.saveOrUpdateCustomer(datas, empId).catch((error) => {
+            AlertService.showMessageError(error.message);
+            return;
+        });
+        if (result) {
+            AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
+            navigate('/setting/customers', { state: { refresh: true } });
+            window.location.reload();
+
+        }
+        dispatch(unLoading());
+    }
 
     return (
         <TableContainer

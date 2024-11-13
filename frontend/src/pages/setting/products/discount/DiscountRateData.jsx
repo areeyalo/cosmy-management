@@ -189,7 +189,7 @@ const DiscountRateData = (props) => {
                     </IconButton>
                 </StyledTableCell2>
                 <StyledTableCell2 align="center">{row.contractId}</StyledTableCell2>
-                <StyledTableCell2 align="center">{row.company.companyCode}</StyledTableCell2>
+                <StyledTableCell2 align="center">{row.company.customerSap}</StyledTableCell2>
                 <StyledTableCell2 align="center">{row.company.companyName}</StyledTableCell2>
                 <StyledTableCell2 align="center">{row.contractStart}</StyledTableCell2>
                 <StyledTableCell2 align="center">{row.contractEnd}</StyledTableCell2>
