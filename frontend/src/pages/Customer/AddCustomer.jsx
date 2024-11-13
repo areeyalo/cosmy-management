@@ -28,6 +28,8 @@ const AddCustomer = () => {
     const [selectedRole, setSelectedRole] = React.useState("-1");
 
     const [username, setUsername] = useState('');
+    const [usernameError, setUsernameError] = useState("");
+    const [usernameSuccess, setUsernameSuccess] = useState(false);
     const [password, setPassword] = useState('');
     const [email, setEmail] = useState('');
     const [flagDel, setFlagDel] = useState(0);
@@ -106,12 +108,43 @@ const AddCustomer = () => {
         });
         if (result) {
             AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
-            navigate('/company/customer', { state: { refresh: true } });
+            navigate('/setting/customers', { state: { refresh: true } });
             window.location.reload();
-            
+
         }
         dispatch(unLoading());
     }
+
+    const handleCheckUsername = async (username) => {
+        const isValidUsername = /^[A-Za-z0-9]+$/.test(username);
+    
+        if (!username) {
+            setUsernameError("กรุณากรอก username");
+            setUsernameSuccess(false);
+            return;
+        }
+        
+        if (!isValidUsername) {
+            setUsernameError("กรุณากรอกเฉพาะตัวอักษรภาษาอังกฤษและตัวเลข");
+            setUsernameSuccess(false);
+            return;
+        }
+
+        try {
+            const response = await CustomerService.getCheckUsername(username);
+            if (response.status === true) {
+                setUsernameError("");
+                setUsernameSuccess(true);
+            } else {
+                setUsernameError(response.message);
+                setUsernameSuccess(false);
+            }
+        } catch (error) {
+            console.error(error);
+            setUsernameError("Error checking username.");
+            setUsernameSuccess(false);
+        }
+    };
 
     return (
         <TableContainer
@@ -184,14 +217,19 @@ const AddCustomer = () => {
                             variant="standard"
                             fullWidth
                             required
-                            error={isSubmitted && !username}
-                            helperText={isSubmitted && !username ? "กรุณากรอก username" : ""}
+                            error={!!usernameError && !usernameSuccess}
+                            helperText={
+                                usernameSuccess
+                                    ? <span style={{ color: "green" }}>Username is available</span>
+                                    : (usernameError || (isSubmitted && !username ? "กรุณากรอก username" : ""))
+                            }
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
+                            onBlur={() => handleCheckUsername(username)}
                         />
                     </Box>
-                </Grid>
 
+                </Grid>
                 <Grid item xs={4}>
                     <Box p={2} component="form">
                         <TextField
