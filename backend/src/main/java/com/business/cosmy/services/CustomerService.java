@@ -64,7 +64,7 @@ public class CustomerService {
 	    	Company companyData = companyRepository.findByCompanyCode(customer.getCompanyCode());
 	    	
 	    	// Check if parent company is null
-	        String companyCodeToUse = companyData.getParentCompany() == null ? companyData.getCompanyCode() : companyData.getParentCompany();
+	        String companyCodeToUse = companyData.getParentCompany() == null ? companyData.getCompanyCode() : "1";
 	        
 	        Optional<Customer> customerOpt = customerRepository.findByUsernameAndCompanyCode(customer.getUsername(), companyCodeToUse);
 	        
@@ -83,7 +83,7 @@ public class CustomerService {
 	            customerData.setUsername(customer.getUsername());
 	            customerData.setPassword(hashingService.HashStringToSHA256(customer.getPassword()));
 	            customerData.setFlagDel(customer.getFlagDel());
-	            customerData.setCompanyCode(companyData.getParentCompany());
+	            // customerData.setCompanyCode(companyData.getParentCompany());
 	            customerData.setRole(customer.getRole());
 	            customerData.setUpdatedAt(customer.getUpdatedOn());
 	            customerRepository.save(customerData);
@@ -113,7 +113,7 @@ public class CustomerService {
 	            customerData.setUsername(customer.getUsername());
 	            customerData.setPassword(hashingService.HashStringToSHA256(customer.getPassword()));
 	            customerData.setFlagDel("0");
-	            customerData.setCompanyCode(companyData.getParentCompany());
+	            // customerData.setCompanyCode(companyData.getParentCompany());
 	            customerData.setRole(customer.getRole());
 	            customerData.setEmail(customer.getEmail());
 	            customerData.setCreatedAt(customer.getCreatedOn());
@@ -122,7 +122,7 @@ public class CustomerService {
 	            // Save new customer profile
 	            customerProfileData = new CustomerProfile();
 	            customerProfileData.setCustId(customerData.getCustomerId());
-	            customerProfileData.setCompanyCode(companyData.getParentCompany());
+	            // customerProfileData.setCompanyCode(companyData.getParentCompany());
 	            customerProfileData.setCustName(customer.getCustName());
 	            customerProfileData.setCustSurname(customer.getCustSurname());
 	            customerProfileData.setFlagDel("0");
