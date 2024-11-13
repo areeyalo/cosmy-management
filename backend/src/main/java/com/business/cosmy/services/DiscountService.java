@@ -54,14 +54,7 @@ public class DiscountService {
             // Fetch and map Company
             Company company = companyRepository.findByCompanyId(contract.getCompanyId());
             if (company != null) {
-                Company companyDTO = new Company();
-                companyDTO.setCompanyId(company.getCompanyId());
-                companyDTO.setCompanyName(company.getCompanyName());
-                companyDTO.setCompanyDesc(company.getCompanyDesc());
-                companyDTO.setCompanyCode(company.getCompanyCode());
-                companyDTO.setFlagDel(company.getFlagDel());
-                
-                contractDTO.setCompany(companyDTO);
+                contractDTO.setCompany(company);
             }
             
             // Fetch and map DiscountRate fields

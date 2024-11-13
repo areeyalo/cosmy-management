@@ -61,9 +61,9 @@ const deleteContract = async (contractId,empId) => {
       });
   };
 
-  const getCheckDate = async (companyCode,contractStart,contractEnd) => {
+  const getCheckDate = async (companyId, contractStart, contractEnd) => {
     return await axios
-        .get(`${baseURL}/api/contract/checkdate?companyCode=${companyCode}&contractStart=${contractStart}&contractEnd=${contractEnd}`, { headers: headers })
+        .get(`${baseURL}/api/contract/checkdate?companyId=${companyId}&contractStart=${contractStart}&contractEnd=${contractEnd}`, { headers: headers })
         .then((response) => {
             return response.data;
         })
