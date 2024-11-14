@@ -1,7 +1,7 @@
 import { lazy } from "react";
 import Loadable from "../components/third-party/Loadable";
 import NavbarContent from "../layout/Header/HeaderContent/NavbarContent";
-import ProfilePage from "../pages/Profile";
+import ProfilePage from "../pages/profile";
 import UsersSetting from "../pages/setting/users/twcusers/UsersSetting";
 import DiscountRate from "../pages/setting/products/discount/DiscountRate";
 import Company from "../pages/Company/Company";
@@ -9,12 +9,13 @@ import Customer from "../pages/Customer/Customer";
 import Contract from "../pages/Contract/Contract";
 import Dashboard from "../pages/Dashboard/Dashboard";
 import ColorHex from "../pages/setting/products/ColorHex/ColorHex";
+import TrackStatus from "../pages/trackStatus";
 import ProductQuantityCheck from "../pages/product-quantity-check/ProductQuantityCheck";
 import ProductQuantityCheckDetail from "../pages/product-quantity-check/ProductQuantityCheckDetail";
 import CalculateDiscountRate from "../pages/calculate-discount-rate/CalculateDiscountRate";
 import CalculateDiscountRateDetail from "../pages/calculate-discount-rate/CalculateDiscountRateDetail";
 
-const MainPageDefault = Loadable(lazy(() => import("../pages/Main")));
+const MainPageDefault = Loadable(lazy(() => import("../pages/main")));
 
 const MainRoutes = {
   path: "/",
@@ -55,6 +56,10 @@ const MainRoutes = {
     {
       path: "dashboard",
       element: <Dashboard/>
+    },
+    {
+      path: "trackstatus",
+      element: <TrackStatus/>
     },
     {
       path: "order/quantity-check",

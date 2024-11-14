@@ -71,9 +71,9 @@ const updateFlagDel = async (body, empId) => {
     }
 };
 
-const deleteCompany = async (companyCode, empId) => {
+const deleteCompany = async (companyId, empId) => {
     return await axios
-        .delete(`${baseURL}/api/company/delete?companyCode=${companyCode}&empId=${empId}`, {
+        .delete(`${baseURL}/api/company/delete?companyId=${companyId}&empId=${empId}`, {
             headers: headers,
         })
         .then((response) => {
@@ -84,6 +84,37 @@ const deleteCompany = async (companyCode, empId) => {
             return Promise.reject(error.response.data);
         });
 };
+
+
+//origin
+// const updateFlagDel = async (body, empId) => {
+//     try {
+//         const response = await axios.put(`${baseURL}/api/company/update/company?empId=${empId}`, body, { headers: headers });
+//         return response.data;
+//     } catch (error) {
+//         if (error.response && error.response.data) {
+//             console.log(error.response.data);
+//             return Promise.reject(error.response.data);
+//         } else {
+//             console.error(error);
+//             return Promise.reject('An error occurred while updating the flagDel status.');
+//         }
+//     }
+// };
+
+// const deleteCompany = async (companyCode, empId) => {
+//     return await axios
+//         .delete(`${baseURL}/api/company/delete?companyCode=${companyCode}&empId=${empId}`, {
+//             headers: headers,
+//         })
+//         .then((response) => {
+//             return response.data;
+//         })
+//         .catch((error) => {
+//             console.log(error.response);
+//             return Promise.reject(error.response.data);
+//         });
+// };
 
 const CompanyService = {
     getCompanyData,

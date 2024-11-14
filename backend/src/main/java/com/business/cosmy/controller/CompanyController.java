@@ -15,9 +15,17 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.business.cosmy.dto.CompanyResponse;
+//import com.business.cosmy.dto.ReqCompanyDTO;
+//import com.business.cosmy.dto.ResCompanyDTO;
+// import com.business.cosmy.dto.ReqCompanyDTO;
+// import com.business.cosmy.dto.ShippingAddressDTO;
 import com.business.cosmy.entity.Company;
+//import com.business.cosmy.entity.ShippingAddress;
 import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.services.CompanyService;
+import com.business.cosmy.services.ShippingAddressService;
+
+//import com.business.cosmy.services.ShippingAddressService;
 
 @RestController
 @CrossOrigin(origins = "*", allowedHeaders = "*")
@@ -26,6 +34,9 @@ public class CompanyController {
 	
 	 	@Autowired
 	    CompanyService companyService;
+
+		@Autowired
+		ShippingAddressService shippingAddressService;
 
 	 	@GetMapping("/list/all")
 		public ResponseEntity<List<Company>> getAllCompany() throws CustomException {
@@ -56,17 +67,32 @@ public class CompanyController {
 	            throw new CustomException("Cannot Get List Parent Company Data: " + e.getMessage());
 	        }
 	    }
-	    
+
+		
 	    @PostMapping("/saveorupdate")
 	    public ResponseEntity<Company> saveOrUpdate(@RequestBody Company company,@RequestParam String empId) throws CustomException {
 	        try {
 	            Company result = companyService.saveOrUpdate(company,empId);
+				//Company result2 = shippingAddressService.saveOrUpdate(company,empId);
 	            return ResponseEntity.ok(result);
 	        } catch (Exception e) {
 	            throw new CustomException("Cannot Get Company Data: " + e.getMessage());
 	        }
 	    }
+
 	    
+		// //ori ใช้อันนี้เป็นหลัก
+	    // @PostMapping("/saveorupdate")
+	    // public ResponseEntity<Company> saveOrUpdate(@RequestBody Company company,@RequestParam String empId) throws CustomException {
+	    //     try {
+	    //         Company result = companyService.saveOrUpdate(company,empId);
+	    //         return ResponseEntity.ok(result);
+	    //     } catch (Exception e) {
+	    //         throw new CustomException("Cannot Get Company Data: " + e.getMessage());
+	    //     }
+	    // }
+
+		
 	    @PutMapping("/update/company")
 	    public ResponseEntity<String> updateCompany(
 	    		@RequestBody Company company,
@@ -80,12 +106,24 @@ public class CompanyController {
 	    }
 	    
 	    @DeleteMapping("/delete")
-	    public String deleteCompanyData(@RequestParam String companyCode,@RequestParam String empId) throws CustomException {
+	    public String deleteCompanyData(@RequestParam Integer companyId,@RequestParam String empId) throws CustomException {
 	        try {
-	        	companyService.deleteCompany(companyCode,empId);
+	        	companyService.deleteCompany(companyId,empId);
 	            return "success";
 	        } catch (Exception e) {
 	            throw new CustomException("Cannot Delete Company Data : " + e.getMessage());
 	        }
 	    }
+
+		// origina
+		// @DeleteMapping("/delete")
+	    // public String deleteCompanyData(@RequestParam String companyCode,@RequestParam String empId) throws CustomException {
+	    //     try {
+	    //     	companyService.deleteCompany(companyCode,empId);
+	    //         return "success";
+	    //     } catch (Exception e) {
+	    //         throw new CustomException("Cannot Delete Company Data : " + e.getMessage());
+	    //     }
+	    // }
 }
+
