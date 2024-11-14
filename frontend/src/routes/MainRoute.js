@@ -10,6 +10,10 @@ import Contract from "../pages/Contract/Contract";
 import Dashboard from "../pages/Dashboard/Dashboard";
 import ColorHex from "../pages/setting/products/ColorHex/ColorHex";
 import TrackStatus from "../pages/trackStatus";
+import ProductQuantityCheck from "../pages/product-quantity-check/ProductQuantityCheck";
+import ProductQuantityCheckDetail from "../pages/product-quantity-check/ProductQuantityCheckDetail";
+import CalculateDiscountRate from "../pages/calculate-discount-rate/CalculateDiscountRate";
+import CalculateDiscountRateDetail from "../pages/calculate-discount-rate/CalculateDiscountRateDetail";
 
 const MainPageDefault = Loadable(lazy(() => import("../pages/main")));
 
@@ -30,7 +34,7 @@ const MainRoutes = {
       element: <UsersSetting />,
     },
     {
-      path: "setting/discount",
+      path: "setting/discounts",
       element: <DiscountRate />
     },
     {
@@ -38,15 +42,15 @@ const MainRoutes = {
       element: <ColorHex />
     },
     {
-      path: "company/companys",
+      path: "setting/companys",
       element: <Company />
     },
     {
-      path: "company/customer",
+      path: "setting/customers",
       element: <Customer />
     },
     {
-      path: "company/contract",
+      path: "setting/contracts",
       element: <Contract />
     },
     {
@@ -56,6 +60,22 @@ const MainRoutes = {
     {
       path: "trackstatus",
       element: <TrackStatus/>
+    },
+    {
+      path: "order/quantity-check",
+      element: <ProductQuantityCheck/>
+    },
+    {
+      path: "order/quantity-check/detail/:orderNo",
+      element: <ProductQuantityCheckDetail/>
+    },
+    {
+      path: "order/calculate-discount",
+      element: <CalculateDiscountRate/>
+    },
+    {
+      path: "order/calculate-discount/detail/:orderNo",
+      element: <CalculateDiscountRateDetail/>
     },
   ],
 };

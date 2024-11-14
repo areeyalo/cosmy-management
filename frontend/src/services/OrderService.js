@@ -1,0 +1,133 @@
+import axios from "axios";
+const baseURL = process.env.REACT_APP_BASE_URL;
+const headers = {
+  "Content-Type": "application/json",
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "Origin, X-Requested-With, Content-Type, Accept",
+  "Access-Control-Allow-Methods": "POST, GET, OPTIONS, PATCH, PUT, DELETE",
+};
+
+const getOrderData = async (pageNo, pageSize) => {
+  return await axios
+    .get(`${baseURL}/api/order/list`, {
+      params: { pageNo, pageSize, sortBy: 'orderNo' },
+      headers: headers
+    })
+    .then((response) => {
+      return response.data;
+    })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+};
+
+const getOrderDataDetail = async (orderNo, busNames) => {
+  console.log("busNames array before API call:", busNames); // ตรวจสอบค่าของ busNames
+
+  if (Array.isArray(busNames) && busNames.length > 0) {
+      // แปลงแต่ละ busName เป็นพารามิเตอร์แยก
+      const busNameParam = busNames.map(busName => `busName=${encodeURIComponent(busName)}`).join('&');
+
+      try {
+          // เรียก API ด้วย URL ที่มีพารามิเตอร์ busName แบบแยก
+          const response = await axios.get(`${baseURL}/api/order/list/detail?orderNo=${orderNo}&${busNameParam}`);
+          return response.data; // ส่งข้อมูลที่ได้จาก API กลับไป
+      } catch (error) {
+          console.error("API Error:", error.response);
+          return Promise.reject(error.response.data);
+      }
+  } else {
+      console.error("Invalid busNames array or empty busNames.");
+      throw new Error("Invalid busNames array or empty busNames."); // โยนข้อผิดพลาด
+  }
+};
+
+
+
+
+
+const updateStatusCheckQty = (orderNo) => {
+  return axios.put(`${baseURL}/api/order/${orderNo}/status`).then((response) => {
+    return response.data;
+  })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+};
+
+const getOrderDetailDiscountRateNoCal = (orderNo) => {
+  return axios.get(`${baseURL}/api/order/list/detail/discount/nocal?orderNo=${orderNo}`).then((response) => {
+    return response.data;
+  })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+}
+
+const getTempOrderDetailDiscountRateCal = (orderNo) => {
+  return axios.get(`${baseURL}/api/order/list/detail/discount/temp/cal?orderNo=${orderNo}`).then((response) => {
+    return response.data;
+  })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+}
+
+const getOrderDetailDiscountRateCal = (orderNo) => {
+  return axios.get(`${baseURL}/api/order/list/detail/discount/cal?orderNo=${orderNo}`).then((response) => {
+    return response.data;
+  })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+}
+
+const calculateDiscountRate = (orderNo,createdBy) => {
+  return axios.put(`${baseURL}/api/order/${orderNo}/cal/discount?createdBy=${createdBy}`).then((response) => {
+    return response.data;
+  })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+}
+
+const deleteCalculateDiscountRate = (orderNo,createdBy) => {
+  return axios.put(`${baseURL}/api/order/${orderNo}/delete/total?createdBy=${createdBy}`).then((response) => {
+    return response.data;
+  })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+}
+
+const updateCalculateDiscountRate = (orderNo,createdBy) => {
+  return axios.put(`${baseURL}/api/order/${orderNo}/update/cal/discount?createdBy=${createdBy}`).then((response) => {
+    return response.data;
+  })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+}
+
+const OrderService = {
+  getOrderData,
+  getOrderDataDetail,
+  updateStatusCheckQty,
+  getOrderDetailDiscountRateNoCal,
+  getTempOrderDetailDiscountRateCal,
+  getOrderDetailDiscountRateCal,
+  calculateDiscountRate,
+  deleteCalculateDiscountRate,
+  updateCalculateDiscountRate
+};
+
+export default OrderService;

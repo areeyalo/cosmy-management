@@ -64,9 +64,10 @@ const Contract = () => {
     const [startDate, setStartDate] = useState(null);
     const [endDate, setEndDate] = useState(null);
     const [empId, setEmpId] = useState("");
-    const [contractId, serContractId] = useState('');
-    const [companyCode, setCompanyCode] = useState('');
+    const [contractId, setContractId] = useState('');
+    const [customerSap, setCustomerSap] = useState('');
     const [companyName, setCompanyName] = useState('');
+    const [companyId, setCompanyId] = useState('');
 
     const [open, setOpen] = useState(false);
     const handleOpen = () => setOpen(true);
@@ -99,14 +100,14 @@ const Contract = () => {
             }
         });
         serContractData(result);
-        console.log(result);
         dispatch(unLoading());
     };
 
     const handleEditContract = (con) => {
         dispatch(showLoading());
-        serContractId(con.contractId);
-        setCompanyCode(con.companyCode);
+        setCompanyId(con.companyId);
+        setContractId(con.contractId);
+        setCustomerSap(con.company.customerSap);
         setStartDate(new Date(con.contractStart)); 
         setEndDate(new Date(con.contractEnd)); 
         setCompanyName(con.company.companyName);
@@ -122,11 +123,10 @@ const Contract = () => {
             return;
         }
 
-        let check = await ContractService.getCheckDate(companyCode, moment(startDate).format('YYYY-MM-DD'), moment(endDate).format('YYYY-MM-DD'))
+        let check = await ContractService.getCheckDate(companyId, moment(startDate).format('YYYY-MM-DD'), moment(endDate).format('YYYY-MM-DD'))
         if (check == 'noactive') {
             let datas = {
-                contractId: contractId,
-                companyCode: companyCode,
+                companyId: companyId,
                 contractStart: moment(startDate).format('YYYY-MM-DDTHH:mm:ss.SSSZ'),
                 contractEnd: moment(endDate).format('YYYY-MM-DDTHH:mm:ss.SSSZ')
             };
@@ -149,7 +149,6 @@ const Contract = () => {
     }
 
     const handleCancelContract = async (con, checked) => {
-        console.log(con)
         const active = checked ? "1" : "0";
         const data = {
             contractId: con.contractId,
@@ -176,7 +175,7 @@ const Contract = () => {
         Swal.fire({
             icon: "question",
             title: "คุณแน่ใจใช่หรือไม่?",
-            text: `คุณแน่ใจว่าต้องการลบข้อมูลของ ${con.company.companyName} (${con.company.companyCode}) โดยข้อมูลนี้จะถูกลบออกจากระบบถาวร`,
+            text: `คุณแน่ใจว่าต้องการลบข้อมูลของ ${con.company.companyName} (${con.company.customerSap}) โดยข้อมูลนี้จะถูกลบออกจากระบบถาวร`,
             showCancelButton: true,
             confirmButtonText: "ยืนยัน",
             confirmButtonColor: "#003F51",
@@ -269,7 +268,7 @@ const Contract = () => {
                                 <TableRow key={con.companyId}>
                                     <TableCell align="center">{con.contractId}</TableCell>
                                     <TableCell align="center">
-                                        {con.company.companyName} ({con.company.companyCode})
+                                        {con.company.companyName} ({con.company.customerSap})
                                     </TableCell>
                                     <TableCell align="center">{con.contractStart}</TableCell>
                                     <TableCell align="center">{con.contractEnd}</TableCell>
@@ -320,7 +319,7 @@ const Contract = () => {
                             บริษัท
                         </Typography>
                         <Typography variant="h6">
-                        {companyName} ({companyCode})
+                        {companyName} ({customerSap})
                         </Typography>
                         <br />
                         <FormGroup>

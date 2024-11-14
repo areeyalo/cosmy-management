@@ -28,22 +28,19 @@ const AddCustomer = () => {
     const [selectedRole, setSelectedRole] = React.useState("-1");
 
     const [username, setUsername] = useState('');
+    const [usernameError, setUsernameError] = useState("");
+    const [usernameSuccess, setUsernameSuccess] = useState(false);
     const [password, setPassword] = useState('');
     const [email, setEmail] = useState('');
     const [flagDel, setFlagDel] = useState(0);
     const [empId, setEmpId] = useState("");
     const [custName, setCustName] = useState('');
     const [custSurname, setCustSurname] = useState('');
-    const [phoneNo, setPhoneNo] = useState('');
-    const [location, setLocation] = useState('');
-    const [district, setDistrict] = useState('');
-    const [province, setProvince] = useState('');
-    const [postcode, setPostcode] = useState('');
     const [isSubmitted, setIsSubmitted] = useState(false);
 
     const dispatch = useDispatch();
     const navigate = useNavigate();
-
+    
     useEffect(() => {
         setEmpId(localStorage.getItem("empId"));
     }, []);
@@ -65,7 +62,6 @@ const AddCustomer = () => {
                 return;
             }
         });
-        console.log(result);
         setCompanyData(result);
         dispatch(unLoading());
     };
@@ -78,37 +74,61 @@ const AddCustomer = () => {
                 return;
             }
         });
-        console.log(result);
         setRolesData(result);
         dispatch(unLoading());
+    };
+
+    const handleCheckUsername = async (username) => {
+        const isValidUsername = /^[A-Za-z0-9]+$/.test(username);
+    
+        if (!username) {
+            setUsernameError("กรุณากรอก username");
+            setUsernameSuccess(false);
+            return;
+        }
+        
+        if (!isValidUsername) {
+            setUsernameError("กรุณากรอกเฉพาะตัวอักษรภาษาอังกฤษและตัวเลข");
+            setUsernameSuccess(false);
+            return;
+        }
+
+        try {
+            const response = await CustomerService.getCheckUsername(username);
+            if (response.status === true) {
+                setUsernameError("");
+                setUsernameSuccess(true);
+            } else {
+                setUsernameError(response.message);
+                setUsernameSuccess(false);
+            }
+        } catch (error) {
+            console.error(error);
+            setUsernameError("Error checking username.");
+            setUsernameSuccess(false);
+        }
     };
 
     const handleSaveNewCustomer = async () => {
         setIsSubmitted(true);
 
-        if (!username || !password || !custName || !custSurname || !phoneNo || !location || !district
-             || !province || !postcode || selectedCompany === '-1' || selectedRole === '-1' || !email) {
+        if (!username || !password || !custName || !custSurname || selectedCompany === '-1' || selectedRole === '-1' || !email || usernameError) {
             AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
             return;
         }
         dispatch(showLoading());
-        const createdOn = moment().format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+        const createdAt = moment().format('YYYY-MM-DDTHH:mm:ss.SSSZ');
         let datas = {
             username: username,
             password: password,
             role: selectedRole,
             email: email,
-            companyCode: selectedCompany,
+            companyId: selectedCompany,
             custName: custName,
             custSurname: custSurname,
             flagDel: flagDel,
-            createdOn: createdOn,
-            createdBy: empId,
-            phoneNo: phoneNo,
-            location: location,
-            district: district,
-            province: province,
-            postcode: postcode
+            createdAt: createdAt,
+            createdBy: empId
         };
         let result = await CustomerService.saveOrUpdateCustomer(datas, empId).catch((error) => {
             AlertService.showMessageError(error.message);
@@ -116,8 +136,9 @@ const AddCustomer = () => {
         });
         if (result) {
             AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
-            navigate('/company/customer', { state: { refresh: true } });
-            
+            navigate('/setting/customers', { state: { refresh: true } });
+            window.location.reload();
+
         }
         dispatch(unLoading());
     }
@@ -173,7 +194,7 @@ const AddCustomer = () => {
                             >
                                 <MenuItem value="-1">กรุณาเลือก</MenuItem>
                                 {companyData.map((com) => (
-                                    <MenuItem value={com.companyCode}>{com.companyName} ({com.companyCode})</MenuItem>
+                                    <MenuItem value={com.companyId}>{com.companyName} ({com.customerSap})</MenuItem>
                                 ))}
                             </Select>
                             {isSubmitted && selectedCompany === '-1' && (
@@ -193,14 +214,19 @@ const AddCustomer = () => {
                             variant="standard"
                             fullWidth
                             required
-                            error={isSubmitted && !username}
-                            helperText={isSubmitted && !username ? "กรุณากรอก username" : ""}
+                            error={!!usernameError && !usernameSuccess}
+                            helperText={
+                                usernameSuccess
+                                    ? <span style={{ color: "green" }}>Username is available</span>
+                                    : (usernameError || (isSubmitted && !username ? "กรุณากรอก username" : ""))
+                            }
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
+                            onBlur={() => handleCheckUsername(username)}
                         />
                     </Box>
-                </Grid>
 
+                </Grid>
                 <Grid item xs={4}>
                     <Box p={2} component="form">
                         <TextField
@@ -315,99 +341,6 @@ const AddCustomer = () => {
                             helperText={isSubmitted && !custSurname ? "กรุณากรอก นามสกุลลูกค้า" : ""}
                             value={custSurname}
                             onChange={(e) => setCustSurname(e.target.value)}
-                        />
-                    </Box>
-                </Grid>
-                <Grid item xs={4}>
-                    <Box p={2} component="form">
-                        <TextField
-                            margin="normal"
-                            id="phoneNo"
-                            label="เบอร์ติดต่อ (Ex. 0123456789)"
-                            name="phoneNo"
-                            autoComplete="phoneNo"
-                            variant="standard"
-                            fullWidth
-                            required
-                            error={isSubmitted && !phoneNo}
-                            helperText={isSubmitted && !phoneNo ? "กรุณากรอก เบอร์ติดต่อ" : ""}
-                            value={phoneNo}
-                            onChange={(e) => {
-                                const onlyNums = e.target.value.replace(/\D/g, ''); 
-                                setPhoneNo(onlyNums);
-                              }}
-                        />
-                    </Box>
-                </Grid>
-                <Grid item xs={4}>
-                    <Box p={2} component="form">
-                        <TextField
-                            margin="normal"
-                            id="location"
-                            label="สถานที่อยู่ (Ex. 132 ซอย เจริญราษฎร์ 7 แขวงบางโคล่)"
-                            name="location"
-                            autoComplete="location"
-                            variant="standard"
-                            fullWidth
-                            required
-                            error={isSubmitted && !location}
-                            helperText={isSubmitted && !location ? "กรุณากรอก สถานที่อยู่" : ""}
-                            value={location}
-                            onChange={(e) => setLocation(e.target.value)}
-                        />
-                    </Box>
-                </Grid>
-                <Grid item xs={4}>
-                    <Box p={2} component="form">
-                        <TextField
-                            margin="normal"
-                            id="district"
-                            label="เขต (Ex. เขตบางคอแหลม)"
-                            name="district"
-                            autoComplete="district"
-                            variant="standard"
-                            fullWidth
-                            required
-                            error={isSubmitted && !district}
-                            helperText={isSubmitted && !district ? "กรุณากรอก เขต" : ""}
-                            value={district}
-                            onChange={(e) => setDistrict(e.target.value)}
-                        />
-                    </Box>
-                </Grid>
-                <Grid item xs={4}>
-                    <Box p={2} component="form">
-                        <TextField
-                            margin="normal"
-                            id="province"
-                            label="จังหวัด (Ex. กรุงเทพมหานคร)"
-                            name="province"
-                            autoComplete="province"
-                            variant="standard"
-                            fullWidth
-                            required
-                            error={isSubmitted && !province}
-                            helperText={isSubmitted && !province ? "กรุณากรอก จังหวัด" : ""}
-                            value={province}
-                            onChange={(e) => setProvince(e.target.value)}
-                        />
-                    </Box>
-                </Grid>
-                <Grid item xs={4}>
-                    <Box p={2} component="form">
-                        <TextField
-                            margin="normal"
-                            id="postcode"
-                            label="รหัสไปรษณีย์ (Ex. 10120)"
-                            name="postcode"
-                            autoComplete="postcode"
-                            variant="standard"
-                            fullWidth
-                            required
-                            error={isSubmitted && !postcode}
-                            helperText={isSubmitted && !postcode ? "กรุณากรอก รหัสไปรษณีย์" : ""}
-                            value={postcode}
-                            onChange={(e) => setPostcode(e.target.value)}
                         />
                     </Box>
                 </Grid>
