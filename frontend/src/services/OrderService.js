@@ -44,10 +44,6 @@ const getOrderDataDetail = async (orderNo, busNames) => {
   }
 };
 
-
-
-
-
 const updateStatusCheckQty = (orderNo) => {
   return axios.put(`${baseURL}/api/order/${orderNo}/status`).then((response) => {
     return response.data;

@@ -10,18 +10,19 @@ import {
     Paper,
     Box
 } from "@mui/material";
-import OrderDetail from "../../components/OrderDetail/OrderDetail";
-import OrderSummary from "../../components/OrderDetail/OrderSummary";
-import OrderService from "../../services/OrderService";
-import { showLoading, unLoading } from "../../redux/action/loadingAction";
+import OrderDetail from "../../../components/Order/OrderDetail";
+import OrderSummary from "../../../components/Order/OrderSummary";
+import OrderService from "../../../services/OrderService";
+import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
-import AlertService from "../../services/AlertService";
+import AlertService from "../../../services/AlertService";
 import Swal from "sweetalert2";
 
 const ProductQuantityCheckDetail = () => {
     const { orderNo } = useParams();
     const [orderData, setOrderData] = useState("");
     const [listBusName, setListBusName] = useState([]);
+    const [stepId, setStepId] = useState("");
     const dispatch = useDispatch();
 
     useEffect(() => {
@@ -48,6 +49,7 @@ const ProductQuantityCheckDetail = () => {
         });
         console.log(result)
         setOrderData(result);
+        setStepId(result.stepId);
         dispatch(unLoading());
     };
 
@@ -136,7 +138,7 @@ const ProductQuantityCheckDetail = () => {
             <Grid item lg={2} >
             </Grid>
             <Grid item lg={7} md={12} sm={12} xs={12} mb={2}>
-                <OrderDetail orderData={orderData} />
+                <OrderDetail orderData={orderData} stepId={stepId}/>
             </Grid>
             <Grid item lg={3} md={12} sm={12} xs={12}>
                 <TableContainer
@@ -153,14 +155,8 @@ const ProductQuantityCheckDetail = () => {
                     <Typography fontSize={12} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography>
                     <Typography fontSize={12} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>
                 </TableContainer>
-                <TableContainer
-                    component={Paper}
-                    elevation={1}
-                    sx={{ border: "1rem solid transparent", boxSizing: "border-box", marginTop: "1rem", minHeight: "40vh" }}
-                >
-                    <OrderSummary orderData={orderData} />
-                </TableContainer>
-                <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
+                    <OrderSummary orderData={orderData} stepId={stepId}/>
+                <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={3}>
                     <Button
                         variant="contained"
                         color="primary"

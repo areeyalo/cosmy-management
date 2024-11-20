@@ -1,7 +1,7 @@
 import { lazy } from "react";
 import Loadable from "../components/third-party/Loadable";
 import NavbarContent from "../layout/Header/HeaderContent/NavbarContent";
-import ProfilePage from "../pages/profile";
+import ProfilePage from "../pages/Profile";
 import UsersSetting from "../pages/setting/users/twcusers/UsersSetting";
 import DiscountRate from "../pages/setting/products/discount/DiscountRate";
 import Company from "../pages/Company/Company";
@@ -10,12 +10,13 @@ import Contract from "../pages/Contract/Contract";
 import Dashboard from "../pages/Dashboard/Dashboard";
 import ColorHex from "../pages/setting/products/ColorHex/ColorHex";
 import TrackStatus from "../pages/trackStatus";
-import ProductQuantityCheck from "../pages/product-quantity-check/ProductQuantityCheck";
-import ProductQuantityCheckDetail from "../pages/product-quantity-check/ProductQuantityCheckDetail";
-import CalculateDiscountRate from "../pages/calculate-discount-rate/CalculateDiscountRate";
-import CalculateDiscountRateDetail from "../pages/calculate-discount-rate/CalculateDiscountRateDetail";
-
-const MainPageDefault = Loadable(lazy(() => import("../pages/main")));
+import ProductQuantityCheck from "../pages/Orders/CheckStock/ProductQuantityCheck";
+import ProductQuantityCheckDetail from "../pages/Orders/CheckStock/ProductQuantityCheckDetail";
+import CalculateDiscountRate from "../pages/Orders/CalDiscount/CalculateDiscountRate";
+import CalculateDiscountRateDetail from "../pages/Orders/CalDiscount/CalculateDiscountRateDetail";
+import CreateSalesOrders from "../pages/Orders/SaleOrders/CreateSalesOrders";
+import CreateSalesOrdersDetail from "../pages/Orders/SaleOrders/CreateSalesOrderDetail";
+const MainPageDefault = Loadable(lazy(() => import("../pages/Main")));
 
 const MainRoutes = {
   path: "/",
@@ -76,6 +77,14 @@ const MainRoutes = {
     {
       path: "order/calculate-discount/detail/:orderNo",
       element: <CalculateDiscountRateDetail/>
+    },
+    {
+      path: "order/create-sales-order",
+      element: <CreateSalesOrders/>
+    },
+    {
+      path: "order/create-sales-order/detail/:orderNo",
+      element: <CreateSalesOrdersDetail/>
     },
   ],
 };

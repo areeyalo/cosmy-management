@@ -16,12 +16,13 @@ import {
     TablePagination
 } from "@mui/material";
 import FilePresentIcon from '@mui/icons-material/FilePresent';
-import { showLoading, unLoading } from "../../redux/action/loadingAction";
+import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
-import AlertService from "../../services/AlertService";
+import AlertService from "../../../services/AlertService";
+import Swal from "sweetalert2";
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
-import OrderService from "../../services/OrderService";
+import OrderService from "../../../services/OrderService";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
@@ -33,13 +34,15 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.body}`]: {
         fontWeight: "bold",
         backgroundColor: '#f7f7f7',
-        fontSize: "12px",
+        fontSize: "14px",
         borderBottom: '0.2px solid rgba(0, 0, 0, 0.2)',
     },
 }));
 
-const CalculateDiscountRate = () => {
+const ProductQuantityCheck = () => {
+    const [empId, setEmpId] = useState("");
     const [orderData, setOrderData] = useState([]);
+
     const [pageNo, setPageNo] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(5);
     const [totalCount, setTotalCount] = useState(0);
@@ -47,8 +50,12 @@ const CalculateDiscountRate = () => {
     const dispatch = useDispatch();
 
     useEffect(() => {
-        getOrderData(pageNo, rowsPerPage);
-    }, [pageNo, rowsPerPage]);
+        setEmpId(localStorage.getItem("empId"));
+    }, []);
+
+    useEffect(() => {
+        getOrderData(pageNo, rowsPerPage, empId);
+    }, [pageNo, rowsPerPage, empId]);
 
     const getOrderData = async (pageNo, rowsPerPage) => {
         dispatch(showLoading());
@@ -76,7 +83,7 @@ const CalculateDiscountRate = () => {
         dispatch(unLoading());
     };
 
-    const [filter, setFilter] = useState('All');
+    const [filter, setFilter] = useState('ยังไม่ตรวจสอบปริมาณ');
 
     const handleFilterChange = (status) => {
         dispatch(showLoading());
@@ -85,33 +92,19 @@ const CalculateDiscountRate = () => {
     };
 
     const filterMap = {
-        'All': null,
-        'ยังไม่ตรวจสอบปริมาณ': 22,
-        'ตรวจสอบปริมาณแล้ว/คำนวนส่วนลดแล้ว': [24],
+        'ยังไม่ตรวจสอบปริมาณ': 20,
     };
 
-    const filteredOrderData = filter === 'All'
-        ? orderData
-        : filterMap[filter] instanceof Array
-            ? orderData.filter(order => filterMap[filter].includes(order.stepId))
-            : orderData.filter(order => order.stepId === filterMap[filter]);
+    const filteredOrderData = filterMap[filter] instanceof Array
+    ? orderData.filter(order => filterMap[filter].includes(order.stepId)) 
+    : orderData.filter(order => order.stepId === filterMap[filter]);
 
     const getStatusProps = (stepId) => {
         switch (stepId) {
             case 20:
                 return {
-                    statusText: "รอตรวจสอบปริมาณ",
-                    color: "#F29423",
-                };
-            case 22:
-                return {
-                    statusText: "ยังไม่คำนวณส่วนลด",
+                    statusText: "ยังไม่ตรวจสอบปริมาณ",
                     color: "#E6B100",
-                };
-            case 24:
-                return {
-                    statusText: "คำนวณส่วนลดแล้ว",
-                    color: "#00A548",
                 };
         }
     };
@@ -154,9 +147,9 @@ const CalculateDiscountRate = () => {
                     sx={{ color: "primary.main", padding: "1rem" }}
                 >
                     <Link underline="hover" color="inherit" href="#">
-                       Manage Order
+                       Manage Orders
                     </Link>
-                    <Typography color="primary.main">Calculate Discount Rate</Typography>
+                    <Typography color="primary.main">ตรวจสอบปริมาณสินค้า</Typography>
                 </Breadcrumbs>
                 <TableContainer
                     component={Paper}
@@ -173,61 +166,24 @@ const CalculateDiscountRate = () => {
                             marginTop: "1rem",
                         }}
                     >
-                        Calculate Discount Rate
+                       หน้าจอเมนูตรวจสอบปริมาณสินค้า
                     </Typography>
-                    <Typography
-                        variant="subtitle"
-                        sx={{
-                            marginLeft: "1rem",
-                            paddingBottom: "1rem",
-                            marginTop: "1rem",
-                            color: "#9b9b9b",
-                        }}
-                    >
-                        หน้าจอคำนวณส่วนลด
-                    </Typography>
-                    <br></br> <br></br>
-                    <Grid item lg={6} mb={3}>
+                    <br></br>
+                    <Grid item lg={3} mb={3}>
                         <Box>
                             <Box className="button-container" sx={{ display: 'flex', justifyContent: 'space-between' }}>
                                 <Button
                                     sx={{
-                                        font: 'normal normal bold 16px NotoSansThai',
+                                        font: 'normal normal bold 14px NotoSansThai',
                                         flex: 1,
-                                        backgroundColor: filter === 'All' ? '#003F51' : 'initial',
-                                        color: filter === 'All' ? '#fff' : 'initial',
+                                        backgroundColor: filter === 'ยังไม่ตรวจสอบปริมาณ' ? '#003F51' : 'initial',
+                                        color: filter === 'ยังไม่ตรวจสอบปริมาณ' ? '#fff' : 'initial',
                                         borderRadius: '20px',
                                     }}
-                                    className={`button ${filter === 'All' ? 'active' : ''}`}
-                                    onClick={() => handleFilterChange('All')}
+                                    className={`button ${filter === 'ยังไม่ตรวจสอบปริมาณ' ? 'active' : ''}`}
+                                    onClick={() => handleFilterChange('ยังไม่ตรวจสอบปริมาณ')}
                                 >
-                                    ทั้งหมด
-                                </Button>
-                                <Button
-                                    sx={{
-                                        font: 'normal normal bold 16px NotoSansThai',
-                                        flex: 1,
-                                        backgroundColor: filter === 'ยังไม่คำนวณส่วนลด' ? '#003F51' : 'initial',
-                                        color: filter === 'ยังไม่คำนวณส่วนลด' ? '#fff' : 'initial',
-                                        borderRadius: '20px',
-                                    }}
-                                    className={`button ${filter === 'ยังไม่คำนวณส่วนลด' ? 'active' : ''}`}
-                                    onClick={() => handleFilterChange('ยังไม่คำนวณส่วนลด')}
-                                >
-                                    ยังไม่คำนวณส่วนลด
-                                </Button>
-                                <Button
-                                    sx={{
-                                        font: 'normal normal bold 16px NotoSansThai',
-                                        flex: 1,
-                                        backgroundColor: filter === 'คำนวณส่วนลดแล้ว' ? '#003F51' : 'initial',
-                                        color: filter === 'คำนวณส่วนลดแล้ว' ? '#fff' : 'initial',
-                                        borderRadius: '20px',
-                                    }}
-                                    className={`button ${filter === 'คำนวณส่วนลดแล้ว' ? 'active' : ''}`}
-                                    onClick={() => handleFilterChange('คำนวณส่วนลดแล้ว')}
-                                >
-                                    คำนวณส่วนลดแล้ว
+                                    ยังไม่ตรวจสอบปริมาณสินค้า
                                 </Button>
                             </Box>
                         </Box>
@@ -237,8 +193,8 @@ const CalculateDiscountRate = () => {
                             <TableRow>
                                 <StyledTableCell align="left">#</StyledTableCell>
                                 <StyledTableCell align="left">รหัสออเดอร์</StyledTableCell>
-                                <StyledTableCell align="right">Req Qty</StyledTableCell>
-                                <StyledTableCell align="right">Total Price (฿)</StyledTableCell>
+                                <StyledTableCell align="right">ปริมาณสินค้าที่ต้องการ</StyledTableCell>
+                                <StyledTableCell align="right">ปริมาณสินค้าที่ต้องการเพิ่ม</StyledTableCell>
                                 <StyledTableCell align="center">วันที่สร้างรายการ</StyledTableCell>
                                 <StyledTableCell align="center">สถานะออเดอร์</StyledTableCell>
                                 <StyledTableCell align="center">รายละเอียด</StyledTableCell>
@@ -261,7 +217,7 @@ const CalculateDiscountRate = () => {
                                         <StyledTableCell align="left">{index + 1}</StyledTableCell>
                                         <StyledTableCell align="left">{order.orderNo}</StyledTableCell>
                                         <StyledTableCell align="right">{order.reqQty}</StyledTableCell>
-                                        <StyledTableCell align="right">{order.totalPrice.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                        <StyledTableCell align="right" sx={{ color: order.overReqQty > 0 ? 'red' : 'inherit' }}>{order.overReqQty}</StyledTableCell>
                                         <StyledTableCell align="center">
                                             <div>{formattedDate}</div>
                                             <div>{formattedTime}</div>
@@ -289,7 +245,7 @@ const CalculateDiscountRate = () => {
                                             sx={{
                                                 color: "#E6B100"
                                             }}
-                                        href={`calculate-discount-rate/detail/${order.orderNo}`}
+                                        href={`quantity-check/detail/${order.orderNo}`}
                                         >
                                             <FilePresentIcon />
                                         </Button></StyledTableCell>
@@ -321,4 +277,4 @@ const CalculateDiscountRate = () => {
     )
 }
 
-export default CalculateDiscountRate;
+export default ProductQuantityCheck;
