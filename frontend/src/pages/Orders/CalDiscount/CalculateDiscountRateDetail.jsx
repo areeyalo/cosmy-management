@@ -192,12 +192,12 @@ const CalculateDiscountRateDetail = () => {
                     sx={{ color: "primary.main", padding: "1rem" }}
                 >
                     <Link underline="hover" color="inherit" href="/product-quantity-check">
-                        Order
+                    Manage Orders
                     </Link>
                     <Link underline="hover" color="inherit" href="/product-quantity-check">
-                        Product Quantity Check
+                    คำนวณส่วนลด
                     </Link>
-                    <Typography color="primary.main">Product Quantity Detail</Typography>
+                    <Typography color="primary.main">รายละเอียดคำนวณส่วนลด</Typography>
                 </Breadcrumbs>
                 <Box p={2} >
                     <Typography color="primary.main" fontSize={18} fontWeight={600}>

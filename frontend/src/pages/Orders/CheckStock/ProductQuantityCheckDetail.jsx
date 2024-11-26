@@ -121,13 +121,13 @@ const ProductQuantityCheckDetail = () => {
                     aria-label="breadcrumb"
                     sx={{ color: "primary.main", padding: "1rem" }}
                 >
-                    <Link underline="hover" color="inherit" href="/product-quantity-check">
-                        Order
+                    <Link underline="hover" color="inherit" href="">
+                        Manage Orders
                     </Link>
-                    <Link underline="hover" color="inherit" href="/product-quantity-check">
-                        Product Quantity Check
+                    <Link underline="hover" color="inherit" href="/order/quantity-check">
+                        ตรวจสอบปริมาณสินค้า
                     </Link>
-                    <Typography color="primary.main">Product Quantity Detail</Typography>
+                    <Typography color="primary.main">รายละเอียดตรวจสอบปริมาณสินค้า</Typography>
                 </Breadcrumbs>
                 <Box p={2} >
                     <Typography color="primary.main" fontSize={18} fontWeight={600}>

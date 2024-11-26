@@ -385,7 +385,7 @@ const OrderDetail = (props) => {
                         </TableBody>
                     </Table>
                 )}
-             {(stepId == '22' || stepId == '24') && discountData && (
+                {(stepId == '22' || stepId == '24') && discountData && (
                     <Table stickyHeader aria-label="sticky table" sx={{ width: '100%', tableLayout: 'fixed' }}>
                         <TableHead>
                             <TableRow>
@@ -414,6 +414,226 @@ const OrderDetail = (props) => {
                                                         <TableBody>
                                                             <StyledTableCellDiscount sx={{ width: '25%', textAlign: 'left' }}>ส่วนลด {discount.discountRate} %</StyledTableCellDiscount>
 
+                                                        </TableBody>
+                                                    </Table>
+                                                </Box>
+                                            </TableCell>
+                                        </TableRow>
+                                        {discount.products.map((product, productIndex) => {
+                                            let productTotalReqQty = 0;
+                                            let productTotalAmount = 0;
+                                            let totalDiscount = 0;
+
+                                            product.productDetails.forEach((detail) => {
+                                                detail.itemRate.forEach((item) => {
+                                                    productTotalReqQty += item.qty;
+                                                    productTotalAmount += item.price * item.qty;
+
+                                                    const discountAmount = (item.price * discount.discountRate / 100) * item.qty;
+                                                    totalDiscount += discountAmount;
+                                                });
+                                            });
+
+                                            return (
+                                                <React.Fragment key={`${discountIndex}-${productIndex}`}>
+                                                    {product.productDetails.map((detail, detailIndex) => {
+                                                        const totalStockItemsLength = detail.itemRate.reduce((sum, item) => sum + item.stockItem.length, 0);
+                                                        const itemCount = detail.itemRate.length;
+                                                        return (
+                                                            <React.Fragment key={`${productIndex}-${detailIndex}`}>
+                                                                {detail.itemRate.map((item, itemIndex) => (
+                                                                    <React.Fragment key={`${productIndex}-${detailIndex}-${itemIndex}`}>
+                                                                        {item.stockItem.map((stock, stockIndex) => (
+                                                                            <React.Fragment key={`${productIndex}-${detailIndex}-${itemIndex}-${stockIndex}`}>
+                                                                                <TableRow key={`${productIndex}-${detailIndex}-${itemIndex}`}>
+                                                                                    {itemIndex === 0 && (
+                                                                                        <StyledTableCell rowSpan={itemCount + totalStockItemsLength} sx={{ textAlign: 'center' }}>
+                                                                                            <CardMedia
+                                                                                                sx={{ width: 70, height: 70, margin: 'auto' }}
+                                                                                                component="img"
+                                                                                                image={detail.filePath && detail.filePath.trim() !== "" ? detail.filePath : "../assets/images/products/noimage.jpg"}
+                                                                                            />
+                                                                                        </StyledTableCell>
+                                                                                    )}
+                                                                                    {itemIndex === 0 && (
+                                                                                        <>
+                                                                                            <StyledTableCell rowSpan={itemCount + totalStockItemsLength} sx={{ textAlign: 'center' }}>
+                                                                                                {product.productName}
+                                                                                            </StyledTableCell>
+                                                                                            <StyledTableCell rowSpan={itemCount + totalStockItemsLength} sx={{ textAlign: 'center' }}>
+                                                                                                {detail.color}
+                                                                                            </StyledTableCell>
+                                                                                        </>
+                                                                                    )}
+                                                                                    <StyledTableCell sx={{ textAlign: 'center' }}>{item.cup}{item.size}({item.cupSap}{item.sizeSap})
+                                                                                        <IconButton
+                                                                                            aria-label="expand row"
+                                                                                            size="small"
+                                                                                            onClick={() => handleToggleCollapse(`${discountIndex}-${productIndex}-${detailIndex}-${itemIndex}`)}
+                                                                                        >
+                                                                                            {collapseState[`${productIndex}-${detailIndex}-${itemIndex}`] ? (
+                                                                                                <KeyboardArrowDownIcon color="secondary" />
+                                                                                            ) : (
+                                                                                                <ChevronRightIcon color="secondary" />
+                                                                                            )}
+                                                                                        </IconButton>
+                                                                                    </StyledTableCell>
+                                                                                    <StyledTableCell sx={{ textAlign: 'right', color: '#cb6040' }}>{item.qty}</StyledTableCell>
+                                                                                    <StyledTableCell sx={{ textAlign: 'right' }}>{item.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                                                    <StyledTableCell sx={{ textAlign: 'right' }}> <span style={{ color: "red" }}>{((item.price * discount.discountRate) / 100).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')} </span></StyledTableCell>
+                                                                                    <StyledTableCell sx={{ textAlign: 'right' }}> {(item.price - ((item.price * discount.discountRate) / 100)).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                                                    <StyledTableCell sx={{ textAlign: 'right' }}> <span style={{ color: "green" }}>
+                                                                                        {(item.qty * (item.price - ((item.price * discount.discountRate) / 100))).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
+                                                                                    </span></StyledTableCell>
+                                                                                </TableRow>
+
+                                                                                <TableRow >
+                                                                                    <TableCell
+                                                                                        style={{ paddingBottom: 0, paddingTop: 0, border: "none" }}
+                                                                                        colSpan={8}
+                                                                                    >
+                                                                                        <Collapse in={collapseState[`${discountIndex}-${productIndex}-${detailIndex}-${itemIndex}`]} timeout="auto" unmountOnExit>
+                                                                                            <Box sx={{ margin: -2, mb: 1 }}>
+                                                                                                <Table aria-label="simple table" sx={{ mt: 2 }}>
+                                                                                                    <TableHead>
+                                                                                                        <TableRow sx={{ height: '15px' }}>
+                                                                                                            <StyledTableCellLot sx={{ width: '10%', textAlign: 'right' }}>Lot</StyledTableCellLot>
+                                                                                                            <StyledTableCellLot sx={{ width: '20%', textAlign: 'center' }}>Stock</StyledTableCellLot>
+                                                                                                            <StyledTableCellLot sx={{ width: '10%', textAlign: 'right' }}></StyledTableCellLot>
+                                                                                                            <StyledTableCellLot sx={{ width: '15%', textAlign: 'right' }}></StyledTableCellLot>
+                                                                                                            <StyledTableCellLot sx={{ width: '15%', textAlign: 'right' }}></StyledTableCellLot>
+                                                                                                            <StyledTableCellLot sx={{ width: '15%', textAlign: 'right' }}></StyledTableCellLot>
+                                                                                                        </TableRow>
+                                                                                                    </TableHead>
+                                                                                                    <TableBody sx={{ height: '15px' }}>
+                                                                                                        <StyledTableCellLot sx={{ textAlign: 'right' }}>{stock.lot}</StyledTableCellLot>
+                                                                                                        <StyledTableCellLot sx={{ textAlign: 'center', color: '#cb6040' }}>{stock.stockQtyBgk5}</StyledTableCellLot>
+                                                                                                        <StyledTableCellLot></StyledTableCellLot>
+                                                                                                        <StyledTableCellLot></StyledTableCellLot>
+                                                                                                        <StyledTableCellLot></StyledTableCellLot>
+                                                                                                        <StyledTableCellLot></StyledTableCellLot>
+                                                                                                    </TableBody>
+                                                                                                </Table>
+                                                                                            </Box>
+                                                                                        </Collapse>
+                                                                                    </TableCell>
+                                                                                </TableRow>
+                                                                            </React.Fragment>
+                                                                        ))}
+                                                                    </React.Fragment>
+                                                                ))}
+                                                                <StyledTableCell2 colSpan={9} />
+                                                                {detailIndex === product.productDetails.length - 1 && (
+                                                                    <>
+                                                                        <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
+                                                                            <StyledTableCell colSpan={6} />
+                                                                            <StyledTableCell colSpan={2}>
+                                                                                <Typography sx={{ color: '#254151', fontSize: '12px' }} fontWeight={600}>Qty</Typography>
+                                                                            </StyledTableCell>
+
+                                                                            <StyledTableCell align='right' sx={{ color: '#cb6040' }}>{productTotalReqQty}</StyledTableCell>
+                                                                        </StyledTableRow>
+                                                                        <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
+                                                                            <StyledTableCell colSpan={6} />
+                                                                            <StyledTableCell colSpan={2}>
+                                                                                <Typography sx={{ color: '#254151', fontSize: '12px' }} fontWeight={600}>Amount (฿)</Typography>
+                                                                            </StyledTableCell>
+
+                                                                            <StyledTableCell align='right'>{productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                                        </StyledTableRow>
+                                                                        <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
+                                                                            <StyledTableCell colSpan={6} />
+                                                                            <StyledTableCell colSpan={2}>
+                                                                                <Typography sx={{ color: 'red', fontSize: '12px' }} fontWeight={600}>Discount {discount.discountRate} %</Typography>
+                                                                            </StyledTableCell>
+
+                                                                            <StyledTableCell align='right' sx={{ color: 'red', fontSize: '12px' }}> - {totalDiscount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                                        </StyledTableRow>
+                                                                        <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
+                                                                            <StyledTableCell colSpan={6} />
+                                                                            <StyledTableCell colSpan={2}>
+                                                                                <Typography sx={{ color: '#254151', fontSize: '12px' }} fontWeight={600}>Net Amt Exc.Vat (฿)</Typography>
+                                                                            </StyledTableCell>
+
+                                                                            <StyledTableCell align='right'>{(productTotalAmount - totalDiscount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                                        </StyledTableRow>
+                                                                        <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
+                                                                            <StyledTableCell colSpan={6} />
+                                                                            <StyledTableCell colSpan={2}>
+                                                                                <Typography sx={{ color: '#254151', fontSize: '12px' }} fontWeight={600}>VAT (7%)</Typography>
+                                                                            </StyledTableCell>
+
+                                                                            <StyledTableCell align='right'>{((productTotalAmount - totalDiscount) * 0.07).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                                        </StyledTableRow>
+                                                                        <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
+                                                                            <StyledTableCell colSpan={6} />
+                                                                            <StyledTableCell colSpan={4} sx={{ borderTop: '3px solid #68939F' }} />
+                                                                        </StyledTableRow>
+                                                                        <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
+                                                                            <StyledTableCell colSpan={6} />
+                                                                            <StyledTableCell colSpan={2}>
+                                                                                <Typography sx={{ color: 'green', fontSize: '12px' }} fontWeight={600}>Net Amt Inc.Vat (฿)</Typography>
+                                                                            </StyledTableCell>
+                                                                            <StyledTableCell align='right'><span style={{ color: 'green' }}>{(productTotalAmount - totalDiscount + ((productTotalAmount - totalDiscount) * 0.07)).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</span></StyledTableCell>
+                                                                        </StyledTableRow>
+                                                                        <StyledTableCell colSpan={9} sx={{ borderTop: '3px solid #68939F' }} />
+                                                                    </>
+                                                                )}
+                                                            </React.Fragment>
+                                                        );
+                                                    })}
+                                                </React.Fragment>
+                                            );
+                                        })}
+                                    </React.Fragment>
+                                );
+                            })}
+                        </TableBody>
+                    </Table>
+                )}
+                {(stepId == '35') && discountData && (
+                    <Table stickyHeader aria-label="sticky table" sx={{ width: '100%', tableLayout: 'fixed' }}>
+                        <TableHead>
+                            <TableRow>
+                                <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>#</StyledTableCell>
+                                <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>Product ID</StyledTableCell>
+                                <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>Color</StyledTableCell>
+                                <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>Size</StyledTableCell>
+                                <StyledTableCell sx={{ width: '5%', textAlign: 'right' }}>Qty</StyledTableCell>
+                                <StyledTableCell sx={{ width: '15%', textAlign: 'right' }}>Price / Unit</StyledTableCell>
+                                <StyledTableCell sx={{ width: '15%', textAlign: 'right' }}>Disc / Unit</StyledTableCell>
+                                <StyledTableCell sx={{ width: '15%', textAlign: 'right' }}>Net Price / Unit</StyledTableCell>
+                                <StyledTableCell sx={{ width: '15%', textAlign: 'right' }}>Net Amt.(฿)</StyledTableCell>
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {discountData.discountData.map((discount, discountIndex) => {
+                                return (
+                                    <React.Fragment key={discountIndex}>
+                                        <TableRow>
+                                            <TableCell
+                                                style={{ paddingBottom: 0, paddingTop: 0, border: "none" }}
+                                                colSpan={6}
+                                            >
+                                                <Box sx={{ margin: -2, mb: 1 }}>
+                                                    <Table aria-label="simple table" sx={{ mt: 2 }}>
+                                                        <TableBody>
+                                                            <TableRow>
+                                                                <StyledTableCellDiscount sx={{ textAlign: 'left' }}>
+                                                                    ส่วนลด {discount.discountRate} %
+                                                                </StyledTableCellDiscount>
+                                                            </TableRow>
+                                                            <TableRow>
+                                                                <StyledTableCellDiscount sx={{ textAlign: 'left' }}>
+                                                                    SO: {discount.SO}
+                                                                </StyledTableCellDiscount>
+                                                                <StyledTableCellDiscount sx={{ textAlign: 'left' }}>
+                                                                    DO: {discount.DO}
+                                                                </StyledTableCellDiscount>
+                                                                <StyledTableCellDiscount sx={{ textAlign: 'left' }}>
+                                                                    BO: {discount.BO}
+                                                                </StyledTableCellDiscount>
+                                                            </TableRow>
                                                         </TableBody>
                                                     </Table>
                                                 </Box>

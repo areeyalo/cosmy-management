@@ -221,7 +221,7 @@ const ApproveOrders = () => {
                     <Link underline="hover" color="inherit" href="#">
                         Manage Orders
                     </Link>
-                    <Typography color="primary.main">สร้างใบรายการขาย</Typography>
+                    <Typography color="primary.main">อนุมัติออเดอร์</Typography>
                 </Breadcrumbs>
                 <TableContainer
                     component={Paper}
