@@ -458,13 +458,13 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	public int insertToTempOrderRate(String orderNo) {
 		String selectQuery = "SELECT ROW_ID, ORDER_ID, D_ORDER_ID, ORDER_NO, SEQ_NO, SEQ_NO_NEW, ITEM_CODE, "
 				+ "REQ_QTY, CHECK_QTY, STOCK_QTY, ITEM_SKU, CREATED_DATE, CHECK_STOCK, "
-				+ "UPDATED_CHECK_STOCK_DATE, CREATED_BY_CHECK_STOCK, DISCOUNT_RATE, UPDATED_DISCOUNT_RATE, CREATED_BY_DISCOUNT_RATE, "
-				+ "UPDATED_DATE FROM CMY_DEMAND_ORDER_D_RATE WHERE ORDER_NO = ?";
+				+ "CHECK_STOCK_ON, CHECK_STOCK_BY, DISCOUNT_RATE, DISCOUNT_ON, DISCOUNT_BY "
+				+ "FROM CMY_DEMAND_ORDER_D_RATE WHERE ORDER_NO = ?";
 
 		String insertQuery = "INSERT INTO TEMP_CMY_DEMAND_ORDER_D_RATE (ROW_ID, ORDER_ID, D_ORDER_ID, ORDER_NO, SEQ_NO, "
 				+ "SEQ_NO_NEW, ITEM_CODE, REQ_QTY, CHECK_QTY, STOCK_QTY, ITEM_SKU, CREATED_DATE, "
-				+ "CHECK_STOCK, UPDATED_CHECK_STOCK_DATE, CREATED_BY_CHECK_STOCK, DISCOUNT_RATE, UPDATED_DISCOUNT_RATE, "
-				+ "CREATED_BY_DISCOUNT_RATE, UPDATED_DATE) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+				+ "CHECK_STOCK, CHECK_STOCK_ON, CHECK_STOCK_BY, DISCOUNT_RATE, DISCOUNT_ON, "
+				+ "DISCOUNT_BY ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )";
 
 		List<Map<String, Object>> rows = jdbcTemplate.queryForList(selectQuery, orderNo);
 
@@ -474,9 +474,9 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 			jdbcTemplate.update(insertQuery, row.get("ROW_ID"), row.get("ORDER_ID"), row.get("D_ORDER_ID"),
 					row.get("ORDER_NO"), row.get("SEQ_NO"), row.get("SEQ_NO_NEW"), row.get("ITEM_CODE"),
 					row.get("REQ_QTY"), row.get("CHECK_QTY"), row.get("STOCK_QTY"), row.get("ITEM_SKU"),
-					row.get("CREATED_DATE"), row.get("CHECK_STOCK"), row.get("UPDATED_CHECK_STOCK_DATE"),
-					row.get("CREATED_BY_CHECK_STOCK"), row.get("DISCOUNT_RATE"), row.get("UPDATED_DISCOUNT_RATE"),
-					row.get("CREATED_BY_DISCOUNT_RATE"), row.get("UPDATED_DATE"));
+					row.get("CREATED_DATE"), row.get("CHECK_STOCK"), row.get("CHECK_STOCK_ON"),
+					row.get("CHECK_STOCK_BY"), row.get("DISCOUNT_RATE"), row.get("DISCOUNT_ON"),
+					row.get("DISCOUNT_BY"));
 			insertCount++;
 		}
 
