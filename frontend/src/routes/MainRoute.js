@@ -16,6 +16,8 @@ import CalculateDiscountRate from "../pages/Orders/CalDiscount/CalculateDiscount
 import CalculateDiscountRateDetail from "../pages/Orders/CalDiscount/CalculateDiscountRateDetail";
 import CreateSalesOrders from "../pages/Orders/SaleOrders/CreateSalesOrders";
 import CreateSalesOrdersDetail from "../pages/Orders/SaleOrders/CreateSalesOrderDetail";
+import ApproveOrders from "../pages/Orders/ApproveOrders/ApproveOrders";
+import ApproveOrderDetail from "../pages/Orders/ApproveOrders/ApproveOrderDetail"
 const MainPageDefault = Loadable(lazy(() => import("../pages/Main")));
 
 const MainRoutes = {
@@ -85,6 +87,14 @@ const MainRoutes = {
     {
       path: "order/create-sales-order/detail/:orderNo",
       element: <CreateSalesOrdersDetail/>
+    },
+    {
+      path: "/order/approve-order",
+      element: <ApproveOrders/>
+    },
+    {
+      path: "/order/approve-order/detail/:orderNo",
+      element: <ApproveOrderDetail/>
     },
   ],
 };
