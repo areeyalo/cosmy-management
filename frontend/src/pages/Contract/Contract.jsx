@@ -107,7 +107,7 @@ const Contract = () => {
         dispatch(showLoading());
         setCompanyId(con.companyId);
         setContractId(con.contractId);
-        setCustomerSap(con.company.customerSap);
+        setCustomerSap(con.company.customerSAP);
         setStartDate(new Date(con.contractStart)); 
         setEndDate(new Date(con.contractEnd)); 
         setCompanyName(con.company.companyName);
@@ -175,7 +175,7 @@ const Contract = () => {
         Swal.fire({
             icon: "question",
             title: "คุณแน่ใจใช่หรือไม่?",
-            text: `คุณแน่ใจว่าต้องการลบข้อมูลของ ${con.company.companyName} (${con.company.customerSap}) โดยข้อมูลนี้จะถูกลบออกจากระบบถาวร`,
+            text: `คุณแน่ใจว่าต้องการลบข้อมูลของ ${con.company.companyName} (${con.company.customerSAP}) โดยข้อมูลนี้จะถูกลบออกจากระบบถาวร`,
             showCancelButton: true,
             confirmButtonText: "ยืนยัน",
             confirmButtonColor: "#003F51",
@@ -268,7 +268,7 @@ const Contract = () => {
                                 <TableRow key={con.companyId}>
                                     <TableCell align="center">{con.contractId}</TableCell>
                                     <TableCell align="center">
-                                        {con.company.companyName} ({con.company.customerSap})
+                                        {con.company.companyName} ({con.company.customerSAP})
                                     </TableCell>
                                     <TableCell align="center">{con.contractStart}</TableCell>
                                     <TableCell align="center">{con.contractEnd}</TableCell>
