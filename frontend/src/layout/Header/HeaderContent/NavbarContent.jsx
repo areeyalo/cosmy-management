@@ -45,6 +45,8 @@ import CheckroomIcon from '@mui/icons-material/Checkroom';
 import AlertService from "../../../services/AlertService";
 import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
+import RequestPageIcon from '@mui/icons-material/RequestPage';
+import TaskIcon from '@mui/icons-material/Task';
 
 const NavbarContent = (props) => {
   const [username, setUsername] = useState("");
@@ -113,7 +115,9 @@ const NavbarContent = (props) => {
     PermContactCalendarIcon: <PermContactCalendarIcon />,
     InventoryIcon: <InventoryIcon />,
     DiscountIcon: <DiscountIcon />,
-    CheckroomIcon: <CheckroomIcon />
+    CheckroomIcon: <CheckroomIcon />,
+    RequestPageIcon: <RequestPageIcon/>,
+    TaskIcon:<TaskIcon/>,
   };
 
   const menuList = [

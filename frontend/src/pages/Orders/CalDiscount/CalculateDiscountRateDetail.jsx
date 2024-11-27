@@ -9,14 +9,14 @@ import {
     Paper,
     Box
 } from "@mui/material";
-import OrderDetailDiscount from "../../components/OrderDetailDiscount/OrderDetailDiscount";
-import OrderSummaryDiscount from "../../components/OrderDetailDiscount/OrderSummaryDiscount";
-import OrderService from "../../services/OrderService";
-import { showLoading, unLoading } from "../../redux/action/loadingAction";
+import OrderDetail from "../../../components/Order/OrderDetail";
+import OrderService from "../../../services/OrderService";
+import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
-import AlertService from "../../services/AlertService";
+import AlertService from "../../../services/AlertService";
 import Swal from "sweetalert2";
 import { useParams } from "react-router-dom";
+import OrderSummary from "../../../components/Order/OrderSummary";
 
 const CalculateDiscountRateDetail = () => {
     const { orderNo } = useParams();
@@ -124,6 +124,8 @@ const CalculateDiscountRateDetail = () => {
             dispatch(showLoading());
             const discountData = await OrderService.getTempOrderDetailDiscountRateCal(orderNo);
             setDiscountData(discountData);
+            setStepId(discountData.stepId);
+            console.log(discountData)
             dispatch(unLoading());
         } catch (error) {
             console.error("Error fetching discount data", error);
@@ -206,12 +208,7 @@ const CalculateDiscountRateDetail = () => {
             <Grid item lg={2} >
             </Grid>
             <Grid item lg={7} md={12} sm={12} xs={12} mb={2}>
-                {discountData && (
-                    <OrderDetailDiscount discountData={discountData} orderData={orderData} />
-                )}
-                {!discountData && (
-                    <OrderDetailDiscount orderData={orderData} />
-                )}
+                 <OrderDetail orderData={orderData} discountData={discountData} stepId={stepId}/>
             </Grid>
             <Grid item lg={3} md={12} sm={12} xs={12}>
                 <TableContainer
@@ -227,14 +224,7 @@ const CalculateDiscountRateDetail = () => {
                         </Box>
                         <Typography fontSize={12} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography><Typography fontSize={12} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>     
                 </TableContainer>
-
-                    {discountData && (
-                        <OrderSummaryDiscount discountData={discountData} orderData={orderData} />
-                    )}
-                    {!discountData && (
-                        <OrderSummaryDiscount orderData={orderData} />
-                    )}
-
+                        <OrderSummary orderData={orderData} discountData={discountData} stepId={stepId}/>
                 {!discountData && (
                      <>
                      <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
@@ -243,7 +233,7 @@ const CalculateDiscountRateDetail = () => {
                             color="error"
                             fontSize={12}
                             sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
-                            href={`/calculate-discount-rate`}
+                            href={`/order/calculate-discount`}
                         >
                             Back
                         </Button>
@@ -292,7 +282,7 @@ const CalculateDiscountRateDetail = () => {
                            color="error"
                            fontSize={12}
                            sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
-                           href={`/calculate-discount-rate`}
+                           href={`/order/calculate-discount`}
                        >
                            Back
                        </Button>

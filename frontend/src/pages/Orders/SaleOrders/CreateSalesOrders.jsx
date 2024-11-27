@@ -16,13 +16,12 @@ import {
     TablePagination
 } from "@mui/material";
 import FilePresentIcon from '@mui/icons-material/FilePresent';
-import { showLoading, unLoading } from "../../redux/action/loadingAction";
+import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
-import AlertService from "../../services/AlertService";
-import Swal from "sweetalert2";
+import AlertService from "../../../services/AlertService";
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
-import OrderService from "../../services/OrderService";
+import OrderService from "../../../services/OrderService";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
@@ -34,15 +33,13 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.body}`]: {
         fontWeight: "bold",
         backgroundColor: '#f7f7f7',
-        fontSize: "14px",
+        fontSize: "12px",
         borderBottom: '0.2px solid rgba(0, 0, 0, 0.2)',
     },
 }));
 
-const ProductQuantityCheck = () => {
-    const [empId, setEmpId] = useState("");
+const CreateSalesOrders = () => {
     const [orderData, setOrderData] = useState([]);
-
     const [pageNo, setPageNo] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(5);
     const [totalCount, setTotalCount] = useState(0);
@@ -50,12 +47,8 @@ const ProductQuantityCheck = () => {
     const dispatch = useDispatch();
 
     useEffect(() => {
-        setEmpId(localStorage.getItem("empId"));
-    }, []);
-
-    useEffect(() => {
-        getOrderData(pageNo, rowsPerPage, empId);
-    }, [pageNo, rowsPerPage, empId]);
+        getOrderData(pageNo, rowsPerPage);
+    }, [pageNo, rowsPerPage]);
 
     const getOrderData = async (pageNo, rowsPerPage) => {
         dispatch(showLoading());
@@ -83,7 +76,7 @@ const ProductQuantityCheck = () => {
         dispatch(unLoading());
     };
 
-    const [filter, setFilter] = useState('All');
+    const [filter, setFilter] = useState('ยังไม่สร้างใบรายการขาย');
 
     const handleFilterChange = (status) => {
         dispatch(showLoading());
@@ -92,32 +85,24 @@ const ProductQuantityCheck = () => {
     };
 
     const filterMap = {
-        'All': null,
-        'ยังไม่ตรวจสอบปริมาณ': 20,
-        'ตรวจสอบปริมาณแล้ว/คำนวนส่วนลดแล้ว': [22, 24],
+        'ยังไม่สร้างใบรายการขาย': 24,
+        'สร้างใบรายการขายแล้ว': 35,
     };
 
-    const filteredOrderData = filter === 'All'
-        ? orderData
-        : filterMap[filter] instanceof Array
-            ? orderData.filter(order => filterMap[filter].includes(order.stepId))
-            : orderData.filter(order => order.stepId === filterMap[filter]);
+    const filteredOrderData = filterMap[filter] instanceof Array
+    ? orderData.filter(order => filterMap[filter].includes(order.stepId)) 
+    : orderData.filter(order => order.stepId === filterMap[filter]);
 
     const getStatusProps = (stepId) => {
         switch (stepId) {
-            case 20:
-                return {
-                    statusText: "ยังไม่ตรวจสอบปริมาณ",
-                    color: "#E6B100",
-                };
-            case 22:
-                return {
-                    statusText: "ตรวจสอบปริมาณแล้ว",
-                    color: "#00A548",
-                };
             case 24:
                 return {
-                    statusText: "คำนวนส่วนลดแล้ว",
+                    statusText: "ยังไม่สร้างใบรายการขาย",
+                    color: "#E6B100",
+                };
+            case 35:
+                return {
+                    statusText: "สร้างใบรายการขายแล้ว",
                     color: "#00A548",
                 };
         }
@@ -161,9 +146,9 @@ const ProductQuantityCheck = () => {
                     sx={{ color: "primary.main", padding: "1rem" }}
                 >
                     <Link underline="hover" color="inherit" href="#">
-                        Order
+                       Manage Orders
                     </Link>
-                    <Typography color="primary.main">Product Quantity Check </Typography>
+                    <Typography color="primary.main">สร้างใบรายการขาย</Typography>
                 </Breadcrumbs>
                 <TableContainer
                     component={Paper}
@@ -180,61 +165,37 @@ const ProductQuantityCheck = () => {
                             marginTop: "1rem",
                         }}
                     >
-                        Product Quantity Check 
+                        หน้าจอเมนูสร้างใบรายการขาย
                     </Typography>
-                    <Typography
-                        variant="subtitle"
-                        sx={{
-                            marginLeft: "1rem",
-                            paddingBottom: "1rem",
-                            marginTop: "1rem",
-                            color: "#9b9b9b",
-                        }}
-                    >
-                        หน้าจอตรวจสอบปริมาณสินค้า
-                    </Typography>
-                    <br></br> <br></br>
-                    <Grid item lg={8} mb={3}>
+                    <br></br>
+                    <Grid item lg={6} mb={3}>
                         <Box>
                             <Box className="button-container" sx={{ display: 'flex', justifyContent: 'space-between' }}>
                                 <Button
                                     sx={{
                                         font: 'normal normal bold 14px NotoSansThai',
                                         flex: 1,
-                                        backgroundColor: filter === 'All' ? '#003F51' : 'initial',
-                                        color: filter === 'All' ? '#fff' : 'initial',
+                                        backgroundColor: filter === 'ยังไม่สร้างใบรายการขาย' ? '#003F51' : 'initial',
+                                        color: filter === 'ยังไม่สร้างใบรายการขาย' ? '#fff' : 'initial',
                                         borderRadius: '20px',
                                     }}
-                                    className={`button ${filter === 'All' ? 'active' : ''}`}
-                                    onClick={() => handleFilterChange('All')}
+                                    className={`button ${filter === 'ยังไม่สร้างใบรายการขาย' ? 'active' : ''}`}
+                                    onClick={() => handleFilterChange('ยังไม่สร้างใบรายการขาย')}
                                 >
-                                    ทั้งหมด
+                                    ยังไม่สร้างใบรายการขาย
                                 </Button>
                                 <Button
                                     sx={{
                                         font: 'normal normal bold 14px NotoSansThai',
                                         flex: 1,
-                                        backgroundColor: filter === 'ยังไม่ตรวจสอบปริมาณ' ? '#003F51' : 'initial',
-                                        color: filter === 'ยังไม่ตรวจสอบปริมาณ' ? '#fff' : 'initial',
+                                        backgroundColor: filter === 'สร้างใบรายการขายแล้ว' ? '#003F51' : 'initial',
+                                        color: filter === 'สร้างใบรายการขายแล้ว' ? '#fff' : 'initial',
                                         borderRadius: '20px',
                                     }}
-                                    className={`button ${filter === 'ยังไม่ตรวจสอบปริมาณ' ? 'active' : ''}`}
-                                    onClick={() => handleFilterChange('ยังไม่ตรวจสอบปริมาณ')}
+                                    className={`button ${filter === 'สร้างใบรายการขายแล้ว' ? 'active' : ''}`}
+                                    onClick={() => handleFilterChange('สร้างใบรายการขายแล้ว')}
                                 >
-                                    ยังไม่ตรวจสอบปริมาณสินค้า
-                                </Button>
-                                <Button
-                                    sx={{
-                                        font: 'normal normal bold 14px NotoSansThai',
-                                        flex: 1,
-                                        backgroundColor: filter === 'ตรวจสอบปริมาณแล้ว/คำนวนส่วนลดแล้ว' ? '#003F51' : 'initial',
-                                        color: filter === 'ตรวจสอบปริมาณแล้ว/คำนวนส่วนลดแล้ว' ? '#fff' : 'initial',
-                                        borderRadius: '20px',
-                                    }}
-                                    className={`button ${filter === 'ตรวจสอบปริมาณแล้ว/คำนวนส่วนลดแล้ว' ? 'active' : ''}`}
-                                    onClick={() => handleFilterChange('ตรวจสอบปริมาณแล้ว/คำนวนส่วนลดแล้ว')}
-                                >
-                                    ตรวจสอบปริมาณสินค้าแล้ว
+                                    สร้างใบรายการขายแล้ว
                                 </Button>
                             </Box>
                         </Box>
@@ -244,8 +205,8 @@ const ProductQuantityCheck = () => {
                             <TableRow>
                                 <StyledTableCell align="left">#</StyledTableCell>
                                 <StyledTableCell align="left">รหัสออเดอร์</StyledTableCell>
-                                <StyledTableCell align="right">ปริมาณสินค้าที่ต้องการ</StyledTableCell>
-                                <StyledTableCell align="right">ปริมาณสินค้าที่ต้องการเพิ่ม</StyledTableCell>
+                                <StyledTableCell align="right">Req Qty</StyledTableCell>
+                                <StyledTableCell align="right">Total Price (฿)</StyledTableCell>
                                 <StyledTableCell align="center">วันที่สร้างรายการ</StyledTableCell>
                                 <StyledTableCell align="center">สถานะออเดอร์</StyledTableCell>
                                 <StyledTableCell align="center">รายละเอียด</StyledTableCell>
@@ -268,7 +229,7 @@ const ProductQuantityCheck = () => {
                                         <StyledTableCell align="left">{index + 1}</StyledTableCell>
                                         <StyledTableCell align="left">{order.orderNo}</StyledTableCell>
                                         <StyledTableCell align="right">{order.reqQty}</StyledTableCell>
-                                        <StyledTableCell align="right" sx={{ color: order.overReqQty > 0 ? 'red' : 'inherit' }}>{order.overReqQty}</StyledTableCell>
+                                        <StyledTableCell align="right">{order.totalPrice.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
                                         <StyledTableCell align="center">
                                             <div>{formattedDate}</div>
                                             <div>{formattedTime}</div>
@@ -296,7 +257,7 @@ const ProductQuantityCheck = () => {
                                             sx={{
                                                 color: "#E6B100"
                                             }}
-                                        href={`quantity-check/detail/${order.orderNo}`}
+                                        href={`create-sales-order/detail/${order.orderNo}`}
                                         >
                                             <FilePresentIcon />
                                         </Button></StyledTableCell>
@@ -316,7 +277,7 @@ const ProductQuantityCheck = () => {
                     <TablePagination
                         rowsPerPageOptions={[5, 10, 25]}
                         component="div"
-                        count={totalCount}
+                        count={filteredOrderData.length}
                         rowsPerPage={rowsPerPage}
                         page={pageNo}
                         onPageChange={handleChangePage}
@@ -328,4 +289,4 @@ const ProductQuantityCheck = () => {
     )
 }
 
-export default ProductQuantityCheck;
+export default CreateSalesOrders;
