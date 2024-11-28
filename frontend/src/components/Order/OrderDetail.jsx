@@ -953,6 +953,7 @@ const OrderDetail = (props) => {
                                                                                     <Tooltip
                                                                                         title={
                                                                                             <>
+                                                                                                <div align="center">ยืนยันสินค้าเรียบร้อย</div>
                                                                                                 <div align="center">{item.checkStockBy}</div>
                                                                                                 <div align="center">{formattedDate}</div>
                                                                                                 <div align="center">{formattedTime}</div>
@@ -966,7 +967,7 @@ const OrderDetail = (props) => {
                                                                                     <Tooltip
                                                                                         title={
                                                                                             <>
-                                                                                                <div align="center">ยังไม่ยืนยัน</div>
+                                                                                                <div align="center">ยังไม่ยืนยันสินค้า</div>
                                                                                             </>
                                                                                         }
                                                                                         placement="bottom"
