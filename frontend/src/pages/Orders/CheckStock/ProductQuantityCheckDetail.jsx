@@ -17,37 +17,61 @@ import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
 import AlertService from "../../../services/AlertService";
 import Swal from "sweetalert2";
+import { useNavigate } from 'react-router-dom';
 
 const ProductQuantityCheckDetail = () => {
     const { orderNo } = useParams();
     const [orderData, setOrderData] = useState("");
     const [listBusName, setListBusName] = useState([]);
     const [stepId, setStepId] = useState("");
+    const [empId, setEmpId] = useState("");
+    const [role, setRole] = useState("");
+
     const dispatch = useDispatch();
+    const navigate = useNavigate();
 
     useEffect(() => {
+        setEmpId(localStorage.getItem("empId"));
         const storedListBusName = localStorage.getItem("listBusName");
         if (storedListBusName) {
             setListBusName(JSON.parse(storedListBusName)); 
         }
+        setRole(localStorage.getItem("role"));
     }, []);
 
     useEffect(() => {
-        if (orderNo && listBusName.length > 0) {
-            getOrderDataDetail(orderNo, listBusName);
+        if (orderNo) {
+            if (role === "Business" && listBusName.length > 0) {
+                getOrderDataDetailByBusName(orderNo, listBusName);
+            } else if (role !== "Business") {
+                getOrderDataDetail(orderNo);
+            }
         }
-    }, [orderNo, listBusName]);
+    }, [orderNo, listBusName, role]);
 
-    const getOrderDataDetail = async (orderNo, listBusName) => {
+    const getOrderDataDetailByBusName = async (orderNo, listBusName) => {
         dispatch(showLoading());
         const busNamesArray = listBusName.map(item => item.busName);
-        let result = await OrderService.getOrderDataDetail(orderNo,busNamesArray).catch((error) => {
+        let result = await OrderService.getOrderDataDetailByBusName(orderNo,busNamesArray).catch((error) => {
             if (error) {
                 AlertService.showMessageError(error.message);
                 return;
             }
         });
         console.log(result)
+        setOrderData(result);
+        setStepId(result.stepId);
+        dispatch(unLoading());
+    };
+
+    const getOrderDataDetail = async (orderNo) => {
+        dispatch(showLoading());
+        let result = await OrderService.getOrderDataDetail(orderNo).catch((error) => {
+            if (error) {
+                AlertService.showMessageError(error.message);
+                return;
+            }
+        });
         setOrderData(result);
         setStepId(result.stepId);
         dispatch(unLoading());
@@ -97,8 +121,21 @@ const ProductQuantityCheckDetail = () => {
             if (result.isConfirmed) {
                 try {
                     dispatch(showLoading());
-                    const res = await OrderService.updateStatusCheckQty(orderNo);
+                    const busNamesArray = listBusName.map(item => item.busName);
+                    const res = await OrderService.updateStatusCheckQty(orderNo,busNamesArray, empId);
                     dispatch(unLoading());
+                    if (res) {
+                        Swal.fire({
+                            title: "Success",
+                            text: "ยืนยันจำนวนเรียบร้อย",
+                            icon: "success",
+                            confirmButtonText: "OK",
+                          }).then((result) => {
+                            if (result.isConfirmed) {
+                                navigate('/order/quantity-check', { state: { refresh: true } });
+                            }
+                          }); 
+                    }
                 } catch (err) {
                     console.error("Error fetching shipping address:", err);
                     Swal.fire("Failed to fetch shipping address", "", "error");
@@ -156,27 +193,41 @@ const ProductQuantityCheckDetail = () => {
                     <Typography fontSize={12} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>
                 </TableContainer>
                     <OrderSummary orderData={orderData} stepId={stepId}/>
-                <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={3}>
-                    <Button
-                        variant="contained"
-                        color="primary"
-                        fontSize={18}
-                        sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
-                    >
-                        อัพเดท คลังสินค้า
-                    </Button>
-                </Box>
-                <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={1}>
-                    <Button
-                        variant="contained"
-                        color="success"
-                        fontSize={18}
-                        sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
-                        onClick={updateStatusCheckQty}
-                    >
-                        ยืนยัน
-                    </Button>
-                </Box>
+                    {role =="Business" &&(
+                         <><Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={3}>
+                        <Button
+                            variant="contained"
+                            color="primary"
+                            fontSize={18}
+                            sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
+                        >
+                            อัพเดท คลังสินค้า
+                        </Button>
+                    </Box><Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={1}>
+                            <Button
+                                variant="contained"
+                                color="success"
+                                fontSize={18}
+                                sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
+                                onClick={updateStatusCheckQty}
+                            >
+                                ยืนยัน
+                            </Button>
+                        </Box></>
+                    )}
+                    {role !="Business" && (
+                         <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
+                         <Button
+                             variant="contained"
+                             color="primary"
+                             fontSize={12}
+                             sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
+                             href={`/order/quantity-check`}
+                         >
+                             Back
+                         </Button>
+                         </Box>
+                    )}
             </Grid>
         </Grid>
     )

@@ -23,35 +23,58 @@ const getOrderData = async (pageNo, pageSize) => {
     });
 };
 
-const getOrderDataDetail = async (orderNo, busNames) => {
-  console.log("busNames array before API call:", busNames); // ตรวจสอบค่าของ busNames
+const getOrderDataDetailByBusName = async (orderNo, busNames) => {
+  console.log("busNames array before API call:", busNames);
 
   if (Array.isArray(busNames) && busNames.length > 0) {
-      // แปลงแต่ละ busName เป็นพารามิเตอร์แยก
-      const busNameParam = busNames.map(busName => `busName=${encodeURIComponent(busName)}`).join('&');
+    const busNameParam = busNames.map(busName => `busName=${encodeURIComponent(busName)}`).join('&');
 
-      try {
-          // เรียก API ด้วย URL ที่มีพารามิเตอร์ busName แบบแยก
-          const response = await axios.get(`${baseURL}/api/order/list/detail?orderNo=${orderNo}&${busNameParam}`);
-          return response.data; // ส่งข้อมูลที่ได้จาก API กลับไป
-      } catch (error) {
-          console.error("API Error:", error.response);
-          return Promise.reject(error.response.data);
-      }
+    try {
+      const response = await axios.get(`${baseURL}/api/order/list/detail/busName?orderNo=${orderNo}&${busNameParam}`);
+      return response.data;
+    } catch (error) {
+      console.error("API Error:", error.response);
+      return Promise.reject(error.response.data);
+    }
   } else {
-      console.error("Invalid busNames array or empty busNames.");
-      throw new Error("Invalid busNames array or empty busNames."); // โยนข้อผิดพลาด
+    console.error("Invalid busNames array or empty busNames.");
+    throw new Error("Invalid busNames array or empty busNames.");
   }
 };
 
-const updateStatusCheckQty = (orderNo) => {
-  return axios.put(`${baseURL}/api/order/${orderNo}/status`).then((response) => {
-    return response.data;
-  })
-    .catch((error) => {
-      console.log(error.response);
+const getOrderDataDetail = async (orderNo) => {
+    try {
+      const response = await axios.get(`${baseURL}/api/order/list/detail?orderNo=${orderNo}`);
+      return response.data;
+    } catch (error) {
+      console.error("API Error:", error.response);
       return Promise.reject(error.response.data);
-    });
+    }
+};
+
+// const updateStatusCheckQty = (orderNo) => {
+//   return axios.put(`${baseURL}/api/order/${orderNo}/status`).then((response) => {
+//     return response.data;
+//   })
+//     .catch((error) => {
+//       console.log(error.response);
+//       return Promise.reject(error.response.data);
+//     });
+// };
+
+const updateStatusCheckQty = (orderNo, listBusname, empId) => {
+  if (Array.isArray(listBusname) && listBusname.length > 0) {
+    const busNameParams = listBusname.map((busName) => `busName=${encodeURIComponent(busName)}`).join('&');
+    try {
+      return axios.put(`${baseURL}/api/order/check-stock?orderNo=${orderNo}&${busNameParams}&empId=${empId}`);
+    } catch (error) {
+      console.error("API Error:", error.response);
+      return Promise.reject(error.response.data);
+    }
+  } else {
+    console.error("Invalid busNames array or empty busNames.");
+    throw new Error("Invalid busNames array or empty busNames.");
+  }
 };
 
 const getOrderDetailDiscountRateNoCal = (orderNo) => {
@@ -84,7 +107,7 @@ const getOrderDetailDiscountRateCal = (orderNo) => {
     });
 }
 
-const calculateDiscountRate = (orderNo,createdBy) => {
+const calculateDiscountRate = (orderNo, createdBy) => {
   return axios.put(`${baseURL}/api/order/${orderNo}/cal/discount?createdBy=${createdBy}`).then((response) => {
     return response.data;
   })
@@ -94,7 +117,7 @@ const calculateDiscountRate = (orderNo,createdBy) => {
     });
 }
 
-const deleteCalculateDiscountRate = (orderNo,createdBy) => {
+const deleteCalculateDiscountRate = (orderNo, createdBy) => {
   return axios.put(`${baseURL}/api/order/${orderNo}/delete/total?createdBy=${createdBy}`).then((response) => {
     return response.data;
   })
@@ -104,7 +127,7 @@ const deleteCalculateDiscountRate = (orderNo,createdBy) => {
     });
 }
 
-const updateCalculateDiscountRate = (orderNo,createdBy) => {
+const updateCalculateDiscountRate = (orderNo, createdBy) => {
   return axios.put(`${baseURL}/api/order/${orderNo}/update/cal/discount?createdBy=${createdBy}`).then((response) => {
     return response.data;
   })
@@ -114,16 +137,37 @@ const updateCalculateDiscountRate = (orderNo,createdBy) => {
     });
 }
 
+const getOrderByBusNameData = async (pageNo, pageSize, listBusname) => {
+  if (!Array.isArray(listBusname) || listBusname.length === 0) {
+    throw new Error("Invalid or empty busNames array.");
+  }
+
+  const busNameParams = listBusname.map((bus) => `busName=${encodeURIComponent(bus.busName)}`).join('&');
+
+  const url = `${baseURL}/api/order/list/check-stock?pageNo=${pageNo}&pageSize=${pageSize}&sortBy=orderNo&${busNameParams}`;
+
+  try {
+    const response = await axios.get(url);
+    console.log(busNameParams)
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching order data:", error.response || error.message);
+    throw error.response?.data || error.message;
+  }
+};
+
 const OrderService = {
   getOrderData,
-  getOrderDataDetail,
+  getOrderDataDetailByBusName,
   updateStatusCheckQty,
   getOrderDetailDiscountRateNoCal,
   getTempOrderDetailDiscountRateCal,
   getOrderDetailDiscountRateCal,
   calculateDiscountRate,
   deleteCalculateDiscountRate,
-  updateCalculateDiscountRate
+  updateCalculateDiscountRate,
+  getOrderByBusNameData,
+  getOrderDataDetail
 };
 
 export default OrderService;
