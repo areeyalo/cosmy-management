@@ -42,7 +42,8 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
 const ProductQuantityCheck = () => {
     const [empId, setEmpId] = useState("");
     const [orderData, setOrderData] = useState([]);
-
+    const [listBusName, setListBusName] = useState([]);
+    const [role, setRole] = useState("");
     const [pageNo, setPageNo] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(5);
     const [totalCount, setTotalCount] = useState(0);
@@ -51,13 +52,37 @@ const ProductQuantityCheck = () => {
 
     useEffect(() => {
         setEmpId(localStorage.getItem("empId"));
+        const storedListBusName = localStorage.getItem("listBusName");
+        if (storedListBusName) {
+            setListBusName(JSON.parse(storedListBusName));
+        }
+        setRole(localStorage.getItem("role"));
     }, []);
 
+    console.log(role)
     useEffect(() => {
-        getOrderData(pageNo, rowsPerPage, empId);
-    }, [pageNo, rowsPerPage, empId]);
+        if (listBusName.length > 0 && role == 'Business') {
+        getOrderByBusNameData();
+        }else{
+        getOrderData()
+        }
+    }, [pageNo, rowsPerPage, listBusName]);
 
-    const getOrderData = async (pageNo, rowsPerPage) => {
+    const getOrderByBusNameData = async () => {
+        dispatch(showLoading());
+        let result = await OrderService.getOrderByBusNameData(pageNo, rowsPerPage, listBusName).catch((error) => {
+            if (error) {
+                AlertService.showMessageError(error.message);
+                return;
+            }
+        });
+        console.log(result)
+        setOrderData(result.orderList);
+        setTotalCount(result.total);
+        dispatch(unLoading());
+    };
+
+    const getOrderData = async () => {
         dispatch(showLoading());
         let result = await OrderService.getOrderData(pageNo, rowsPerPage).catch((error) => {
             if (error) {

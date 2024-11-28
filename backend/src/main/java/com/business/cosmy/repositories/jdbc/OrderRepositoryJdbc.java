@@ -19,9 +19,13 @@ public interface OrderRepositoryJdbc {
 
 	Page<OrderDTO> findAll(Pageable pageable);
 	
+	Page<OrderDTO> findAllCheckStock(List<String> busName, Pageable pageable);
+	
 	OrderProfile findOrderProfileByOrderNo(String orderNo);
 	
 	List<Product> findProductByOrderNoAndBusName(String orderNo, List<String> busName);
+	
+	List<Product> findProductByOrderNo(String orderNo);
 	
 	List<ProductDetail> findProductDetailByOrderNoAndProductId(String orderNo , Integer productId);
 	
@@ -73,7 +77,7 @@ public interface OrderRepositoryJdbc {
 	
 	int updateCalTotalOrder();
 	
-	int updateOrderDetailbyOrderNoAndEmpId(String orderNo, String busName, String empId);
+	int updateOrderDetailbyOrderNoAndEmpId(String orderNo, List<String> busName, String empId);
 	
 	
 }

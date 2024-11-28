@@ -48,23 +48,41 @@ public class OrderController {
 	    }
 	}
 	
-    @GetMapping("/list/detail")
-    public ResponseEntity<OrderProfile> getByOrderNo(@RequestParam String orderNo,@RequestParam List<String> busName) throws CustomException {
+	@GetMapping("/list/check-stock")
+	public ResponseEntity<OrderResponse> findAllCheckStock(
+	        @RequestParam(defaultValue = "0") Integer pageNo,
+	        @RequestParam(defaultValue = "5") Integer pageSize,
+	        @RequestParam(defaultValue = "orderNo") String sortBy,
+	        @RequestParam List<String> busName) throws CustomException {
+	    try {
+	        Page<OrderDTO> response = orderService.findAllCheckStock(busName, pageNo, pageSize, sortBy);
+	        List<OrderDTO> listOrder = response.getContent();
+	        OrderResponse result = new OrderResponse();
+	        result.setTotal(response.getTotalElements());
+	        result.setOrderList(listOrder);
+	        return new ResponseEntity<>(result, HttpStatus.OK);
+	    } catch (Exception e) {
+	        throw new CustomException("Cannot Get Order Data: " + e.getMessage());
+	    }
+	}
+	
+    @GetMapping("/list/detail/busName")
+    public ResponseEntity<OrderProfile> getByOrderNoAndBusName(@RequestParam String orderNo,@RequestParam List<String> busName) throws CustomException {
         try {
-            OrderProfile result = orderService.findByOrderNo(orderNo, busName);
+            OrderProfile result = orderService.findByOrderNoAndBusName(orderNo, busName);
             return ResponseEntity.ok(result);
         } catch (Exception e) {
             throw new CustomException("Cannot Get Order Detail: " + e.getMessage());
         }
     }
     
-    @PutMapping("/{orderNo}/status")
-    public ResponseEntity<Void> updateOrderStatus(@PathVariable String orderNo) {
+    @GetMapping("/list/detail")
+    public ResponseEntity<OrderProfile> getByOrderNo(@RequestParam String orderNo) throws CustomException {
         try {
-            orderService.updateStatusCheckQtyByOrderNo(orderNo);
-            return ResponseEntity.ok().build(); 
+            OrderProfile result = orderService.findByOrderNo(orderNo);
+            return ResponseEntity.ok(result);
         } catch (Exception e) {
-            return ResponseEntity.status(500).build();
+            throw new CustomException("Cannot Get Order Detail: " + e.getMessage());
         }
     }
     
@@ -129,7 +147,7 @@ public class OrderController {
     }
     
 	@PutMapping("/check-stock")
-	public ResponseEntity<List<OrderDetail>> checkStock(@RequestParam String orderNo, @RequestParam String busName, @RequestParam String empId) throws CustomException {
+	public ResponseEntity<List<OrderDetail>> checkStock(@RequestParam String orderNo, @RequestParam List<String> busName, @RequestParam String empId) throws CustomException {
 	   try {
 	       List<OrderDetail> result = orderService.checkStock(orderNo, busName, empId);
 	       return ResponseEntity.ok(result);

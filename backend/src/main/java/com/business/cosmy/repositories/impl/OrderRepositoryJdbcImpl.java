@@ -136,6 +136,28 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	    }
 	    return productList;
 	}
+	
+	@Override
+	public List<Product> findProductByOrderNo(String orderNo) {
+
+	    
+	    String baseSql = "SELECT DISTINCT PD.PRODUCT_ID, PD.PRODUCT_NAME AS PRODUCT_NAME, "
+	            + "PY.PRODUCT_TYPE_ID, PY.PRODUCT_TYPE_NAME "
+	            + "FROM CMY_DEMAND_ORDER_D D "
+	            + "LEFT JOIN CM_MAS_PRODUCTS PD ON PD.PRODUCT_ID = D.PRODUCT_ID "
+	            + "LEFT JOIN CM_MAS_PRODUCT_TYPE PY ON PY.PRODUCT_TYPE_ID = PD.PRODUCT_TYPE_ID "
+	            + "WHERE D.ORDER_NO = ? ";
+
+	    List<Product> productList = new ArrayList<>();
+		try {
+			productList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(Product.class),
+					orderNo);
+
+		} catch (DataAccessException e) {
+			System.out.println(e);
+		}
+		return productList;
+	}
 
 
 	@Override
@@ -173,16 +195,23 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				+ "             SUBSTRING(item_code, 9, 2), LEFT(item_code, 6), SUBSTRING(item_code, 8, 1) " + "), "
 				+ "DemandData AS ( " + "    SELECT H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], "
 				+ "           D.CUP, D.[SIZE], D.COLOR, C.CUP_SAP, C.SIZE_SAP, C.PRICE, "
-				+ "           D.PRODUCT_ID, D.SEQ_NO " + "    FROM CMY_DEMAND_ORDER_H H "
+				+ "           D.PRODUCT_ID, D.SEQ_NO ,"
+				+ " CASE WHEN D.CHECK_STOCK_BY IS NULL THEN NULL "
+				+ " ELSE CONCAT(TU.EMP_NAME, ' ', TU.EMP_SURNAME) "
+				+ " END AS CHECK_STOCK_BY , D.CHECK_STOCK_ON"
+				+ "    FROM CMY_DEMAND_ORDER_H H "
 				+ "    LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO "
 				+ "    LEFT JOIN CM_MAS_CUP_SIZES C ON D.CUP = C.CUP AND D.[SIZE] = C.[SIZE] "
-				+ "        AND C.PRODUCT_ID = D.PRODUCT_ID " + "    WHERE H.STEP_ID IN ('20', '22', '24') "
+				+ "        AND C.PRODUCT_ID = D.PRODUCT_ID "
+				+ "    LEFT JOIN CM_TWC_USERS TU ON TU.EMP_ID = D.CHECK_STOCK_BY " 
+				+ "    WHERE H.STEP_ID IN ('20', '22', '24') "
 				+ "        AND H.STATUS_ID = 'A' " + "    GROUP BY H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, "
 				+ "             D.[STYLE], D.CUP, D.[SIZE], D.COLOR, C.CUP_SAP, C.SIZE_SAP, C.PRICE, "
-				+ "             D.PRODUCT_ID, D.SEQ_NO " + ") "
+				+ "             D.PRODUCT_ID, D.SEQ_NO , TU.EMP_NAME, TU.EMP_SURNAME , D.CHECK_STOCK_BY, D.CHECK_STOCK_ON ) "
 				+ "SELECT DISTINCT D.SEQ_NO, D.CUP, D.SIZE, D.CUP_SAP, D.SIZE_SAP, D.REQ_QTY, D.PRICE, "
 				+ "       S.STOCK_QTY_BGK5, S.STOCK_QTY_G, "
-				+ "       CASE WHEN D.REQ_QTY > S.STOCK_QTY_BGK5 THEN D.REQ_QTY - S.STOCK_QTY_BGK5 ELSE 0 END AS overReqQty "
+				+ "       CASE WHEN D.REQ_QTY > S.STOCK_QTY_BGK5 THEN D.REQ_QTY - S.STOCK_QTY_BGK5 ELSE 0 END AS overReqQty, "
+				+ "D.CHECK_STOCK_BY ,D.CHECK_STOCK_ON "
 				+ "FROM DemandData D " + "LEFT JOIN StockData S ON S.ITEM_STYLE = D.[STYLE] "
 				+ "    AND S.ITEM_CUP = D.CUP " + "    AND S.ITEM_SIZE = D.SIZE_SAP "
 				+ "    AND S.ITEM_COLOR = D.COLOR " + "WHERE D.ORDER_NO = ? " + "    AND D.PRODUCT_ID = ? "
@@ -589,21 +618,87 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	}
 
 	@Override
-	public int updateOrderDetailbyOrderNoAndEmpId(String orderNo, String busName, String empId) {
+	public int updateOrderDetailbyOrderNoAndEmpId(String orderNo, List<String> busName, String empId) {
+		
+		String inSql = String.join(",", Collections.nCopies(busName.size(), "?"));
 		String sql = "UPDATE D "
-				+ "SET D.CHECK_STOCK_BY = ? ,"
+				+ "SET D.CHECK_STOCK_BY = ?, "
 				+ "D.CHECK_STOCK_ON = GETDATE() "
 				+ "FROM CMY_DEMAND_ORDER_D D "
 				+ "LEFT JOIN CM_MAS_PRODUCTS PD ON PD.PRODUCT_ID  = D.PRODUCT_ID "
 				+ "LEFT JOIN CM_MAS_BUSINESS MB ON MB.PRODCUT_TYPE_ID = PD.PRODUCT_TYPE_ID "
-				+ "WHERE ORDER_NO = ? AND MB.BUS_NAME = ?";
+				+ "WHERE D.ORDER_NO = ? AND MB.BUS_NAME IN (" + inSql + ")";
 		
+		 List<Object> params = new ArrayList<>();
+		    params.add(empId);
+		    params.add(orderNo);
+		    params.addAll(busName);
+		    
 		try {
-			return jdbcTemplate.update(sql, empId, orderNo ,busName);
+			return jdbcTemplate.update(sql, params.toArray());
 		} catch (Exception e) {
 			System.out.println("Error updating Order Detail: " + e.getMessage());
 			return 0;
 		}
 	}
 
+	@Override
+	public Page<OrderDTO> findAllCheckStock(List<String> busName, Pageable pageable) {
+		
+		String inSql = String.join(",", Collections.nCopies(busName.size(), "?"));
+		
+		String baseSql = "WITH StockData AS ( " + "SELECT LEFT(item_code, 10) AS ITEM_CODE, "
+				+ "LEFT(item_code, 6) AS ITEM_STYLE, " + "SUBSTRING(item_code, 7, 1) AS ITEM_CUP, "
+				+ "SUBSTRING(item_code, 8, 1) AS ITEM_SIZE, " + "SUBSTRING(item_code, 9, 2) AS ITEM_COLOR, "
+				+ "SUM(site_BGK5) AS STOCK_QTY_BGK5, " + "SUM(site_040) AS STOCK_QTY_G "
+				+ "FROM dbo.CM_ITEM_SKU_ORIGINAL " + "GROUP BY LEFT(item_code, 10), " + "SUBSTRING(item_code, 7, 1), "
+				+ "SUBSTRING(item_code, 9, 2), " + "LEFT(item_code, 6), " + "SUBSTRING(item_code, 8, 1) " + "), "
+				+ "DemandData AS ( "
+				+ "SELECT H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], D.CUP, D.[SIZE], D.COLOR, (D.REQ_QTY * C.PRICE) AS PRICE, "
+				+ "C.CUP_SAP, C.SIZE_SAP " + "FROM CMY_DEMAND_ORDER_H H "
+				+ "LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO "
+				+ "LEFT JOIN CM_MAS_CUP_SIZES C ON D.CUP = C.CUP AND D.[SIZE] = C.[SIZE] AND C.PRODUCT_ID = D.PRODUCT_ID "
+				+ "LEFT JOIN CM_MAS_PRODUCTS PD ON PD.PRODUCT_ID = D.PRODUCT_ID "
+				+ "LEFT JOIN CM_MAS_PRODUCT_TYPE PY ON PY.PRODUCT_TYPE_ID = PD.PRODUCT_TYPE_ID "
+				+ "LEFT JOIN CM_MAS_BUSINESS MB ON MB.PRODCUT_TYPE_ID = PY.PRODUCT_TYPE_ID "
+				+ "WHERE H.STEP_ID IN ('20', '22', '24', '35', '50') AND H.STATUS_ID = 'A' AND MB.BUS_NAME IN (" + inSql + ") AND D.CHECK_STOCK_BY IS NULL "
+				+ "GROUP BY H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], D.CUP, D.[SIZE], D.COLOR, C.CUP_SAP, C.SIZE_SAP, C.PRICE "
+				+ "), "
+				+ "OrderData AS (SELECT DISTINCT D.ORDER_NO, D.ORDER_DATE, D.CUP, D.[STYLE], D.SIZE, D.COLOR, S.ITEM_STYLE, D.PRICE, "
+				+ "S.ITEM_CUP, S.ITEM_SIZE, S.ITEM_COLOR, D.REQ_QTY, S.STOCK_QTY_BGK5, S.STOCK_QTY_G, D.STEP_ID, "
+				+ "CASE WHEN D.REQ_QTY > S.STOCK_QTY_BGK5 THEN D.REQ_QTY - S.STOCK_QTY_BGK5 ELSE 0 END AS overReqQty "
+				+ "FROM DemandData D "
+				+ "LEFT JOIN StockData S ON S.ITEM_STYLE = D.[STYLE] AND S.ITEM_CUP = D.CUP AND S.ITEM_SIZE = D.SIZE_SAP AND S.ITEM_COLOR = D.COLOR "
+				+ ") "
+				+ "SELECT O.ORDER_NO, O.ORDER_DATE, SUM(O.REQ_QTY) AS REQ_QTY, SUM(O.overReqQty) AS overReqQty, O.STEP_ID, SUM(O.PRICE) AS TOTAL_PRICE "
+				+ "FROM OrderData O " + "GROUP BY O.ORDER_NO, O.ORDER_DATE, O.STEP_ID "
+				+ "ORDER BY O.ORDER_DATE ASC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
+
+		List<Object> params = new ArrayList<>();
+		params.addAll(busName);
+		params.add(pageable.getOffset());
+		params.add(pageable.getPageSize());
+
+		List<OrderDTO> orderList = new ArrayList<>();
+		try {
+			orderList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(OrderDTO.class), params.toArray());
+		} catch (DataAccessException e) {
+			System.out.println(e);
+		}
+
+		String countSql = "SELECT COUNT(DISTINCT H.ORDER_NO) " + "FROM CMY_DEMAND_ORDER_H H "
+				+ "LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO "
+				+ "LEFT JOIN CM_MAS_CUP_SIZES C ON D.CUP = C.CUP AND D.[SIZE] = C.[SIZE] AND C.PRODUCT_ID = D.PRODUCT_ID "
+				+ "LEFT JOIN CM_MAS_PRODUCTS PD ON PD.PRODUCT_ID = D.PRODUCT_ID "
+				+ "LEFT JOIN CM_MAS_PRODUCT_TYPE PY ON PY.PRODUCT_TYPE_ID = PD.PRODUCT_TYPE_ID "
+				+ "LEFT JOIN CM_MAS_BUSINESS MB ON MB.PRODCUT_TYPE_ID = PY.PRODUCT_TYPE_ID "
+				+ "WHERE H.STEP_ID IN ('20', '22', '24') AND H.STATUS_ID = 'A' AND MB.BUS_NAME IN (" + inSql + ") AND D.CHECK_STOCK_BY IS NULL ";
+		
+		List<Object> countParams = new ArrayList<>();
+		countParams.addAll(busName);
+		
+		int total = jdbcTemplate.queryForObject(countSql, Integer.class, countParams.toArray());
+
+		return new PageImpl<>(orderList, pageable, total);
+	}
 }

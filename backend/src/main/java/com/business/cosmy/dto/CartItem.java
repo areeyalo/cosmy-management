@@ -1,5 +1,6 @@
 package com.business.cosmy.dto;
 
+import java.util.Date;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -20,6 +21,8 @@ public class CartItem {
     private Integer stockQtyBgk5;
     private Integer stockQtyG;
     private Integer overReqQty;
+    private String checkStockBy;
+    private Date checkStockOn;
     
     List<StockItem> stockItem;
 
