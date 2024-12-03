@@ -8,17 +8,6 @@ const headers = {
     "Access-Control-Allow-Methods": "POST, GET, OPTIONS, PATCH, PUT, DELETE",
 };
 
-// const getShippingAddressByParentCompany = async (parentCompany) => {
-//     return await axios
-//         .get(`${baseURL}/api/shippingaddress/parentCompany=${parentCompany}`, { headers: headers })
-//         .then((response) => {
-//             return response.data;
-//         })
-//         .catch((error) => {
-//             console.log(error.response);
-//             return Promise.reject(error.response.data);
-//         });
-// };
 
 const getShippingData = async () => {
     return await axios
@@ -71,7 +60,7 @@ const deleteShipping = async (companyId, empId) => {
 };
 
 const ShippingAddressService = {
-    //getShippingAddressByParentCompany,
+ 
     getShippingData,
     saveOrUpdateShippingAddress,
     updateShippingAddress,

@@ -6,27 +6,16 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.business.cosmy.dto.CompanyResponse;
-import com.business.cosmy.dto.ReqCompanyDTO;
-//import com.business.cosmy.dto.ResCompanyDTO;
-// import com.business.cosmy.dto.ReqCompanyDTO;
 import com.business.cosmy.dto.ShippingAddressDTO;
-import com.business.cosmy.entity.Company;
 import com.business.cosmy.entity.ShippingAddress;
-//import com.business.cosmy.entity.ShippingAddress;
 import com.business.cosmy.exception.CustomException;
-import com.business.cosmy.services.CompanyService;
 import com.business.cosmy.services.ShippingAddressService;
-
-//import com.business.cosmy.services.ShippingAddressService;
 
 @RestController
 @CrossOrigin(origins = "*", allowedHeaders = "*")
@@ -45,23 +34,10 @@ public class ShippingAddressController {
         }
     }
 
-
-    // @GetMapping("/shipchild")
-    // public ResponseEntity<ShippingAddress> getShippingAddressByParentCompany(@PathVariable Integer parentCompany) {
-    //     ShippingAddress shippingAddress = shippingAddressService.findByParentCompany(parentCompany);
-    //     if (shippingAddress != null) {
-    //         return ResponseEntity.ok(shippingAddress);
-    //     } else {
-    //         return ResponseEntity.notFound().build();
-    //     }
-    // }
-
-
     @PostMapping("/saveorupdate")
     public ResponseEntity<ShippingAddress> saveOrUpdate(@RequestBody ShippingAddress shippingAddress, @RequestParam Integer empId)
             throws CustomException {
         try {
-            //Company result = companyService.saveOrUpdate(company, empId);
             ShippingAddress result = shippingAddressService.saveOrUpdate(shippingAddress, empId);
             return ResponseEntity.ok(result);
         } catch (Exception e) {

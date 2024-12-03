@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
-    Grid,
-    FormGroup,
-    InputLabel,
+
     Box,
     Button,
     Table,
@@ -74,17 +72,11 @@ const CompanyData = (props) => {
     const [parentCompany, setParentCompany] = useState('');
     const [companyName, setCompanyName] = useState('');
     const [companyDesc, setCompanyDesc] = useState('');
-    const [companyCode, setCompanyCode] = useState('');
+
     const [customerSAP, setCustomerSAP] = useState('');
     const [flagDel, setFlagDel] = useState(0);
     const row = props.data;
 
-    // const [companyName, setCompanyName] = useState('');
-    // const [companyDesc, setCompanyDesc] = useState('');
-    
-    // const [customerSAP, setCustomerSAP] = useState('');
-
-    console.log("data row",row);
     const [shippingAddressData, setShippingAddressData] = useState([]);
 
     const [companyId, setCompanyId] = useState('');
@@ -98,7 +90,7 @@ const CompanyData = (props) => {
     const [companySub, setCompanySub] = useState({});
 
     const [open, setOpen] = useState(false);
-    const [open2, setOpen2] = useState(false);
+
     const [open1, setOpen1] = useState(false);
     const [openSub, setOpenSub] = useState(false);
     const handleOpenSub = () => setOpenSub(true);
@@ -108,8 +100,6 @@ const CompanyData = (props) => {
     const handleCloseMain = () => setOpenMain(false);
     const handleOpen1 = () => setOpen1(true);
     const handleClose1 = () => setOpen1(false);
-    const handleOpen = () => setOpen2(true);
-    const handleClose = () => setOpen2(false);
     const dispatch = useDispatch();
     const [isSubmitted, setIsSubmitted] = useState(false);
 
@@ -130,7 +120,6 @@ const CompanyData = (props) => {
                 return
             }
         });
-        console.log(resultShip);
         setShippingAddressData(resultShip.shipNo);
     }
 
@@ -141,22 +130,20 @@ const CompanyData = (props) => {
                 return;
             }
         });
-        console.log(resultCom);
         setCompanyData(resultCom.parentCompany);
     };
 
     const handleUpdateCompany = async () => {
         setIsSubmitted(true);
 
-        if (!companyName || !companyDesc || !shipPhone || !shipAddress || !shipDistrict|| !shipProvince || !shipPostcode) {
+        if (!companyName || !companyDesc || !customerSAP || !shipPhone || !shipAddress || !shipDistrict || !shipProvince || !shipPostcode) {
+            handleCloseMain();
             AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
             return;
         }
 
-        dispatch(showLoading());
-
         let datas1 = {
-            companyId: companyId, 
+            companyId: companyId,
             companyName: companyName,
             companyDesc: companyDesc,
             customerSAP: customerSAP,
@@ -165,22 +152,16 @@ const CompanyData = (props) => {
 
         };
 
-        console.log("data company1: ", datas1);
+        let result1 =
+            await CompanyService.saveOrUpdateCompany(datas1, empId).catch((error) => {
 
-        //dispatch(showLoading());
-        let result1 = 
-        await CompanyService.saveOrUpdateCompany(datas1, empId).catch((error) => {
-	    handleClose();
-            AlertService.showMessageError(error.message);
-            return;
-        });
-
-
-        if (result1.companyId) {
+                AlertService.showMessageError(error.message);
+                return;
+            });
 
         let datas2 = {
 
-	        shipPhone: shipPhone,
+            shipPhone: shipPhone,
             shipAddress: shipAddress,
             shipDistrict: shipDistrict,
             shipProvince: shipProvince,
@@ -191,186 +172,23 @@ const CompanyData = (props) => {
 
         datas2.companyId = result1.companyId;
 
-        console.log("data company2: ", datas2);
-
-        dispatch(showLoading());
 
         let result2 = await ShippingAddressService.saveOrUpdateShippingAddress(datas2, empId).catch((error) => {
-	    handleClose();
+
             AlertService.showMessageError(error.message);
             return;
         });
-        
 
-        console.log(result2);
-
-        dispatch(unLoading());
-            //console.log("CompanyId: ", result2.companyId);
-            AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
+        if (result1 && result2) {
+            handleCloseMain();
+            AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จ");
             window.location.reload();
-
-        // if (result) {
-        //     handleClose();
-        //     AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
-        // }
-        // dispatch(unLoading());
-    }
-}
-
-//สำรองล่า
-//     const handleUpdateCompany = async () => {
-//         setIsSubmitted(true);
-
-//         if (!companyName || !companyDesc || !shipPhone || !shipAddress || !shipDistrict|| !shipProvince || !shipPostcode) {
-//             AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
-//             return;
-//         }
-
-//         dispatch(showLoading());
-
-//         let datas1 = {
-//             companyName: companyName,
-//             companyDesc: companyDesc,
-//             flagDel: flagDel,
-
-//         };
-
-//         console.log("data company1: ", datas1);
-
-//         //dispatch(showLoading());
-//         let result1 = await CompanyService.saveOrUpdateCompany(datas1, empId).catch((error) => {
-// 	    handleClose();
-//             AlertService.showMessageError(error.message);
-//             return;
-//         });
-
-
-//         if (result1 && result1.companyId) {
-
-//         let datas2 = {
-
-// 	        shipPhone: shipPhone,
-//             shipAddress: shipAddress,
-//             shipDistrict: shipDistrict,
-//             shipProvince: shipProvince,
-//             shipPostcode: shipPostcode,
-//             shipNo: shipNo,
-//             companyId: companyId
-//         };
-
-//         datas2.companyId = result1.companyId;
-
-//         console.log("data company2: ", datas2);
-
-//         //dispatch(showLoading());
-
-//         let result2 = await ShippingAddressService.saveOrUpdateShippingAddress(datas2, empId).catch((error) => {
-// 	    handleClose();
-//             AlertService.showMessageError(error.message);
-//             return;
-//         });
-        
-
-//         console.log(result2);
-
-//         dispatch(unLoading());
-//             //console.log("CompanyId: ", result2.companyId);
-//             AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
-//             window.location.reload();
-
-//         // if (result) {
-//         //     handleClose();
-//         //     AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
-//         // }
-//         // dispatch(unLoading());
-//     }
-// }
-
-    //ver สำรอง
-    // const handleUpdateCompany = async () => {
-    //     setIsSubmitted(true);
-
-    //     if (!companyName || !companyDesc || !shipPhone || !shipAddress || !shipDistrict|| !shipProvince || !shipPostcode) {
-    //         AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
-    //         return;
-    //     }
-    //     let datas1 = {
-    //         companyName: companyName,
-    //         companyDesc: companyDesc,
-    //         flagDel: flagDel,
-
-    //     };
-    //     dispatch(showLoading());
-    //     let result1 = await CompanyService.saveOrUpdateCompany(datas1, empId).catch((error) => {
-	//     handleClose();
-    //         AlertService.showMessageError(error.message);
-    //         return;
-    //     });
-
-    //     let datas2 = {
-
-	//         shipPhone: shipPhone,
-    //         shipAddress: shipAddress,
-    //         shipDistrict: shipDistrict,
-    //         shipProvince: shipProvince,
-    //         shipPostcode: shipPostcode,
-    //         shipNo: shipNo,
-    //         companyId: companyId
-
-    //     };
-    //     dispatch(showLoading());
-    //     let result2 = await ShippingAddressService.saveOrUpdateShippingAddress(datas2, empId).catch((error) => {
-	//     handleClose();
-    //         AlertService.showMessageError(error.message);
-    //         return;
-    //     });
-        
-
-    //     if (result) {
-    //         handleClose();
-    //         AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
-    //     }
-    //     dispatch(unLoading());
-    // }
-
-
-    // const handleUpdateCompany = async () => {
-    //     setIsSubmitted(true);
-
-    //     if (!companyName || !companyDesc || !shipPhone || !shipAddress || !shipDistrict|| !shipProvince || !shipPostcode) {
-    //         AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
-    //         return;
-    //     }
-    //     let datas = {
-    //         companyName: companyName,
-    //         companyDesc: companyDesc,
-    //         flagDel: flagDel,
-	//     shipPhone: shipPhone,
-    //         shipAddress: shipAddress,
-    //         shipDistrict: shipDistrict,
-    //         shipProvince: shipProvince,
-    //         shipPostcode: shipPostcode,
-
-    //     };
-    //     dispatch(showLoading());
-    //     let result = await CompanyService.saveOrUpdateCompany(datas, empId).catch((error) => {
-	//     handleClose();
-    //         AlertService.showMessageError(error.message);
-    //         return;
-    //     });
-    //     if (result) {
-    //         handleClose();
-    //         AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
-    //     }
-    //     dispatch(unLoading());
-    // }
+        }
+    };
 
     const handleViewShip = (com) => {
         dispatch(showLoading());
-        // setCompanyName(com.companyName);
-        // setCompanyDesc(com.companyDesc);
-        // setCompanyCode(com.companyCode);                                                  
-        // setFlagDel(com.flagDel);
+
         setCompanyId(com.companyId);
 
         setShipNo(com.shippingAddress.shipNo);
@@ -382,15 +200,13 @@ const CompanyData = (props) => {
         handleOpen1();
         dispatch(unLoading());
 
-        console.log("viewship", com);
     };
-    
+
     const handleEditUser = (com) => {
 
         dispatch(showLoading());
         setCompanyName(com.companyName);
         setCompanyDesc(com.companyDesc);
-        setCompanyCode(com.companyCode);                                                  
         setFlagDel(com.flagDel);
         setCompanyId(com.companyId);
         setCustomerSAP(com.customerSAP);
@@ -405,29 +221,23 @@ const CompanyData = (props) => {
         handleOpenMain();
         dispatch(unLoading());
 
-        console.log("com", com);
     };
-
-
-
-    console.log("CompanyId before edit:" ,companyId);
 
     const handleEditUser2 = (com2) => {
         dispatch(showLoading());
         setCompanySub(com2);
 
-        //handleOpen();
         handleOpenSub();
         dispatch(unLoading());
 
-        console.log("com2", com2);
     };
 
-    const saveCompanySub = async() => {
-    
+    const saveCompanySub = async () => {
+
         setIsSubmitted(true);
 
-        if (!companySub.companyName || !companySub.companyDesc || !companySub.customerSAP ) {
+        if (!companySub.companyName || !companySub.companyDesc || !companySub.customerSAP) {
+            handleCloseSub();
             AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
             return;
         }
@@ -435,7 +245,7 @@ const CompanyData = (props) => {
         dispatch(showLoading());
 
         let dataSub = {
-            companyId: companySub.companyId, 
+            companyId: companySub.companyId,
             companyName: companySub.companyName,
             companyDesc: companySub.companyDesc,
             flagDel: companySub.flagDel,
@@ -444,37 +254,23 @@ const CompanyData = (props) => {
 
         };
 
-        console.log("data companySub: ", dataSub);
+        let result =
+            await CompanyService.saveOrUpdateCompany(dataSub, empId).catch((error) => {
 
-        // //dispatch(showLoading());
-        let result = 
-        await CompanyService.saveOrUpdateCompany(dataSub, empId).catch((error) => {
-	    handleCloseSub();
-            AlertService.showMessageError(error.message);
-            return;
-        });
+                AlertService.showMessageError(error.message);
+                return;
+            });
 
-        if (result) {
-            console.log("Company updated successfully:", result);
-        } else {
-            console.log("Failed to update company");
-        }
-    
+        handleCloseSub();
+        AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จ");
+        window.location.reload();
 
-        console.log("companyId sub: ", companySub.companyId);
-
-        dispatch(unLoading());
-            //console.log(result);
-           window.location.reload();
-        console.log(companySub);
     }
 
-    
-   
     const handleCancelCompany = async (company, checked) => {
         const flagDel = checked ? "0" : "1";
         const data = {
-            //companyCode: company.companyCode,
+
             companyId: company.companyId,
             flagDel: flagDel,
         };
@@ -485,7 +281,7 @@ const CompanyData = (props) => {
                 return;
             }
         );
-        console.log("flagdel:", flagDel);
+
         if (result === "success") {
             if (flagDel === "1") {
                 AlertService.showMessageSuccess("ปิดการใช้งานเรียบร้อยแล้ว");
@@ -496,18 +292,18 @@ const CompanyData = (props) => {
         dispatch(unLoading());
     };
 
-    const handleDeleteUser = async (com) => {                                               
+    const handleDeleteUser = async (com) => {
         Swal.fire({
             icon: "question",
             title: "คุณแน่ใจใช่หรือไม่?",
-            text: `คุณแน่ใจว่าต้องการลบข้อมูลของ ${com.companyName} (${com.companyId}) โดยข้อมูลนี้จะถูกลบออกจากระบบถาวร`,
+            text: `คุณแน่ใจว่าต้องการลบข้อมูลของ ${com.companyName} (${com.customerSAP}) โดยข้อมูลนี้จะถูกลบออกจากระบบถาวร`,
             showCancelButton: true,
             confirmButtonText: "ยืนยัน",
             confirmButtonColor: "#003F51",
             cancelButtonText: "ยกเลิก",
         }).then(async (result) => {
             if (result.isConfirmed) {
-                console.log(empId)
+
                 dispatch(showLoading());
                 let result1 = await CompanyService.deleteCompany(com.companyId, empId).catch(
                     (error) => {
@@ -526,38 +322,24 @@ const CompanyData = (props) => {
                 }
             }
             dispatch(unLoading());
+            window.location.reload();
         });
     };
 
-    //origi
-    // const handleDeleteUser = async (com) => {                                               
-    //     Swal.fire({
-    //         icon: "question",
-    //         title: "คุณแน่ใจใช่หรือไม่?",
-    //         text: `คุณแน่ใจว่าต้องการลบข้อมูลของ ${com.companyName} (${com.companyId}) โดยข้อมูลนี้จะถูกลบออกจากระบบถาวร`,
-    //         showCancelButton: true,
-    //         confirmButtonText: "ยืนยัน",
-    //         confirmButtonColor: "#003F51",
-    //         cancelButtonText: "ยกเลิก",
-    //     }).then(async (result) => {
-    //         if (result.isConfirmed) {
-    //             console.log(empId)
-    //             dispatch(showLoading());
-    //             let result = await CompanyService.deleteCompany(com.companyId, empId).catch(
-    //                 (error) => {
-    //                     AlertService.showMessageErrorAPI(error);
-    //                     return;
-    //                 }
-    //             );
-    //             if (result === "success") {
-    //                 AlertService.showMessageSuccess("ลบข้อมูลสำเร็จ");
-    //             }
-    //         }
-    //         dispatch(unLoading());
-    //     });
-    // };
+    const removeSpecialCharacters = (value) => {
+        return value.replace(/[^a-zA-Z0-9ก-๙\s]/g, "");
+    };
 
-    
+    const formatPhoneNumber = (value) => {
+        return value.replace(/[^0-9-]/g, "");
+    };
+
+
+    const formatPostCode = (value) => {
+        return value.replace(/[^0-9]/g, "");
+    }
+
+
     return (
         <React.Fragment>
             <TableRow key={props.index} sx={{ "& > *": { borderBottom: "unset" } }}>
@@ -578,14 +360,13 @@ const CompanyData = (props) => {
                 <StyledTableCell2 align="center">{row.companyName}</StyledTableCell2>
                 <StyledTableCell2 align="center">{row.companyDesc}</StyledTableCell2>
                 <StyledTableCell2 align="center"> <IconButton
-                        aria-label="viewship"
-                        color="secondary"
-                        onClick={() => handleViewShip(row)}
-                    >
-                        <PlaceIcon />
-                    </IconButton>
-                    </StyledTableCell2>
-                {/*<StyledTableCell2 align="center">{row.companyCode}</StyledTableCell2>*/}
+                    aria-label="viewship"
+                    color="secondary"
+                    onClick={() => handleViewShip(row)}
+                >
+                    <PlaceIcon />
+                </IconButton>
+                </StyledTableCell2>
                 <StyledTableCell2 align="center">{row.customerSAP}</StyledTableCell2>
                 <StyledTableCell2 align="center">
                     <IconButton
@@ -612,23 +393,22 @@ const CompanyData = (props) => {
                         <DeleteIcon />
                     </IconButton></StyledTableCell2>
             </TableRow>
-            
+
             <TableRow>
                 <TableCell
                     style={{ paddingBottom: 0, paddingTop: 0, border: "none" }}
-                    colSpan={8}
+                    colSpan={10}
                 >
                     <Collapse in={open} timeout="auto" unmountOnExit>
-                        <Box sx={{ margin: 1 ,mt: 2}}>
+                        <Box sx={{ margin: 1, mt: 2 }}>
                             <Typography variant="h6" fontWeight={600} color="#2A3547">Manage Subsidiary Company</Typography>
-                            <Typography variant="h7"  color="#9b9b9b">จัดการข้อมูลบริษัทย่อย</Typography>
+                            <Typography variant="h7" color="#9b9b9b">จัดการข้อมูลบริษัทย่อย</Typography>
                             <Table aria-label="simple table" sx={{ mt: 2 }}>
                                 <TableHead>
                                     <TableRow>
                                         <StyledTableCell align="center">#</StyledTableCell>
                                         <StyledTableCell align="center">ชื่อบริษัท</StyledTableCell>
                                         <StyledTableCell align="center">รายละเอียดบริษัท</StyledTableCell>
-                                        {/*<StyledTableCell align="center">รหัสบริษัท</StyledTableCell>*/}
                                         <StyledTableCell align="center">Customer SAP</StyledTableCell>
                                         <StyledTableCell align="center">แก้ไข</StyledTableCell>
                                         <StyledTableCell align="center">เปิดการใช้งาน</StyledTableCell>
@@ -636,25 +416,18 @@ const CompanyData = (props) => {
                                     </TableRow>
                                 </TableHead>
                                 <TableBody >
-                                    {/* <TableRow key={props.index} sx={{ "& > *": { borderBottom: "unset" } }}>
-                <StyledTableCell2 align="center">{props.index + 1}</StyledTableCell2>
-                <StyledTableCell2 align="center">{row.companyName}</StyledTableCell2>
-                <StyledTableCell2 align="center">{row.companyDesc}</StyledTableCell2> */}
-
-
                                     {row.subsidiaryCompany && row.subsidiaryCompany.length > 0 ? (
                                         row.subsidiaryCompany.map((com, idx) => (
                                             <TableRow
                                                 key={com.companyId}
                                                 sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
                                             >
-                                             
+
                                                 <StyledTableCell align="center">{`${props.index + 1}-${idx + 1}`}</StyledTableCell>
                                                 <StyledTableCell align="center">
                                                     {com.companyName}
                                                 </StyledTableCell>
                                                 <StyledTableCell align="center">{com.companyDesc}</StyledTableCell>
-                                                {/*<StyledTableCell align="center">{com.companyCode}</StyledTableCell>*/}
                                                 <StyledTableCell align="center">{com.customerSAP}</StyledTableCell>
                                                 <StyledTableCell align="center">
                                                     <IconButton
@@ -693,7 +466,6 @@ const CompanyData = (props) => {
                                             </StyledTableCell>
                                         </TableRow>
                                     )}
-                                    {/* </TableRow> */}
                                 </TableBody>
                             </Table>
                         </Box>
@@ -730,12 +502,12 @@ const CompanyData = (props) => {
                     <br></br>
                     <Typography variant="subtitle1" sx={{ color: "#5757ce" }}>เบอร์โทรศัพท์</Typography>
                     <Typography variant="subtitle2">{shipPhone}</Typography>
-                    
-                    
+
+
 
                 </Box>
             </Modal>
-            
+
             <Modal
                 open={openSub}
                 onClose={handleCloseSub}
@@ -746,7 +518,7 @@ const CompanyData = (props) => {
                     <Typography id="modal-modal-title" variant="h6" component="h2">
                         แก้ไขข้อมูลบริษัทย่อย
                     </Typography>
-                    
+
                     <TextField
                         margin="normal"
                         id="companyName"
@@ -759,7 +531,8 @@ const CompanyData = (props) => {
                         error={isSubmitted && !companySub.companyName}
                         helperText={isSubmitted && !companySub.companyName ? "กรุณากรอกชื่อบริษัท" : ""}
                         value={companySub.companyName}
-                        onChange={(e) =>  setCompanySub({...companySub, companyName : e.target.value})}
+                        onChange={(e) => setCompanySub({ ...companySub, companyName: removeSpecialCharacters(e.target.value) })}
+                        inputProps={{ maxLength: 200 }}
                     />
                     <br />
                     <TextField
@@ -774,7 +547,8 @@ const CompanyData = (props) => {
                         error={isSubmitted && !companySub.companyDesc}
                         helperText={isSubmitted && !companySub.companyDesc ? "กรุณากรอกรายละเอียดบริษัท" : ""}
                         value={companySub.companyDesc}
-                        onChange={(e) => setCompanySub({...companySub, companyDesc : e.target.value})}
+                        onChange={(e) => setCompanySub({ ...companySub, companyDesc: removeSpecialCharacters(e.target.value) })}
+                        inputProps={{ maxLength: 200 }}
                     />
                     <br></br>
                     <TextField
@@ -789,7 +563,8 @@ const CompanyData = (props) => {
                         error={isSubmitted && !companySub.customerSAP}
                         helperText={isSubmitted && !companySub.customerSAP ? "กรุณากรอก Customer SAP" : ""}
                         value={companySub.customerSAP}
-                        onChange={(e) => setCompanySub({...companySub, customerSAP : e.target.value})}
+                        onChange={(e) => setCompanySub({ ...companySub, customerSAP: removeSpecialCharacters(e.target.value) })}
+                        inputProps={{ maxLength: 50 }}
                     />
                     <br></br>
                     <br></br>
@@ -814,7 +589,7 @@ const CompanyData = (props) => {
                     <Typography id="modal-modal-title" variant="h6" component="h2">
                         แก้ไขข้อมูลบริษัทหลัก
                     </Typography>
-                    
+
                     <TextField
                         margin="normal"
                         id="companyName"
@@ -827,7 +602,8 @@ const CompanyData = (props) => {
                         error={isSubmitted && !companyName}
                         helperText={isSubmitted && !companyName ? "กรุณากรอกชื่อบริษัท" : ""}
                         value={companyName}
-                        onChange={(e) => setCompanyName(e.target.value)}
+                        onChange={(e) => setCompanyName(removeSpecialCharacters(e.target.value))}
+                        inputProps={{ maxLength: 200 }}
                     />
                     <br />
                     <TextField
@@ -842,7 +618,8 @@ const CompanyData = (props) => {
                         error={isSubmitted && !companyDesc}
                         helperText={isSubmitted && !companyDesc ? "กรุณากรอกรายละเอียดบริษัท" : ""}
                         value={companyDesc}
-                        onChange={(e) => setCompanyDesc(e.target.value)}
+                        onChange={(e) => setCompanyDesc(removeSpecialCharacters(e.target.value))}
+                        inputProps={{ maxLength: 200 }}
                     />
                     <br></br>
                     <TextField
@@ -857,15 +634,16 @@ const CompanyData = (props) => {
                         error={isSubmitted && !customerSAP}
                         helperText={isSubmitted && !customerSAP ? "กรุณากรอก Customer SAP" : ""}
                         value={customerSAP}
-                        onChange={(e) => setCustomerSAP(e.target.value)}
+                        onChange={(e) => setCustomerSAP(removeSpecialCharacters(e.target.value))}
+                        inputProps={{ maxLength: 50 }}
                     />
                     <br></br>
                     <br></br>
-                 
+
                     <Typography id="modal-modal-title" variant="h6" component="h2">
-                        แก้ไขรายละเอียดบริษัท
+                        แก้ไขที่อยู่ของบริษัท
                     </Typography>
-                    
+
                     <TextField
                         margin="normal"
                         id="shipAddress"
@@ -873,12 +651,13 @@ const CompanyData = (props) => {
                         name="shipAddress"
                         autoComplete="shipAddress"
                         variant="standard"
-                        fullWidth  
+                        fullWidth
                         required
                         error={isSubmitted && !shipAddress}
                         helperText={isSubmitted && !shipAddress ? "กรุณากรอก สถานที่อยู่" : ""}
                         value={shipAddress}
-                        onChange={(e) => setShipAddress(e.target.value)}
+                        onChange={(e) => setShipAddress(removeSpecialCharacters(e.target.value))}
+                        inputProps={{ maxLength: 200 }}
                     />
                     <TextField
                         margin="normal"
@@ -890,9 +669,10 @@ const CompanyData = (props) => {
                         fullWidth
                         required
                         error={isSubmitted && !shipDistrict}
-                        helperText={isSubmitted && !shipDistrict ? "กรุณากรอก เขต" : ""}  
+                        helperText={isSubmitted && !shipDistrict ? "กรุณากรอก เขต" : ""}
                         value={shipDistrict}
-                        onChange={(e) => setShipDistrict(e.target.value)}
+                        onChange={(e) => setShipDistrict(removeSpecialCharacters(e.target.value))}
+                        inputProps={{ maxLength: 200 }}
                     />
                     <TextField
                         margin="normal"
@@ -901,12 +681,13 @@ const CompanyData = (props) => {
                         name="shipProvince"
                         autoComplete="shipProvince"
                         variant="standard"
-                        fullWidth 
+                        fullWidth
                         required
                         error={isSubmitted && !shipProvince}
                         helperText={isSubmitted && !shipProvince ? "กรุณากรอก จังหวัด" : ""}
                         value={shipProvince}
-                        onChange={(e) => setShipProvince(e.target.value)}
+                        onChange={(e) => setShipProvince(removeSpecialCharacters(e.target.value))}
+                        inputProps={{ maxLength: 200 }}
                     />
                     <TextField
                         margin="normal"
@@ -920,7 +701,8 @@ const CompanyData = (props) => {
                         error={isSubmitted && !shipPostcode}
                         helperText={isSubmitted && !shipPostcode ? "กรุณากรอก รหัสไปรษณีย์" : ""}
                         value={shipPostcode}
-                        onChange={(e) => setShipPostcode(e.target.value)}
+                        onChange={(e) => setShipPostcode(formatPostCode(e.target.value))}
+                        inputProps={{ maxLength: 5 }}
                     />
                     <TextField
                         margin="normal"
@@ -931,14 +713,12 @@ const CompanyData = (props) => {
                         variant="standard"
                         fullWidth
                         required
-                                            error={isSubmitted && !shipPhone}
-                                            helperText={isSubmitted && !shipPhone ? "กรุณากรอก เบอร์ติดต่อ" : ""}
-                                            value={shipPhone}
-                                            onChange={(e) => {
-                                                const onlyNums = e.target.value.replace(/\D/g, ''); 
-                                                setShipPhone(onlyNums);
-                                              }}
-                                        
+                        error={isSubmitted && !shipPhone}
+                        helperText={isSubmitted && !shipPhone ? "กรุณากรอก เบอร์ติดต่อ" : ""}
+                        value={shipPhone}
+                        onChange={(e) => setShipPhone(formatPhoneNumber(e.target.value))}
+                        inputProps={{ maxLength: 20 }}
+
                     />
                     <br></br>
                     <br></br>
