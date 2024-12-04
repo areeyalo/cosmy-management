@@ -9,6 +9,7 @@ import Customer from "../pages/Customer/Customer";
 import Contract from "../pages/Contract/Contract";
 import Dashboard from "../pages/Dashboard/Dashboard";
 import ColorHex from "../pages/setting/products/ColorHex/ColorHex";
+<<<<<<< Updated upstream
 import TrackStatus from "../pages/trackStatus";
 import ProductQuantityCheck from "../pages/Orders/CheckStock/ProductQuantityCheck";
 import ProductQuantityCheckDetail from "../pages/Orders/CheckStock/ProductQuantityCheckDetail";
@@ -18,6 +19,14 @@ import CreateSalesOrders from "../pages/Orders/SaleOrders/CreateSalesOrders";
 import CreateSalesOrdersDetail from "../pages/Orders/SaleOrders/CreateSalesOrderDetail";
 import ApproveOrders from "../pages/Orders/ApproveOrders/ApproveOrders";
 import ApproveOrderDetail from "../pages/Orders/ApproveOrders/ApproveOrderDetail"
+=======
+import TrackStatus from "../pages/TrackStatus";
+import ProductQuantityCheck from "../pages/product-quantity-check/ProductQuantityCheck";
+import ProductQuantityCheckDetail from "../pages/product-quantity-check/ProductQuantityCheckDetail";
+import CalculateDiscountRate from "../pages/calculate-discount-rate/CalculateDiscountRate";
+import CalculateDiscountRateDetail from "../pages/calculate-discount-rate/CalculateDiscountRateDetail";
+
+>>>>>>> Stashed changes
 const MainPageDefault = Loadable(lazy(() => import("../pages/Main")));
 
 const MainRoutes = {
@@ -61,7 +70,7 @@ const MainRoutes = {
       element: <Dashboard/>
     },
     {
-      path: "trackstatus",
+      path: "order/trackstatus",
       element: <TrackStatus/>
     },
     {
