@@ -842,7 +842,7 @@ const OrderDetail = (props) => {
                         </TableBody>
                     </Table>
                 )}
-                {role == 'Business Center' && (
+                {(role == 'Business Center' || role == 'Administrator') && (
                     <Table stickyHeader aria-label="sticky table" sx={{ width: '100%', tableLayout: 'fixed' }}>
                         <TableHead>
                             <TableRow>
