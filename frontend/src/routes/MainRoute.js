@@ -62,7 +62,7 @@ const MainRoutes = {
       element: <Dashboard/>
     },
     {
-      path: "trackstatus",
+      path: "order/trackstatus",
       element: <TrackStatus/>
     },
     {
