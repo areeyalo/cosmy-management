@@ -38,7 +38,7 @@ public class ContractService {
 	DatabaseLogger databaseLogger;
 	
     public List<ContractDTO> findAll() {
-        List<Contracts> contractList = contractRepository.findAll();
+        List<Contracts> contractList = contractRepository.findByActive(1);
         return contractList.stream().map(con -> {
             Company company = companyRepository.findByCompanyId(con.getCompanyId());
             ContractDTO contractDTO = new ContractDTO();
