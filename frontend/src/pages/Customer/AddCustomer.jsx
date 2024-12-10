@@ -159,7 +159,7 @@ const AddCustomer = () => {
                     marginTop: "1rem",
                 }}
             >
-                Add Customer
+                จัดการข้อมูลลูกค้า
             </Typography>
             <Typography
                 variant="subtitle"
@@ -194,7 +194,7 @@ const AddCustomer = () => {
                             >
                                 <MenuItem value="-1">กรุณาเลือก</MenuItem>
                                 {companyData.map((com) => (
-                                    <MenuItem value={com.companyId}>{com.companyName} ({com.customerSap})</MenuItem>
+                                    <MenuItem value={com.companyId}>{com.companyName} ({com.customerSAP})</MenuItem>
                                 ))}
                             </Select>
                             {isSubmitted && selectedCompany === '-1' && (
@@ -347,7 +347,7 @@ const AddCustomer = () => {
             </Grid>
             <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5, mb: 5 }}>
                 <Button variant="contained" sx={{ width: '200px', ml: 2, font: 'bold 16px NotoSansThai', borderRadius: "10px" }} onClick={handleSaveNewCustomer}>
-                    Save
+                    บันทึก
                 </Button>
             </Box>
         </TableContainer>

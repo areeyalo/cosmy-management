@@ -18,6 +18,7 @@ import CreateSalesOrders from "../pages/Orders/SaleOrders/CreateSalesOrders";
 import CreateSalesOrdersDetail from "../pages/Orders/SaleOrders/CreateSalesOrderDetail";
 import ApproveOrders from "../pages/Orders/ApproveOrders/ApproveOrders";
 import ApproveOrderDetail from "../pages/Orders/ApproveOrders/ApproveOrderDetail"
+import Report from "../pages/Orders/Reports/Report";
 const MainPageDefault = Loadable(lazy(() => import("../pages/Main")));
 
 const MainRoutes = {
@@ -95,6 +96,10 @@ const MainRoutes = {
     {
       path: "/order/approve-order/detail/:orderNo",
       element: <ApproveOrderDetail/>
+    },
+    {
+      path: "/order/report",
+      element: <Report/>
     },
   ],
 };
