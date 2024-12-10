@@ -169,12 +169,13 @@ const Customer = () => {
     };
 
     const handleChangeRowsPerPage = (event) => {
-        setRowsPerPage(parseInt(event.target.value, 10));
+        setRowsPerPage(parseInt(event.target.value, 5));
         setPageNo(0);
     };
 
     const handleSearch = (event) => {
         setSearchQuery(event.target.value);
+        setPageNo(0);
     };
 
     const handleEditCustomer = (row) => {
@@ -224,6 +225,7 @@ const Customer = () => {
             handleClose();
             AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
             getCustomerData();
+            setPageNo(0);
         }
         dispatch(unLoading());
     }
@@ -330,7 +332,7 @@ const Customer = () => {
                     <Link underline="hover" color="inherit" href="#">
                         Settings
                     </Link>
-                    <Typography color="primary.main">Customers</Typography>
+                    <Typography color="primary.main">จัดการข้อมูลลูกค้า</Typography>
                 </Breadcrumbs>
                 <AddCustomer />
                 <TableContainer
@@ -348,22 +350,11 @@ const Customer = () => {
                             marginTop: "1rem",
                         }}
                     >
-                        Manage Customers
-                    </Typography>
-                    <Typography
-                        variant="subtitle"
-                        sx={{
-                            marginLeft: "1rem",
-                            paddingBottom: "1rem",
-                            marginTop: "1rem",
-                            color: "#9b9b9b",
-                        }}
-                    >
                         จัดการข้อมูลลูกค้า
                     </Typography>
                     <Box display="flex" justifyContent="flex-end" mb={2}>
                         <TextField
-                            label="Search"
+                            label="ค้นหา"
                             variant="outlined"
                             margin="normal"
                             value={searchQuery}
@@ -392,7 +383,9 @@ const Customer = () => {
                                     <StyledTableCell align="center">{row.custName} {row.custSurname}</StyledTableCell>
                                     <StyledTableCell align="center">{row.username}</StyledTableCell>
                                     <StyledTableCell align="center">{row.email}</StyledTableCell>
-                                    <StyledTableCell align="center">{row.companyName} ({row.customerSap})
+                                    <StyledTableCell align="center">
+                                       <div>{row.companyName} </div> 
+                                       <div>({row.customerSap})</div> 
                                     </StyledTableCell>
                                     <StyledTableCell align="center">{row.role}</StyledTableCell>
                                     <StyledTableCell align="center">
@@ -546,7 +539,7 @@ const Customer = () => {
                                 >
                                     <MenuItem value="0">กรุณาเลือก</MenuItem>
                                     {companyData.map((com) => (
-                                        <MenuItem value={com.companyId}>{com.companyName} ({com.customerSap})</MenuItem>
+                                        <MenuItem value={com.companyId}>{com.companyName} ({com.customerSAP})</MenuItem>
                                     ))}
                                 </Select>
                                 {isSubmitted && selectedCompany === '0' && (
@@ -651,7 +644,7 @@ const Customer = () => {
                         sx={{ float: "right" }}
                         onClick={handleUpdateCustomer}
                     >
-                        Save
+                        บันทึก
                     </Button>
                 </Box>
             </Modal>

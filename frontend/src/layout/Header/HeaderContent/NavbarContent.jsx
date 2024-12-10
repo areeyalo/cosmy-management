@@ -47,6 +47,8 @@ import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
 import RequestPageIcon from '@mui/icons-material/RequestPage';
 import TaskIcon from '@mui/icons-material/Task';
+import ColorLensIcon from '@mui/icons-material/ColorLens';
+import SummarizeIcon from '@mui/icons-material/Summarize';
 
 const NavbarContent = (props) => {
   const [username, setUsername] = useState("");
@@ -118,6 +120,8 @@ const NavbarContent = (props) => {
     CheckroomIcon: <CheckroomIcon />,
     RequestPageIcon: <RequestPageIcon/>,
     TaskIcon:<TaskIcon/>,
+    ColorLensIcon:<ColorLensIcon/>,
+    SummarizeIcon:<SummarizeIcon/>,
   };
 
   const menuList = [

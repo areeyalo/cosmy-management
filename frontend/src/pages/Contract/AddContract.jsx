@@ -116,7 +116,7 @@ const AddContract = () => {
                     marginTop: "1rem",
                 }}
             >
-                Add Contract
+                จัดการข้อมูลสัญญา
             </Typography>
             <Typography
                 variant="subtitle"

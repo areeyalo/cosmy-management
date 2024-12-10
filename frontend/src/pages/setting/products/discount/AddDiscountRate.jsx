@@ -31,13 +31,13 @@ const AddDiscountRate = () => {
     const dispatch = useDispatch();
 
     useEffect(() => {
-        getContractData();
+        getContractDataAll();
         setEmpId(localStorage.getItem("empId"));
     }, [])
 
-    const getContractData = async () => {
+    const getContractDataAll = async () => {
         dispatch(showLoading());
-        let result = await ContractService.getContractData().catch((error) => {
+        let result = await ContractService.getContractDataAll().catch((error) => {
             if (error) {
                 dispatch(unLoading());
                 AlertService.showMessageError(error.message);
@@ -102,8 +102,6 @@ const AddDiscountRate = () => {
             }
         }
     };
-
-    console.log(selectedContract)
 
     const handleSequenceChange = (lotNo, discSeqId, field, value) => {
         setLots((prevLots) =>
@@ -224,6 +222,17 @@ const AddDiscountRate = () => {
     };
 
 
+    const formatDateTime = (dateString) => {
+        const date = new Date(dateString);
+        if (isNaN(date)) return '-';
+    
+        return date.toLocaleDateString('th-TH', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+        });
+    };
+
 
     return (
         <TableContainer
@@ -241,7 +250,7 @@ const AddDiscountRate = () => {
                     marginTop: "1rem",
                 }}
             >
-                Add Discount Rate
+               จัดการข้อมูลส่วนลด
             </Typography>
             <Typography
                 variant="subtitle"
@@ -252,7 +261,7 @@ const AddDiscountRate = () => {
                     color: "#9b9b9b",
                 }}
             >
-                เพิ่มข้อมูลอัตราส่วนลดของสินค้า
+                เพิ่มข้อมูลส่วนลด
             </Typography>
             <Grid mt={3}>
                 <Grid item xs={4} md={4}>
@@ -274,7 +283,7 @@ const AddDiscountRate = () => {
                                 <MenuItem value="-1">กรุณาเลือก</MenuItem>
                                 {contractData.map((con) => (
                                     <MenuItem key={con.contractId} value={con.contractId}>
-                                        {con.company.companyName} ({con.contractStart} - {con.contractEnd})
+                                        {con.company.companyName} ({formatDateTime(con.contractStart)} - {formatDateTime(con.contractEnd)})
                                     </MenuItem>
                                 ))}
                             </Select>
