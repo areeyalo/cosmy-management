@@ -9,6 +9,8 @@ import Customer from "../pages/Customer/Customer";
 import Contract from "../pages/Contract/Contract";
 import Dashboard from "../pages/Dashboard/Dashboard";
 import ColorHex from "../pages/setting/products/ColorHex/ColorHex";
+import ProductDesc from "../pages/setting/products/ProductDesc/ProductDesc";
+import ProductImage from "../pages/setting/products/ProductImage/ProductImage";
 
 const MainPageDefault = Loadable(lazy(() => import("../pages/Main")));
 
@@ -35,6 +37,14 @@ const MainRoutes = {
     {
       path: "setting/colorHex",
       element: <ColorHex />
+    },
+    {
+      path: "setting/products",
+      element: <ProductDesc />
+    },
+    {
+      path: "setting/productImage",
+      element: <ProductImage />
     },
     {
       path: "company/companys",

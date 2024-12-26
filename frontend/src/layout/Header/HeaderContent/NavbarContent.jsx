@@ -38,6 +38,8 @@ import StoreIcon from '@mui/icons-material/Store';
 import PermContactCalendarIcon from '@mui/icons-material/PermContactCalendar';
 import logoPath from '../../../assets/images/logos/logo.png'
 import DashboardIcon from '@mui/icons-material/Dashboard';
+import LoyaltyIcon from '@mui/icons-material/Loyalty';
+import AddPhotoAlternateIcon from '@mui/icons-material/AddPhotoAlternate';
 
 const NavbarContent = (props) => {
   const [username, setUsername] = useState("");
@@ -90,6 +92,16 @@ const NavbarContent = (props) => {
   ];
 
   const menusSettingProduct = [
+    {
+      name: "Product Desc.",
+      link: "/setting/products",
+      icon: <LoyaltyIcon />,
+    },
+    {
+      name: "Product Image.",
+      link: "/setting/productImage",
+      icon: <AddPhotoAlternateIcon />,
+    },
     {
       name: "Discount Rate",
       link: "/setting/discount",
