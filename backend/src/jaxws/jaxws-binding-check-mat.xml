@@ -1,0 +1,12 @@
+<jaxws:bindings xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+                xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+                xmlns:jaxws="http://java.sun.com/xml/ns/jaxws"
+                wsdlLocation="../../src/wsdl/twcprd_800/sap/bc/srt/rfc/sap/Z_WS_TWC_WOM_MAT_CHECK.wsdl">
+
+    <jaxws:bindings node="wsdl:definitions/wsdl:portType[@name='Z_WS_TWC_WOM_MAT_CHECK']/wsdl:operation[@name='Z_BAPI_TWC_WOM_MAT_CHECK']">
+
+        <jaxws:parameter
+            part="wsdl:definitions/wsdl:message[@name='Z_BAPI_TWC_WOM_MAT_CHECK']/wsdl:part[@name='parameters']"
+            childElementName="RETURN" name="_return" />
+    </jaxws:bindings>
+</jaxws:bindings>

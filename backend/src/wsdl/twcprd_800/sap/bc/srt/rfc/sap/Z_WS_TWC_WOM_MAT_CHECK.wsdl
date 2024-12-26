@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions targetNamespace="urn:sap-com:document:sap:rfc:functions"
+    xmlns:http="http://schemas.xmlsoap.org/wsdl/http/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:tns="urn:sap-com:document:sap:rfc:functions" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:jaxws="http://java.sun.com/xml/ns/jaxws">
+    <wsdl:types>
+        <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns:tns="urn:sap-com:document:sap:rfc:functions"
+            targetNamespace="urn:sap-com:document:sap:rfc:functions"
+            elementFormDefault="unqualified" attributeFormDefault="qualified">
+            <xsd:simpleType name="char1">
+                <xsd:restriction base="xsd:string">
+                    <xsd:maxLength value="1" />
+                </xsd:restriction>
+            </xsd:simpleType>
+            <xsd:simpleType name="char10">
+                <xsd:restriction base="xsd:string">
+                    <xsd:maxLength value="10" />
+                </xsd:restriction>
+            </xsd:simpleType>
+            <xsd:simpleType name="char15">
+                <xsd:restriction base="xsd:string">
+                    <xsd:maxLength value="15" />
+                </xsd:restriction>
+            </xsd:simpleType>
+            <xsd:simpleType name="char18">
+                <xsd:restriction base="xsd:string">
+                    <xsd:maxLength value="18" />
+                </xsd:restriction>
+            </xsd:simpleType>
+            <xsd:simpleType name="char2">
+                <xsd:restriction base="xsd:string">
+                    <xsd:maxLength value="2" />
+                </xsd:restriction>
+            </xsd:simpleType>
+            <xsd:simpleType name="char20">
+                <xsd:restriction base="xsd:string">
+                    <xsd:maxLength value="20" />
+                </xsd:restriction>
+            </xsd:simpleType>
+            <xsd:simpleType name="char220">
+                <xsd:restriction base="xsd:string">
+                    <xsd:maxLength value="220" />
+                </xsd:restriction>
+            </xsd:simpleType>
+            <xsd:simpleType name="char30">
+                <xsd:restriction base="xsd:string">
+                    <xsd:maxLength value="30" />
+                </xsd:restriction>
+            </xsd:simpleType>
+            <xsd:simpleType name="char32">
+                <xsd:restriction base="xsd:string">
+                    <xsd:maxLength value="32" />
+                </xsd:restriction>
+            </xsd:simpleType>
+            <xsd:simpleType name="char35">
+                <xsd:restriction base="xsd:string">
+                    <xsd:maxLength value="35" />
+                </xsd:restriction>
+            </xsd:simpleType>
+            <xsd:simpleType name="char4">
+                <xsd:restriction base="xsd:string">
+                    <xsd:maxLength value="4" />
+                </xsd:restriction>
+            </xsd:simpleType>
+            <xsd:simpleType name="char5">
+                <xsd:restriction base="xsd:string">
+                    <xsd:maxLength value="5" />
+                </xsd:restriction>
+            </xsd:simpleType>
+            <xsd:simpleType name="char50">
+                <xsd:restriction base="xsd:string">
+                    <xsd:maxLength value="50" />
+                </xsd:restriction>
+            </xsd:simpleType>
+            <xsd:simpleType name="char9">
+                <xsd:restriction base="xsd:string">
+                    <xsd:maxLength value="9" />
+                </xsd:restriction>
+            </xsd:simpleType>
+            <xsd:simpleType name="numeric3">
+                <xsd:restriction base="xsd:string">
+                    <xsd:maxLength value="3" />
+                    <xsd:pattern value="\d*" />
+                </xsd:restriction>
+            </xsd:simpleType>
+            <xsd:simpleType name="numeric6">
+                <xsd:restriction base="xsd:string">
+                    <xsd:maxLength value="6" />
+                    <xsd:pattern value="\d*" />
+                </xsd:restriction>
+            </xsd:simpleType>
+            <xsd:simpleType name="unit3">
+                <xsd:restriction base="xsd:string">
+                    <xsd:maxLength value="3" />
+                </xsd:restriction>
+            </xsd:simpleType>
+            <xsd:complexType name="ZBAPI_MAT_IN01">
+                <xsd:sequence>
+                    <xsd:element name="HEAD_ID" type="tns:char15" />
+                    <xsd:element name="WEB_ORDER" type="tns:char35" />
+                    <xsd:element name="MATERIAL" type="tns:char18" />
+                    <xsd:element name="COMP_CODE" type="tns:char4" />
+                    <xsd:element name="VAL_AREA" type="tns:char4" />
+                    <xsd:element name="VAL_TYPE" type="tns:char10" />
+                    <xsd:element name="PLANT" type="tns:char4" />
+                    <xsd:element name="STGE_LOC" type="tns:char4" />
+                    <xsd:element name="SALESORG" type="tns:char4" />
+                    <xsd:element name="DISTR_CHAN" type="tns:char2" />
+                    <xsd:element name="SALES_PRICE" type="tns:char15" />
+                    <xsd:element name="NO_CHECK_COST" type="tns:char1" />
+                    <xsd:element name="TOLERANCE_PERC" type="tns:char15" />
+                </xsd:sequence>
+            </xsd:complexType>
+            <xsd:complexType name="ZBAPI_MAT_ERROR01">
+                <xsd:sequence>
+                    <xsd:element name="HEAD_ID" type="tns:char15" />
+                    <xsd:element name="WEB_ORDER" type="tns:char35" />
+                    <xsd:element name="MATERIAL" type="tns:char18" />
+                    <xsd:element name="CODE" type="tns:char5" />
+                    <xsd:element name="MESSAGE" type="tns:char220" />
+                </xsd:sequence>
+            </xsd:complexType>
+            <xsd:complexType name="BAPIRET2">
+                <xsd:sequence>
+                    <xsd:element name="TYPE" type="tns:char1" />
+                    <xsd:element name="ID" type="tns:char20" />
+                    <xsd:element name="NUMBER" type="tns:numeric3" />
+                    <xsd:element name="MESSAGE" type="tns:char220" />
+                    <xsd:element name="LOG_NO" type="tns:char20" />
+                    <xsd:element name="LOG_MSG_NO" type="tns:numeric6" />
+                    <xsd:element name="MESSAGE_V1" type="tns:char50" />
+                    <xsd:element name="MESSAGE_V2" type="tns:char50" />
+                    <xsd:element name="MESSAGE_V3" type="tns:char50" />
+                    <xsd:element name="MESSAGE_V4" type="tns:char50" />
+                    <xsd:element name="PARAMETER" type="tns:char32" />
+                    <xsd:element name="ROW" type="xsd:int" />
+                    <xsd:element name="FIELD" type="tns:char30" />
+                    <xsd:element name="SYSTEM" type="tns:char10" />
+                </xsd:sequence>
+            </xsd:complexType>
+            <xsd:complexType name="ZBAPI_PLANT">
+                <xsd:sequence>
+                    <xsd:element name="SIGN" type="tns:char1" />
+                    <xsd:element name="OPTION" type="tns:char2" />
+                    <xsd:element name="WERKS_LOW" type="tns:char4" />
+                    <xsd:element name="WERKS_HIGH" type="tns:char4" />
+                </xsd:sequence>
+            </xsd:complexType>
+            <xsd:complexType name="ZBAPI_MAT_MARA01">
+                <xsd:sequence>
+                    <xsd:element name="MATERIAL" type="tns:char18" />
+                    <xsd:element name="MATL_TYP" type="tns:char4" />
+                    <xsd:element name="MATL_GROUP" type="tns:char9" />
+                    <xsd:element name="BASE_UOM" type="tns:unit3" />
+                    <xsd:element name="FLAG_DEL" type="tns:char1" />
+                    <xsd:element name="BARCODE" type="tns:char18" />
+                </xsd:sequence>
+            </xsd:complexType>
+            <xsd:complexType name="ZBAPI_TWC_TOTAL">
+                <xsd:sequence>
+                    <xsd:element name="TOT_REC" type="tns:char5" />
+                </xsd:sequence>
+            </xsd:complexType>
+            <xsd:complexType name="TABLE_OF_ZBAPI_MAT_IN01">
+                <xsd:sequence>
+                    <xsd:element name="item" minOccurs="0" maxOccurs="unbounded"
+                        type="tns:ZBAPI_MAT_IN01" />
+                </xsd:sequence>
+            </xsd:complexType>
+            <xsd:complexType name="TABLE_OF_ZBAPI_MAT_ERROR01">
+                <xsd:sequence>
+                    <xsd:element name="item" minOccurs="0" maxOccurs="unbounded"
+                        type="tns:ZBAPI_MAT_ERROR01" />
+                </xsd:sequence>
+            </xsd:complexType>
+            <xsd:complexType name="TABLE_OF_BAPIRET2">
+                <xsd:sequence>
+                    <xsd:element name="item" minOccurs="0" maxOccurs="unbounded" type="tns:BAPIRET2" />
+                </xsd:sequence>
+            </xsd:complexType>
+            <xsd:complexType name="TABLE_OF_ZBAPI_PLANT">
+                <xsd:sequence>
+                    <xsd:element name="item" minOccurs="0" maxOccurs="unbounded"
+                        type="tns:ZBAPI_PLANT" />
+                </xsd:sequence>
+            </xsd:complexType>
+            <xsd:complexType name="TABLE_OF_ZBAPI_MAT_MARA01">
+                <xsd:sequence>
+                    <xsd:element name="item" minOccurs="0" maxOccurs="unbounded"
+                        type="tns:ZBAPI_MAT_MARA01" />
+                </xsd:sequence>
+            </xsd:complexType>
+            <xsd:element name="Z_BAPI_TWC_WOM_MAT_CHECK">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="MATERIAL_IN" type="tns:TABLE_OF_ZBAPI_MAT_IN01" />
+                        <xsd:element name="MATERIAL_MARA" type="tns:TABLE_OF_ZBAPI_MAT_MARA01" />
+                        <xsd:element name="PLANT_IN" type="tns:TABLE_OF_ZBAPI_PLANT" />
+                        <xsd:element name="_RETURN" type="tns:TABLE_OF_BAPIRET2" />
+                        <xsd:element name="RETURN_ERROR" type="tns:TABLE_OF_ZBAPI_MAT_ERROR01" />
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+            <xsd:element name="Z_BAPI_TWC_WOM_MAT_CHECKResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="MATERIAL_IN" type="tns:TABLE_OF_ZBAPI_MAT_IN01" />
+                        <xsd:element name="MATERIAL_MARA" type="tns:TABLE_OF_ZBAPI_MAT_MARA01" />
+                        <xsd:element name="PLANT_IN" type="tns:TABLE_OF_ZBAPI_PLANT" />
+                        <xsd:element name="_RETURN" type="tns:TABLE_OF_BAPIRET2" />
+                        <xsd:element name="RETURN_ERROR" type="tns:TABLE_OF_ZBAPI_MAT_ERROR01" />
+                        <xsd:element name="TOTAL_ERROR" type="tns:ZBAPI_TWC_TOTAL" />
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+        </xsd:schema>
+    </wsdl:types>
+    <wsdl:message name="Z_BAPI_TWC_WOM_MAT_CHECK">
+        <wsdl:part name="parameters" element="tns:Z_BAPI_TWC_WOM_MAT_CHECK" />
+    </wsdl:message>
+    <wsdl:message name="Z_BAPI_TWC_WOM_MAT_CHECKResponse">
+        <wsdl:part name="parameters" element="tns:Z_BAPI_TWC_WOM_MAT_CHECKResponse" />
+    </wsdl:message>
+    <wsdl:portType name="Z_WS_TWC_WOM_MAT_CHECK">
+        <wsdl:operation name="Z_BAPI_TWC_WOM_MAT_CHECK">
+            <wsdl:input message="tns:Z_BAPI_TWC_WOM_MAT_CHECK" />
+            <wsdl:output message="tns:Z_BAPI_TWC_WOM_MAT_CHECKResponse" />
+            <jaxws:bindings>
+                <jaxws:enableAsyncMapping>true</jaxws:enableAsyncMapping>
+            </jaxws:bindings>
+        </wsdl:operation>
+        <jaxws:bindings>
+            <jaxws:enableAsyncMapping>true</jaxws:enableAsyncMapping>
+        </jaxws:bindings>
+    </wsdl:portType>
+    <wsdl:binding name="Z_WS_TWC_WOM_MAT_CHECKSoapBinding" type="tns:Z_WS_TWC_WOM_MAT_CHECK">
+        <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http" />
+        <wsdl:operation name="Z_BAPI_TWC_WOM_MAT_CHECK">
+            <soap:operation soapAction="" />
+            <wsdl:input>
+                <soap:body use="literal" />
+            </wsdl:input>
+            <wsdl:output>
+                <soap:body use="literal" />
+            </wsdl:output>
+        </wsdl:operation>
+    </wsdl:binding>
+    <wsdl:service name="Z_WS_TWC_WOM_MAT_CHECKService">
+        <wsdl:port name="Z_WS_TWC_WOM_MAT_CHECKSoapBinding"
+            binding="tns:Z_WS_TWC_WOM_MAT_CHECKSoapBinding">
+            <soap:address
+                location="http://twcprd:8000/sap/bc/srt/rfc/sap/Z_WS_TWC_WOM_MAT_CHECK?sap-client=500" />
+        </wsdl:port>
+    </wsdl:service>
+</wsdl:definitions>
