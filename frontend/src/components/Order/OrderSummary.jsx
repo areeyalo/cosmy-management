@@ -206,7 +206,7 @@ const OrderSummarry = (props) => {
                                 <StyledTableCell align='right'>{(totalAmount * 0.07).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
                             </StyledTableRow><StyledTableRow sx={{ borderTop: '3px solid #68939F' }}>
                                 <StyledTableCell colSpan={2} sx={{ fontWeight: "600" }}>Net Ant Inc.Vat</StyledTableCell>
-                                <StyledTableCell align='right'> {(totalAmount - (totalAmount * 0.07)).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                <StyledTableCell align='right'> {(totalAmount + (totalAmount * 0.07)).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
                             </StyledTableRow>
                         </TableBody>
                     </Table>
