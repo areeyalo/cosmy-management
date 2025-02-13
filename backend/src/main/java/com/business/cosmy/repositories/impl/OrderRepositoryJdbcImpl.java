@@ -22,6 +22,7 @@ import com.business.cosmy.dto.OrderProfile;
 import com.business.cosmy.dto.OrderRateDTO;
 import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
+import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.StockItem;
 import com.business.cosmy.repositories.jdbc.OrderRepositoryJdbc;
 
@@ -700,5 +701,20 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 		int total = jdbcTemplate.queryForObject(countSql, Integer.class, countParams.toArray());
 
 		return new PageImpl<>(orderList, pageable, total);
+	}
+	
+	@Override
+	public ResponseDTO processUpdateStockByOrderNo(String orderNo) {
+	    String sSql = "EXEC sp_process_update_stock_by_order ?";
+	    
+	    ResponseDTO response = new ResponseDTO();
+	    try {
+	        jdbcTemplate.update(sSql, orderNo); 
+	        response.setMessage("Success");
+	    } catch (DataAccessException e) {
+	        System.out.println(e.getMessage());
+	        response.setMessage("Fail");
+	    }
+	    return response;
 	}
 }

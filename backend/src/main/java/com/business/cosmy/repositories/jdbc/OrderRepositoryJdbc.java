@@ -13,6 +13,7 @@ import com.business.cosmy.dto.OrderProfile;
 import com.business.cosmy.dto.OrderRateDTO;
 import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
+import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.StockItem;
 
 public interface OrderRepositoryJdbc {
@@ -79,5 +80,6 @@ public interface OrderRepositoryJdbc {
 	
 	int updateOrderDetailbyOrderNoAndEmpId(String orderNo, List<String> busName, String empId);
 	
+	ResponseDTO processUpdateStockByOrderNo(String orderNo);
 	
 }
