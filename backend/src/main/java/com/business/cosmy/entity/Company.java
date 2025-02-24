@@ -31,11 +31,11 @@ public class Company {
     private String flagDel;
     
     @Column(name = "PARENT_COMPANY")
-    private Integer parentCompany;
-
+    private String parentCompany;
+    
     @Column(name = "CUSTOMER_SAP")
-    private String customerSAP;
-
+    private String customerSap;
+    
     @Column(name = "SHIP_NO")
     private Integer shipNo;
 }

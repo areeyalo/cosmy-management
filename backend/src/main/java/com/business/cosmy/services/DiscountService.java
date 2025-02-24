@@ -43,7 +43,7 @@ public class DiscountService {
             // Mapping Contracts
             ContractResponse contractDTO = new ContractResponse();
             contractDTO.setContractId(contract.getContractId());
-            contractDTO.setCompanyId(contract.getCompanyId());
+            contractDTO.setCompanyCode(contract.getCompanyCode());
             contractDTO.setContractStart(contract.getContractStart());
             contractDTO.setContractEnd(contract.getContractEnd());
             contractDTO.setActive(contract.getActive());
@@ -52,9 +52,16 @@ public class DiscountService {
             contractDTO.setPostponeFlag(contract.getPostponeFlag());
             
             // Fetch and map Company
-            Company company = companyRepository.findByCompanyId(contract.getCompanyId());
+            Company company = companyRepository.findByCompanyCode(contract.getCompanyCode());
             if (company != null) {
-                contractDTO.setCompany(company);
+                Company companyDTO = new Company();
+                companyDTO.setCompanyId(company.getCompanyId());
+                companyDTO.setCompanyName(company.getCompanyName());
+                companyDTO.setCompanyDesc(company.getCompanyDesc());
+                companyDTO.setCompanyCode(company.getCompanyCode());
+                companyDTO.setFlagDel(company.getFlagDel());
+                
+                contractDTO.setCompany(companyDTO);
             }
             
             // Fetch and map DiscountRate fields

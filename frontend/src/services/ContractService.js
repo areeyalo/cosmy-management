@@ -8,24 +8,9 @@ const headers = {
     "Access-Control-Allow-Methods": "POST, GET, OPTIONS, PATCH, PUT, DELETE",
 };
 
-const getContractDataAll = async () => {
+const getContractData = async () => {
     return await axios
-        .get(`${baseURL}/api/contract/list/all`, { headers: headers })
-        .then((response) => {
-            return response.data;
-        })
-        .catch((error) => {
-            console.log(error.response);
-            return Promise.reject(error.response.data);
-        });
-};
-
-const getContractData = async (pageNo, pageSize, companyId) => {
-    return await axios
-        .get(`${baseURL}/api/contract/list`, { 
-            params: { pageNo, pageSize, sortBy: 'companyId', companyId}, 
-            headers: headers 
-          })
+        .get(`${baseURL}/api/contract/list`, { headers: headers })
         .then((response) => {
             return response.data;
         })
@@ -76,9 +61,9 @@ const deleteContract = async (contractId,empId) => {
       });
   };
 
-  const getCheckDate = async (companyId, contractStart, contractEnd) => {
+  const getCheckDate = async (companyCode,contractStart,contractEnd) => {
     return await axios
-        .get(`${baseURL}/api/contract/checkdate?companyId=${companyId}&contractStart=${contractStart}&contractEnd=${contractEnd}`, { headers: headers })
+        .get(`${baseURL}/api/contract/checkdate?companyCode=${companyCode}&contractStart=${contractStart}&contractEnd=${contractEnd}`, { headers: headers })
         .then((response) => {
             return response.data;
         })
@@ -93,8 +78,7 @@ const ContractService = {
     saveOrUpdateContract,
     updateActive,
     deleteContract,
-    getCheckDate,
-    getContractDataAll
+    getCheckDate
 };
 
 export default ContractService;

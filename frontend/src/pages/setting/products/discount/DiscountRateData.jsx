@@ -171,17 +171,6 @@ const DiscountRateData = (props) => {
         });
     };
 
-    const formatDateTime = (dateString) => {
-        const date = new Date(dateString);
-        if (isNaN(date)) return '-';
-    
-        return date.toLocaleDateString('en-GB', {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
-        });
-    };
-
 
     return (
         <React.Fragment>
@@ -200,18 +189,19 @@ const DiscountRateData = (props) => {
                     </IconButton>
                 </StyledTableCell2>
                 <StyledTableCell2 align="center">{row.contractId}</StyledTableCell2>
-                <StyledTableCell2 align="center">{row.company.companyName} ({row.company.customerSAP})</StyledTableCell2>
-                <StyledTableCell2 align="center">{formatDateTime(row.contractStart)}</StyledTableCell2>
-                <StyledTableCell2 align="center">{formatDateTime(row.contractEnd)}</StyledTableCell2>
+                <StyledTableCell2 align="center">{row.company.companyCode}</StyledTableCell2>
+                <StyledTableCell2 align="center">{row.company.companyName}</StyledTableCell2>
+                <StyledTableCell2 align="center">{row.contractStart}</StyledTableCell2>
+                <StyledTableCell2 align="center">{row.contractEnd}</StyledTableCell2>
             </TableRow>
-            <TableRow> 
+            <TableRow>
                 <TableCell
                     style={{ paddingBottom: 0, paddingTop: 0, border: "none" }}
-                    colSpan={8}
+                    colSpan={5}
                 >
                     <Collapse in={open} timeout="auto" unmountOnExit>
-                        <Box sx={{ margin: 1, mb:2 }}>
-                            <Typography variant="h6" fontWeight={600} fontSize = '16px' color="primary" mb={2}>รายการส่วนลด</Typography>
+                        <Box sx={{ margin: 1 }}>
+                            <Typography variant="h6" fontWeight={600} color="primary">รายการส่วนลด</Typography>
                             <Table size="small" aria-label="discount-rates">
                                 <TableHead>
                                     <TableRow>

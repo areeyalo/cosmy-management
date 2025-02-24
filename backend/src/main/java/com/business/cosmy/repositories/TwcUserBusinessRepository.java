@@ -11,6 +11,4 @@ public interface TwcUserBusinessRepository extends JpaRepository<TwcUserBusiness
    List<TwcUserBusiness> findByEmpId(String empId);
    
    Integer deleteByEmpId(String empId);
-   
-   List<TwcUserBusiness> findByEmpIdAndFlagDel(String empId, Boolean flagDel);
 } 

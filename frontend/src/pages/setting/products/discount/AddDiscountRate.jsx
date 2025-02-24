@@ -31,13 +31,13 @@ const AddDiscountRate = () => {
     const dispatch = useDispatch();
 
     useEffect(() => {
-        getContractDataAll();
+        getContractData();
         setEmpId(localStorage.getItem("empId"));
     }, [])
 
-    const getContractDataAll = async () => {
+    const getContractData = async () => {
         dispatch(showLoading());
-        let result = await ContractService.getContractDataAll().catch((error) => {
+        let result = await ContractService.getContractData().catch((error) => {
             if (error) {
                 dispatch(unLoading());
                 AlertService.showMessageError(error.message);
@@ -102,6 +102,8 @@ const AddDiscountRate = () => {
             }
         }
     };
+
+    console.log(selectedContract)
 
     const handleSequenceChange = (lotNo, discSeqId, field, value) => {
         setLots((prevLots) =>
@@ -222,17 +224,6 @@ const AddDiscountRate = () => {
     };
 
 
-    const formatDateTime = (dateString) => {
-        const date = new Date(dateString);
-        if (isNaN(date)) return '-';
-    
-        return date.toLocaleDateString('th-TH', {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
-        });
-    };
-
 
     return (
         <TableContainer
@@ -250,7 +241,7 @@ const AddDiscountRate = () => {
                     marginTop: "1rem",
                 }}
             >
-               จัดการข้อมูลส่วนลด
+                Add Discount Rate
             </Typography>
             <Typography
                 variant="subtitle"
@@ -261,7 +252,7 @@ const AddDiscountRate = () => {
                     color: "#9b9b9b",
                 }}
             >
-                เพิ่มข้อมูลส่วนลด
+                เพิ่มข้อมูลอัตราส่วนลดของสินค้า
             </Typography>
             <Grid mt={3}>
                 <Grid item xs={4} md={4}>
@@ -283,7 +274,7 @@ const AddDiscountRate = () => {
                                 <MenuItem value="-1">กรุณาเลือก</MenuItem>
                                 {contractData.map((con) => (
                                     <MenuItem key={con.contractId} value={con.contractId}>
-                                        {con.company.companyName} ({formatDateTime(con.contractStart)} - {formatDateTime(con.contractEnd)})
+                                        {con.company.companyName} ({con.contractStart} - {con.contractEnd})
                                     </MenuItem>
                                 ))}
                             </Select>
@@ -395,7 +386,7 @@ const AddDiscountRate = () => {
                                                         variant="contained"
                                                         color="error"
                                                         startIcon={<DeleteIcon />}
-                                                        sx={{ width: '200px', borderRadius: "10px" }}
+                                                        sx={{ width: '250px', borderRadius: "10px" }}
                                                         onClick={() => removeSequence(lot.lotNo, seq.discSeqId)}
                                                     >
                                                         ลบการเพิ่มข้อมูลรอบที่ {lot.lotNo} ครั้งที่ {seq.discSeqId / 10}
@@ -406,42 +397,31 @@ const AddDiscountRate = () => {
                                     </Box>
                                 </React.Fragment>
                             ))}
-                            <Grid item xs={12}>
+                            <Grid item xs={12} md={12}>
                                 <Grid container spacing={2}>
-                                    <Grid item xs={12} sm={6} md={6} lg={4}>
+                                    <Grid item lg={3} md={3} sx={12}>
                                         <Box p={2}>
-                                            <Button
-                                                variant="contained"
-                                                color="primary"
-                                                onClick={() => addSequence(lot.lotNo)}
-                                                sx={{
-                                                    width: { xs: '100%', sm: '300px' },
-                                                    borderRadius: "10px"
-                                                }}
-                                            >
+                                            <Button variant="contained" color="primary" onClick={() => addSequence(lot.lotNo)}
+                                                sx={{ width: '250px', borderRadius: "10px" }}>
                                                 เพิ่มข้อมูลจำนวนการสั่งสินค้ารอบที่ {lot.lotNo}
                                             </Button>
                                         </Box>
-                                    </Grid>
-                                    <Grid item xs={12} sm={6} md={6} lg={4}>
+                                        </Grid>
+                                        <Grid item lg={3} md={3} sx={12}>
                                         <Box p={2}>
-                                            <Button
-                                                variant="contained"
-                                                color="error"
-                                                startIcon={<DeleteIcon />}
-                                                onClick={() => removeLot(lot.lotNo)}
-                                                sx={{
-                                                    width: { xs: '100%', sm: '300px' },
-                                                    borderRadius: "10px"
-                                                }}
-                                            >
-                                                ลบการเพิ่มข้อมูลรอบที่ {lot.lotNo}
-                                            </Button>
+                                        <Button
+                                            variant="contained"
+                                            color="error"
+                                            startIcon={<DeleteIcon />}
+                                            sx={{ width: '250px', borderRadius: "10px" }}
+                                            onClick={() => removeLot(lot.lotNo)}
+                                        >
+                                            ลบการเพิ่มข้อมูลรอบที่ {lot.lotNo}
+                                        </Button>
                                         </Box>
                                     </Grid>
                                 </Grid>
                             </Grid>
-
                         </React.Fragment>
                     ))}
                 {selectedContract != -1 && (

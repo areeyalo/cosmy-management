@@ -71,9 +71,9 @@ const updateFlagDel = async (body, empId) => {
     }
 };
 
-const deleteCompany = async (companyId, empId) => {
+const deleteCompany = async (companyCode, empId) => {
     return await axios
-        .delete(`${baseURL}/api/company/delete?companyId=${companyId}&empId=${empId}`, {
+        .delete(`${baseURL}/api/company/delete?companyCode=${companyCode}&empId=${empId}`, {
             headers: headers,
         })
         .then((response) => {
@@ -84,7 +84,6 @@ const deleteCompany = async (companyId, empId) => {
             return Promise.reject(error.response.data);
         });
 };
-
 
 const CompanyService = {
     getCompanyData,

@@ -28,8 +28,6 @@ const AddCustomer = () => {
     const [selectedRole, setSelectedRole] = React.useState("-1");
 
     const [username, setUsername] = useState('');
-    const [usernameError, setUsernameError] = useState("");
-    const [usernameSuccess, setUsernameSuccess] = useState(false);
     const [password, setPassword] = useState('');
     const [email, setEmail] = useState('');
     const [flagDel, setFlagDel] = useState(0);
@@ -40,7 +38,7 @@ const AddCustomer = () => {
 
     const dispatch = useDispatch();
     const navigate = useNavigate();
-    
+
     useEffect(() => {
         setEmpId(localStorage.getItem("empId"));
     }, []);
@@ -62,6 +60,7 @@ const AddCustomer = () => {
                 return;
             }
         });
+        console.log(result);
         setCompanyData(result);
         dispatch(unLoading());
     };
@@ -74,45 +73,15 @@ const AddCustomer = () => {
                 return;
             }
         });
+        console.log(result);
         setRolesData(result);
         dispatch(unLoading());
-    };
-
-    const handleCheckUsername = async (username) => {
-        const isValidUsername = /^[A-Za-z0-9]+$/.test(username);
-    
-        if (!username) {
-            setUsernameError("กรุณากรอก username");
-            setUsernameSuccess(false);
-            return;
-        }
-        
-        if (!isValidUsername) {
-            setUsernameError("กรุณากรอกเฉพาะตัวอักษรภาษาอังกฤษและตัวเลข");
-            setUsernameSuccess(false);
-            return;
-        }
-
-        try {
-            const response = await CustomerService.getCheckUsername(username);
-            if (response.status === true) {
-                setUsernameError("");
-                setUsernameSuccess(true);
-            } else {
-                setUsernameError(response.message);
-                setUsernameSuccess(false);
-            }
-        } catch (error) {
-            console.error(error);
-            setUsernameError("Error checking username.");
-            setUsernameSuccess(false);
-        }
     };
 
     const handleSaveNewCustomer = async () => {
         setIsSubmitted(true);
 
-        if (!username || !password || !custName || !custSurname || selectedCompany === '-1' || selectedRole === '-1' || !email || usernameError) {
+        if (!username || !password || !custName || !custSurname || selectedCompany === '-1' || selectedRole === '-1' || !email) {
             AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
             return;
         }
@@ -130,15 +99,16 @@ const AddCustomer = () => {
             createdAt: createdAt,
             createdBy: empId
         };
+        console.log(datas)
         let result = await CustomerService.saveOrUpdateCustomer(datas, empId).catch((error) => {
             AlertService.showMessageError(error.message);
             return;
         });
         if (result) {
             AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
-            navigate('/setting/customers', { state: { refresh: true } });
+            navigate('/company/customer', { state: { refresh: true } });
             window.location.reload();
-
+            
         }
         dispatch(unLoading());
     }
@@ -159,7 +129,7 @@ const AddCustomer = () => {
                     marginTop: "1rem",
                 }}
             >
-                จัดการข้อมูลลูกค้า
+                Add Customer
             </Typography>
             <Typography
                 variant="subtitle"
@@ -194,7 +164,7 @@ const AddCustomer = () => {
                             >
                                 <MenuItem value="-1">กรุณาเลือก</MenuItem>
                                 {companyData.map((com) => (
-                                    <MenuItem value={com.companyId}>{com.companyName} ({com.customerSAP})</MenuItem>
+                                    <MenuItem value={com.companyId}>{com.companyName} ({com.customerSap})</MenuItem>
                                 ))}
                             </Select>
                             {isSubmitted && selectedCompany === '-1' && (
@@ -214,19 +184,14 @@ const AddCustomer = () => {
                             variant="standard"
                             fullWidth
                             required
-                            error={!!usernameError && !usernameSuccess}
-                            helperText={
-                                usernameSuccess
-                                    ? <span style={{ color: "green" }}>Username is available</span>
-                                    : (usernameError || (isSubmitted && !username ? "กรุณากรอก username" : ""))
-                            }
+                            error={isSubmitted && !username}
+                            helperText={isSubmitted && !username ? "กรุณากรอก username" : ""}
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
-                            onBlur={() => handleCheckUsername(username)}
                         />
                     </Box>
-
                 </Grid>
+
                 <Grid item xs={4}>
                     <Box p={2} component="form">
                         <TextField
@@ -347,7 +312,7 @@ const AddCustomer = () => {
             </Grid>
             <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5, mb: 5 }}>
                 <Button variant="contained" sx={{ width: '200px', ml: 2, font: 'bold 16px NotoSansThai', borderRadius: "10px" }} onClick={handleSaveNewCustomer}>
-                    บันทึก
+                    Save
                 </Button>
             </Box>
         </TableContainer>

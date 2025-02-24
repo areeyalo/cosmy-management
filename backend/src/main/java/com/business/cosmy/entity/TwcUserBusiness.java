@@ -2,8 +2,6 @@ package com.business.cosmy.entity;
 
 import org.hibernate.annotations.FilterDef;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -15,7 +13,6 @@ import lombok.Data;
 @Entity
 @Table(name = "CM_TWC_USER_BUSINESS_LIST")
 @Data
-@JsonInclude(JsonInclude.Include.NON_NULL)
 @FilterDef(name="filterFlag", defaultCondition="FLAG_DEL = '0'")
 public class TwcUserBusiness {
     @Id
