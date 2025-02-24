@@ -1,0 +1,20 @@
+package com.business.cosmy.repositories;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import com.business.cosmy.entity.OrderHead;
+
+import jakarta.transaction.Transactional;
+
+public interface OrderHeadRepository extends JpaRepository<OrderHead, Integer>{
+
+	OrderHead findByOrderNo(String orderNo);
+	
+	@Modifying
+	@Transactional
+	@Query("UPDATE OrderHead o SET o.stepId = 22, o.updateDateCheckQty = CURRENT_TIMESTAMP, o.updateByCheckQty = :empId WHERE o.orderNo = :orderNo")
+	int updateStepIdByOrderNo(@Param("orderNo") String orderNo, @Param("empId") String empId);
+}
