@@ -22,7 +22,8 @@ import {
   Table,
   TableBody,
   TableHead,
-  Alert
+  Alert,
+  FormControlLabel
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -30,6 +31,7 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { showLoading, unLoading } from "../../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
+import { useNavigate } from 'react-router-dom';
 import ProductImageService from "../../../../services/ProductImageService";
 import ProductService from "../../../../services/ProductService";
 import AlertService from "../../../../services/AlertService";
@@ -87,7 +89,7 @@ const ProductImageData = (props) => {
   const [fileName, setFileName] = useState("");
   const [filePath, setFilePath] = useState("");
   const [flagDel, setFlagDel] = useState(0);
-  const [imageHead, setImageHead] = useState("");
+  const [imageHead, setImageHead] = useState(0);
   const [colorCode, setColorCode] = useState("");
   const [hexColorCode, setHexColorCode] = useState("");
   const row = props.data;
@@ -102,6 +104,7 @@ const ProductImageData = (props) => {
   const handleOpen = () => setOpen2(true);
   const handleClose = () => setOpen2(false);
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   useEffect(() => {
@@ -164,7 +167,7 @@ const ProductImageData = (props) => {
     dispatch(unLoading());
   };
 
-  const handleSaveNewProductImage = async () => {
+  const handleChangeImageHead = async () => {
     setIsSubmitted(true);
 
     if (!fileName || !filePath) {
@@ -187,7 +190,7 @@ const ProductImageData = (props) => {
 
     dispatch(showLoading());
 
-    let result = await ProductImageService.saveOrUpdateProductImage(datas, empId).catch(
+    let result = await ProductImageService.updateFlagHeadProductImage(datas, empId).catch(
       (error) => {
         AlertService.showMessageError(error.message);
         return;
@@ -195,9 +198,21 @@ const ProductImageData = (props) => {
     );
     if (result) {
       handleClose();
-      AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
-      getProductImageData(pageNo, rowsPerPage, searchQuery, empId);
+      Swal.fire({
+        title: "Success",
+        text: "แก้ไขข้อมูลสำเร็จ",
+        icon: "success",
+        confirmButtonText: "OK",
+      }).then((result) => {
+        if (result.isConfirmed) {
+          navigate('/setting/productImage', { state: { refresh: true } });
+          window.location.reload();
+        }
+      });
+    } else {
+      handleClose();
     }
+
     dispatch(unLoading());
   };
 
@@ -251,7 +266,7 @@ const ProductImageData = (props) => {
     Swal.fire({
       icon: "warning",
       title: "คุณแน่ใจใช่หรือไม่?",
-      html: `คุณแน่ใจว่าต้องการลบข้อมูลของ <strong>สินค้า ${images.productId} (${images.fileName})</strong> </br>โดยข้อมูลนี้จะถูกลบออกจากระบบถาวร`,
+      html: `ต้องการลบข้อมูลของ <strong>สินค้า ${images.productId} (${images.fileName})</strong> </br>โดยข้อมูลนี้จะถูกลบออกจากระบบถาวร`,
       showCancelButton: true,
       confirmButtonText: "ยืนยัน",
       confirmButtonColor: "#003F51",
@@ -267,9 +282,17 @@ const ProductImageData = (props) => {
           return;
         });
         if (result === "success") {
-          AlertService.showMessageSuccess("ลบข้อมูลสำเร็จ");
-          // getProductData(pageNo, rowsPerPage, searchQuery, empId);
-          getProductImageData();
+          Swal.fire({
+            title: "Success",
+            text: "ลบข้อมูลสำเร็จ",
+            icon: "success",
+            confirmButtonText: "OK",
+          }).then((result) => {
+            if (result.isConfirmed) {
+              navigate('/setting/productImage', { state: { refresh: true } });
+              window.location.reload();
+            }
+          });
         }
       }
       dispatch(unLoading());
@@ -332,15 +355,6 @@ const ProductImageData = (props) => {
           />
         </StyledTableCell2>
         <StyledTableCell2 align="center">
-          <IconButton
-            aria-label="edit"
-            color="secondary"
-            onClick={() => handleEditProductImage(row)}
-          >
-            <EditIcon />
-          </IconButton>
-        </StyledTableCell2>
-        <StyledTableCell2 align="center">
           <Switch
             defaultChecked={row.flagDel == 0 ? true : false}
             inputProps={{ "aria-label": "controlled" }}
@@ -363,7 +377,7 @@ const ProductImageData = (props) => {
       <TableRow>
         <TableCell
           style={{ paddingBottom: 0, paddingTop: 0, border: "none" }}
-          colSpan={11}
+          colSpan={10}
         >
           <Collapse in={open} timeout="auto" unmountOnExit>
             <Box sx={{ margin: 1, mt: 2 }}>
@@ -376,7 +390,7 @@ const ProductImageData = (props) => {
                     <StyledTableCell align="center"></StyledTableCell>
                     <StyledTableCell align="center">Name</StyledTableCell>
                     <StyledTableCell align="center">Head</StyledTableCell>
-                    <StyledTableCell align="center">แก้ไข</StyledTableCell>
+                    <StyledTableCell align="center">ตั้งค่ารูปภาพหลัก</StyledTableCell>
                     <StyledTableCell align="center">เปิดการใช้งาน</StyledTableCell>
                     <StyledTableCell align="center">ลบ</StyledTableCell>
                   </TableRow>
@@ -466,10 +480,19 @@ const ProductImageData = (props) => {
       >
         <Box sx={modalStyle}>
           <Typography id="modal-modal-title" variant="h6" component="h2" fontWeight={600}>
-            แก้ไขข้อมูลรูปสินค้า
+            ตั้งค่ารูปภาพหลัก
           </Typography>
           <br />
           <Grid container spacing={2}>
+            <Grid item xs={12} md={12}>
+              <FormGroup>
+                <FormControlLabel
+                  control={<Checkbox defaultChecked={imageHead == 1 ? true : false} />}
+                  label="รูปภาพหลัก"
+                  onChange={(e) => setImageHead(e.target.checked)}
+                />
+              </FormGroup>
+            </Grid>
             <Grid item xs={12} md={12}>
               <FormGroup>
                 <InputLabel
@@ -479,6 +502,7 @@ const ProductImageData = (props) => {
                   ประเภทสินค้า
                 </InputLabel>
                 <Select
+                  disabled
                   labelId="label-select-product"
                   id="select-product"
                   value={selectedProduct}
@@ -507,6 +531,7 @@ const ProductImageData = (props) => {
                   สี
                 </InputLabel>
                 <Select
+                  disabled
                   labelId="label-select-colorHex"
                   id="select-colorHex"
                   value={selectedColorHex}
@@ -528,7 +553,6 @@ const ProductImageData = (props) => {
             </Grid>
             <Grid item xs={12} md={12}>
               <TextField
-                required
                 disabled
                 margin="normal"
                 id="fileName"
@@ -544,7 +568,6 @@ const ProductImageData = (props) => {
             </Grid>
             <Grid item xs={12} md={12}>
               <TextField
-                required
                 disabled
                 margin="normal"
                 id="filePath"
@@ -574,7 +597,7 @@ const ProductImageData = (props) => {
               <Button
                 variant="contained"
                 sx={{ float: "right", marginRight: 2 }}
-                onClick={handleSaveNewProductImage}
+                onClick={handleChangeImageHead}
               >
                 Save
               </Button>

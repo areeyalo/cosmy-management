@@ -61,7 +61,7 @@ public class ColorHexService {
 
 	public ColorHex saveOrUpdate(ColorHex colorHex, String empId) throws CustomException {
 		try {
-			ColorHex existingColorHex = colorHexRepository.findByColorCodeHex(colorHex.getColorCodeHex());
+			ColorHex existingColorHex = colorHexRepository.findByColorId(colorHex.getColorId());
 			ColorHex response;
 			if (existingColorHex != null) {
 				existingColorHex.setColorGroup(colorHex.getColorGroup());

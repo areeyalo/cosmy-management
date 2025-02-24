@@ -31,6 +31,7 @@ import com.business.cosmy.dto.ProductImageDTO;
 import com.business.cosmy.dto.ProductImageResponse;
 import com.business.cosmy.entity.ProductImage;
 import com.business.cosmy.exception.CustomException;
+import com.business.cosmy.repositories.jdbc.ProductImageRepositoryJdbc;
 import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
 import com.business.cosmy.services.ProductImageService;
 import com.business.cosmy.services.UnitService;
@@ -51,6 +52,9 @@ public class ProductImageController {
 	@Autowired
 	UnitService unitService;
 
+	@Autowired
+	ProductImageRepositoryJdbc productImageRepositoryJdbc;
+
 	@GetMapping("/list")
 	public ResponseEntity<ProductImageResponse> getAllProductImages(
 			@RequestParam(defaultValue = "0") Integer pageNo,
@@ -61,10 +65,8 @@ public class ProductImageController {
 			Page<ProductImageDTO> response = productimageService.findAll(pageNo, pageSize, sortBy, search);
 			List<ProductImageDTO> listProductImage = response.getContent();
 			for (ProductImageDTO pd : listProductImage) {
-				List<ProductImageDTO> listOtherImage = productimageService.findListNoHeadByProductId(pd.getProductId());
-				// System.out.println();
-				// System.out.println(pd.getProductId().toString());
-				// System.out.println(listOtherImage.toString());
+				List<ProductImageDTO> listOtherImage = productimageService
+						.findListNoHeadByProductIdColorCode(pd.getProductId(), pd.getColorCode());
 				if (listOtherImage.size() > 0) {
 					pd.setOtherImages(listOtherImage);
 				}
@@ -125,6 +127,22 @@ public class ProductImageController {
 
 			return ResponseEntity.ok(returnResult);
 
+		} catch (Exception e) {
+			throw new CustomException("Cannot Get ProductImage Data: " + e.getMessage());
+		}
+	}
+
+	@PostMapping("/updateimagehead")
+	public ResponseEntity<String> updateImageHead(@RequestBody ProductImageDTO productImageDTO, @RequestParam String empId)
+			throws CustomException {
+		try {
+			Integer pdi = productImageDTO.getProductId().intValue();
+			ProductImage image_head = productimageService.findProductImageHeadByProductIdColorCode(pdi, productImageDTO.getColorCode());
+
+			productImageRepositoryJdbc.updateImageHead(1, productImageDTO.getImageId(), empId);
+			productImageRepositoryJdbc.updateImageHead(0, image_head.getImageId(), empId);
+
+			return ResponseEntity.ok("success");
 		} catch (Exception e) {
 			throw new CustomException("Cannot Get ProductImage Data: " + e.getMessage());
 		}

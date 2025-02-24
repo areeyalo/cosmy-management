@@ -28,6 +28,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { showLoading, unLoading } from "../../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
+import { useNavigate } from 'react-router-dom';
 import ProductService from "../../../../services/ProductService";
 import AlertService from "../../../../services/AlertService";
 import Swal from "sweetalert2";
@@ -86,6 +87,7 @@ const ProuctDesc = () => {
   const handleOpen = (colhex) => setOpen(true);
   const handleClose = () => setOpen(false);
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   useEffect(() => {

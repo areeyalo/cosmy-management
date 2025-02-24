@@ -62,12 +62,16 @@ public class ProductImageService {
 		return productImageRepository.findAll();
 	}
 
-	public List<ProductImageDTO> findListNoHeadByProductId(Long productId) {
-		return productImageRepositoryJdbc.findListNoHeadByProductId(productId);
-	}
-
 	public ProductImageDTO findProductImageHeadByProductId(Integer productId) {
 		return productImageRepositoryJdbc.findImageHeadByProductId(productId);
+	}
+
+	public List<ProductImageDTO> findListNoHeadByProductIdColorCode(Long productId, String colorCode) {
+		return productImageRepositoryJdbc.findListNoHeadByProductIdColorCode(productId, colorCode);
+	}
+
+	public ProductImage findProductImageHeadByProductIdColorCode(Integer productId, String colorCode) {
+		return productImageRepositoryJdbc.findImageHeadByProductIdColorCode(productId, colorCode);
 	}
 
 	public int findMaxImageNoByProductIdColorCode(Integer productId, String colorCode) {
@@ -147,4 +151,19 @@ public class ProductImageService {
 			throw e;
 		}
 	}
+
+	@Transactional
+	public void deleteProductImageByProductId(Integer productId, String empId) {
+		try {
+			productImageRepository.deleteByProductId(productId);
+			databaseLogger.log("deleteProductImageByProductId", "/productimage/deleteProductImageByProductId", productId, 200,
+					"Deleted successfully",
+					empId);
+		} catch (Exception e) {
+			databaseLogger.log("deleteProductImageByProductId", "/productimage/deleteProductImageByProductId", productId, 500,
+					e.getMessage(), empId);
+			throw e;
+		}
+	}
+
 }

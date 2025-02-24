@@ -31,6 +31,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { showLoading, unLoading } from "../../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
+import { useNavigate } from 'react-router-dom';
 import ProductImageService from "../../../../services/ProductImageService";
 import ProductService from "../../../../services/ProductService";
 import ColorHexService from "../../../../services/ColorHexService";
@@ -96,6 +97,7 @@ const ProuctImage = () => {
   const handleOpen = (colhex) => setOpen(true);
   const handleClose = () => setOpen(false);
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   useEffect(() => {
@@ -358,7 +360,6 @@ const ProuctImage = () => {
                 <StyledTableCell align="center">Product</StyledTableCell>
                 <StyledTableCell align="center">Name</StyledTableCell>
                 <StyledTableCell align="center">Head</StyledTableCell>
-                <StyledTableCell align="center">แก้ไข</StyledTableCell>
                 <StyledTableCell align="center">เปิดการใช้งาน</StyledTableCell>
                 <StyledTableCell align="center">ลบ</StyledTableCell>
               </TableRow>
