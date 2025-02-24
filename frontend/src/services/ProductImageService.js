@@ -29,7 +29,6 @@ const saveOrUpdateProductImage = async (body, empId) => {
     formData.append("productId", body.productId);
     formData.append("colorCode", body.colorCode);
     formData.append("hexColorCode", body.hexColorCode);
-    formData.append("createdOn", body.createdOn);
     formData.append("empId", empId);
 
     for (let i = 0; i < body.objFile[0].length; i++) {
@@ -46,6 +45,27 @@ const saveOrUpdateProductImage = async (body, empId) => {
         console.log(error.response);
         return Promise.reject(error.response.data);
     });
+};
+
+const updateFlagHeadProductImage = async (body, empId) => {
+
+    const formData = new FormData();
+    formData.append("productId", body.productId);
+    formData.append("colorCode", body.colorCode);
+    formData.append("hexColorCode", body.hexColorCode);
+    formData.append("imageHead", body.imageHead == true ? 1 : 0);
+    formData.append("imageId", body.imageId);
+    formData.append("imageNo", body.imageNo);
+  
+    return axios
+        .post(`${baseURL}/api/productimage/updateimagehead?empId=${empId}`, formData, { headers: headers })
+        .then((response) => {
+            return response.data;
+        }).catch((error) => {
+            console.log(error.response);
+            return Promise.reject(error.response.data);
+        });
+
 };
 
 const updateFlagDel = async (body, empId) => {
@@ -80,6 +100,7 @@ const deleteProductImage = async (imageId, empId) => {
 const ProductImageService = {
     getProductImageData,
     saveOrUpdateProductImage,
+    updateFlagHeadProductImage,
     updateFlagDel,
     deleteProductImage
 };

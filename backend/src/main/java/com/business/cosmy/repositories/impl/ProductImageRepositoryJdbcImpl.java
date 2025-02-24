@@ -120,17 +120,17 @@ public class ProductImageRepositoryJdbcImpl implements ProductImageRepositoryJdb
     }
 
     @Override
-    public List<ProductImageDTO> findListNoHeadByProductId(Long productId) {
+    public List<ProductImageDTO> findListNoHeadByProductIdColorCode(Long productId, String colorCode) {
         String sSql = "SELECT IMAGE_ID, PRODUCT_ID, IMAGE_NO, FILE_NAME, FILE_PATH, FLAG_DEL, IMAGE_HEAD, COLOR_CODE, HEX_COLOR_CODE "
                 + "FROM CM_PRODUCT_IMAGES "
-                + "WHERE PRODUCT_ID = ? AND IMAGE_HEAD != 1 ";
+                + "WHERE PRODUCT_ID = ? AND COLOR_CODE = ? AND IMAGE_HEAD != 1 ";
 
         List<ProductImageDTO> imageList = new ArrayList<>();
 
         try {
             imageList = jdbcTemplate.query(sSql, new BeanPropertyRowMapper<>(ProductImageDTO.class),
                     new Object[] {
-                            productId
+                            productId, colorCode
                     });
         } catch (DataAccessException e) {
             System.out.println(e);
@@ -150,6 +150,25 @@ public class ProductImageRepositoryJdbcImpl implements ProductImageRepositoryJdb
             images = jdbcTemplate.queryForObject(sSql, new BeanPropertyRowMapper<>(ProductImageDTO.class),
                     new Object[] {
                             productId
+                    });
+        } catch (DataAccessException e) {
+            System.out.println(e);
+        }
+        return images;
+    }
+
+    @Override
+    public ProductImage findImageHeadByProductIdColorCode(Integer productId, String colorCode) {
+        String sSql = "SELECT IMAGE_ID, PRODUCT_ID, IMAGE_NO, FILE_NAME, FILE_PATH, FLAG_DEL, IMAGE_HEAD, COLOR_CODE, HEX_COLOR_CODE "
+                + "FROM CM_PRODUCT_IMAGES "
+                + "WHERE PRODUCT_ID = ? AND COLOR_CODE = ? AND IMAGE_HEAD = 1 ";
+
+        ProductImage images = new ProductImage();
+
+        try {
+            images = jdbcTemplate.queryForObject(sSql, new BeanPropertyRowMapper<>(ProductImage.class),
+                    new Object[] {
+                            productId, colorCode
                     });
         } catch (DataAccessException e) {
             System.out.println(e);
@@ -180,7 +199,23 @@ public class ProductImageRepositoryJdbcImpl implements ProductImageRepositoryJdb
         } catch (DataAccessException e) {
             System.out.println(e);
         }
-        
+
         return maxValue;
+    }
+
+    @Override
+    public int updateImageHead(Integer imageHead, Long imageId, String empId) {
+        String sql = "UPDATE [CM_PRODUCT_IMAGES] "
+                + "SET [IMAGE_HEAD] = ?, "
+                + "[CHANGED_BY] = ?, "
+                + "[CHANGED_ON] = GETDATE() "
+                + "WHERE [IMAGE_ID] = ?";
+
+        try {
+            return jdbcTemplate.update(sql, imageHead, empId, imageId);
+        } catch (Exception e) {
+            System.out.println("Error updating Image Head : " + e.getMessage());
+            return 0;
+        }
     }
 }

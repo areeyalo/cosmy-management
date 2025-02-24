@@ -213,8 +213,10 @@ const ProductDescData = (props) => {
           getProductData();
         }
       });
-
+    }else{
+      handleClose();
     }
+    
     dispatch(unLoading());
   };
 
