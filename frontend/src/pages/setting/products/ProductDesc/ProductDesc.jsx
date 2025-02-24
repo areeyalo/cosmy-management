@@ -141,8 +141,6 @@ const ProuctDesc = () => {
       productId: productId,
       productName: productName,
       productDesc: productDesc,
-      minPrice: minPrice,
-      maxPrice: maxPrice,
       currency: currency,
       currencyCode: currencyCode,
       productTypeId: productTypeId,
@@ -151,7 +149,7 @@ const ProuctDesc = () => {
 
     dispatch(showLoading());
 
-    let result = await ProductService.saveOrUpdateProduct(datas, empId).catch(
+    let result = await ProductService.saveOrUpdateFormProduct(datas, empId).catch(
       (error) => {
         AlertService.showMessageError(error.message);
         return;
@@ -170,8 +168,8 @@ const ProuctDesc = () => {
     setProductId(products.productId);
     setProductName(products.productName);
     setProductDesc(products.productDesc);
-    setMinPrice(products.minPrice);
-    setMaxPrice(products.maxPrice);
+    // setMinPrice(products.minPrice);
+    // setMaxPrice(products.maxPrice);
     setCurrency(products.currency);
     setCurrencyCode(products.currencyCode);
     setProductTypeId(products.productTypeId);
@@ -311,6 +309,7 @@ const ProuctDesc = () => {
                 <StyledTableCell align="center">ราคา (min)</StyledTableCell>
                 <StyledTableCell align="center">ราคา (max)</StyledTableCell>
                 <StyledTableCell align="center">หน่วย</StyledTableCell>
+                <StyledTableCell align="center">Total Size</StyledTableCell>
                 <StyledTableCell align="center">แก้ไข</StyledTableCell>
                 <StyledTableCell align="center">เปิดการใช้งาน</StyledTableCell>
                 <StyledTableCell align="center">ลบ</StyledTableCell>
@@ -379,36 +378,6 @@ const ProuctDesc = () => {
               value={productDesc}
               onChange={(e) => setProductDesc(e.target.value)}
               inputProps={{ maxLength: 500 }}
-            />
-            <TextField
-              margin="normal"
-              id="minPrice"
-              label="ราคา (min)"
-              name="minPrice"
-              autoComplete="minPrice"
-              variant="standard"
-              fullWidth
-              value={minPrice}
-              type="number"
-              InputProps={{ inputProps: { min: 0, max: 10 } }}
-              onChange={(e) => setMinPrice(e.target.value)}
-            />
-            <br />
-            <TextField
-              required
-              error={isSubmitted && (!maxPrice || maxPrice.trim().length == 0)}
-              helperText={isSubmitted && (!maxPrice || maxPrice.trim().length == 0) ? "กรุณากรอกรหัสสี" : ""}
-              margin="normal"
-              id="maxPrice"
-              label="รหัสสี"
-              name="maxPrice"
-              autoComplete="maxPrice"
-              variant="standard"
-              fullWidth
-              value={maxPrice}
-              type="number"
-              InputProps={{ inputProps: { min: 0, max: 10 } }}
-              onChange={(e) => setMaxPrice(e.target.value)}
             />
             <TextField
               required

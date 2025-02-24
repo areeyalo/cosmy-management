@@ -11,7 +11,16 @@ import Dashboard from "../pages/Dashboard/Dashboard";
 import ColorHex from "../pages/setting/products/ColorHex/ColorHex";
 import ProductDesc from "../pages/setting/products/ProductDesc/ProductDesc";
 import ProductImage from "../pages/setting/products/ProductImage/ProductImage";
-
+import TrackStatus from "../pages/trackStatus";
+import ProductQuantityCheck from "../pages/Orders/CheckStock/ProductQuantityCheck";
+import ProductQuantityCheckDetail from "../pages/Orders/CheckStock/ProductQuantityCheckDetail";
+import CalculateDiscountRate from "../pages/Orders/CalDiscount/CalculateDiscountRate";
+import CalculateDiscountRateDetail from "../pages/Orders/CalDiscount/CalculateDiscountRateDetail";
+import CreateSalesOrders from "../pages/Orders/SaleOrders/CreateSalesOrders";
+import CreateSalesOrdersDetail from "../pages/Orders/SaleOrders/CreateSalesOrderDetail";
+import ApproveOrders from "../pages/Orders/ApproveOrders/ApproveOrders";
+import ApproveOrderDetail from "../pages/Orders/ApproveOrders/ApproveOrderDetail"
+import Report from "../pages/Orders/Reports/Report";
 const MainPageDefault = Loadable(lazy(() => import("../pages/Main")));
 
 const MainRoutes = {
@@ -31,7 +40,7 @@ const MainRoutes = {
       element: <UsersSetting />,
     },
     {
-      path: "setting/discount",
+      path: "setting/discounts",
       element: <DiscountRate />
     },
     {
@@ -48,19 +57,60 @@ const MainRoutes = {
     },
     {
       path: "company/companys",
+      path: "setting/companys",
       element: <Company />
     },
     {
-      path: "company/customer",
+      path: "setting/customers",
       element: <Customer />
     },
     {
-      path: "company/contract",
+      path: "setting/contracts",
       element: <Contract />
     },
     {
       path: "dashboard",
       element: <Dashboard/>
+    },
+    {
+      path: "order/trackstatus",
+      element: <TrackStatus/>
+    },
+    {
+      path: "order/quantity-check",
+      element: <ProductQuantityCheck/>
+    },
+    {
+      path: "order/quantity-check/detail/:orderNo",
+      element: <ProductQuantityCheckDetail/>
+    },
+    {
+      path: "order/calculate-discount",
+      element: <CalculateDiscountRate/>
+    },
+    {
+      path: "order/calculate-discount/detail/:orderNo",
+      element: <CalculateDiscountRateDetail/>
+    },
+    {
+      path: "order/create-sales-order",
+      element: <CreateSalesOrders/>
+    },
+    {
+      path: "order/create-sales-order/detail/:orderNo",
+      element: <CreateSalesOrdersDetail/>
+    },
+    {
+      path: "/order/approve-order",
+      element: <ApproveOrders/>
+    },
+    {
+      path: "/order/approve-order/detail/:orderNo",
+      element: <ApproveOrderDetail/>
+    },
+    {
+      path: "/order/report",
+      element: <Report/>
     },
   ],
 };

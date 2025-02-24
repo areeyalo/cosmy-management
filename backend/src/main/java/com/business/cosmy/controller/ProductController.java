@@ -1,5 +1,6 @@
 package com.business.cosmy.controller;
 
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -7,6 +8,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -22,16 +24,24 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.business.cosmy.dto.MinMaxPrice;
 import com.business.cosmy.dto.ProductDTO;
 import com.business.cosmy.dto.ProductImageDTO;
 import com.business.cosmy.dto.ProductResponse;
+import com.business.cosmy.entity.CupSizes;
 import com.business.cosmy.entity.Product;
+import com.business.cosmy.entity.ProductType;
 import com.business.cosmy.entity.Unit;
 import com.business.cosmy.exception.CustomException;
-import com.business.cosmy.services.DhlTrackingService;
+import com.business.cosmy.repositories.CupSizesRepository;
+import com.business.cosmy.repositories.ProductTypeRepository;
+import com.business.cosmy.repositories.jdbc.CupSizesRepositoryJdbc;
+import com.business.cosmy.services.ProductGetCupSizeService;
 import com.business.cosmy.services.ProductImageService;
 import com.business.cosmy.services.ProductService;
 import com.business.cosmy.services.UnitService;
+
+import jakarta.transaction.Transactional;
 
 @RestController
 @CrossOrigin(origins = "*", allowedHeaders = "*")
@@ -48,7 +58,19 @@ public class ProductController {
 	UnitService unitService;
 
 	@Autowired
-	DhlTrackingService dhlTrackingService;
+	ProductGetCupSizeService productGetCupSizeService;
+
+	@Autowired
+	ProductTypeRepository productTypeRepository;
+
+	@Autowired
+	CupSizesRepository cupSizesRepository;
+
+	@Autowired
+	CupSizesRepositoryJdbc cupSizesRepositoryJdbc;
+
+	@Autowired
+	ProductImageService productimageService;
 
 	@GetMapping("/list")
 	public ResponseEntity<ProductResponse> getAllProducts(
@@ -57,9 +79,6 @@ public class ProductController {
 			@RequestParam(defaultValue = "productId") String sortBy,
 			@RequestParam(required = false, defaultValue = "") String search) throws CustomException {
 		try {
-
-			var token = dhlTrackingService.getToken();
-			System.out.println(token);
 
 			Page<ProductDTO> response = productService.findAll(pageNo, pageSize, sortBy, search);
 			List<ProductDTO> listProduct = response.getContent();
@@ -75,6 +94,16 @@ public class ProductController {
 				Unit unit = new Unit();
 				unit = unitService.findOneUnitByNameSign(pd.getCurrency(), pd.getCurrencyCode());
 				pd.setUnitId(unit.getUnitId());
+
+				// find cup sizes
+				List<CupSizes> listOtherCupSize = cupSizesRepository.findByProductId(pd.getProductId().intValue());
+				pd.setOtherCupSize(listOtherCupSize);
+
+				// find maxmin price
+				MinMaxPrice price = new MinMaxPrice();
+				price = cupSizesRepositoryJdbc.findMinMaxPriceByProductId(pd.getProductId().intValue());
+				pd.setMaxPrice(price.getMaxPrice());
+				pd.setMinPrice(price.getMinPrice());
 			}
 			ProductResponse result = new ProductResponse();
 			result.setTotal(response.getTotalElements());
@@ -113,9 +142,29 @@ public class ProductController {
 			throws CustomException {
 		try {
 
-			System.out.println(fileData);
-
 			ProductDTO result = new ProductDTO();
+
+			org.json.JSONArray file_data = new org.json.JSONArray(fileData);
+			if (file_data != null) {
+
+				for (int i = 0; i < file_data.length(); i++) {
+					// Save new cupsizes
+					JSONObject obj = file_data.getJSONObject(i);
+					ProductDTO productDTO = new ProductDTO();
+					productDTO.setProductName(obj.getString("รุ่นสินค้า"));
+					productDTO.setProductDesc(obj.getString("ประเภทสินค้า"));
+
+					ProductType productType = productTypeRepository
+							.findByProductTypeName(obj.getString("ประเภทสินค้า"));
+					productDTO.setProductTypeId(productType.getProductTypeId());
+
+					productDTO.setFlagDel("0");
+					productDTO.setUnitId(1);
+
+					result = productService.saveOrUpdate(productDTO, empId);
+				}
+			}
+
 			return ResponseEntity.ok(result);
 
 		} catch (Exception e) {
@@ -138,10 +187,29 @@ public class ProductController {
 	public String deleteProductData(@RequestParam Integer productId, @RequestParam String empId)
 			throws CustomException {
 		try {
+			// delete cupsize
+			cupSizesRepository.deleteByProductId(productId);
+
+			// delete image
+			productimageService.deleteProductImageByProductId(productId, empId);
+
+			// delete product
 			productService.deleteProduct(productId, empId);
+
 			return "success";
 		} catch (Exception e) {
 			throw new CustomException("Cannot Delete Product Data : " + e.getMessage());
+		}
+	}
+
+	@DeleteMapping("/newcupsizes")
+	public String newCupSizesProductData(@RequestParam Integer productId, @RequestParam String empId)
+			throws CustomException {
+		try {
+			productGetCupSizeService.getnewCupsizeByProduct(productId, empId);
+			return "success";
+		} catch (Exception e) {
+			throw new CustomException("Cannot Update CupSizes : " + e.getMessage());
 		}
 	}
 

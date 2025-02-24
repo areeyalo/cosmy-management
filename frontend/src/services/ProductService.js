@@ -58,8 +58,9 @@ const saveOrUpdateFileProduct = async (body, empId) => {
 };
 
 const saveOrUpdateFormProduct = async (body, empId) => {
+
     return await axios
-        .post(`${baseURL}/api/product/saveorupdate?empId=${empId}`, body, { headers: headers })
+        .post(`${baseURL}/api/product/saveorupdateform?empId=${empId}`, body, { headers: headers })
         .then((response) => {
             return response.data;
         })
@@ -98,13 +99,29 @@ const deleteProduct = async (productId, empId) => {
         });
 };
 
+
+const getNewCupSizes = async (productId, empId) => {
+    return await axios
+        .delete(`${baseURL}/api/product/newcupsizes?productId=${productId}&empId=${empId}`, {
+            headers: headers,
+        })
+        .then((response) => {
+            return response.data;
+        })
+        .catch((error) => {
+            console.log(error.response);
+            return Promise.reject(error.response.data);
+        });
+};
+
 const ProductService = {
     getProductData,
     getAllProductData,
     saveOrUpdateFileProduct,
     saveOrUpdateFormProduct,
     updateFlagDel,
-    deleteProduct
+    deleteProduct,
+    getNewCupSizes
 };
 
 export default ProductService;

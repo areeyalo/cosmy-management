@@ -31,7 +31,6 @@ import Swal from "sweetalert2";
 import * as XLSX from 'xlsx';
 import "../../../../styleCss.css";
 
-
 function CustomTabPanel(props) {
     const { children, value, index, ...other } = props;
 
@@ -142,10 +141,10 @@ const AddProuctDesc = () => {
     const handleSaveNewProductForm = async () => {
         setIsSubmitted(true);
 
-        if (selectedProductType === '-1' || !productName || selectedUnit === '-1' || !minPrice || !maxPrice || !building || !floor) {
+        if (selectedProductType === '-1' || !productName || selectedUnit === '-1') {
             AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
             return;
-        } else if (productName.trim().length == 0 || (minPrice.trim().length == 0 && minPrice > 0) || (maxPrice.trim().length == 0 && maxPrice > 0) || building.trim().length == 0 || floor.trim().length == 0) {
+        } else if (productName.trim().length == 0) {
             AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
             return;
         }
@@ -155,17 +154,13 @@ const AddProuctDesc = () => {
         let datas = {
             productName: productName,
             productDesc: productDesc,
-            minPrice: minPrice,
-            maxPrice: maxPrice,
-            building: building,
-            floor: floor,
             productTypeId: selectedProductType,
             unitId: selectedUnit,
             flagDel: flagDel,
             createdOn: createdOn,
         };
 
-        let result = await ProductService.saveOrUpdateProductForm(datas, empId).catch((error) => {
+        let result = await ProductService.saveOrUpdateFormProduct(datas, empId).catch((error) => {
             dispatch(unLoading());
             AlertService.showMessageError(error.message);
             return;
@@ -186,10 +181,13 @@ const AddProuctDesc = () => {
         }
     }
 
+
+
     const handleSaveNewProductFile = async () => {
         setIsSubmitted(true);
 
         dispatch(showLoading());
+
         const createdOn = moment().format('YYYY-MM-DDTHH:mm:ss.SSSZ');
         let datas = {
             createdOn: createdOn,
@@ -293,18 +291,19 @@ const AddProuctDesc = () => {
                             Save
                         </Button>
                     </Box>
-                    {fileData && (
-                        <div>
-                            <h2>Imported Data:</h2>
-                            <pre>{JSON.stringify(fileData, null, 2)}</pre>
-                        </div>
-                    )}
+                    {/* {fileData && (
+        <div>
+            <h2>Imported Data:</h2>
+            <pre>{JSON.stringify(fileData, null, 2)}</pre>
+        </div>
+    )} */}
                 </div>
 
             </CustomTabPanel>
             <CustomTabPanel value={value} index={1} sx={{ padding: "0px" }}>
                 <Grid container spacing={2} mt={3} sx={{ padding: "0px", marginTop: "0px" }}>
-                    <Grid item xs={4} md={4}>
+
+                    <Grid item xs={6} md={6}>
                         <Box p={2} component="form">
                             <FormGroup>
                                 <InputLabel
@@ -334,42 +333,7 @@ const AddProuctDesc = () => {
                             </FormGroup>
                         </Box>
                     </Grid>
-                    <Grid item xs={4} md={4}>
-                        <Box p={2} component="form">
-                            <TextField
-                                required
-                                error={isSubmitted && (!productName || productName.trim().length == 0)}
-                                helperText={isSubmitted && (!productName || productName.trim().length == 0) ? "กรุณากรอกสินค้า" : ""}
-                                margin="normal"
-                                id="productName"
-                                label="สินค้า"
-                                name="productName"
-                                autoComplete="productName"
-                                variant="standard"
-                                fullWidth
-                                value={productName}
-                                onChange={(e) => setProductName(e.target.value)}
-                                inputProps={{ maxLength: 255 }}
-                            />
-                        </Box>
-                    </Grid>
-                    <Grid item xs={4} md={4}>
-                        <Box p={2} component="form">
-                            <TextField
-                                margin="normal"
-                                id="productDesc"
-                                label="รายละเอียด"
-                                name="productDesc"
-                                autoComplete="productDesc"
-                                variant="standard"
-                                fullWidth
-                                value={productDesc}
-                                onChange={(e) => setProductDesc(e.target.value)}
-                                inputProps={{ maxLength: 255 }}
-                            />
-                        </Box>
-                    </Grid>
-                    <Grid item xs={4} md={4}>
+                    <Grid item xs={6} md={6}>
                         <Box p={2} component="form">
                             <FormGroup>
                                 <InputLabel
@@ -399,77 +363,37 @@ const AddProuctDesc = () => {
                             </FormGroup>
                         </Box>
                     </Grid>
-                    <Grid item xs={4} md={4}>
+                    <Grid item xs={6} md={6}>
                         <Box p={2} component="form">
                             <TextField
                                 required
-                                error={isSubmitted && (!building || building.trim().length == 0)}
-                                helperText={isSubmitted && (!building || building.trim().length == 0) ? "กรุณากรอกอาคาร" : ""}
+                                error={isSubmitted && (!productName || productName.trim().length == 0)}
+                                helperText={isSubmitted && (!productName || productName.trim().length == 0) ? "กรุณากรอกสินค้า" : ""}
                                 margin="normal"
-                                id="building"
-                                label="อาคาร"
+                                id="productName"
+                                label="สินค้า"
+                                name="productName"
+                                autoComplete="productName"
                                 variant="standard"
                                 fullWidth
-                                value={building}
-                                onChange={(e) => setBuilding(e.target.value)}
-                                inputProps={{ maxLength: 255 }}
-                            />
+                                value={productName}
+                                onChange={(e) => setProductName(e.target.value)}
+                                inputProps={{ maxLength: 255 }} />
                         </Box>
                     </Grid>
-                    <Grid item xs={4} md={4}>
+                    <Grid item xs={6} md={6}>
                         <Box p={2} component="form">
                             <TextField
-                                required
-                                error={isSubmitted && (!floor || floor.trim().length == 0)}
-                                helperText={isSubmitted && (!floor || floor.trim().length == 0) ? "กรุณากรอกชั้น" : ""}
                                 margin="normal"
-                                id="floor"
-                                label="ชั้น"
+                                id="productDesc"
+                                label="รายละเอียด"
+                                name="productDesc"
+                                autoComplete="productDesc"
                                 variant="standard"
                                 fullWidth
-                                value={floor}
-                                onChange={(e) => setFloor(e.target.value)}
-                                inputProps={{ maxLength: 255 }}
-                            />
-                        </Box>
-                    </Grid>
-                    <Grid item xs={4} md={4}>
-                        <Box p={2} component="form">
-                            <NumericFormat
-                                required
-                                error={isSubmitted && (!minPrice || minPrice.trim().length == 0)}
-                                helperText={isSubmitted && (!minPrice || minPrice.trim().length == 0 || minPrice <= 0) ? "กรุณากรอกราคา" : ""}
-                                value={minPrice}
-                                thousandSeparator
-                                customInput={TextField}
-                                margin="normal"
-                                id="minPrice"
-                                label="ราคา(ต่ำสุด)"
-                                variant="outlined"
-                                fullWidth
-                                onChange={(e) => setMinPrice(e.target.value)}
-                                inputProps={{ maxLength: 255 }}
-                            />
-                        </Box>
-                    </Grid>
-
-                    <Grid item xs={4} md={4}>
-                        <Box p={2} component="form">
-                            <NumericFormat
-                                required
-                                error={isSubmitted && (!maxPrice || maxPrice.trim().length == 0)}
-                                helperText={isSubmitted && (!maxPrice || maxPrice.trim().length == 0 || maxPrice <= 0) ? "กรุณากรอกราคา" : ""}
-                                value={maxPrice}
-                                thousandSeparator
-                                customInput={TextField}
-                                margin="normal"
-                                id="maxPrice"
-                                label="ราคา(สูงสุด)"
-                                variant="outlined"
-                                fullWidth
-                                onChange={(e) => setMaxPrice(e.target.value)}
-                                inputProps={{ maxLength: 255 }}
-                            />
+                                value={productDesc}
+                                onChange={(e) => setProductDesc(e.target.value)}
+                                inputProps={{ maxLength: 255 }} />
                         </Box>
                     </Grid>
                 </Grid>

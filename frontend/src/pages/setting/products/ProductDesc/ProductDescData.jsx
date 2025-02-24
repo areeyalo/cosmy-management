@@ -20,10 +20,12 @@ import {
   Select,
   MenuItem,
   InputLabel,
-  FormHelperText
+  FormHelperText,
+  Alert
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
+import LoopIcon from '@mui/icons-material/Loop';
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { showLoading, unLoading } from "../../../../redux/action/loadingAction";
@@ -170,9 +172,9 @@ const ProductDescData = (props) => {
   const handleSaveNewProduct = async () => {
     setIsSubmitted(true);
 
-    if (!productName || !maxPrice || !currency) {
+    if (!productName || !currency) {
       return;
-    } else if (productName.trim().length == 0 || maxPrice.trim().length == 0 || currency.trim().length == 0) {
+    } else if (productName.trim().length == 0 || currency.trim().length == 0) {
       return;
     }
 
@@ -191,8 +193,7 @@ const ProductDescData = (props) => {
     };
 
     dispatch(showLoading());
-
-    let result = await ProductService.saveOrUpdateProduct(datas, empId).catch(
+    let result = await ProductService.saveOrUpdateFormProduct(datas, empId).catch(
       (error) => {
         AlertService.showMessageError(error.message);
         return;
@@ -200,8 +201,19 @@ const ProductDescData = (props) => {
     );
     if (result) {
       handleClose();
-      AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
-      getProductData(pageNo, rowsPerPage, searchQuery, empId);
+      Swal.fire({
+        title: "Success",
+        text: "แก้ไขข้อมูลสำเร็จแล้ว",
+        icon: "success",
+        confirmButtonText: "OK",
+      }).then((result) => {
+        if (result.isConfirmed) {
+          navigate('/setting/products', { state: { refresh: true } });
+          window.location.reload();
+          getProductData();
+        }
+      });
+
     }
     dispatch(unLoading());
   };
@@ -219,10 +231,48 @@ const ProductDescData = (props) => {
     setSelectedUnit(products.unitId);
     setFlagDel(products.flagDel);
 
-    dispatch(showLoading());
     handleOpen();
     dispatch(unLoading());
   };
+
+  const handleNewCupSize = async (products) => {
+    Swal.fire({
+      icon: "warning",
+      title: "คุณแน่ใจใช่หรือไม่?",
+      html: `ต้องการดึงข้อมูล Cup-Sizes ของ <strong>สินค้า ${products.productName}</strong> </br>ใหม่อีกครั้ง`,
+      showCancelButton: true,
+      confirmButtonText: "ยืนยัน",
+      confirmButtonColor: "#003F51",
+      cancelButtonText: "ยกเลิก",
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        dispatch(showLoading());
+        let result = await ProductService.getNewCupSizes(
+          products.productId,
+          empId
+        ).catch((error) => {
+          AlertService.showMessageErrorAPI(error);
+          return;
+        });
+        if (result === "success") {
+          Swal.fire({
+            title: "Success",
+            text: "ดำเนินการสำเร็จ",
+            icon: "success",
+            confirmButtonText: "OK",
+          }).then((result) => {
+            if (result.isConfirmed) {
+              navigate('/setting/products', { state: { refresh: true } });
+              window.location.reload();
+              getProductData();
+            }
+          });
+        }
+      }
+      dispatch(unLoading());
+    });
+  };
+
 
   const handleCancelProduct = async (products, checked) => {
     const flagDel = checked ? "0" : "1";
@@ -250,11 +300,11 @@ const ProductDescData = (props) => {
     dispatch(unLoading());
   };
 
-  const handleDeleteUser = async (products) => {
+  const handleDeleteProduct = async (products) => {
     Swal.fire({
       icon: "warning",
       title: "คุณแน่ใจใช่หรือไม่?",
-      html: `คุณแน่ใจว่าต้องการลบข้อมูลของ <strong>สินค้า ${products.productDesc} (${products.productName})</strong> </br>โดยข้อมูลนี้จะถูกลบออกจากระบบถาวร`,
+      html: `ต้องการลบข้อมูลของ <strong>สินค้า ${products.productDesc} (${products.productName})</strong> </br>โดยข้อมูลนี้จะถูกลบออกจากระบบถาวร`,
       showCancelButton: true,
       confirmButtonText: "ยืนยัน",
       confirmButtonColor: "#003F51",
@@ -330,6 +380,16 @@ const ProductDescData = (props) => {
         <StyledTableCell2 align="center">{row.maxPrice.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell2>
         <StyledTableCell2 align="center">{row.currency}({row.currencyCode})</StyledTableCell2>
         <StyledTableCell2 align="center">
+          {row.otherCupSize.length > 0 ? row.otherCupSize.length : <span > - </span>}
+          <br />
+          <IconButton
+            color="warning"
+            onClick={() => handleNewCupSize(row)}
+          >
+            <LoopIcon />
+          </IconButton>
+        </StyledTableCell2>
+        <StyledTableCell2 align="center">
           <IconButton
             aria-label="edit"
             color="secondary"
@@ -352,7 +412,7 @@ const ProductDescData = (props) => {
           <IconButton
             aria-label="delete"
             color="error"
-            onClick={() => handleDeleteUser(row)}
+            onClick={() => handleDeleteProduct(row)}
           >
             <DeleteIcon />
           </IconButton>
@@ -361,14 +421,42 @@ const ProductDescData = (props) => {
       <TableRow>
         <TableCell
           style={{ paddingBottom: 0, paddingTop: 0, border: "none" }}
-          colSpan={11}
+          colSpan={12}
         >
           <Collapse in={open} timeout="auto" unmountOnExit>
             <Box sx={{ margin: 1, mt: 2 }}>
-              <Typography variant="h6" fontWeight={600} color="#2A3547">Manage Size/Color</Typography>
-              <Typography variant="h7" color="#9b9b9b">Size/Color</Typography>
-
-
+              {/* <Typography variant="h6" fontWeight={600} color="#2A3547">Cup/Size</Typography> */}
+              <Table aria-label="simple table">
+                <TableHead>
+                  <TableRow>
+                    <StyledTableCell align="center">CUP</StyledTableCell>
+                    <StyledTableCell align="center">SIZE</StyledTableCell>
+                    <StyledTableCell align="center">PRICE</StyledTableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {row.otherCupSize && row.otherCupSize.length > 0 ? (
+                    row.otherCupSize.map((oi, idx) => (
+                      <TableRow
+                        key={oi.cupSizeId}
+                        sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                      >
+                        <StyledTableCell align="center">{oi.cup}{oi.sizeSap}</StyledTableCell>
+                        <StyledTableCell align="center">{oi.size}</StyledTableCell>
+                        <StyledTableCell align="center">{oi.price}</StyledTableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <StyledTableCell colSpan={9} align="center">
+                        <Alert severity="warning">
+                          Cup Size Not Found.
+                        </Alert>
+                      </StyledTableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
             </Box>
           </Collapse>
         </TableCell>
@@ -416,8 +504,7 @@ const ProductDescData = (props) => {
             <Grid item xs={12} md={12}>
               <TextField
                 required
-                error={isSubmitted && (!productName || productName.trim().length == 0)}
-                helperText={isSubmitted && (!productName || productName.trim().length == 0) ? "กรุณากรอกชื่อสินค้า" : ""}
+                disabled
                 margin="normal"
                 id="productName"
                 label="ชื่อสินค้า"
@@ -442,43 +529,6 @@ const ProductDescData = (props) => {
                 value={productDesc}
                 onChange={(e) => setProductDesc(e.target.value)}
                 inputProps={{ maxLength: 500 }}
-              />
-
-            </Grid>
-            <Grid item xs={12} md={12}>
-              <TextField
-                required
-                error={isSubmitted && (!minPrice || minPrice.trim().length == 0)}
-                helperText={isSubmitted && (!minPrice || minPrice.trim().length == 0) ? "กรุณากรอกราคา(min)" : ""}
-                margin="normal"
-                id="minPrice"
-                label="ราคา (min)"
-                name="minPrice"
-                autoComplete="minPrice"
-                variant="standard"
-                fullWidth
-                value={minPrice}
-                type="number"
-                InputProps={{ inputProps: { min: 0, max: 10 } }}
-                onChange={(e) => setMinPrice(e.target.value)}
-              />
-            </Grid>
-            <Grid item xs={12} md={12}>
-              <TextField
-                required
-                error={isSubmitted && (!maxPrice || maxPrice.trim().length == 0)}
-                helperText={isSubmitted && (!maxPrice || maxPrice.trim().length == 0) ? "กรุณากรอกราคา(max)" : ""}
-                margin="normal"
-                id="maxPrice"
-                label="ราคา (max)"
-                name="maxPrice"
-                autoComplete="maxPrice"
-                variant="standard"
-                fullWidth
-                value={maxPrice}
-                type="number"
-                InputProps={{ inputProps: { min: 0, max: 10 } }}
-                onChange={(e) => setMaxPrice(e.target.value)}
               />
             </Grid>
             <Grid item xs={12} md={12}>
@@ -508,6 +558,34 @@ const ProductDescData = (props) => {
                   <FormHelperText error>กรุณาเลือกหน่วย</FormHelperText>
                 )}
               </FormGroup>
+            </Grid>
+            <Grid item xs={6} md={6}>
+              <TextField
+                disabled
+                margin="normal"
+                id="minPrice"
+                label="ราคาต่ำสุด"
+                name="minPrice"
+                autoComplete="minPrice"
+                variant="standard"
+                fullWidth
+                value={minPrice}
+                onChange={(e) => setMinPrice(e.target.value)}
+              />
+            </Grid>
+            <Grid item xs={6} md={6}>
+              <TextField
+                disabled
+                margin="normal"
+                id="maxPrice"
+                label="ราคาสูงสุด"
+                name="maxPrice"
+                autoComplete="maxPrice"
+                variant="standard"
+                fullWidth
+                value={maxPrice}
+                onChange={(e) => setMaxPrice(e.target.value)}
+              />
             </Grid>
             <br />
             <Grid item xs={12} md={12}>

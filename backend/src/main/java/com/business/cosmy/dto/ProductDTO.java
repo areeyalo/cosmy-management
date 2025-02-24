@@ -2,6 +2,9 @@ package com.business.cosmy.dto;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
+
+import com.business.cosmy.entity.CupSizes;
 
 import lombok.Data;
 
@@ -25,6 +28,8 @@ public class ProductDTO {
     private String building;
     private String floor;
     private String productTypeName;
+
+    private List<CupSizes> otherCupSize;
 
     private Long imageId;
     private Integer imageNo;

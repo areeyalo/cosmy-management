@@ -1,8 +1,13 @@
 package com.business.cosmy.services;
 
+import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -12,11 +17,12 @@ import org.springframework.stereotype.Service;
 
 import com.business.cosmy.dto.ProductDTO;
 import com.business.cosmy.dto.ProductResponse;
-import com.business.cosmy.entity.ColorHex;
+import com.business.cosmy.entity.CupSizes;
 import com.business.cosmy.entity.Product;
 import com.business.cosmy.entity.ProductImage;
 import com.business.cosmy.entity.Unit;
 import com.business.cosmy.exception.CustomException;
+import com.business.cosmy.repositories.CupSizesRepository;
 import com.business.cosmy.repositories.ProductImageRepository;
 import com.business.cosmy.repositories.ProductRepository;
 import com.business.cosmy.repositories.UnitRepository;
@@ -39,6 +45,12 @@ public class ProductService {
 
 	@Autowired
 	UnitRepository unitRepository;
+
+	@Autowired
+	CupSizesRepository cupSizesRepository;
+
+	@Autowired
+	ProductGetCupSizeService productGetCupSizeService;
 
 	@Autowired
 	DatabaseLogger databaseLogger;
@@ -78,6 +90,12 @@ public class ProductService {
 
 			Product productData;
 			ProductImage productImageData;
+			CupSizes cupSizesData;
+
+			SimpleDateFormat d_now = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+			Date now_date = d_now.parse(d_now.format(new Date()));
+
+			BigDecimal price_0 = new BigDecimal("0.00");
 
 			Product existingProduct = productRepository.findByProductName(productInput.getProductName());
 
@@ -91,7 +109,7 @@ public class ProductService {
 				existingProduct.setMaxPrice(productInput.getMaxPrice());
 				existingProduct.setCurrency(unitData.getUnitName());
 				existingProduct.setCurrencyCode(unitData.getUnitSign());
-				existingProduct.setChangedOn(productInput.getCreatedOn());
+				existingProduct.setChangedOn(now_date);
 				existingProduct.setChangedBy(empId);
 				existingProduct.setFlagDel(productInput.getFlagDel());
 				productRepository.save(existingProduct);
@@ -105,16 +123,54 @@ public class ProductService {
 				productData.setProductTypeId(productInput.getProductTypeId());
 				productData.setProductName(productInput.getProductName());
 				productData.setProductDesc(productInput.getProductDesc());
-				productData.setMinPrice(productInput.getMinPrice());
-				productData.setMaxPrice(productInput.getMaxPrice());
+				productData.setMinPrice(price_0);
+				productData.setMaxPrice(price_0);
 				productData.setCurrency(unitData.getUnitName());
 				productData.setCurrencyCode(unitData.getUnitSign());
-				productData.setBuilding(productInput.getBuilding());
-				productData.setFloor(productInput.getFloor());
-				productData.setCreatedOn(productInput.getCreatedOn());
+				productData.setCreatedOn(now_date);
 				productData.setCreatedBy(empId);
 				productData.setFlagDel(productInput.getFlagDel());
+
+				// get Cup-Size
+				String mat_sku_6 = productInput.getProductName().substring(0, 6).concat("*");
+				org.json.JSONArray itemCS = productGetCupSizeService.getCupSize(mat_sku_6);
+				if (itemCS != null) {
+					JSONObject obj = itemCS.getJSONObject(0);
+					if (obj != null) {
+						if (obj.has("MAT_STYLE")) {
+							if (obj.getString("MAT_STYLE") != null) {
+								productData.setBuilding(obj.getString("BUILDING"));
+								productData.setFloor(obj.getString("FLOOR"));
+							}
+						}
+					}
+				}
 				productRepository.save(productData);
+
+				if (itemCS != null) {
+
+					for (int i = 0; i < itemCS.length(); i++) {
+						// Save new cupsizes
+						JSONObject obj = itemCS.getJSONObject(i);
+						if (obj.has("MAT_STYLE")) {
+							if (obj.getString("MAT_STYLE") != null) {
+								cupSizesData = new CupSizes();
+								cupSizesData.setProductId(productData.getProductId());
+								cupSizesData.setCup(obj.getString("ITEM_CUP"));
+								cupSizesData.setCupDesc(obj.getString("ITEM_CUP"));
+								cupSizesData.setSize(obj.getString("ITEM_SIZE"));
+								cupSizesData.setSizeDesc(obj.getString("ITEM_SIZE"));
+								cupSizesData.setCupSap(obj.getString("ITEM_CUP"));
+								cupSizesData.setSizeSap(obj.getString("ITEM_SIZE_SAP"));
+								cupSizesData.setFlagDel("0");
+								cupSizesData.setUpdatedOn(now_date);
+								cupSizesData.setPrice(price_0);
+								cupSizesData.setStockQty(0);
+								cupSizesRepository.save(cupSizesData);
+							}
+						}
+					}
+				}
 
 				Product newProduct = productRepository.findByProductName(productData.getProductName());
 				if (newProduct != null) {
@@ -124,16 +180,18 @@ public class ProductService {
 					productImageData.setProductId(Long.valueOf(newProduct.getProductId()));
 					productImageData.setImageNo(1);
 					productImageData.setFileName(imagName);
-					productImageData.setFilePath("https://itemphotos.wacoal.co.th/cosmy_product_img/noimage.jpg");
+					productImageData
+							.setFilePath("https://itemphotos.wacoal.co.th/cosmy_product_img/noimage.jpg");
 					productImageData.setImageHead(1);
 					productImageData.setColorCode("WH");
 					productImageData.setHexColorCode("#ffffff");
-					productImageData.setCreatedOn(productInput.getCreatedOn());
+					productImageData.setCreatedOn(now_date);
 					productImageData.setCreatedBy(empId);
 					productImageData.setFlagDel("0");
 
 					productImageRepository.save(productImageData);
 				}
+
 				databaseLogger.log("Save Product", "/product/saveOrUpdate", productInput, 200, productData, empId);
 			}
 
