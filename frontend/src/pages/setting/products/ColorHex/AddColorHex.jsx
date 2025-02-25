@@ -15,8 +15,6 @@ import ColorHexService from "../../../../services/ColorHexService";
 import AlertService from "../../../../services/AlertService";
 import { showLoading, unLoading } from "../../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
-import { useNavigate } from 'react-router-dom';
-import Swal from "sweetalert2";
 
 const AddColorHex = () => {
     const [empId, setEmpId] = useState("");
@@ -30,7 +28,6 @@ const AddColorHex = () => {
     const [isSubmitted, setIsSubmitted] = useState(false);
 
     const dispatch = useDispatch();
-    const navigate = useNavigate();
 
     const handleClear = () => {
         setColorGroup('');
@@ -47,7 +44,7 @@ const AddColorHex = () => {
 
     const handleSaveNewColorHex = async () => {
         setIsSubmitted(true);
-
+ 
         if (!colorGroup || !colorCode || !colorCodeHex) {
             AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
             return;
@@ -74,17 +71,7 @@ const AddColorHex = () => {
         });
         if (result) {
             dispatch(unLoading());
-            Swal.fire({
-                title: "Success",
-                text: "เพิ่มข้อมูลสำเร็จแล้ว",
-                icon: "success",
-                confirmButtonText: "OK",
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    navigate('/setting/colorHex', { state: { refresh: true } });
-                    window.location.reload();
-                }
-            });
+            AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
             handleClear();
         }
     }
