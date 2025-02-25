@@ -25,7 +25,6 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { showLoading, unLoading } from "../../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
-import { useNavigate } from 'react-router-dom';
 import ColorHexService from "../../../../services/ColorHexService";
 import AlertService from "../../../../services/AlertService";
 import Swal from "sweetalert2";
@@ -76,7 +75,6 @@ const ColorHex = () => {
   const handleOpen = (colhex) => setOpen(true);
   const handleClose = () => setOpen(false);
   const dispatch = useDispatch();
-  const navigate = useNavigate();
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   useEffect(() => {
@@ -100,6 +98,7 @@ const ColorHex = () => {
         return;
       }
     });
+    // console.log(result);
     setColorHexData(result.colorHexList);
     setTotalCount(result.total);
     dispatch(unLoading());
@@ -148,19 +147,8 @@ const ColorHex = () => {
     );
     if (result) {
       handleClose();
-      Swal.fire({
-        title: "Success",
-        text: "แก้ไขข้อมูลสำเร็จแล้ว",
-        icon: "success",
-        confirmButtonText: "OK",
-      }).then((result) => {
-        if (result.isConfirmed) {
-          navigate('/setting/colorHex', { state: { refresh: true } });
-          window.location.reload();
-        }
-      });
-    }else{
-      handleClose();
+      AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
+      getColorHexData(pageNo, rowsPerPage, searchQuery, empId);
     }
     dispatch(unLoading());
   };
@@ -206,11 +194,11 @@ const ColorHex = () => {
     dispatch(unLoading());
   };
 
-  const handleDeleteColorHex = async (colhex) => {
+  const handleDeleteUser = async (colhex) => {
     Swal.fire({
       icon: "warning",
       title: "คุณแน่ใจใช่หรือไม่?",
-      html: `ต้องการลบข้อมูลของ <strong>สี${colhex.colorNameTh} (${colhex.colorCodeHex})</strong> </br>โดยข้อมูลนี้จะถูกลบออกจากระบบถาวร`,
+      html: `คุณแน่ใจว่าต้องการลบข้อมูลของ <strong>สี${colhex.colorNameTh} (${colhex.colorCodeHex})</strong> </br>โดยข้อมูลนี้จะถูกลบออกจากระบบถาวร`,
       showCancelButton: true,
       confirmButtonText: "ยืนยัน",
       confirmButtonColor: "#003F51",
@@ -226,17 +214,8 @@ const ColorHex = () => {
           return;
         });
         if (result === "success") {
-          Swal.fire({
-            title: "Success",
-            text: "ลบข้อมูลสำเร็จ",
-            icon: "success",
-            confirmButtonText: "OK",
-          }).then((result) => {
-            if (result.isConfirmed) {
-              navigate('/setting/colorHex', { state: { refresh: true } });
-              window.location.reload();
-            }
-          });
+          AlertService.showMessageSuccess("ลบข้อมูลสำเร็จ");
+          getColorHexData(pageNo, rowsPerPage, searchQuery, empId);
         }
       }
       dispatch(unLoading());
@@ -378,7 +357,7 @@ const ColorHex = () => {
                     <IconButton
                       aria-label="delete"
                       color="error"
-                      onClick={() => handleDeleteColorHex(colhex)}
+                      onClick={() => handleDeleteUser(colhex)}
                     >
                       <DeleteIcon />
                     </IconButton>

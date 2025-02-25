@@ -6,7 +6,6 @@ import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import com.business.cosmy.dto.ProductImageDTO;
-import com.business.cosmy.entity.ProductImage;
 
 public interface ProductImageRepositoryJdbc {
 
@@ -14,13 +13,10 @@ public interface ProductImageRepositoryJdbc {
 
     ProductImageDTO findByProductId(Integer ProductId);
 
-    List<ProductImageDTO> findListNoHeadByProductIdColorCode(Long ProductId, String colorCode);
+    List<ProductImageDTO> findListNoHeadByProductId(Long ProductId);
 
     ProductImageDTO findImageHeadByProductId(Integer productId);
 
-    ProductImage findImageHeadByProductIdColorCode(Integer productId, String colorCode);
-
     int findMaxImageNoByProductIdColorCode(Integer productId, String colorCode);
 
-    int updateImageHead(Integer imageHead, Long imageId, String empId);
 }

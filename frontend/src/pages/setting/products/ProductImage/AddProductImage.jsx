@@ -25,10 +25,8 @@ import AlertService from "../../../../services/AlertService";
 import moment from 'moment';
 import { showLoading, unLoading } from "../../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
-import { useNavigate } from 'react-router-dom';
 import ColorHexService from "../../../../services/ColorHexService";
 import "./styles.css";
-import Swal from "sweetalert2";
 import AddPhotoAlternateIcon from '@mui/icons-material/AddPhotoAlternate';
 
 const AddProuctImage = () => {
@@ -66,7 +64,6 @@ const AddProuctImage = () => {
     };
 
     const dispatch = useDispatch();
-    const navigate = useNavigate();
 
     const handleClear = () => {
         setImageId('');
@@ -84,9 +81,8 @@ const AddProuctImage = () => {
         setEmpId(localStorage.getItem("empId"));
     }, []);
 
-    const handleProductChange = (event, value) => {
-        setSelectedProduct(value.productId);
-        setProductId(value.productId);
+    const handleProductChange = (event) => {
+        setSelectedProduct(event.target.value);
     };
 
     const getProductData = async () => {
@@ -149,17 +145,7 @@ const AddProuctImage = () => {
         });
         if (result) {
             dispatch(unLoading());
-            Swal.fire({
-                title: "Success",
-                text: "เพิ่มข้อมูลสำเร็จแล้ว",
-                icon: "success",
-                confirmButtonText: "OK",
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    navigate('/setting/productImage', { state: { refresh: true } });
-                    window.location.reload();
-                }
-            });
+            AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
             handleClear();
         }
     }
@@ -233,29 +219,21 @@ const AddProuctImage = () => {
                             >
                                 สินค้า
                             </InputLabel>
-                            <Autocomplete
+                            <Select
+                                labelId="label-select-productType"
                                 id="select-productType"
-                                freeSolo
+                                value={selectedProduct}
+                                label="Product"
                                 onChange={handleProductChange}
-                                options={productData.map((pd) => pd)}
-                                getOptionLabel={(option) => option.productName}
-                                renderOption={(props, pd) => {
-                                    const { key, ...optionProps } = props;
-                                    return (
-                                        <Box
-                                            key={key}
-                                            component="li"
-                                            sx={{ '& > img': { mr: 2, flexShrink: 0 } }}
-                                            {...optionProps}
-                                        >
-                                            {pd.productName}
-                                        </Box>
-                                    );
-                                }}
-                                renderInput={(params) => <TextField {...params} label="กรุณาเลือก" />}
+                                fullWidth
                                 required
                                 error={isSubmitted && selectedProduct === '-1'}
-                            />
+                            >
+                                <MenuItem value="-1">กรุณาเลือก</MenuItem>
+                                {productData.map((pd) => (
+                                    <MenuItem value={pd.productId}>{pd.productName}</MenuItem>
+                                ))}
+                            </Select>
                             {isSubmitted && selectedProduct === '-1' && (
                                 <FormHelperText error>กรุณาเลือกประเภทสินค้า</FormHelperText>
                             )}
