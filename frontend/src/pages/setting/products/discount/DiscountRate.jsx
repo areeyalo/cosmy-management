@@ -73,7 +73,7 @@ const DiscountRate = () => {
           <Link underline="hover" color="primary.main" href="#">
             Settings
           </Link>
-          <Typography color="primary.main">Discount Rate</Typography>
+          <Typography color="primary.main">จัดการข้อมูลส่วนลด</Typography>
         </Breadcrumbs>
         <AddDiscountRate />
         <TableContainer
@@ -91,18 +91,7 @@ const DiscountRate = () => {
               marginTop: "1rem",
             }}
           >
-            Manage Discount Rate
-          </Typography>
-          <Typography
-            variant="subtitle"
-            sx={{
-              marginLeft: "1rem",
-              paddingBottom: "1rem",
-              marginTop: "1rem",
-              color: "#9b9b9b",
-            }}
-          >
-            จัดการอัตราส่วนลดของสินค้า
+            จัดการข้อมูลส่วนลด
           </Typography>
           <br></br> <br></br>
           <Table aria-label="simple table">
@@ -110,10 +99,9 @@ const DiscountRate = () => {
               <TableRow>
                 <StyledTableCell></StyledTableCell>
                 <StyledTableCell align="center">ID</StyledTableCell>
-                <StyledTableCell align="center">Company Code</StyledTableCell>
-                <StyledTableCell align="center">Company</StyledTableCell>
-                <StyledTableCell align="center">Contract Start</StyledTableCell>
-                <StyledTableCell align="center">Contract End</StyledTableCell>
+                <StyledTableCell align="center">บริษัท</StyledTableCell>
+                <StyledTableCell align="center">วันที่เริ่มต้นสัญญา</StyledTableCell>
+                <StyledTableCell align="center">วันที่สิ้นสุดสัญญา</StyledTableCell>
               </TableRow>
             </TableHead>
             <TableBody>

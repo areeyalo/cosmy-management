@@ -18,7 +18,10 @@ import {
     Modal,
     FormGroup,
     InputLabel,
-    FormHelperText
+    FormHelperText,
+    TablePagination,
+    Select,
+    MenuItem
 } from "@mui/material";
 import AddContract from "./AddContract";
 import { styled } from "@mui/material/styles";
@@ -36,6 +39,7 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import Swal from "sweetalert2";
 import { enGB } from 'date-fns/locale';
 import { useLocation } from 'react-router-dom';
+import CompanyService from "../../services/CompanyService";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
@@ -64,9 +68,16 @@ const Contract = () => {
     const [startDate, setStartDate] = useState(null);
     const [endDate, setEndDate] = useState(null);
     const [empId, setEmpId] = useState("");
-    const [contractId, serContractId] = useState('');
-    const [companyCode, setCompanyCode] = useState('');
+    const [contractId, setContractId] = useState('');
+    const [customerSap, setCustomerSap] = useState('');
     const [companyName, setCompanyName] = useState('');
+    const [companyId, setCompanyId] = useState('');
+
+    const [pageNo, setPageNo] = useState(0);
+    const [rowsPerPage, setRowsPerPage] = useState(5);
+    const [totalCount, setTotalCount] = useState(0);
+    const [selectCompanyId, setSelectCompanyId] = useState("-1");
+    const [companyData, setCompanyData] = useState([]);
 
     const [open, setOpen] = useState(false);
     const handleOpen = () => setOpen(true);
@@ -81,8 +92,8 @@ const Contract = () => {
     }, []);
 
     useEffect(() => {
-        getContractData();
-    }, [])
+        getContractData(pageNo, rowsPerPage, selectCompanyId);
+    }, [pageNo, rowsPerPage, selectCompanyId])
 
     useEffect(() => {
         if (location.state?.refresh) {
@@ -90,25 +101,63 @@ const Contract = () => {
         }
     }, [location.state]);
 
-    const getContractData = async () => {
+    useEffect(() => {
+        getCompanyData();
+    }, []);
+
+    const getCompanyData = async () => {
         dispatch(showLoading());
-        let result = await ContractService.getContractData().catch((error) => {
+        let result = await CompanyService.getCompanyData().catch((error) => {
             if (error) {
                 AlertService.showMessageError(error.message);
                 return;
             }
         });
-        serContractData(result);
         console.log(result);
+        setCompanyData(result);
         dispatch(unLoading());
+    };
+
+    const getContractData = async (pageNo, rowsPerPage, selectCompanyId) => {
+        dispatch(showLoading());
+        if(selectCompanyId != "-1"){
+        let result = await ContractService.getContractData(pageNo, rowsPerPage, selectCompanyId).catch((error) => {
+            if (error) {
+                AlertService.showMessageError(error.message);
+                return;
+            }
+        });
+        serContractData(result.contractList || []);
+        setTotalCount(result.total || 0);
+    }else{
+        let result = await ContractService.getContractData(pageNo, rowsPerPage, "").catch((error) => {
+            if (error) {
+                AlertService.showMessageError(error.message);
+                return;
+            }
+        });
+        serContractData(result.contractList || []);
+        setTotalCount(result.total || 0);
+    }
+        dispatch(unLoading());
+    };
+
+    const handleChangePage = (event, newPage) => {
+        setPageNo(newPage);
+    };
+
+    const handleChangeRowsPerPage = (event) => {
+        setRowsPerPage(parseInt(event.target.value, 5));
+        setPageNo(0);
     };
 
     const handleEditContract = (con) => {
         dispatch(showLoading());
-        serContractId(con.contractId);
-        setCompanyCode(con.companyCode);
-        setStartDate(new Date(con.contractStart)); 
-        setEndDate(new Date(con.contractEnd)); 
+        setCompanyId(con.companyId);
+        setContractId(con.contractId);
+        setCustomerSap(con.company.customerSAP);
+        setStartDate(new Date(con.contractStart));
+        setEndDate(new Date(con.contractEnd));
         setCompanyName(con.company.companyName);
         handleOpen();
         dispatch(unLoading());
@@ -122,11 +171,10 @@ const Contract = () => {
             return;
         }
 
-        let check = await ContractService.getCheckDate(companyCode, moment(startDate).format('YYYY-MM-DD'), moment(endDate).format('YYYY-MM-DD'))
+        let check = await ContractService.getCheckDate(companyId, moment(startDate).format('YYYY-MM-DD'), moment(endDate).format('YYYY-MM-DD'))
         if (check == 'noactive') {
             let datas = {
-                contractId: contractId,
-                companyCode: companyCode,
+                companyId: companyId,
                 contractStart: moment(startDate).format('YYYY-MM-DDTHH:mm:ss.SSSZ'),
                 contractEnd: moment(endDate).format('YYYY-MM-DDTHH:mm:ss.SSSZ')
             };
@@ -149,7 +197,6 @@ const Contract = () => {
     }
 
     const handleCancelContract = async (con, checked) => {
-        console.log(con)
         const active = checked ? "1" : "0";
         const data = {
             contractId: con.contractId,
@@ -176,7 +223,7 @@ const Contract = () => {
         Swal.fire({
             icon: "question",
             title: "คุณแน่ใจใช่หรือไม่?",
-            text: `คุณแน่ใจว่าต้องการลบข้อมูลของ ${con.company.companyName} (${con.company.companyCode}) โดยข้อมูลนี้จะถูกลบออกจากระบบถาวร`,
+            text: `คุณแน่ใจว่าต้องการลบข้อมูลของ ${con.company.companyName} (${con.company.customerSAP}) โดยข้อมูลนี้จะถูกลบออกจากระบบถาวร`,
             showCancelButton: true,
             confirmButtonText: "ยืนยัน",
             confirmButtonColor: "#003F51",
@@ -196,8 +243,8 @@ const Contract = () => {
                     getContractData();
                 }
                 dispatch(unLoading());
-            }          
-        });     
+            }
+        });
     };
 
     return (
@@ -207,7 +254,7 @@ const Contract = () => {
             md={12}
             sm={12}
             xs={12}
-            sx={{ marginTop: "2rem", backgroundColor: "#F5F5F5"}}
+            sx={{ marginTop: "2rem", backgroundColor: "#F5F5F5" }}
             alignItems="center"
             justifyContent="center"
         >
@@ -217,9 +264,9 @@ const Contract = () => {
                     sx={{ color: "primary.main", padding: "1rem" }}
                 >
                     <Link underline="hover" color="inherit" href="#">
-                        Company
+                        Settings
                     </Link>
-                    <Typography color="primary.main">Contracts</Typography>
+                    <Typography color="primary.main">จัดการข้อมูลสัญญา</Typography>
                 </Breadcrumbs>
                 <AddContract />
                 <TableContainer
@@ -237,20 +284,35 @@ const Contract = () => {
                             marginTop: "1rem",
                         }}
                     >
-                        Manage Customers
+                        จัดการข้อมูลสัญญา
                     </Typography>
-                    <Typography
-                        variant="subtitle"
-                        sx={{
-                            marginLeft: "1rem",
-                            paddingBottom: "1rem",
-                            marginTop: "1rem",
-                            color: "#9b9b9b",
-                        }}
-                    >
-                        จัดการข้อมูลลูกค้า
-                    </Typography>
-                    <br></br> <br></br>
+                    <br></br>
+                    <Grid item xs={4} md={4}>
+                        <Box p={2} component="form">
+                            <FormGroup>
+                                <InputLabel id="label-select-company" variant="subtitle1">
+                                    ค้นหาตามรายชื่อบริษัท
+                                </InputLabel>
+                                <Select
+                                    labelId="label-select-company"
+                                    id="select-company"
+                                    value={selectCompanyId}
+                                    label="Company"
+                                    onChange={(e) => setSelectCompanyId(e.target.value)}
+                                    fullWidth
+                                >
+                                    <MenuItem value="-1">
+                                        กรุณาเลือก
+                                    </MenuItem>
+                                    {companyData.map((com) => (
+                                        <MenuItem key={com.companyId} value={com.companyId}>
+                                            {com.companyName} ({com.customerSAP})
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormGroup>
+                        </Box>
+                    </Grid>
                     <Table aria-label="simple table">
                         <TableHead>
                             <TableRow>
@@ -269,7 +331,7 @@ const Contract = () => {
                                 <TableRow key={con.companyId}>
                                     <TableCell align="center">{con.contractId}</TableCell>
                                     <TableCell align="center">
-                                        {con.company.companyName} ({con.company.companyCode})
+                                        {con.company.companyName} ({con.company.customerSAP})
                                     </TableCell>
                                     <TableCell align="center">{con.contractStart}</TableCell>
                                     <TableCell align="center">{con.contractEnd}</TableCell>
@@ -304,6 +366,15 @@ const Contract = () => {
                             ))}
                         </TableBody>
                     </Table>
+                    <TablePagination
+                        rowsPerPageOptions={[5, 10, 25]}
+                        component="div"
+                        count={totalCount}
+                        rowsPerPage={rowsPerPage}
+                        page={pageNo}
+                        onPageChange={handleChangePage}
+                        onRowsPerPageChange={handleChangeRowsPerPage}
+                    />
                 </TableContainer>
                 <Modal
                     open={open}
@@ -320,7 +391,7 @@ const Contract = () => {
                             บริษัท
                         </Typography>
                         <Typography variant="h6">
-                        {companyName} ({companyCode})
+                            {companyName} ({customerSap})
                         </Typography>
                         <br />
                         <FormGroup>
@@ -340,8 +411,8 @@ const Contract = () => {
                                 />
                             </LocalizationProvider>
                             {isSubmitted && !startDate && (
-                            <FormHelperText error>กรุณาเลือกวันที่เริ่มต้น</FormHelperText>
-                        )}
+                                <FormHelperText error>กรุณาเลือกวันที่เริ่มต้น</FormHelperText>
+                            )}
                         </FormGroup>
                         <br />
                         <FormGroup>
@@ -361,8 +432,8 @@ const Contract = () => {
                                 />
                             </LocalizationProvider>
                             {isSubmitted && !endDate && (
-                            <FormHelperText error>กรุณาเลือกวันที่สิ้นสุด</FormHelperText>
-                        )}
+                                <FormHelperText error>กรุณาเลือกวันที่สิ้นสุด</FormHelperText>
+                            )}
                         </FormGroup>
                         <br /> <br />
                         <Button
