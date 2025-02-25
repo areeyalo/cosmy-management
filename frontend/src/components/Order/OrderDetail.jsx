@@ -255,7 +255,7 @@ const OrderDetail = (props) => {
                                                                                         <TableBody sx={{ height: '15px' }}>
                                                                                             <StyledTableCellLot sx={{ textAlign: 'right' }}>{stock.lot}</StyledTableCellLot>
                                                                                             <StyledTableCellLot></StyledTableCellLot>
-                                                                                            <StyledTableCellLot sx={{ textAlign: 'right', color: '#cb6040' }}>{stock.stockQtyBgk5}</StyledTableCellLot>
+                                                                                            <StyledTableCellLot sx={{ textAlign: 'right', color: '#ff6d2f' }}>{stock.stockQtyBgk5}</StyledTableCellLot>
                                                                                             <StyledTableCellLot></StyledTableCellLot>
                                                                                             <StyledTableCellLot></StyledTableCellLot>
                                                                                         </TableBody>
