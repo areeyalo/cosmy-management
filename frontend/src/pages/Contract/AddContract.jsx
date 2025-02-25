@@ -38,13 +38,12 @@ const AddContract = () => {
     const navigate = useNavigate();
 
     const handleCompanyChange = (event) => {
-        const selectedCompanyCode = event.target.value;
-        setSelectedCompany(selectedCompanyCode);
+        const selectedCompanyId = event.target.value;
+        setSelectedCompany(selectedCompanyId);
 
-        const selectedCompany = companyData.find(com => com.companyCode === selectedCompanyCode);
+        const selectedCompany = companyData.find(com => com.companyId === selectedCompanyId);
         setSelectedCompanyName(selectedCompany ? selectedCompany.companyName : "");
     };
-    console.log(moment(startDate).format('YYYY-MM-DD'))
 
     useEffect(() => {
         setEmpId(localStorage.getItem("empId"));
@@ -78,7 +77,7 @@ const AddContract = () => {
         let check = await ContractService.getCheckDate(selectedCompany, moment(startDate).format('YYYY-MM-DD'), moment(endDate).format('YYYY-MM-DD'))
         if (check == 'noactive') {
             let datas = {
-                companyCode: selectedCompany,
+                companyId: selectedCompany,
                 contractStart: moment(startDate).format('YYYY-MM-DDTHH:mm:ss.SSSZ'),
                 contractEnd: moment(endDate).format('YYYY-MM-DDTHH:mm:ss.SSSZ')
             };
@@ -93,7 +92,7 @@ const AddContract = () => {
                 setStartDate(null);
                 setEndDate(null);
                 setIsSubmitted(false);
-                navigate('/company/contract', { state: { refresh: true } });
+                navigate('/setting/contracts', { state: { refresh: true } });
             }
         } else {
             AlertService.showMessageError("ระยะเวลาตรงกับสัญญาที่มีอยู่ของบริษัท : " + selectedCompanyName);
@@ -117,7 +116,7 @@ const AddContract = () => {
                     marginTop: "1rem",
                 }}
             >
-                Add Contract
+                จัดการข้อมูลสัญญา
             </Typography>
             <Typography
                 variant="subtitle"
@@ -149,8 +148,8 @@ const AddContract = () => {
                             >
                                 <MenuItem value="-1">กรุณาเลือก</MenuItem>
                                 {companyData.map((com) => (
-                                    <MenuItem key={com.companyCode} value={com.companyCode}>
-                                        {com.companyName} ({com.companyCode})
+                                    <MenuItem key={com.companyId} value={com.companyId}>
+                                        {com.companyName} ({com.customerSAP})
                                     </MenuItem>
                                 ))}
                             </Select>

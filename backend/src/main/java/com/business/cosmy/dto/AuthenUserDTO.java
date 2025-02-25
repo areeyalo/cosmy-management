@@ -1,5 +1,9 @@
 package com.business.cosmy.dto;
 
+import java.util.List;
+
+import com.business.cosmy.entity.TwcUserBusiness;
+
 import lombok.Data;
 
 @Data
@@ -13,4 +17,5 @@ public class AuthenUserDTO {
     private String email;
     private String role;
     private String accessToken;
+    List<TwcUserBusiness> listBusName;
 }
