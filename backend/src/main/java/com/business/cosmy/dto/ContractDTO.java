@@ -10,7 +10,7 @@ import lombok.Data;
 public class ContractDTO {
 	
     private Integer contractId;
-    private Integer companyId;
+    private String companyCode;
     private String contractStart;
     private String contractEnd;
     private Integer active;

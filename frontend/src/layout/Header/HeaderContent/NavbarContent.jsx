@@ -38,6 +38,8 @@ import StoreIcon from '@mui/icons-material/Store';
 import PermContactCalendarIcon from '@mui/icons-material/PermContactCalendar';
 import logoPath from '../../../assets/images/logos/logo.png'
 import DashboardIcon from '@mui/icons-material/Dashboard';
+import LoyaltyIcon from '@mui/icons-material/Loyalty';
+import AddPhotoAlternateIcon from '@mui/icons-material/AddPhotoAlternate';
 import DiscountIcon from '@mui/icons-material/Discount';
 import InventoryIcon from '@mui/icons-material/Inventory';
 import PageService from "../../../services/PageService";
@@ -72,7 +74,7 @@ const NavbarContent = (props) => {
     setRole(localStorage.getItem("role"));
     let role = localStorage.getItem("role");
 
-    if(role){
+    if (role) {
       getPageByRoleName(role);
     }
   }, []);
@@ -118,10 +120,11 @@ const NavbarContent = (props) => {
     InventoryIcon: <InventoryIcon />,
     DiscountIcon: <DiscountIcon />,
     CheckroomIcon: <CheckroomIcon />,
-    RequestPageIcon: <RequestPageIcon/>,
-    TaskIcon:<TaskIcon/>,
-    ColorLensIcon:<ColorLensIcon/>,
-    SummarizeIcon:<SummarizeIcon/>,
+    RequestPageIcon: <RequestPageIcon />,
+    TaskIcon: <TaskIcon />,
+    ColorLensIcon: <ColorLensIcon />,
+    SummarizeIcon: <SummarizeIcon />,
+    AddPhotoAlternateIcon: <AddPhotoAlternateIcon />
   };
 
   const menuList = [
@@ -146,6 +149,16 @@ const NavbarContent = (props) => {
   ];
 
   const menusSettingProduct = [
+    {
+      name: "Product Desc.",
+      link: "/setting/products",
+      icon: <LoyaltyIcon />,
+    },
+    {
+      name: "Product Image.",
+      link: "/setting/productImage",
+      icon: <AddPhotoAlternateIcon />,
+    },
     {
       name: "Discount Rate",
       link: "/setting/discount",

@@ -76,25 +76,12 @@ const deleteCustomer = async (username,empId) => {
     });
 };
 
-const getCheckUsername = async (username) => {
-  return await axios
-    .get(`${baseURL}/api/customer/check/${username}`, { headers: headers })
-    .then((response) => {
-      return response.data;
-    })
-    .catch((error) => {
-      console.log(error.response);
-      return Promise.reject(error.response.data);
-    });
-};
-
 const CustomerService = {
     getCustomerData,
     getRoleCustsData,
     updateFlagDel,
     deleteCustomer,
-    saveOrUpdateCustomer,
-    getCheckUsername
+    saveOrUpdateCustomer
 };
 
 export default CustomerService;

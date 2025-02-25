@@ -13,6 +13,4 @@ public interface ContractRepository extends JpaRepository<Contracts, Integer>{
 	void deleteByContractId(int contractId);
 	
 	Contracts findByContractId(int contractId);
-	
-	List<Contracts> findByActive(int active);
 }

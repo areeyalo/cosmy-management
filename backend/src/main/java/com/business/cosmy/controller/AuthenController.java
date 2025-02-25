@@ -1,6 +1,5 @@
 package com.business.cosmy.controller;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.json.JSONObject;
@@ -15,14 +14,12 @@ import org.springframework.web.bind.annotation.RestController;
 import com.business.cosmy.dto.AuthenUserDTO;
 import com.business.cosmy.dto.ErrorDTO;
 import com.business.cosmy.dto.LoginDTO;
-import com.business.cosmy.entity.TwcUserBusiness;
 import com.business.cosmy.entity.TwcUsers;
 import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.repositories.TwcUserRepository;
 import com.business.cosmy.responses.JwtResponse;
 import com.business.cosmy.services.AdAuthorizeService;
 import com.business.cosmy.services.AuthenService;
-import com.business.cosmy.services.TwcUserBusinessService;
 import com.business.cosmy.services.TwcUserService;
 import com.business.cosmy.utils.JwtUtil;
 
@@ -42,9 +39,6 @@ public class AuthenController {
 
     @Autowired
     TwcUserService twcUserService;
-    
-    @Autowired
-    TwcUserBusinessService twcUserBusinessService;
 
     @PostMapping("/signin")
     public ResponseEntity<?> authen(@RequestBody LoginDTO login) throws CustomException {
@@ -77,19 +71,10 @@ public class AuthenController {
 
             //find role
             List<TwcUsers> twcUsers = twcUserService.findByEmpIdAndFlagDel(user.getEmpId());
-            List<TwcUserBusiness> listTwcBus = twcUserBusinessService.findByEmpIdAndFlagDel(user.getEmpId(),false);
             if(twcUsers.size() > 0){
                 TwcUsers twc = twcUsers.get(0);
                 String role = twc.getRole();
                 user.setRole(role);
-                
-                List<TwcUserBusiness> twcBuses = new ArrayList<>();
-                for(TwcUserBusiness bus : listTwcBus) {
-                	TwcUserBusiness twcBus = new TwcUserBusiness();
-                	twcBus.setBusName(bus.getBusName());
-                	twcBuses.add(twcBus);
-                }
-                user.setListBusName(twcBuses);
                 return ResponseEntity.ok(user);
 
             }else{
