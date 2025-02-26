@@ -1,5 +1,8 @@
 package com.business.cosmy.services;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -8,6 +11,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.business.cosmy.dto.ColorHexDTO;
+import com.business.cosmy.dto.ColorHexResponse;
 import com.business.cosmy.entity.ColorHex;
 import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.repositories.ColorHexRepository;
@@ -34,9 +38,32 @@ public class ColorHexService {
 		return colorHexRepositoryJdbc.findAll(paging, search);
 	}
 
+	public List<ColorHex> findAllColorHex() {
+		return colorHexRepository.findAll();
+	}
+
+	public List<ColorHexResponse> findAll() {
+		List<ColorHexResponse> arrayColorHex = new ArrayList<>();
+		List<ColorHex> listData = colorHexRepository.findAll();
+		for (ColorHex data : listData) {
+			if (data.getColorId() != null) {
+				ColorHexResponse response = new ColorHexResponse();
+				response.setColorGroup(data.getColorGroup());
+				response.setColorNameTh(data.getColorNameTh());
+				response.setColorNameEn(data.getColorNameEn());
+				response.setColorCode(data.getColorCode());
+				response.setColorCodeHex(data.getColorCodeHex());
+				response.setIsIso(data.getIsIso());
+				response.setFlagDel(data.getFlagDel());
+				arrayColorHex.add(response);
+			}
+		}
+		return arrayColorHex;
+	}
+
 	public ColorHex saveOrUpdate(ColorHex colorHex, String empId) throws CustomException {
 		try {
-			ColorHex existingColorHex = colorHexRepository.findByColorCodeHex(colorHex.getColorCodeHex());
+			ColorHex existingColorHex = colorHexRepository.findByColorId(colorHex.getColorId());
 			ColorHex response;
 			if (existingColorHex != null) {
 				existingColorHex.setColorGroup(colorHex.getColorGroup());
@@ -86,4 +113,5 @@ public class ColorHexService {
 			throw e;
 		}
 	}
+
 }
