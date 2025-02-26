@@ -12,10 +12,8 @@ import org.springframework.stereotype.Service;
 
 import com.business.cosmy.dto.CustomerDTO;
 import com.business.cosmy.entity.Customer;
-import com.business.cosmy.entity.CustomerProfile;
 import com.business.cosmy.entity.RoleCustomers;
 import com.business.cosmy.exception.CustomException;
-import com.business.cosmy.repositories.CustomerProfileRepository;
 import com.business.cosmy.repositories.CustomerRepository;
 import com.business.cosmy.repositories.RoleCustomersRepository;
 import com.business.cosmy.repositories.jdbc.CustomerRepositoryJdbc;
@@ -33,10 +31,8 @@ public class CustomerService {
 	private CustomerRepositoryJdbc customerRepositoryJdbc;
 	
 	@Autowired
-	private CustomerProfileRepository customerProfileRepository;
-	
-	@Autowired
 	private RoleCustomersRepository roleCustomersRepository;
+
 	
 	@Autowired
 	private DatabaseLogger databaseLogger;
@@ -55,7 +51,9 @@ public class CustomerService {
 	}
 	
 	public Customer saveOrUpdate(Customer customer, String empId) throws CustomException {
-	    try {
+	    try { 
+	        //Optional<Customer> customerOpt = customerRepository.findByUsernameAndCompanyCode(customer.getUsername(), companyCodeToUse);
+	        
 
 	        Optional<Customer> customerOpt = customerRepository.findByCustomerId(customer.getCustomerId());
 
@@ -71,6 +69,7 @@ public class CustomerService {
 	            }
 
 	            customerData.setFlagDel(customer.getFlagDel());
+	            // customerData.setCompanyCode(companyData.getParentCompany());
 	            customerData.setRole(customer.getRole());
 	            customerData.setEmail(customer.getEmail());
 	            customerData.setUpdatedAt(customer.getUpdatedAt());
@@ -86,7 +85,8 @@ public class CustomerService {
 	            customerData = new Customer();
 	            customerData.setUsername(customer.getUsername());
 	            customerData.setPassword(hashingService.HashStringToSHA256(customer.getPassword()));
-	            customerData.setFlagDel("0"); 
+	            customerData.setFlagDel("0");
+	            // customerData.setCompanyCode(companyData.getParentCompany());
 	            customerData.setRole(customer.getRole());
 	            customerData.setEmail(customer.getEmail());
 	            customerData.setCreatedAt(customer.getCreatedAt()); 
@@ -95,6 +95,28 @@ public class CustomerService {
 	            customerData.setCompanyId(customer.getCompanyId());
 
 	            customerRepository.save(customerData);
+
+	            // // Save new customer profile
+	            // customerProfileData = new CustomerProfile();
+	            // customerProfileData.setCustId(customerData.getCustomerId());
+	            // // customerProfileData.setCompanyCode(companyData.getParentCompany());
+	            // customerProfileData.setCustName(customer.getCustName());
+	            // customerProfileData.setCustSurname(customer.getCustSurname());
+	            // customerProfileData.setFlagDel("0");
+	            // customerProfileData.setRole(customer.getRole());
+	            // customerProfileData.setCreatedOn(customer.getCreatedOn());
+	            // customerProfileData.setCreatedBy(empId);
+	            // customerProfileData.setCompanyCodeMember(companyData.getCompanyCode());
+	            
+	            // // Save new Location profile
+	            // customerProfileData.setPhoneNo(customer.getPhoneNo());
+	            // customerProfileData.setLocation(customer.getLocation());
+	            // customerProfileData.setDistrict(customer.getDistrict());
+	            // customerProfileData.setProvince(customer.getProvince());
+	            // customerProfileData.setPostcode(customer.getPostcode());
+	            
+	            // customerProfileRepository.save(customerProfileData);
+
 	            databaseLogger.log("Save Customer", "/customer/saveOrUpdate", customer, 200, customerData, empId);
 	        }
 
@@ -131,4 +153,8 @@ public class CustomerService {
 	            throw e;
 	        }
 	    }
+	   
+	   public Customer findByUsername(String username) {
+		   return customerRepository.findByUsername(username);
+	   }
 }

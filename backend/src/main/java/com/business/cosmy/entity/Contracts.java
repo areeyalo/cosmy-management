@@ -21,8 +21,8 @@ public class Contracts {
     @Column(name = "CONTRACT_ID")
     private Integer contractId;
 
-    @Column(name = "COMPANY_CODE")
-    private String companyCode;
+    @Column(name = "COMPANY_ID")
+    private Integer companyId;
 
     @Column(name = "CONTRACT_START")
     private String contractStart;

@@ -1,9 +1,14 @@
 package com.business.cosmy.services;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.business.cosmy.dto.ContractDTO;
@@ -32,13 +37,13 @@ public class ContractService {
 	@Autowired
 	DatabaseLogger databaseLogger;
 	
-	public List<ContractDTO> findAll() {
-        List<Contracts> contractList = contractRepository.findAll();
+    public List<ContractDTO> findAll() {
+        List<Contracts> contractList = contractRepository.findByActive(1);
         return contractList.stream().map(con -> {
-            Company company = companyRepository.findByCompanyCode(con.getCompanyCode());
+            Company company = companyRepository.findByCompanyId(con.getCompanyId());
             ContractDTO contractDTO = new ContractDTO();
             contractDTO.setContractId(con.getContractId());
-            contractDTO.setCompanyCode(con.getCompanyCode());
+            contractDTO.setCompanyId(con.getCompanyId());
             contractDTO.setContractStart(con.getContractStart());
             contractDTO.setContractEnd(con.getContractEnd());
             contractDTO.setActive(con.getActive());
@@ -49,6 +54,34 @@ public class ContractService {
             return contractDTO;
         }).collect(Collectors.toList());
     }
+    
+	public Page<ContractDTO> findAll(Integer pageNo, Integer pageSize, String sortBy, Integer companyId) {
+	    Sort sort = Sort.by(Sort.Direction.ASC, sortBy != null ? sortBy : "companyId");
+	    Pageable paging = PageRequest.of(pageNo, pageSize, sort);
+
+	    Page<Contracts> contractList = contractRepositoryJdbc.findAll(paging, companyId);
+
+	    List<Integer> companyIds = contractList.stream().map(Contracts::getCompanyId).distinct().collect(Collectors.toList());
+	    Map<Integer, Company> companyMap = companyRepository.findAllById(companyIds).stream()
+	            .collect(Collectors.toMap(Company::getCompanyId, company -> company));
+
+	    Page<ContractDTO> contractDTOPage = contractList.map(con -> {
+	        ContractDTO contractDTO = new ContractDTO();
+	        contractDTO.setContractId(con.getContractId());
+	        contractDTO.setCompanyId(con.getCompanyId());
+	        contractDTO.setContractStart(con.getContractStart());
+	        contractDTO.setContractEnd(con.getContractEnd());
+	        contractDTO.setActive(con.getActive());
+	        contractDTO.setLastChangedOn(con.getLastChangedOn());
+	        contractDTO.setLastChangedBy(con.getLastChangedBy());
+	        contractDTO.setPostponeFlag(con.getPostponeFlag());
+	        contractDTO.setCompany(companyMap.get(con.getCompanyId())); 
+	        return contractDTO;
+	    });
+
+	    return contractDTOPage;
+	}
+	
 	
 	public Contracts saveOrUpdate(Contracts contracts, String empId) throws CustomException {
 	    Contracts response;
@@ -57,7 +90,7 @@ public class ContractService {
 	        if (contracts.getContractId() == null) {
 	            // Handle save
 	            int total = contractRepositoryJdbc.findTotalContract(
-	                contracts.getCompanyCode(), 
+	                contracts.getCompanyId(), 
 	                contracts.getContractStart(), 
 	                contracts.getContractEnd()
 	            );
@@ -76,7 +109,7 @@ public class ContractService {
 	            
 	            if (existingContract != null) {
 	                int total = contractRepositoryJdbc.findTotalContract(
-	                    contracts.getCompanyCode(), 
+	                    contracts.getCompanyId(), 
 	                    contracts.getContractStart(), 
 	                    contracts.getContractEnd()
 	                );
@@ -131,7 +164,7 @@ public class ContractService {
 	      }
 	}
 	
-	public int findTotalContract(String companyCode, String contractStart, String contractEnd) {
-		return contractRepositoryJdbc.findTotalContract(companyCode, contractStart, contractEnd);
+	public int findTotalContract(Integer companyId, String contractStart, String contractEnd) {
+		return contractRepositoryJdbc.findTotalContract(companyId, contractStart, contractEnd);
 	}
 }

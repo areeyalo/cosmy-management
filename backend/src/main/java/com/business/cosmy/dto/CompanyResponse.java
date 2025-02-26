@@ -3,6 +3,7 @@ package com.business.cosmy.dto;
 import java.util.List;
 
 import com.business.cosmy.entity.Company;
+import com.business.cosmy.entity.ShippingAddress;
 
 import lombok.Data;
 
@@ -14,6 +15,8 @@ public class CompanyResponse {
 	    private String companyDesc;
 	    private String companyCode;
 	    private String flagDel;
-	    private String parentCompany;
+	    private Integer parentCompany;
+		private String customerSAP;
 	    List<Company> subsidiaryCompany;
+		ShippingAddress shippingAddress;
 }

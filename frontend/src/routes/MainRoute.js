@@ -9,8 +9,6 @@ import Customer from "../pages/Customer/Customer";
 import Contract from "../pages/Contract/Contract";
 import Dashboard from "../pages/Dashboard/Dashboard";
 import ColorHex from "../pages/setting/products/ColorHex/ColorHex";
-import ProductDesc from "../pages/setting/products/ProductDesc/ProductDesc";
-import ProductImage from "../pages/setting/products/ProductImage/ProductImage";
 import TrackStatus from "../pages/trackStatus";
 import ProductQuantityCheck from "../pages/Orders/CheckStock/ProductQuantityCheck";
 import ProductQuantityCheckDetail from "../pages/Orders/CheckStock/ProductQuantityCheckDetail";
@@ -48,15 +46,6 @@ const MainRoutes = {
       element: <ColorHex />
     },
     {
-      path: "setting/products",
-      element: <ProductDesc />
-    },
-    {
-      path: "setting/productImage",
-      element: <ProductImage />
-    },
-    {
-      path: "company/companys",
       path: "setting/companys",
       element: <Company />
     },

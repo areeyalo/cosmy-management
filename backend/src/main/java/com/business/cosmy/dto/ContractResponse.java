@@ -11,7 +11,7 @@ import lombok.Data;
 public class ContractResponse {
 	
 	 	private Integer contractId;
-	    private String companyCode;
+	    private Integer companyId;
 	    private String contractStart;
 	    private String contractEnd;
 	    private Integer active;

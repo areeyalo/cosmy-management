@@ -1,6 +1,8 @@
 package com.business.cosmy.controller;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -10,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -89,6 +92,25 @@ public class CustomerController {
             return "success";
         } catch (Exception e) {
             throw new CustomException("Cannot Delete Customer Data : " + e.getMessage());
+        }
+    }
+    
+    @GetMapping("/check/{username}")
+    public ResponseEntity<Map<String, Object>> findByUsername(@PathVariable String username) throws CustomException {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            Customer customer = customerService.findByUsername(username);
+            if (customer != null) {
+                response.put("status", false); 
+                response.put("message", "Username is already used.");
+                return ResponseEntity.ok(response);
+            } else {
+                response.put("status", true); 
+                response.put("message", "Username is available.");
+                return ResponseEntity.ok(response);
+            }
+        } catch (Exception e) {
+            throw new CustomException("Cannot find Customer Data: " + e.getMessage());
         }
     }
 }
