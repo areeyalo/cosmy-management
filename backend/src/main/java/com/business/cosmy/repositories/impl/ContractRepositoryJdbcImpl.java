@@ -36,44 +36,55 @@ public class ContractRepositoryJdbcImpl implements ContractRepositoryJdbc {
     @Override
     public int findTotalContract(Integer companyId, String contractStart, String contractEnd) {
         String sSql = "WITH DateOverlapCheck AS ( " +
-                      "    SELECT COUNT(*) AS Case1Result " +
+                      "    SELECT COUNT(*) AS OverlapCount " +
                       "    FROM CM_MAS_CONTRACTS " +
                       "    WHERE COMPANY_ID = ? " +
-                      "      AND ( " +
-                      "          (? BETWEEN CONTRACT_START AND CONTRACT_END) OR " +
-                      "          (? BETWEEN CONTRACT_START AND CONTRACT_END) " +
-                      "      ) " +
+                      "      AND (? BETWEEN CONTRACT_START AND CONTRACT_END " +
+                      "           OR ? BETWEEN CONTRACT_START AND CONTRACT_END) " +
+                      "), " +
+                      "ContractStartCheck AS ( " +
+                      "    SELECT COUNT(*) AS StartCount " +
+                      "    FROM CM_MAS_CONTRACTS " +
+                      "    WHERE COMPANY_ID = ? " +
+                      "      AND CONTRACT_START = ? " +
                       "), " +
                       "ContractEndCheck AS ( " +
-                      "    SELECT CASE " +
-                      "        WHEN COUNT(*) > 0 THEN 0 " +
-                      "        ELSE 1 " +
-                      "    END AS Case2Result " +
+                      "    SELECT COUNT(*) AS InvalidEndCount " +
                       "    FROM CM_MAS_CONTRACTS " +
                       "    WHERE COMPANY_ID = ? " +
                       "      AND CONTRACT_START = ? " +
                       "      AND CONTRACT_END < ? " +
+                      "), " +
+                      "ContractEndInStartCheck AS ( " +
+                      "    SELECT COUNT(*) AS EndInStartCount " +
+                      "    FROM CM_MAS_CONTRACTS " +
+                      "    WHERE COMPANY_ID = ? " +
+                      "      AND CONTRACT_START = ? " +
                       ") " +
                       "SELECT CASE " +
-                      "    WHEN (SELECT Case2Result FROM ContractEndCheck) = 0 THEN 0 " +
-                      "    WHEN (SELECT Case1Result FROM DateOverlapCheck) = 1 " +
-                      "         AND (SELECT Case2Result FROM ContractEndCheck) = 1 THEN 1 " +
-                      " WHEN (SELECT Case1Result FROM DateOverlapCheck) = 0 " +
-                      " AND (SELECT Case2Result FROM ContractEndCheck) = 1 THEN 0 " +
-                      " ELSE 0 " +
-                      "END AS TOTAL_CONTRACTS;";
+                      "    WHEN (SELECT EndInStartCount FROM ContractEndInStartCheck) > 0 THEN 1 " +
+                      "    WHEN (SELECT InvalidEndCount FROM ContractEndCheck) > 0 THEN 0 " +
+                      "    WHEN (SELECT OverlapCount FROM DateOverlapCheck) > 0 " +
+                      "         AND (SELECT StartCount FROM ContractStartCheck) = 0 THEN 1 " +
+                      "    ELSE 0 " +
+                      "END AS TOTAL_CONTRACTS";
 
         int total = 0;
 
         try {
-            total = jdbcTemplate.queryForObject(sSql, Integer.class, companyId, contractStart, contractEnd, 
-            		companyId, contractStart, contractEnd);
+            total = jdbcTemplate.queryForObject(sSql, Integer.class, 
+                    companyId, contractStart, contractEnd,  // DateOverlapCheck
+                    companyId, contractStart,               // ContractStartCheck
+                    companyId, contractStart, contractEnd,  // ContractEndCheck
+                    companyId, contractEnd                  // ContractEndInStartCheck
+            );
         } catch (DataAccessException e) {
-            System.out.println(e);
+            System.out.println("Error executing SQL: " + e.getMessage());
         }
 
         return total;
     }
+
 
     @Override
     public Page<Contracts> findAll(Pageable pageable, Integer companyId) {
