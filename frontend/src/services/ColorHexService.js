@@ -23,6 +23,18 @@ const getColorHexData = async (pageNo, pageSize, search) => {
         });
 };
 
+
+const getAllColorHexData = async () => {
+    return await axios
+        .get(`${baseURL}/api/colorhex/list/all`, { headers: headers })
+        .then((response) => {
+            return response.data;
+        })
+        .catch((error) => {
+            return Promise.reject(error.response.data);
+        });
+};
+
 const saveOrUpdateColorHex = async (body, empId) => {
     return await axios
         .post(`${baseURL}/api/colorhex/saveorupdate?empId=${empId}`, body, { headers: headers })
@@ -66,6 +78,7 @@ const deleteColorHex = async (colorId, empId) => {
 
 const ColorHexService = {
     getColorHexData,
+    getAllColorHexData,
     saveOrUpdateColorHex,
     updateFlagDel,
     deleteColorHex
