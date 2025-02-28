@@ -26,7 +26,6 @@ import { useDispatch } from "react-redux";
 import { useNavigate } from 'react-router-dom';
 import ProductTypeService from "../../../../services/ProductTypeService";
 import UnitService from "../../../../services/UnitService.js";
-import { NumericFormat } from 'react-number-format';
 import Swal from "sweetalert2";
 import * as XLSX from 'xlsx';
 import "../../../../cssExternalStyles.css"
