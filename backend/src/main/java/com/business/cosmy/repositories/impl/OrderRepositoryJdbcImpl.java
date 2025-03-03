@@ -41,7 +41,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	}
 
 	@Override
-	public Page<OrderDTO> findAll(Pageable pageable) {
+	public Page<OrderDTO> findAll(Integer stepId, Pageable pageable) {
 
 		String baseSql = "WITH StockData AS ( " + "SELECT LEFT(item_code, 10) AS ITEM_CODE, "
 				+ "LEFT(item_code, 6) AS ITEM_STYLE, " + "SUBSTRING(item_code, 7, 1) AS ITEM_CUP, "
@@ -50,12 +50,12 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				+ "FROM dbo.CM_ITEM_SKU_ORIGINAL " + "GROUP BY LEFT(item_code, 10), " + "SUBSTRING(item_code, 7, 1), "
 				+ "SUBSTRING(item_code, 9, 2), " + "LEFT(item_code, 6), " + "SUBSTRING(item_code, 8, 1) " + "), "
 				+ "DemandData AS ( "
-				+ "SELECT H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], D.CUP, D.[SIZE], D.COLOR, (D.REQ_QTY * C.PRICE) AS PRICE, "
+				+ "SELECT H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], D.CUP, D.[SIZE], D.COLOR, COALESCE(D.ORDER_AMT_INCVAT, 0 ) AS PRICE, "
 				+ "C.CUP_SAP, C.SIZE_SAP " + "FROM CMY_DEMAND_ORDER_H H "
 				+ "LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO "
 				+ "LEFT JOIN CM_MAS_CUP_SIZES C ON D.CUP = C.CUP AND D.[SIZE] = C.[SIZE] AND C.PRODUCT_ID = D.PRODUCT_ID "
-				+ "WHERE H.STEP_ID IN ('20', '22', '24', '35', '50') AND H.STATUS_ID = 'A' "
-				+ "GROUP BY H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], D.CUP, D.[SIZE], D.COLOR, C.CUP_SAP, C.SIZE_SAP, C.PRICE "
+				+ "WHERE H.STEP_ID = ? AND H.STATUS_ID = 'A' "
+				+ "GROUP BY H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], D.CUP, D.[SIZE], D.COLOR, C.CUP_SAP, C.SIZE_SAP, D.ORDER_AMT_INCVAT "
 				+ "), "
 				+ "OrderData AS (SELECT DISTINCT D.ORDER_NO, D.ORDER_DATE, D.CUP, D.[STYLE], D.SIZE, D.COLOR, S.ITEM_STYLE, D.PRICE, "
 				+ "S.ITEM_CUP, S.ITEM_SIZE, S.ITEM_COLOR, D.REQ_QTY, S.STOCK_QTY_BGK5, S.STOCK_QTY_G, D.STEP_ID, "
@@ -68,6 +68,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				+ "ORDER BY O.ORDER_DATE ASC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
 
 		List<Object> params = new ArrayList<>();
+		params.add(stepId);
 		params.add(pageable.getOffset());
 		params.add(pageable.getPageSize());
 
@@ -81,10 +82,11 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 		String countSql = "SELECT COUNT(DISTINCT H.ORDER_NO) " + "FROM CMY_DEMAND_ORDER_H H "
 				+ "LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO "
 				+ "LEFT JOIN CM_MAS_CUP_SIZES C ON D.CUP = C.CUP AND D.[SIZE] = C.[SIZE] AND C.PRODUCT_ID = D.PRODUCT_ID "
-				+ "WHERE H.STEP_ID IN ('20', '22', '24') AND H.STATUS_ID = 'A'";
+				+ "WHERE H.STEP_ID = ?  AND H.STATUS_ID = 'A'";
+		
+		int total = jdbcTemplate.queryForObject(countSql, Integer.class, stepId);
 
-		int total = jdbcTemplate.queryForObject(countSql, Integer.class);
-
+		
 		return new PageImpl<>(orderList, pageable, total);
 	}
 
@@ -195,7 +197,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				+ "    GROUP BY LEFT(item_code, 10), SUBSTRING(item_code, 7, 1), "
 				+ "             SUBSTRING(item_code, 9, 2), LEFT(item_code, 6), SUBSTRING(item_code, 8, 1) " + "), "
 				+ "DemandData AS ( " + "    SELECT H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], "
-				+ "           D.CUP, D.[SIZE], D.COLOR, C.CUP_SAP, C.SIZE_SAP, C.PRICE, "
+				+ "           D.CUP, D.[SIZE], D.COLOR, C.CUP_SAP, C.SIZE_SAP, D.PRICE_EXCVAT AS PRICE, "
 				+ "           D.PRODUCT_ID, D.SEQ_NO ,"
 				+ " CASE WHEN D.CHECK_STOCK_BY IS NULL THEN NULL "
 				+ " ELSE CONCAT(TU.EMP_NAME, ' ', TU.EMP_SURNAME) "
@@ -207,7 +209,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				+ "    LEFT JOIN CM_TWC_USERS TU ON TU.EMP_ID = D.CHECK_STOCK_BY " 
 				+ "    WHERE H.STEP_ID IN ('20', '22', '24') "
 				+ "        AND H.STATUS_ID = 'A' " + "    GROUP BY H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, "
-				+ "             D.[STYLE], D.CUP, D.[SIZE], D.COLOR, C.CUP_SAP, C.SIZE_SAP, C.PRICE, "
+				+ "             D.[STYLE], D.CUP, D.[SIZE], D.COLOR, C.CUP_SAP, C.SIZE_SAP, D.PRICE_EXCVAT, "
 				+ "             D.PRODUCT_ID, D.SEQ_NO , TU.EMP_NAME, TU.EMP_SURNAME , D.CHECK_STOCK_BY, D.CHECK_STOCK_ON ) "
 				+ "SELECT DISTINCT D.SEQ_NO, D.CUP, D.SIZE, D.CUP_SAP, D.SIZE_SAP, D.REQ_QTY, D.PRICE, "
 				+ "       S.STOCK_QTY_BGK5, S.STOCK_QTY_G, "
@@ -644,7 +646,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	}
 
 	@Override
-	public Page<OrderDTO> findAllCheckStock(List<String> busName, Pageable pageable) {
+	public Page<OrderDTO> findAllCheckStock(List<String> busName, Integer stepId, Pageable pageable) {
 		
 		String inSql = String.join(",", Collections.nCopies(busName.size(), "?"));
 		
@@ -662,7 +664,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				+ "LEFT JOIN CM_MAS_PRODUCTS PD ON PD.PRODUCT_ID = D.PRODUCT_ID "
 				+ "LEFT JOIN CM_MAS_PRODUCT_TYPE PY ON PY.PRODUCT_TYPE_ID = PD.PRODUCT_TYPE_ID "
 				+ "LEFT JOIN CM_MAS_BUSINESS MB ON MB.PRODCUT_TYPE_ID = PY.PRODUCT_TYPE_ID "
-				+ "WHERE H.STEP_ID IN ('20', '22', '24', '35', '50') AND H.STATUS_ID = 'A' AND MB.BUS_NAME IN (" + inSql + ") AND D.CHECK_STOCK_BY IS NULL "
+				+ "WHERE H.STATUS_ID = 'A' AND MB.BUS_NAME IN (" + inSql + ") AND D.CHECK_STOCK_BY IS NULL "
 				+ "GROUP BY H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], D.CUP, D.[SIZE], D.COLOR, C.CUP_SAP, C.SIZE_SAP, C.PRICE "
 				+ "), "
 				+ "OrderData AS (SELECT DISTINCT D.ORDER_NO, D.ORDER_DATE, D.CUP, D.[STYLE], D.SIZE, D.COLOR, S.ITEM_STYLE, D.PRICE, "
@@ -672,11 +674,12 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				+ "LEFT JOIN StockData S ON S.ITEM_STYLE = D.[STYLE] AND S.ITEM_CUP = D.CUP AND S.ITEM_SIZE = D.SIZE_SAP AND S.ITEM_COLOR = D.COLOR "
 				+ ") "
 				+ "SELECT O.ORDER_NO, O.ORDER_DATE, SUM(O.REQ_QTY) AS REQ_QTY, SUM(O.overReqQty) AS overReqQty, O.STEP_ID, SUM(O.PRICE) AS TOTAL_PRICE "
-				+ "FROM OrderData O " + "GROUP BY O.ORDER_NO, O.ORDER_DATE, O.STEP_ID "
+				+ "FROM OrderData O WHERE O.STEP_ID = ? " + " GROUP BY O.ORDER_NO, O.ORDER_DATE, O.STEP_ID "
 				+ "ORDER BY O.ORDER_DATE ASC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
 
 		List<Object> params = new ArrayList<>();
 		params.addAll(busName);
+		params.add(stepId);
 		params.add(pageable.getOffset());
 		params.add(pageable.getPageSize());
 
@@ -693,9 +696,10 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				+ "LEFT JOIN CM_MAS_PRODUCTS PD ON PD.PRODUCT_ID = D.PRODUCT_ID "
 				+ "LEFT JOIN CM_MAS_PRODUCT_TYPE PY ON PY.PRODUCT_TYPE_ID = PD.PRODUCT_TYPE_ID "
 				+ "LEFT JOIN CM_MAS_BUSINESS MB ON MB.PRODCUT_TYPE_ID = PY.PRODUCT_TYPE_ID "
-				+ "WHERE H.STEP_ID IN ('20', '22', '24') AND H.STATUS_ID = 'A' AND MB.BUS_NAME IN (" + inSql + ") AND D.CHECK_STOCK_BY IS NULL ";
+				+ "WHERE H.STEP_ID = ? AND H.STATUS_ID = 'A' AND MB.BUS_NAME IN (" + inSql + ") AND D.CHECK_STOCK_BY IS NULL ";
 		
 		List<Object> countParams = new ArrayList<>();
+		countParams.add(stepId);
 		countParams.addAll(busName);
 		
 		int total = jdbcTemplate.queryForObject(countSql, Integer.class, countParams.toArray());
@@ -717,4 +721,20 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	    }
 	    return response;
 	}
+	
+	@Override
+	public ResponseDTO processAssignStockSkuUpdate(String orderNo) {
+	    String sSql = "EXEC sp_process_assign_stock_sku_update ?";
+	    
+	    ResponseDTO response = new ResponseDTO();
+	    try {
+	        jdbcTemplate.update(sSql, orderNo);
+	        response.setMessage("Success");
+	    } catch (DataAccessException e) {
+	        System.out.println(e.getMessage());
+	        response.setMessage("Fail");
+	    }
+	    return response;
+	}
+
 }

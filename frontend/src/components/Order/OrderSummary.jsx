@@ -9,22 +9,27 @@ import {
     Box,
     Alert,
     Card,
+    Typography
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 
 const StyledTableCellDiscount = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
-        font: "600 12px NotoSansThai",
+        fontSize: "14px",
+        fontWeight: "600",
         backgroundColor: '#8da8b0',
         color: theme.palette.common.white,
         borderBottom: 'none',
+        padding: "10px"
     },
     [`&.${tableCellClasses.body}`]: {
-        font: "600 12px NotoSansThai",
+        fontSize: "14px",
+        fontWeight: "600",
         borderTop: '3px solid #68939F',
         color: 'red',
         borderBottom: 'none',
+        padding: "5px"
     }
 }));
 
@@ -32,12 +37,15 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
         backgroundColor: '#68939F',
         color: theme.palette.common.white,
-        fontFamily: "NotoSansThai",
-        fontSize: "12px",
+        fontSize: "14px",
+        fontWeight: "600",
+        padding: "10px"
     },
     [`&.${tableCellClasses.body}`]: {
-        font: "bold 12px NotoSansThai",
-        color: '#003F51'
+        fontSize: "14px",
+        fontWeight: "600",
+        color: '#003F51',
+        padding: "5px"
     },
 }));
 
@@ -69,7 +77,7 @@ const OrderSummarry = (props) => {
         setStepId(props.stepId);
     }, [props.stepId]);
 
-   const totalAmount = (stepId == '22' || stepId == '24'|| stepId == '35') && orderData?.products?.length
+    const totalAmount = (stepId == '22' || stepId == '24' || stepId == '35') && orderData?.products?.length
         ? orderData.products.reduce((total, product) => {
             let productTotalAmount = 0;
             product.productDetails.forEach((detail) => {
@@ -99,20 +107,20 @@ const OrderSummarry = (props) => {
     const totalDiscountAmount = discountSummary.reduce((sum, discount) => sum + discount.totalDiscount, 0);
     const netAmount = totalAmount - totalDiscountAmount;
 
-    console.log(totalAmount)
     return (
         <Grid item xs={12} md={12} lg={12} xl={12}>
             <TableContainer component={Card} sx={{
-                border: "1rem solid transparent", height: 'calc(55vh)', overflowY: 'auto', position: "relative",
+                border: "1rem solid transparent", height: 'calc(53vh)', overflowY: 'auto', position: "relative",
                 boxSizing: "border-box", marginTop: "1rem"
             }}>
                 {stepId == '20' && (
+                    // <>
                     <Table cellSpacing="0" cellPadding="0">
                         <TableHead>
                             <TableRow sx={{ border: 0 }}>
-                                <StyledTableCell sx={{ fontWeight: "500" }} align="left">Product ID</StyledTableCell>
-                                <StyledTableCell sx={{ fontWeight: "500" }} align="right">Qty</StyledTableCell>
-                                <StyledTableCell sx={{ fontWeight: "600" }} align="right">Amount</StyledTableCell>
+                                <StyledTableCell align="left">Style</StyledTableCell>
+                                <StyledTableCell align="right">Qty</StyledTableCell>
+                                <StyledTableCell align="right">Amount</StyledTableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -147,12 +155,47 @@ const OrderSummarry = (props) => {
                             )}
                         </TableBody>
                     </Table>
+                    /* <Grid p={1} container sx={{ borderTop: '2px solid #68939F', mt: 2 }}>
+                            <Grid item lg={6}>
+                                <Box sx={{ justifyContent: 'flex-start' }}>
+                                    <Typography fontSize={14} color="primary.main" fontWeight={600} align='left'>
+                                        Total Qty
+                                    </Typography>
+                                    <Typography fontSize={14} color="primary.main" fontWeight={600} mt={1} align='left'>
+                                        Total Amount
+                                    </Typography>
+                                </Box>
+                            </Grid>
+                            <Grid item lg={6}>
+                                <Box sx={{ justifyContent: 'flex-end' }}>
+                                    <Typography fontSize={14} color="primary.main" fontWeight={600} align='right'>
+                            
+                                        {orderData?.products
+                                            ? orderData.products
+                                                .reduce((totalQty, product) => totalQty + product.productDetails.reduce((subTotalQty, detail) => subTotalQty + detail.items.reduce((itemQtyTotal, item) => itemQtyTotal + item.reqQty, 0),
+                                                    0),
+                                                    0)
+                                            : '0'}
+                                    </Typography>
+                                    <Typography fontSize={14} color="primary.main" fontWeight={600} mt={1} align='right'>
+                                      
+                                        {orderData?.products
+                                            ? orderData.products
+                                                .reduce((total, product) => total + product.productDetails.reduce((subTotal, detail) => subTotal + detail.items.reduce((itemTotal, item) => itemTotal + (item.price * item.reqQty), 0),
+                                                    0),
+                                                    0).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
+                                            : '0.00'}
+                                    </Typography>
+                                </Box>
+                            </Grid>
+                        </Grid></> */
+
                 )}
                 {stepId == '22' && !discountData && (
                     <Table cellSpacing="0" cellPadding="0">
                         <TableHead>
                             <TableRow sx={{ border: 0 }}>
-                                <StyledTableCell sx={{ fontWeight: "500" }} align="left">Product ID</StyledTableCell>
+                                <StyledTableCell sx={{ fontWeight: "500" }} align="left">Style</StyledTableCell>
                                 <StyledTableCell sx={{ fontWeight: "500" }} align="right">Qty</StyledTableCell>
                                 <StyledTableCell sx={{ fontWeight: "600" }} align="right">Amount (฿)</StyledTableCell>
                             </TableRow>
@@ -211,11 +254,11 @@ const OrderSummarry = (props) => {
                         </TableBody>
                     </Table>
                 )}
-             {(stepId == '22' || stepId == '24') && discountData && (
+                {(stepId == '22' || stepId == '24') && discountData && (
                     <Table cellSpacing="0" cellPadding="0">
                         <TableHead>
                             <TableRow sx={{ border: 0 }}>
-                                <StyledTableCell sx={{ fontWeight: "500" }} align="left">Product ID</StyledTableCell>
+                                <StyledTableCell sx={{ fontWeight: "500" }} align="left">Style</StyledTableCell>
                                 <StyledTableCell sx={{ fontWeight: "500" }} align="right">Qty</StyledTableCell>
                                 <StyledTableCell sx={{ fontWeight: "600" }} align="right">Amount (฿)</StyledTableCell>
                             </TableRow>
@@ -304,11 +347,11 @@ const OrderSummarry = (props) => {
                         </TableBody>
                     </Table>
                 )}
-                 {(stepId == '35') && discountData && (
+                {(stepId == '35') && discountData && (
                     <Table cellSpacing="0" cellPadding="0">
                         <TableHead>
                             <TableRow sx={{ border: 0 }}>
-                                <StyledTableCell sx={{ fontWeight: "500" }} align="left">Product ID</StyledTableCell>
+                                <StyledTableCell sx={{ fontWeight: "500" }} align="left">Style</StyledTableCell>
                                 <StyledTableCell sx={{ fontWeight: "500" }} align="right">Qty</StyledTableCell>
                                 <StyledTableCell sx={{ fontWeight: "600" }} align="right">Amount (฿)</StyledTableCell>
                             </TableRow>
@@ -337,7 +380,6 @@ const OrderSummarry = (props) => {
                                             let productTotalQty = 0;
                                             let productTotalAmount = 0;
 
-                                            // Calculate total quantity and amount for the product
                                             product.productDetails.forEach((detail) => {
                                                 detail.itemRate.forEach((item) => {
                                                     productTotalQty += item.qty;
@@ -345,7 +387,6 @@ const OrderSummarry = (props) => {
                                                 });
                                             });
 
-                                            // Render rows with totals only once at the end of each product
                                             return product.productDetails.map((details, detailsIdx) => (
                                                 <StyledTableRow key={`${productIdx}-${detailsIdx}`} sx={{ borderBottom: 'none' }}>
                                                     {detailsIdx === product.productDetails.length - 1 && (

@@ -8,12 +8,9 @@ const headers = {
   "Access-Control-Allow-Methods": "POST, GET, OPTIONS, PATCH, PUT, DELETE",
 };
 
-const getOrderData = async (pageNo, pageSize) => {
-  return await axios
-    .get(`${baseURL}/api/order/list`, {
-      params: { pageNo, pageSize, sortBy: 'orderNo' },
-      headers: headers
-    })
+const getOrderData = async (stepId, pageNo, pageSize) => {
+  
+  return await axios.get(`${baseURL}/api/order/list?pageNo=${pageNo}&pageSize=${pageSize}&sortBy=orderNo&stepId=${stepId}`)
     .then((response) => {
       return response.data;
     })
@@ -137,14 +134,14 @@ const updateCalculateDiscountRate = (orderNo, createdBy) => {
     });
 }
 
-const getOrderByBusNameData = async (pageNo, pageSize, listBusname) => {
+const getOrderByBusNameData = async (pageNo, pageSize, stepId, listBusname) => {
   if (!Array.isArray(listBusname) || listBusname.length === 0) {
     throw new Error("Invalid or empty busNames array.");
   }
 
   const busNameParams = listBusname.map((bus) => `busName=${encodeURIComponent(bus.busName)}`).join('&');
 
-  const url = `${baseURL}/api/order/list/check-stock?pageNo=${pageNo}&pageSize=${pageSize}&sortBy=orderNo&${busNameParams}`;
+  const url = `${baseURL}/api/order/list/check-stock?pageNo=${pageNo}&pageSize=${pageSize}&sortBy=orderNo&stepId=${stepId}&${busNameParams}`;
 
   try {
     const response = await axios.get(url);
@@ -155,6 +152,36 @@ const getOrderByBusNameData = async (pageNo, pageSize, listBusname) => {
     throw error.response?.data || error.message;
   }
 };
+
+const checkStockOrder = async(order) => {
+  try {
+    const response = await axios.get(`${baseURL}/api/order/check-stock-order/${order}`);
+    return response.data;
+  } catch (error) {
+    console.error("API Error:", error.response);
+    return Promise.reject(error.response.data);
+  }
+}
+
+const updateStockByOrder = (orderNo) => {
+  return axios.put(`${baseURL}/api/order/update-stock/${orderNo}`).then((response) => {
+    return response.data;
+  })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+}
+
+const updateStatusCheckStockByCenter = (orderNo, empId) => {
+  return axios.put(`${baseURL}/api/order/update-status-check-stock?orderNo=${orderNo}&empId=${empId}`).then((response) => {
+    return response.data;
+  })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+}
 
 const OrderService = {
   getOrderData,
@@ -167,7 +194,10 @@ const OrderService = {
   deleteCalculateDiscountRate,
   updateCalculateDiscountRate,
   getOrderByBusNameData,
-  getOrderDataDetail
+  getOrderDataDetail,
+  checkStockOrder,
+  updateStatusCheckStockByCenter,
+  updateStockByOrder
 };
 
 export default OrderService;

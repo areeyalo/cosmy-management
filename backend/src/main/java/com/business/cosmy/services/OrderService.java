@@ -18,8 +18,10 @@ import com.business.cosmy.dto.OrderDTO;
 import com.business.cosmy.dto.OrderProfile;
 import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
+import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.StockItem;
 import com.business.cosmy.entity.OrderDetail;
+import com.business.cosmy.entity.OrderHead;
 import com.business.cosmy.entity.TotalOrderDiscounted;
 import com.business.cosmy.repositories.OrderDetailRepository;
 import com.business.cosmy.repositories.OrderHeadRepository;
@@ -35,28 +37,28 @@ public class OrderService {
 
 	@Autowired
 	private TotalOrderDiscountedRepository totalOrderDiscountedRepository;
-	
+
 	@Autowired
 	private OrderHeadRepository orderHeadRepository;
-	
+
 	@Autowired
 	private OrderDetailRepository orderDetailRepository;
-	
+
 	@Autowired
 	private DatabaseLogger databaseLogger;
 
-	public Page<OrderDTO> findAll(Integer pageNo, Integer pageSize, String sortBy) {
+	public Page<OrderDTO> findAll(Integer stepId, Integer pageNo, Integer pageSize, String sortBy) {
 		Sort sort = Sort.by(Sort.Direction.ASC, "orderNo");
 		Pageable paging = PageRequest.of(pageNo, pageSize, sort);
-		return orderRepositoryJdbc.findAll(paging);
+		return orderRepositoryJdbc.findAll(stepId, paging);
 	}
 
-	public Page<OrderDTO> findAllCheckStock(List<String> busName, Integer pageNo, Integer pageSize, String sortBy) {
+	public Page<OrderDTO> findAllCheckStock(List<String> busName,Integer stepId, Integer pageNo, Integer pageSize, String sortBy) {
 		Sort sort = Sort.by(Sort.Direction.ASC, "orderNo");
 		Pageable paging = PageRequest.of(pageNo, pageSize, sort);
-		return orderRepositoryJdbc.findAllCheckStock(busName, paging);
+		return orderRepositoryJdbc.findAllCheckStock(busName, stepId, paging);
 	}
-	
+
 	public OrderProfile findByOrderNoAndBusName(String orderNo, List<String> busName) {
 		OrderProfile response = new OrderProfile();
 		OrderProfile opData = orderRepositoryJdbc.findOrderProfileByOrderNo(orderNo);
@@ -148,7 +150,7 @@ public class OrderService {
 		response.setProducts(productList);
 		return response;
 	}
-	
+
 	public OrderProfile findByOrderNo(String orderNo) {
 		OrderProfile response = new OrderProfile();
 		OrderProfile opData = orderRepositoryJdbc.findOrderProfileByOrderNo(orderNo);
@@ -240,7 +242,6 @@ public class OrderService {
 		response.setProducts(productList);
 		return response;
 	}
-
 
 	public OrderProfile OrderDetailDiscountRate(String orderNo) {
 		OrderProfile response = new OrderProfile();
@@ -406,7 +407,7 @@ public class OrderService {
 		response.setDiscountData(rateList);
 		return response;
 	}
-	
+
 	public OrderProfile OrderDetailCalDiscountRate(String orderNo) {
 		OrderProfile response = new OrderProfile();
 		OrderProfile opData = orderRepositoryJdbc.findOrderProfileByOrderNo(orderNo);
@@ -534,17 +535,17 @@ public class OrderService {
 			System.out.println("An error occurred: " + e.getMessage());
 			databaseLogger.log("Calculate Discount", "/order/Caldiscount", orderNo, 500, e.getMessage(), createdBy);
 		}
-	    databaseLogger.log("Calculate Discount", "/order/Caldiscount", orderNo, 200, response, createdBy);
+		databaseLogger.log("Calculate Discount", "/order/Caldiscount", orderNo, 200, response, createdBy);
 		return response;
 	}
-	
+
 	public int cancelCalculateDiscountRate(String orderNo, String createdBy) {
 		int response = 0;
 		try {
 			int contractId = orderRepositoryJdbc.findContractId(orderNo);
 			orderRepositoryJdbc.deleteByOrderNoAndContractId(orderNo, contractId);
 			response = orderRepositoryJdbc.deleteOrderRateByOrderNo(orderNo);
-			
+
 		} catch (DataAccessException e) {
 
 			System.out.println("Database access error: " + e.getMessage());
@@ -557,14 +558,16 @@ public class OrderService {
 		databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 200, response, createdBy);
 		return response;
 	}
-	
-	public int updateCalDiscountRate(String orderNo,String createdBy) {
+
+	public int updateCalDiscountRate(String orderNo, String createdBy) {
 		int response = 0;
 		try {
 			response = orderRepositoryJdbc.updateCalDiscountRate(orderNo);
+			
 			orderRepositoryJdbc.updateCalTotalOrder();
 			orderRepositoryJdbc.updateStatusCalDiscountByOrderNo(orderNo);
-		}catch (DataAccessException e) {
+			
+		} catch (DataAccessException e) {
 
 			System.out.println("Database access error: " + e.getMessage());
 			databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), createdBy);
@@ -576,51 +579,109 @@ public class OrderService {
 		databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 200, response, createdBy);
 		return response;
 	}
-	
-	public List<OrderDetail> checkStock(String orderNo, List<String> busName, String empId) {
-	    List<OrderDetail> response = new ArrayList<>();
-	    int total = 0;
-	    int totalUpdate = 0;
 
-	    try {
-	        // Step 1: Update order details by Order No and Emp Id
-	        total = orderRepositoryJdbc.updateOrderDetailbyOrderNoAndEmpId(orderNo, busName, empId);
+	public ResponseDTO checkStock(String orderNo, List<String> busName, String empId) {
+		ResponseDTO response = new ResponseDTO();
+		int total = 0;
 
-	        if (total > 0) {
-	            // Step 2: Fetch order details to check stock status
-	            List<OrderDetail> orderData = orderDetailRepository.findByOrderNo(orderNo);
+		try {
 
-	            // Step 3: Verify that all order details have been checked for stock
-	            boolean allChecked = orderData.stream().allMatch(od -> od.getCheckStockBy() != null);
+			total = orderRepositoryJdbc.updateOrderDetailbyOrderNoAndEmpId(orderNo, busName, empId);
 
-	            if (allChecked) {
-	                // Step 4: Update the stepId if all checks are completed
-	                totalUpdate = orderHeadRepository.updateStepIdByOrderNo(orderNo, empId);
-	                
-	                List<OrderDetail> res = orderDetailRepository.findByOrderNo(orderNo);
-	                response.addAll(res);
-	                // Log success if the update was applied
-	                if (totalUpdate > 0) {
-	                    System.out.println("Successfully updated stepId to 22 for orderNo: " + orderNo);
-	                } else {
-	                    System.out.println("No order found or stepId was not updated for orderNo: " + orderNo);
-	                }
-	            }else {
-	            	  List<OrderDetail> res = orderDetailRepository.findByOrderNo(orderNo);
-		              response.addAll(res);
-	            }
-	        }
-	    } catch (DataAccessException e) {
-	        System.out.println("Database access error: " + e.getMessage());
+			if (total > 0) {
+				response.setMessage("Update stock is success for order: " + orderNo);
+				response.setTotalSuccess(total);
+
+			} else {
+				response.setMessage("Update stock is fail for order: " + orderNo);
+				response.setTotalSuccess(0);
+			}
+
+		} catch (DataAccessException e) {
+			System.out.println("Database access error: " + e.getMessage());
 //	        databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), empId);
-	    } catch (Exception e) {
-	        System.out.println("An error occurred: " + e.getMessage());
+		} catch (Exception e) {
+			System.out.println("An error occurred: " + e.getMessage());
 //	        databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), empId);
-	    }
+		}
 
-	    // Final logging regardless of update status
+		// Final logging regardless of update status
 //	    databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 200, response, empId);
-	    return response;
+		return response;
+	}
+
+	public ResponseDTO checkStockUpdateByCenter(String orderNo, String empId) {
+		ResponseDTO response = new ResponseDTO();
+		int updateStep = 0;
+		try {
+			OrderHead checkStatus = orderHeadRepository.findByOrderNo(orderNo);
+			if (checkStatus != null && checkStatus.getStepId() == 20) {
+
+				List<OrderDetail> orderData = orderDetailRepository.findByOrderNo(orderNo);
+				boolean allChecked = orderData.stream().allMatch(od -> od.getCheckStockBy() != null);
+
+				if (allChecked) {
+
+					updateStep = orderHeadRepository.updateStepIdByOrderNo(orderNo, empId);
+
+				} else {
+					response.setMessage("Error! order detail is not all check stock for order: " + orderNo);
+					response.setTotalFail(1);
+				}
+
+				if (updateStep != 0) {
+					
+					ResponseDTO assignStockSkuUpdate = orderRepositoryJdbc.processAssignStockSkuUpdate(orderNo);
+					response.setMessage(assignStockSkuUpdate.getMessage());
+
+				} else {
+					response.setMessage("Stock update failed");
+					response.setTotalSuccess(0);
+				}
+			} else {
+				response.setMessage("StepId is not 20 or Order not found");
+				response.setTotalSuccess(0);
+			}
+		} catch (DataAccessException e) {
+			System.out.println("Database access error: " + e.getMessage());
+//	        databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), empId);
+		} catch (Exception e) {
+			System.out.println("An error occurred: " + e.getMessage());
+//	        databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), empId);
+		}
+
+		// Final logging regardless of update status
+//	    databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 200, response, empId);
+		return response;
+	}
+	
+	public ResponseDTO updateStockByOrder(String orderNo) {
+		ResponseDTO response = new ResponseDTO();
+		try {
+			response =  orderRepositoryJdbc.processUpdateStockByOrderNo(orderNo);
+			
+		} catch (DataAccessException e) {
+			System.out.println("Database access error: " + e.getMessage());
+//	        databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), empId);
+		} catch (Exception e) {
+			System.out.println("An error occurred: " + e.getMessage());
+//	        databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), empId);
+		}
+		return response;
+	}
+	
+	public ResponseDTO checkOrderAllCheckStock(String orderNo) {
+		ResponseDTO response = new ResponseDTO();
+		
+		List<OrderDetail> orderData = orderDetailRepository.findByOrderNo(orderNo);
+		boolean allChecked = orderData.stream().allMatch(od -> od.getCheckStockBy() != null);
+		if (allChecked) {
+			response.setMessage("Success");
+		}else {
+			response.setMessage("Fail");
+		}
+		
+		return response;
 	}
 
 }

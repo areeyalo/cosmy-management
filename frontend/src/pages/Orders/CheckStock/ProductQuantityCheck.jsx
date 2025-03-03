@@ -30,12 +30,14 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
         backgroundColor: '#68939F',
         color: theme.palette.common.white,
         fontSize: "14px",
+        padding: "14px 16px"
     },
     [`&.${tableCellClasses.body}`]: {
         fontWeight: "bold",
         backgroundColor: '#f7f7f7',
         fontSize: "14px",
         borderBottom: '0.2px solid rgba(0, 0, 0, 0.2)',
+        padding: "7px 16px"
     },
 }));
 
@@ -47,6 +49,7 @@ const ProductQuantityCheck = () => {
     const [pageNo, setPageNo] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(5);
     const [totalCount, setTotalCount] = useState(0);
+    const stepId = 20;
 
     const dispatch = useDispatch();
 
@@ -70,7 +73,7 @@ const ProductQuantityCheck = () => {
 
     const getOrderByBusNameData = async () => {
         dispatch(showLoading());
-        let result = await OrderService.getOrderByBusNameData(pageNo, rowsPerPage, listBusName).catch((error) => {
+        let result = await OrderService.getOrderByBusNameData(pageNo, rowsPerPage, stepId, listBusName).catch((error) => {
             if (error) {
                 AlertService.showMessageError(error.message);
                 return;
@@ -84,7 +87,7 @@ const ProductQuantityCheck = () => {
 
     const getOrderData = async () => {
         dispatch(showLoading());
-        let result = await OrderService.getOrderData(pageNo, rowsPerPage).catch((error) => {
+        let result = await OrderService.getOrderData(stepId, pageNo, rowsPerPage).catch((error) => {
             if (error) {
                 AlertService.showMessageError(error.message);
                 return;
@@ -108,36 +111,10 @@ const ProductQuantityCheck = () => {
         dispatch(unLoading());
     };
 
-    const [filter, setFilter] = useState('ยังไม่ตรวจสอบปริมาณ');
-
-    const handleFilterChange = (status) => {
-        dispatch(showLoading());
-        setFilter(status);
-        dispatch(unLoading());
-    };
-
-    const filterMap = {
-        'ยังไม่ตรวจสอบปริมาณ': 20,
-    };
-
-    const filteredOrderData = filterMap[filter] instanceof Array
-    ? orderData.filter(order => filterMap[filter].includes(order.stepId)) 
-    : orderData.filter(order => order.stepId === filterMap[filter]);
-
-    const getStatusProps = (stepId) => {
-        switch (stepId) {
-            case 20:
-                return {
-                    statusText: "ยังไม่ตรวจสอบปริมาณ",
-                    color: "#E6B100",
-                };
-        }
-    };
-
     const formatDateTime = (dateString) => {
         const date = new Date(dateString);
 
-        const formattedDate = date.toLocaleDateString('th-TH', {
+        const formattedDate = date.toLocaleDateString('en-GB', {
             day: '2-digit',
             month: '2-digit',
             year: 'numeric',
@@ -146,12 +123,13 @@ const ProductQuantityCheck = () => {
         const formattedTime = date.toLocaleTimeString('th-TH', {
             hour: '2-digit',
             minute: '2-digit',
+            second: '2-digit',
             hour12: false,  
         });
 
         return {
             formattedDate,
-            formattedTime: `${formattedTime} น.`
+            formattedTime: `${formattedTime} `
         };
     };
 
@@ -191,28 +169,9 @@ const ProductQuantityCheck = () => {
                             marginTop: "1rem",
                         }}
                     >
-                       หน้าจอเมนูตรวจสอบปริมาณสินค้า
+                      เมนูตรวจสอบปริมาณสินค้า
                     </Typography>
                     <br></br>
-                    <Grid item lg={3} mb={3}>
-                        <Box>
-                            <Box className="button-container" sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                <Button
-                                    sx={{
-                                        font: 'normal normal bold 14px NotoSansThai',
-                                        flex: 1,
-                                        backgroundColor: filter === 'ยังไม่ตรวจสอบปริมาณ' ? '#003F51' : 'initial',
-                                        color: filter === 'ยังไม่ตรวจสอบปริมาณ' ? '#fff' : 'initial',
-                                        borderRadius: '20px',
-                                    }}
-                                    className={`button ${filter === 'ยังไม่ตรวจสอบปริมาณ' ? 'active' : ''}`}
-                                    onClick={() => handleFilterChange('ยังไม่ตรวจสอบปริมาณ')}
-                                >
-                                    ยังไม่ตรวจสอบปริมาณสินค้า
-                                </Button>
-                            </Box>
-                        </Box>
-                    </Grid>
                     <Table aria-label="simple table" >
                         <TableHead>
                             <TableRow>
@@ -226,9 +185,8 @@ const ProductQuantityCheck = () => {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                        {filteredOrderData.length > 0 ? (
-                            filteredOrderData.map((order, index) => {
-                                const { statusText, color } = getStatusProps(order.stepId);
+                        {orderData.length > 0 ? (
+                            orderData.map((order, index) => {
                                 const { formattedDate, formattedTime } = formatDateTime(order.orderDate);
 
                                 return (
@@ -252,7 +210,7 @@ const ProductQuantityCheck = () => {
                                             <Box
                                                 sx={{
                                                     borderRadius: 50,
-                                                    bgcolor: color,
+                                                    bgcolor: "#E6B100",
                                                     color: 'secondary.contrastText',
                                                     textAlign: 'center',
                                                     width: 'auto',
@@ -262,7 +220,7 @@ const ProductQuantityCheck = () => {
                                                     p: 1
                                                 }}
                                             >
-                                                {statusText}
+                                            รอตรวจสอบปริมาณสินค้า
                                             </Box>
                                         </StyledTableCell>
 

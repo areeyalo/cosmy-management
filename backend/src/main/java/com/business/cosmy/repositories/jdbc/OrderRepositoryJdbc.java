@@ -18,9 +18,9 @@ import com.business.cosmy.dto.StockItem;
 
 public interface OrderRepositoryJdbc {
 
-	Page<OrderDTO> findAll(Pageable pageable);
+	Page<OrderDTO> findAll(Integer stepId, Pageable pageable);
 	
-	Page<OrderDTO> findAllCheckStock(List<String> busName, Pageable pageable);
+	Page<OrderDTO> findAllCheckStock(List<String> busName, Integer stepId, Pageable pageable);
 	
 	OrderProfile findOrderProfileByOrderNo(String orderNo);
 	
@@ -79,6 +79,8 @@ public interface OrderRepositoryJdbc {
 	int updateCalTotalOrder();
 	
 	int updateOrderDetailbyOrderNoAndEmpId(String orderNo, List<String> busName, String empId);
+	
+	ResponseDTO processAssignStockSkuUpdate(String orderNo);
 	
 	ResponseDTO processUpdateStockByOrderNo(String orderNo);
 	
