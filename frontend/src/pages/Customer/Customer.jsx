@@ -116,8 +116,8 @@ const Customer = () => {
     }, [location.state]);
 
     useEffect(() => {
-        getCustomerData(pageNo, rowsPerPage, searchQuery, empId);
-    }, [pageNo, rowsPerPage, searchQuery, empId]);
+        getCustomerData(pageNo, rowsPerPage, searchQuery);
+    }, [pageNo, rowsPerPage, searchQuery]);
 
     const getRoleCustsData = async () => {
         dispatch(showLoading());
@@ -161,8 +161,6 @@ const Customer = () => {
 
         dispatch(unLoading());
     };
-
-    console.log(customerData);
 
     const handleChangePage = (event, newPage) => {
         setPageNo(newPage);

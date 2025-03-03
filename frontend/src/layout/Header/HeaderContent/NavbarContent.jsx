@@ -49,6 +49,9 @@ import RequestPageIcon from '@mui/icons-material/RequestPage';
 import TaskIcon from '@mui/icons-material/Task';
 import ColorLensIcon from '@mui/icons-material/ColorLens';
 import SummarizeIcon from '@mui/icons-material/Summarize';
+import AddPhotoAlternateIcon from '@mui/icons-material/AddPhotoAlternate';
+import LoyaltyIcon from '@mui/icons-material/Loyalty';
+
 
 const NavbarContent = (props) => {
   const [username, setUsername] = useState("");
@@ -66,13 +69,12 @@ const NavbarContent = (props) => {
     setUsername(localStorage.getItem("nameTh"));
     setRole(localStorage.getItem("role"));
   })
-  console.log(role)
 
   useEffect(() => {
     setRole(localStorage.getItem("role"));
     let role = localStorage.getItem("role");
 
-    if(role){
+    if (role) {
       getPageByRoleName(role);
     }
   }, []);
@@ -118,10 +120,12 @@ const NavbarContent = (props) => {
     InventoryIcon: <InventoryIcon />,
     DiscountIcon: <DiscountIcon />,
     CheckroomIcon: <CheckroomIcon />,
-    RequestPageIcon: <RequestPageIcon/>,
-    TaskIcon:<TaskIcon/>,
-    ColorLensIcon:<ColorLensIcon/>,
-    SummarizeIcon:<SummarizeIcon/>,
+    RequestPageIcon: <RequestPageIcon />,
+    TaskIcon: <TaskIcon />,
+    ColorLensIcon: <ColorLensIcon />,
+    SummarizeIcon: <SummarizeIcon />,
+    AddPhotoAlternateIcon: <AddPhotoAlternateIcon />
+
   };
 
   const menuList = [
@@ -146,6 +150,16 @@ const NavbarContent = (props) => {
   ];
 
   const menusSettingProduct = [
+    {
+      name: "Product Desc.",
+      link: "/setting/products",
+      icon: <LoyaltyIcon />,
+    },
+    {
+      name: "Product Image.",
+      link: "/setting/productImage",
+      icon: <AddPhotoAlternateIcon />,
+    },
     {
       name: "Discount Rate",
       link: "/setting/discount",

@@ -21,7 +21,8 @@ import {
     FormHelperText,
     TablePagination,
     Select,
-    MenuItem
+    MenuItem,
+    Alert
 } from "@mui/material";
 import AddContract from "./AddContract";
 import { styled } from "@mui/material/styles";
@@ -86,6 +87,7 @@ const Contract = () => {
 
     const dispatch = useDispatch();
     const location = useLocation();
+    const [checkEndDate, setCheckEndDate] = useState("");
 
     useEffect(() => {
         setEmpId(localStorage.getItem("empId"));
@@ -97,7 +99,7 @@ const Contract = () => {
 
     useEffect(() => {
         if (location.state?.refresh) {
-            getContractData();
+            getContractData(pageNo, rowsPerPage, selectCompanyId);
         }
     }, [location.state]);
 
@@ -119,26 +121,27 @@ const Contract = () => {
     };
 
     const getContractData = async (pageNo, rowsPerPage, selectCompanyId) => {
+        console.log(pageNo, rowsPerPage, selectCompanyId)
         dispatch(showLoading());
-        if(selectCompanyId != "-1"){
-        let result = await ContractService.getContractData(pageNo, rowsPerPage, selectCompanyId).catch((error) => {
-            if (error) {
-                AlertService.showMessageError(error.message);
-                return;
-            }
-        });
-        serContractData(result.contractList || []);
-        setTotalCount(result.total || 0);
-    }else{
-        let result = await ContractService.getContractData(pageNo, rowsPerPage, "").catch((error) => {
-            if (error) {
-                AlertService.showMessageError(error.message);
-                return;
-            }
-        });
-        serContractData(result.contractList || []);
-        setTotalCount(result.total || 0);
-    }
+        if (selectCompanyId != "-1") {
+            let result = await ContractService.getContractData(pageNo, rowsPerPage, selectCompanyId).catch((error) => {
+                if (error) {
+                    AlertService.showMessageError(error.message);
+                    return;
+                }
+            });
+            serContractData(result.contractList || []);
+            setTotalCount(result.total || 0);
+        } else {
+            let result = await ContractService.getContractData(pageNo, rowsPerPage, "").catch((error) => {
+                if (error) {
+                    AlertService.showMessageError(error.message);
+                    return;
+                }
+            });
+            serContractData(result.contractList || []);
+            setTotalCount(result.total || 0);
+        }
         dispatch(unLoading());
     };
 
@@ -159,6 +162,7 @@ const Contract = () => {
         setStartDate(new Date(con.contractStart));
         setEndDate(new Date(con.contractEnd));
         setCompanyName(con.company.companyName);
+        setCheckEndDate(new Date(con.contractEnd))
         handleOpen();
         dispatch(unLoading());
     };
@@ -167,34 +171,46 @@ const Contract = () => {
         setIsSubmitted(true);
 
         if (!startDate || !endDate) {
+            handleClose();
             AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
             return;
         }
 
-        let check = await ContractService.getCheckDate(companyId, moment(startDate).format('YYYY-MM-DD'), moment(endDate).format('YYYY-MM-DD'))
-        if (check == 'noactive') {
-            let datas = {
-                companyId: companyId,
-                contractStart: moment(startDate).format('YYYY-MM-DDTHH:mm:ss.SSSZ'),
-                contractEnd: moment(endDate).format('YYYY-MM-DDTHH:mm:ss.SSSZ')
-            };
-            dispatch(showLoading());
-            let result = await ContractService.saveOrUpdateContract(datas, empId).catch((error) => {
-                handleClose();
-                AlertService.showMessageError(error.message);
-                return;
-            });
-            if (result) {
-                handleClose();
-                AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
-                getContractData();
-            }
-        } else {
+        if (moment(checkEndDate).isSame(endDate, 'day')) {
             handleClose();
-            AlertService.showMessageError("ระยะเวลาตรงกับสัญญาที่มีอยู่ของบริษัท : " + companyName);
+            AlertService.showMessageError("กรุณาเลือกวันที่ ที่จะแก้ไขก่อนกดปุ่มยืนยัน");
+            return;
         }
-        dispatch(unLoading());
-    }
+
+        try {
+            dispatch(showLoading());
+
+            let check = await ContractService.getCheckDate(companyId, moment(startDate).format('YYYY-MM-DD'), moment(endDate).format('YYYY-MM-DD'));
+            if (check === 'noactive') {
+                let datas = {
+                    contractId: contractId,
+                    companyId: companyId,
+                    contractStart: moment(startDate).format('YYYY-MM-DDTHH:mm:ss.SSSZ'),
+                    contractEnd: moment(endDate).format('YYYY-MM-DDTHH:mm:ss.SSSZ')
+                };
+
+                let result = await ContractService.saveOrUpdateContract(datas, empId);
+                if (result) {
+                    AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
+                    getContractData();
+                }
+            } else {
+                AlertService.showMessageError("ระยะเวลาตรงกับสัญญาที่มีอยู่ของบริษัท : " + companyName);
+            }
+        } catch (error) {
+            AlertService.showMessageError(error.message);
+
+        } finally {
+            handleClose();
+            dispatch(unLoading());
+        }
+    };
+
 
     const handleCancelContract = async (con, checked) => {
         const active = checked ? "1" : "0";
@@ -327,43 +343,54 @@ const Contract = () => {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {contractData.map((con) => (
-                                <TableRow key={con.companyId}>
-                                    <TableCell align="center">{con.contractId}</TableCell>
-                                    <TableCell align="center">
-                                        {con.company.companyName} ({con.company.customerSAP})
-                                    </TableCell>
-                                    <TableCell align="center">{con.contractStart}</TableCell>
-                                    <TableCell align="center">{con.contractEnd}</TableCell>
-                                    <TableCell align="center">{con.postponeFlag}</TableCell>
-                                    <TableCell align="center">
-                                        <IconButton
-                                            aria-label="edit"
-                                            color="secondary"
-                                            onClick={() => handleEditContract(con)}
-                                        >
-                                            <EditIcon />
-                                        </IconButton>
-                                    </TableCell>
-                                    <TableCell align="center">
-                                        <Switch
-                                            defaultChecked={con.active == 1 ? true : false}
-                                            inputProps={{ "aria-label": "controlled" }}
-                                            color="primary"
-                                            onChange={(e) => handleCancelContract(con, e.target.checked)}
-                                        />
-                                    </TableCell>
-                                    <TableCell align="center">
-                                        <IconButton
-                                            aria-label="delete"
-                                            color="error"
-                                            onClick={() => handleDeleteContract(con)}
-                                        >
-                                            <DeleteIcon />
-                                        </IconButton>
-                                    </TableCell>
+                            {Array.isArray(contractData) && contractData.length > 0 ? (
+
+                                contractData.map((con, index) => (
+                                    <TableRow key={index}>
+                                        <TableCell align="center">{con.contractId}</TableCell>
+                                        <TableCell align="center">
+                                            {con.company.companyName} ({con.company.customerSAP})
+                                        </TableCell>
+                                        <TableCell align="center">{con.contractStart}</TableCell>
+                                        <TableCell align="center">{con.contractEnd}</TableCell>
+                                        <TableCell align="center">{con.postponeFlag}</TableCell>
+                                        <TableCell align="center">
+                                            <IconButton
+                                                aria-label="edit"
+                                                color="secondary"
+                                                onClick={() => handleEditContract(con)}
+                                            >
+                                                <EditIcon />
+                                            </IconButton>
+                                        </TableCell>
+                                        <TableCell align="center">
+                                            <Switch
+                                                defaultChecked={con.active == 1 ? true : false}
+                                                inputProps={{ "aria-label": "controlled" }}
+                                                color="primary"
+                                                onChange={(e) => handleCancelContract(con, e.target.checked)}
+                                            />
+                                        </TableCell>
+                                        <TableCell align="center">
+                                            <IconButton
+                                                aria-label="delete"
+                                                color="error"
+                                                onClick={() => handleDeleteContract(con)}
+                                            >
+                                                <DeleteIcon />
+                                            </IconButton>
+                                        </TableCell>
+                                    </TableRow>
+                                ))
+                            ) : (
+                                <TableRow>
+                                    <StyledTableCell colSpan={9} align="center">
+                                        <Alert severity="warning">
+                                            ไม่มีข้อมูลของสัญญาในบริษัทนี้
+                                        </Alert>
+                                    </StyledTableCell>
                                 </TableRow>
-                            ))}
+                            )}
                         </TableBody>
                     </Table>
                     <TablePagination

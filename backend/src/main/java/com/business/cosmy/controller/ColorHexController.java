@@ -30,12 +30,22 @@ public class ColorHexController {
 	@Autowired
 	ColorHexService colorHexService;
 
+	@GetMapping("/list/all")
+	public ResponseEntity<List<ColorHex>> getAllProductType() throws CustomException {
+		try {
+			List<ColorHex> result = colorHexService.findAllColorHex();
+			return ResponseEntity.ok(result);
+		} catch (Exception e) {
+			throw new CustomException("Cannot Get List ProductType Data: " + e.getMessage());
+		}
+	}
+
 	@GetMapping("/list")
 	public ResponseEntity<ColorHexResponse> getAllColorHexs(
-		@RequestParam(defaultValue = "0") Integer pageNo,
-		@RequestParam(defaultValue = "10") Integer pageSize,
-		@RequestParam(defaultValue = "colorId") String sortBy,
-		@RequestParam(required = false, defaultValue = "") String search) throws CustomException {
+			@RequestParam(defaultValue = "0") Integer pageNo,
+			@RequestParam(defaultValue = "10") Integer pageSize,
+			@RequestParam(defaultValue = "colorId") String sortBy,
+			@RequestParam(required = false, defaultValue = "") String search) throws CustomException {
 		try {
 			Page<ColorHexDTO> response = colorHexService.findAll(pageNo, pageSize, sortBy, search);
 			List<ColorHexDTO> listColorHex = response.getContent();
@@ -47,7 +57,7 @@ public class ColorHexController {
 			throw new CustomException("Cannot Get Color Hex Data: " + e.getMessage());
 		}
 	}
-	
+
 	@PostMapping("/saveorupdate")
 	public ResponseEntity<ColorHex> saveOrUpdate(@RequestBody ColorHex colorHex, @RequestParam String empId)
 			throws CustomException {

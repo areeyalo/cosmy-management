@@ -151,7 +151,7 @@ const OrderSummarry = (props) => {
                                     ));
                                 })
                             ) : (
-                                <Alert key="warning" variant="warning" className="text-center">Order Not Found.</Alert>
+                                <Alert severity="warning" variant="warning" className="text-center">Order Not Found.</Alert>
                             )}
                         </TableBody>
                     </Table>
@@ -228,7 +228,7 @@ const OrderSummarry = (props) => {
                                     ));
                                 })
                             ) : (
-                                <Alert key="warning" variant="warning" className="text-center">Order Not Found.</Alert>
+                                <Alert severity="warning" variant="warning" className="text-center">Order Not Found.</Alert>
                             )}
                             <StyledTableRow sx={{ borderTop: '3px solid #68939F' }}>
                                 <StyledTableCell colSpan={2} sx={{ fontWeight: "600" }}>Amount</StyledTableCell>
@@ -313,7 +313,7 @@ const OrderSummarry = (props) => {
                                     </React.Fragment>
                                 ))
                             ) : (
-                                <Alert key="warning" variant="warning" className="text-center">Order Not Found.</Alert>
+                                <Alert severity="warning" variant="warning" className="text-center">Order Not Found.</Alert>
                             )}
                             <StyledTableRow sx={{ borderTop: '3px solid #68939F' }}>
                                 <StyledTableCell colSpan={2} sx={{ fontWeight: "600" }}>Amount</StyledTableCell>
@@ -404,7 +404,7 @@ const OrderSummarry = (props) => {
                                     </React.Fragment>
                                 ))
                             ) : (
-                                <Alert key="warning" variant="warning" className="text-center">Order Not Found.</Alert>
+                                <Alert severity="warning" variant="warning" className="text-center">Order Not Found.</Alert>
                             )}
                             <StyledTableRow sx={{ borderTop: '3px solid #68939F' }}>
                                 <StyledTableCell colSpan={2} sx={{ fontWeight: "600" }}>Amount</StyledTableCell>
