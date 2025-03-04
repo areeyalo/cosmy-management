@@ -148,6 +148,91 @@ const OrderDetail = (props) => {
                 border: "1rem solid transparent", height: 'calc(100vh)', overflowY: 'auto', position: "relative",
                 boxSizing: "border-box"
             }}>
+                {/*อันที่เพิ่มเอง */}
+                {/* {stepId == '10' && (
+                    <Table stickyHeader aria-label="sticky table" sx={{ width: '100%', tableLayout: 'fixed' }}>
+                                <TableHead>
+                                    <TableRow>
+                                        <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>#</StyledTableCell>
+                                        <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>Product ID</StyledTableCell>
+                                        <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>Color</StyledTableCell>
+                                        <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>Size</StyledTableCell>
+                                        <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>Price(฿)</StyledTableCell>
+                                        <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>Quantity</StyledTableCell>
+                                    </TableRow>
+                                </TableHead>
+                                <TableBody>
+                                    {orderData && orderData.products && orderData.products.map((product, productsIndex) => {
+
+                                        let productTotalQty = 0;
+                                        let productTotalAmount = 0;
+
+                                        product.productDetails.forEach((detail) => {
+                                            detail.items.forEach((item) => {
+                                                productTotalQty += item.reqQty;
+                                                productTotalAmount += item.price * item.reqQty;
+                                            });
+                                        });
+
+                                        return (
+                                            <React.Fragment key={`${productsIndex}`}>
+                                                {product.productDetails.map((detail, detailIndex) => (
+                                                    <React.Fragment key={`${productsIndex}-${detailIndex}`}>
+                                                        {detail.items.map((item, itemIndex) => (
+                                                            <TableRow key={`${productsIndex}-${detailIndex}-${itemIndex}`} sx={{ borderBottom: 'none' }}>
+                                                                {itemIndex === 0 && (
+                                                                    <StyledTableCell rowSpan={detail.items.length} sx={{ width: '15%', textAlign: 'center' }}>
+                                                                        <CardMedia
+                                                                            sx={{ width: 100, height: 100, margin: 'auto' }}
+                                                                            component="img"
+                                                                            image={detail.filePath && detail.filePath.trim() !== "" ? detail.filePath : "../assets/images/products/noimage.jpg"}
+                                                                        />
+                                                                    </StyledTableCell>
+                                                                )}
+                                                                {itemIndex === 0 && (
+                                                                    <>
+                                                                        <StyledTableCell rowSpan={detail.items.length} sx={{ width: '15%', textAlign: 'center' }}>
+                                                                            {product.productName}
+                                                                        </StyledTableCell>
+                                                                        <StyledTableCell rowSpan={detail.items.length} sx={{ width: '10%', textAlign: 'center' }}>
+                                                                            {detail.color}
+                                                                        </StyledTableCell>
+                                                                    </>
+                                                                )}
+                                                                <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>{item.cup}{item.size}({item.cupSap}{item.sizeSap})</StyledTableCell>
+                                                                <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>{item.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                                <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>{item.reqQty}</StyledTableCell>
+                                                            </TableRow>
+                                                        ))}
+                                                        <StyledTableCell2 colSpan={10} />
+                                                        {detailIndex === product.productDetails.length - 1 && (
+                                                            <>
+                                                                <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
+                                                                    <StyledTableCell colSpan={4} />
+                                                                    <StyledTableCell>
+                                                                        <Typography align='right' sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>QTY</Typography>
+                                                                    </StyledTableCell>
+                                                                    <StyledTableCell align='center'>{productTotalQty}</StyledTableCell>
+                                                                </StyledTableRow>
+                                                                <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderBottom: '3px solid #68939F' }}>
+                                                                    <StyledTableCell colSpan={4} />
+                                                                    <StyledTableCell>
+                                                                        <Typography align='right' sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>Amount</Typography>
+                                                                    </StyledTableCell>
+                                                                    <StyledTableCell align='center'>฿ {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                                </StyledTableRow>
+                                                            </>
+                                                        )}
+                                                    </React.Fragment>
+                                                ))}
+                                            </React.Fragment>
+                                        );
+                                    })
+                                    }
+                                </TableBody>
+                            </Table>
+                )} */}
+    
                 {stepId == '20' && role == 'Business' && (
                     <Table stickyHeader aria-label="sticky table" sx={{ width: '100%', tableLayout: 'fixed' }}>
                         <TableHead>
@@ -316,6 +401,117 @@ const OrderDetail = (props) => {
                         </TableBody>
                     </Table>
                 )}
+                {/*อันที่เพิ่มเอง */}
+                {/* {stepId == '22' && (
+                    <Table stickyHeader aria-label="sticky table" sx={{ width: '100%', tableLayout: 'fixed' }}>
+                        <TableHead>
+                            <TableRow>
+                                <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>#</StyledTableCell>
+                                <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>Product ID</StyledTableCell>
+                                <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>Color</StyledTableCell>
+                                <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>Size</StyledTableCell>
+                                <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>Price(฿)</StyledTableCell>
+                                <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>Qty</StyledTableCell>
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+
+                            {typeof orderData === "undefined" ? (
+                                <p>No Data</p>
+                            ) : (
+                                orderData.products.map((product, productsIndex) => {
+
+                                    let productTotalReqQty = 0;
+                                    let productTotalAmount = 0;
+                                    if (product) {
+                                        if (product.productDetails) {
+                                            product.productDetails.forEach((detail) => {
+                                                detail.itemRate.forEach((item) => {
+                                                    productTotalReqQty += item.qty;
+                                                    productTotalAmount += item.price * item.qty;
+                                                });
+                                            });
+
+                                        }
+
+                                    }
+
+
+                                    return (
+                                        <React.Fragment key={`${productsIndex}`}>
+                                            {product.productDetails.map((detail, detailIndex) => {
+                                                return (
+                                                    <React.Fragment key={`${productsIndex}-${detailIndex}`}>
+                                                        {detail.itemRate.map((item, itemIndex) => (
+                                                            <React.Fragment key={`${productsIndex}-${detailIndex}-${itemIndex}`}>
+                                                                <TableRow key={`${productsIndex}-${detailIndex}-${itemIndex}`}>
+                                                                    {itemIndex === 0 && (
+                                                                        <StyledTableCell rowSpan={detail.itemRate.length} sx={{ textAlign: 'center' }}>
+                                                                            <CardMedia
+                                                                                sx={{ width: 100, height: 100, margin: 'auto' }}
+                                                                                component="img"
+                                                                                image={detail.filePath && detail.filePath.trim() !== "" ? detail.filePath : "../assets/images/products/noimage.jpg"}
+                                                                            />
+                                                                        </StyledTableCell>
+                                                                    )}
+                                                                    {itemIndex === 0 && (
+                                                                        <>
+                                                                            <StyledTableCell rowSpan={detail.itemRate.length} sx={{ textAlign: 'center' }}>
+                                                                                {product.productName}
+                                                                            </StyledTableCell>
+                                                                            <StyledTableCell rowSpan={detail.itemRate.length} sx={{ textAlign: 'center' }}>
+                                                                                {detail.color}
+                                                                            </StyledTableCell>
+                                                                        </>
+                                                                    )}
+
+                                                                    <StyledTableCell sx={{ textAlign: 'center' }}>{item.cup}{item.size}({item.cupSap}{item.sizeSap})</StyledTableCell>
+                                                                    <StyledTableCell sx={{ textAlign: 'right' }}>{item.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                                    <StyledTableCell sx={{ textAlign: 'right', color: '#cb6040' }}>{item.qty}</StyledTableCell>
+                                                                </TableRow>
+
+                                                            </React.Fragment>
+                                                        ))}
+                                                        <StyledTableCell2 colSpan={6} />
+                                                        {detailIndex === product.productDetails.length - 1 && (
+                                                            <>
+                                                                <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
+                                                                    <StyledTableCell colSpan={6} />
+                                                                </StyledTableRow>
+                                                                <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
+                                                                    <StyledTableCell colSpan={4} />
+                                                                    <StyledTableCell>
+                                                                        <Typography sx={{ color: '#254151', font: 'bold 12px NotoSansThai' }}>Qty </Typography>
+                                                                    </StyledTableCell>
+                                                                    <StyledTableCell align='right'>{productTotalReqQty}</StyledTableCell>
+                                                                </StyledTableRow>
+                                                                <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
+                                                                    <StyledTableCell colSpan={4} />
+                                                                    <StyledTableCell>
+                                                                        <Typography sx={{ color: '#254151', font: 'bold 12px NotoSansThai' }}>Amount (฿)</Typography>
+                                                                    </StyledTableCell>
+                                                                    <StyledTableCell align='right'>{productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                                </StyledTableRow>
+                                                                <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
+                                                                    <StyledTableCell colSpan={6} />
+                                                                </StyledTableRow>
+                                                            </>
+                                                        )}
+                                                    </React.Fragment>
+                                                )
+                                            }
+                                            )}
+                                        </React.Fragment>
+                                    );
+                                })
+
+                            )
+
+                            }
+
+                        </TableBody>
+                    </Table>
+                )} */}
                 {stepId == '22' && !discountData && (
                     <Table stickyHeader aria-label="sticky table" sx={{ width: '100%', tableLayout: 'fixed' }}>
                         <TableHead>

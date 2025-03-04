@@ -21,6 +21,15 @@ import CreateSalesOrdersDetail from "../pages/Orders/SaleOrders/CreateSalesOrder
 import ApproveOrders from "../pages/Orders/ApproveOrders/ApproveOrders";
 import ApproveOrderDetail from "../pages/Orders/ApproveOrders/ApproveOrderDetail"
 import Report from "../pages/Orders/Reports/Report";
+import TrackStatusDetail from "../pages/TrackStatusDetail";
+import TrackStatusOrderDetail from "../pages/TrackStatusOrderDetail";
+import TrackStatusOrderSummary from "../pages/TrackStatusOrderSummary";
+// import TrackStatus from "../pages/TrackStatus";
+// import ProductQuantityCheck from "../pages/product-quantity-check/ProductQuantityCheck";
+// import ProductQuantityCheckDetail from "../pages/product-quantity-check/ProductQuantityCheckDetail";
+// import CalculateDiscountRate from "../pages/calculate-discount-rate/CalculateDiscountRate";
+// import CalculateDiscountRateDetail from "../pages/calculate-discount-rate/CalculateDiscountRateDetail";
+
 const MainPageDefault = Loadable(lazy(() => import("../pages/Main")));
 
 const MainRoutes = {
@@ -76,6 +85,10 @@ const MainRoutes = {
       element: <TrackStatus/>
     },
     {
+      path: "order/trackstatus/detail/:orderNo",
+      element: <TrackStatusDetail />,
+    },
+    {
       path: "order/quantity-check",
       element: <ProductQuantityCheck/>
     },
@@ -111,6 +124,14 @@ const MainRoutes = {
       path: "/order/report",
       element: <Report/>
     },
+    // {
+    //   path: "trackstatusorderdetail",
+    //   element: <TrackStatusOrderDetail/>
+    // },
+    // {
+    //   path: "trackstatusordersummary",
+    //   element: <TrackStatusOrderSummary/>
+    // }
   ],
 };
 

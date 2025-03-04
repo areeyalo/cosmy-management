@@ -55,7 +55,7 @@ public class OrderDetail {
     private Integer shortQty;
     
     @Column(name = "PRODUCT_ID")
-    private BigInteger productId;
+    private Integer productId;
     
     @Column(name = "CHECK_STOCK_BY")
     private String checkStockBy;
