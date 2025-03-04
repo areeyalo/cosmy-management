@@ -106,6 +106,11 @@ public class ProductImageController {
 			ProductDTO product = new ProductDTO();
 			product = productService.findByProductId(productimageDTO.getProductId());
 
+			// get product image
+			ProductImage p_img = new ProductImage();
+			p_img = productimageService.findProductImageHeadByProductIdColorCode(
+					productimageDTO.getProductId().intValue(), productimageDTO.getColorCode());
+
 			// get max image no.
 			int maxNo = productimageService.findMaxImageNoByProductIdColorCode(
 					Math.toIntExact(productimageDTO.getProductId()), productimageDTO.getColorCode());
@@ -183,6 +188,18 @@ public class ProductImageController {
 			return "success";
 		} catch (Exception e) {
 			throw new CustomException("Cannot Delete ProductImage Data : " + e.getMessage());
+		}
+	}
+
+	@DeleteMapping("/deleteall")
+	public String deleteProductImageAllData(@RequestParam Integer productId, @RequestParam String colorCode,
+			@RequestParam String empId)
+			throws CustomException {
+		try {
+			productimageService.deleteProductImageByProductIdColorCode(productId, colorCode, empId);
+			return "success";
+		} catch (Exception e) {
+			throw new CustomException("Cannot Delete ProductImage All Data : " + e.getMessage());
 		}
 	}
 

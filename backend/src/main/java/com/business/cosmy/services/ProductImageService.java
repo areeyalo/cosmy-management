@@ -175,4 +175,20 @@ public class ProductImageService {
 		}
 	}
 
+	@Transactional
+	public void deleteProductImageByProductIdColorCode(Integer productId, String colorCode, String empId) {
+		try {
+			productImageRepositoryJdbc.deleteProductImageByProductIdColorCode(productId, colorCode);
+			databaseLogger.log("deleteProductImageByProductIdColorCode", "/productimage/deleteProductImageByProductIdColorCode",
+					productId, 200,
+					"Deleted successfully",
+					empId);
+		} catch (Exception e) {
+			databaseLogger.log("deleteProductImageByProductIdColorCode", "/productimage/deleteProductImageByProductIdColorCode",
+					productId, 500,
+					e.getMessage(), empId);
+			throw e;
+		}
+	}
+
 }

@@ -142,6 +142,7 @@ const AddProuctImage = () => {
             objFile: objFile
         };
 
+        
         let result = await ProductImageService.saveOrUpdateProductImage(datas, empId).catch((error) => {
             dispatch(unLoading());
             AlertService.showMessageError(error.message);

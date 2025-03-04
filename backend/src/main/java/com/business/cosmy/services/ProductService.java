@@ -250,4 +250,11 @@ public class ProductService {
 
 		return productDTO;
 	}
+
+	public Product findByProductName(String productName) {
+
+		Product data = productRepository.findByProductName(productName);
+
+		return data;
+	}
 }

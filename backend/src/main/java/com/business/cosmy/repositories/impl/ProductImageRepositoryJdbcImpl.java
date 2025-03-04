@@ -187,16 +187,12 @@ public class ProductImageRepositoryJdbcImpl implements ProductImageRepositoryJdb
         }
         countSql += "GROUP BY PRODUCT_ID, COLOR_CODE";
 
-        List<Object> params = new ArrayList<>();
-
-        String colorCodePattern = "'" + colorCode + "'";
-        params.add(productId);
-        params.add(colorCodePattern);
-
         int maxValue = 0;
         try {
             maxValue = jdbcTemplate.queryForObject(countSql, Integer.class,
-                    params.toArray());
+                    new Object[] {
+                            productId.longValue(), colorCode
+                    });
         } catch (DataAccessException e) {
             System.out.println(e);
         }
@@ -219,4 +215,15 @@ public class ProductImageRepositoryJdbcImpl implements ProductImageRepositoryJdb
             return 0;
         }
     }
+
+    @Override
+    public int deleteProductImageByProductIdColorCode(Integer productId, String colorCode) {
+
+        String sql = "DELETE FROM dbo.[CM_PRODUCT_IMAGES] "
+                + " WHERE PRODUCT_ID = ? "
+                + " AND COLOR_CODE = ? ";
+
+        return jdbcTemplate.update(sql, productId, colorCode);
+    }
+
 }
