@@ -29,30 +29,34 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
         backgroundColor: '#68939F',
         color: theme.palette.common.white,
         fontSize: "14px",
+        padding: "14px 16px"
     },
     [`&.${tableCellClasses.body}`]: {
         fontWeight: "bold",
         backgroundColor: '#f7f7f7',
-        fontSize: "12px",
+        fontSize: "14px",
         borderBottom: '0.2px solid rgba(0, 0, 0, 0.2)',
+        padding: "7px 16px"
     },
 }));
+
 
 const CalculateDiscountRate = () => {
     const [orderData, setOrderData] = useState([]);
     const [pageNo, setPageNo] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(5);
     const [totalCount, setTotalCount] = useState(0);
+    const stepId = 22;
 
     const dispatch = useDispatch();
 
     useEffect(() => {
-        getOrderData(pageNo, rowsPerPage);
-    }, [pageNo, rowsPerPage]);
+        getOrderData(stepId, pageNo, rowsPerPage);
+    }, [stepId, pageNo, rowsPerPage]);
 
-    const getOrderData = async (pageNo, rowsPerPage) => {
+    const getOrderData = async (stepId, pageNo, rowsPerPage) => {
         dispatch(showLoading());
-        let result = await OrderService.getOrderData(pageNo, rowsPerPage).catch((error) => {
+        let result = await OrderService.getOrderData(stepId, pageNo, rowsPerPage).catch((error) => {
             if (error) {
                 AlertService.showMessageError(error.message);
                 return;
@@ -76,36 +80,10 @@ const CalculateDiscountRate = () => {
         dispatch(unLoading());
     };
 
-    const [filter, setFilter] = useState('ยังไม่คำนวณส่วนลด');
-
-    const handleFilterChange = (status) => {
-        dispatch(showLoading());
-        setFilter(status);
-        dispatch(unLoading());
-    };
-
-    const filterMap = {
-        'ยังไม่คำนวณส่วนลด': 22,
-    };
-
-    const filteredOrderData = filterMap[filter] instanceof Array
-    ? orderData.filter(order => filterMap[filter].includes(order.stepId)) 
-    : orderData.filter(order => order.stepId === filterMap[filter]);
-
-    const getStatusProps = (stepId) => {
-        switch (stepId) {
-            case 22:
-                return {
-                    statusText: "ยังไม่คำนวณส่วนลด",
-                    color: "#E6B100",
-                };
-        }
-    };
-
     const formatDateTime = (dateString) => {
         const date = new Date(dateString);
 
-        const formattedDate = date.toLocaleDateString('th-TH', {
+        const formattedDate = date.toLocaleDateString('en-GB', {
             day: '2-digit',
             month: '2-digit',
             year: 'numeric',
@@ -114,12 +92,13 @@ const CalculateDiscountRate = () => {
         const formattedTime = date.toLocaleTimeString('th-TH', {
             hour: '2-digit',
             minute: '2-digit',
+            second: '2-digit',
             hour12: false,  
         });
 
         return {
             formattedDate,
-            formattedTime: `${formattedTime} น.`
+            formattedTime: `${formattedTime} `
         };
     };
 
@@ -161,26 +140,7 @@ const CalculateDiscountRate = () => {
                     >
                         หน้าจอเมนูคำนวณส่วนลด
                     </Typography>
-                    <br></br>
-                    <Grid item lg={3} mb={3}>
-                        <Box>
-                            <Box className="button-container" sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                <Button
-                                    sx={{
-                                        font: 'normal normal bold 14px NotoSansThai',
-                                        flex: 1,
-                                        backgroundColor: filter === 'ยังไม่คำนวณส่วนลด' ? '#003F51' : 'initial',
-                                        color: filter === 'ยังไม่คำนวณส่วนลด' ? '#fff' : 'initial',
-                                        borderRadius: '20px',
-                                    }}
-                                    className={`button ${filter === 'ยังไม่คำนวณส่วนลด' ? 'active' : ''}`}
-                                    onClick={() => handleFilterChange('ยังไม่คำนวณส่วนลด')}
-                                >
-                                    ยังไม่คำนวณส่วนลด
-                                </Button>
-                            </Box>
-                        </Box>
-                    </Grid>
+                    <br></br>  
                     <Table aria-label="simple table" >
                         <TableHead>
                             <TableRow>
@@ -194,9 +154,8 @@ const CalculateDiscountRate = () => {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                        {filteredOrderData.length > 0 ? (
-                            filteredOrderData.map((order, index) => {
-                                const { statusText, color } = getStatusProps(order.stepId);
+                        {orderData.length > 0 ? (
+                            orderData.map((order, index) => {
                                 const { formattedDate, formattedTime } = formatDateTime(order.orderDate);
 
                                 return (
@@ -220,7 +179,7 @@ const CalculateDiscountRate = () => {
                                             <Box
                                                 sx={{
                                                     borderRadius: 50,
-                                                    bgcolor: color,
+                                                    bgcolor: "#E6B100",
                                                     color: 'secondary.contrastText',
                                                     textAlign: 'center',
                                                     width: 'auto',
@@ -230,7 +189,7 @@ const CalculateDiscountRate = () => {
                                                     p: 1
                                                 }}
                                             >
-                                                {statusText}
+                                                รอคำนวณส่วนลด
                                             </Box>
                                         </StyledTableCell>
 
