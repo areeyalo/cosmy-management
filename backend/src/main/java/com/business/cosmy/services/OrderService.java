@@ -1,5 +1,6 @@
 package com.business.cosmy.services;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,9 +23,11 @@ import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.StockItem;
 import com.business.cosmy.entity.OrderDetail;
 import com.business.cosmy.entity.OrderHead;
+import com.business.cosmy.entity.ProductCupSize;
 import com.business.cosmy.entity.TotalOrderDiscounted;
 import com.business.cosmy.repositories.OrderDetailRepository;
 import com.business.cosmy.repositories.OrderHeadRepository;
+import com.business.cosmy.repositories.ProductCupSizeRepository;
 import com.business.cosmy.repositories.TotalOrderDiscountedRepository;
 import com.business.cosmy.repositories.jdbc.OrderRepositoryJdbc;
 import com.business.cosmy.utils.DatabaseLogger;
@@ -45,6 +48,9 @@ public class OrderService {
 	private OrderDetailRepository orderDetailRepository;
 
 	@Autowired
+	private ProductCupSizeRepository productCupSizeRepository;
+	
+	@Autowired
 	private DatabaseLogger databaseLogger;
 
 	public Page<OrderDTO> findAll(Integer stepId, Integer pageNo, Integer pageSize, String sortBy) {
@@ -59,6 +65,9 @@ public class OrderService {
 		return orderRepositoryJdbc.findAllCheckStock(busName, stepId, paging);
 	}
 
+	// public OrderProfile findByOrderNo(String orderNo) {
+	// 	return orderRepositoryJdbc.findByOrderNo(orderNo);
+	// }
 	public OrderProfile findByOrderNoAndBusName(String orderNo, List<String> busName) {
 		OrderProfile response = new OrderProfile();
 		OrderProfile opData = orderRepositoryJdbc.findOrderProfileByOrderNo(orderNo);
@@ -423,6 +432,7 @@ public class OrderService {
 		response.setShipPostcode(opData.getShipPostcode());
 		response.setShipPhone(opData.getShipPhone());
 		response.setStepId(opData.getStepId());
+		response.setStepId_group(opData.getStepId_group());
 
 		List<DiscountRateOrder> rate = orderRepositoryJdbc.findByOrderNo(orderNo);
 		List<DiscountRateOrder> rateList = new ArrayList<>();
@@ -681,6 +691,79 @@ public class OrderService {
 			response.setMessage("Fail");
 		}
 		
+		return response;
+	}
+	public OrderProfile findPendingByOrderNo(String orderNo) {
+		OrderProfile response = new OrderProfile();
+		OrderProfile opData = orderRepositoryJdbc.findOrderProfileByOrderNo(orderNo);
+
+		response.setOrderNo(orderNo);
+		response.setCustomerId(opData.getCustomerId());
+		response.setCustName(opData.getCustName());
+		response.setCustSurname(opData.getCustSurname());
+		response.setOrderDate(opData.getOrderDate());
+		response.setShipAddress(opData.getShipAddress());
+		response.setShipDistrict(opData.getShipDistrict());
+		response.setShipProvince(opData.getShipProvince());
+		response.setShipPostcode(opData.getShipPostcode());
+		response.setShipPhone(opData.getShipPhone());
+		response.setStepId(opData.getStepId());
+
+		List<Product> productList = new ArrayList<>();
+		List<Product> pdData = orderRepositoryJdbc.findProductByOrderNo(orderNo);
+		for (Product prod : pdData) {
+			Product product = new Product();
+			product.setProductId(prod.getProductId());
+			product.setProductName(prod.getProductName());
+			product.setProductTypeId(prod.getProductTypeId());
+			product.setProductTypeName(prod.getProductTypeName());
+
+			List<ProductDetail> productDetailList = new ArrayList<>();
+			List<ProductDetail> pdDetailData = orderRepositoryJdbc.findProductDetailByOrderNoAndProductId(orderNo,
+					prod.getProductId());
+			for (ProductDetail pdDetail : pdDetailData) {
+				ProductDetail productDetail = new ProductDetail();
+				productDetail.setColor(pdDetail.getColor());
+
+				if (pdDetail.getFilePath() != null && !pdDetail.getFilePath().isEmpty()) {
+					productDetail.setFilePath(pdDetail.getFilePath());
+				} else {
+					productDetail.setFilePath("");
+				}
+
+				List<CartItem> itemList = new ArrayList<>();
+				// List<CartItem> itemData = orderRepositoryJdbc.findCartItemByOrderNoAndProductIdAndColor(orderNo,
+				// 		prod.getProductId(), pdDetail.getColor());
+
+				List<OrderDetail>  itemData = orderDetailRepository.findByOrderNoAndProductIdAndColor(orderNo, prod.getProductId(), pdDetail.getColor());		
+				for (OrderDetail oDtDetail : itemData) {
+					ProductCupSize cupSize = productCupSizeRepository.findByProductIdAndCupAndSize(
+							oDtDetail.getProductId(), oDtDetail.getCup(), oDtDetail.getSize());
+					
+							if (itemData != null) {
+								CartItem item = new CartItem();
+								item.setSeqNo(oDtDetail.getSeqNo());
+								item.setCup(cupSize.getCup());
+								// item.setSize(cupSize.getSize());
+								item.setCupSap(cupSize.getCupSap());
+								// item.setSizeSap(cupSize.getSizeSap());
+								item.setReqQty(oDtDetail.getReqQty());
+								item.setPrice(cupSize.getPrice());
+								itemList.add(item);
+							
+							}
+						
+				// detail.setItems(items);
+				// details.add(detail);
+			}
+
+				productDetail.setItems(itemList);
+				productDetailList.add(productDetail);
+			}
+			product.setProductDetails(productDetailList);
+			productList.add(product);
+		}
+		response.setProducts(productList);
 		return response;
 	}
 

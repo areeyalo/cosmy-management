@@ -22,6 +22,7 @@ public class OrderProfile {
 	private String shipPhone;
 	private Date orderDate;
 	private Integer stepId;
+	private Integer stepId_group;
 	private List<Product> products;
 	private List<DiscountRateOrder> discountData;
 }

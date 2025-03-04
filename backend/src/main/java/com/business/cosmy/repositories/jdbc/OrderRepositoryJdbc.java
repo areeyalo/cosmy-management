@@ -1,5 +1,6 @@
 package com.business.cosmy.repositories.jdbc;
 
+import java.math.BigInteger;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
@@ -15,6 +16,7 @@ import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.StockItem;
+import com.business.cosmy.entity.OrderDetail;
 
 public interface OrderRepositoryJdbc {
 
@@ -23,6 +25,8 @@ public interface OrderRepositoryJdbc {
 	Page<OrderDTO> findAllCheckStock(List<String> busName, Integer stepId, Pageable pageable);
 	
 	OrderProfile findOrderProfileByOrderNo(String orderNo);
+
+	//OrderProfile findByOrderNo(String orderNo);
 	
 	List<Product> findProductByOrderNoAndBusName(String orderNo, List<String> busName);
 	

@@ -113,6 +113,48 @@ const OrderSummarry = (props) => {
                 border: "1rem solid transparent", height: 'calc(53vh)', overflowY: 'auto', position: "relative",
                 boxSizing: "border-box", marginTop: "1rem"
             }}>
+                {stepId == '10' && (
+                    <Table cellSpacing="0" cellPadding="0">
+                    <TableHead>
+                        <TableRow sx={{ border: 0 }}>
+                            <StyledTableCell sx={{ fontWeight: "500" }} align="left">Product ID</StyledTableCell>
+                            <StyledTableCell sx={{ fontWeight: "500" }} align="right">Qty</StyledTableCell>
+                            <StyledTableCell sx={{ fontWeight: "600" }} align="right">Amount</StyledTableCell>
+                        </TableRow>
+                    </TableHead>
+                    <TableBody>
+                        {orderData?.products && orderData.products.length > 0 ? (
+                            orderData.products.map((product, productIdx) => {
+                                let productTotalQty = 0;
+                                let productTotalAmount = 0;
+
+                                product.productDetails.forEach((detail) => {
+                                    detail.items.forEach((item) => {
+                                        productTotalQty += item.reqQty;
+                                        productTotalAmount += item.price * item.reqQty;
+                                    });
+                                });
+
+                                return product.productDetails.map((details, detailsIdx) => (
+                                    <StyledTableRow key={`${productIdx}-${detailsIdx}`} sx={{ borderBottom: 'none' }}>
+                                        {detailsIdx === product.productDetails.length - 1 && (
+                                            <>
+                                                <StyledTableCell align="left">{product.productName}</StyledTableCell>
+                                                <StyledTableCell align="right">{productTotalQty}</StyledTableCell>
+                                                <StyledTableCell align="right">
+                                                    {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
+                                                </StyledTableCell>
+                                            </>
+                                        )}
+                                    </StyledTableRow>
+                                ));
+                            })
+                        ) : (
+                            <Alert key="warning" variant="warning" className="text-center">Order Not Found.</Alert>
+                        )}
+                    </TableBody>
+                </Table>
+                )}
                 {stepId == '20' && (
                     // <>
                     <Table cellSpacing="0" cellPadding="0">

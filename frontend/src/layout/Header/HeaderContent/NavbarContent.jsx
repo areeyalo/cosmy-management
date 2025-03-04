@@ -52,6 +52,7 @@ import SummarizeIcon from '@mui/icons-material/Summarize';
 import AddPhotoAlternateIcon from '@mui/icons-material/AddPhotoAlternate';
 import LoyaltyIcon from '@mui/icons-material/Loyalty';
 
+import TimelineIcon from '@mui/icons-material/Timeline';
 
 const NavbarContent = (props) => {
   const [username, setUsername] = useState("");
@@ -124,8 +125,8 @@ const NavbarContent = (props) => {
     TaskIcon: <TaskIcon />,
     ColorLensIcon: <ColorLensIcon />,
     SummarizeIcon: <SummarizeIcon />,
-    AddPhotoAlternateIcon: <AddPhotoAlternateIcon />
-
+    AddPhotoAlternateIcon: <AddPhotoAlternateIcon />,
+    TimelineIcon: <TimelineIcon />
   };
 
   const menuList = [
@@ -198,6 +199,11 @@ const NavbarContent = (props) => {
       name: "Calculate DiscountRate",
       link: "/calculate-discount-rate",
       icon: <DiscountIcon />,
+    },
+    {
+      name: "Track Status",
+      link: "/trackstatus",
+      icon: <TimelineIcon />
     }
   ]
 

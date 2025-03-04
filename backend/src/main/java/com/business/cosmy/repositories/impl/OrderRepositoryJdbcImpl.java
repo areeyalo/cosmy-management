@@ -1,5 +1,6 @@
 package com.business.cosmy.repositories.impl;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -24,6 +25,7 @@ import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.StockItem;
+import com.business.cosmy.entity.OrderDetail;
 import com.business.cosmy.repositories.jdbc.OrderRepositoryJdbc;
 
 import jakarta.transaction.Transactional;
@@ -93,15 +95,21 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	@Override
 	public OrderProfile findOrderProfileByOrderNo(String orderNo) {
 		String baseSql = "SELECT H.ORDER_NO ,M.CUSTOMER_ID ,M.CUST_NAME , M.CUST_SURNAME , SA.SHIP_ADDRESS , SA.SHIP_DISTRICT , "
-				+ "SA.SHIP_PROVINCE , SA.SHIP_POSTCODE , SA.SHIP_PHONE , H.ORDER_DATE, H.STEP_ID "
-				+ "FROM CMY_DEMAND_ORDER_H H " + "LEFT JOIN CM_MAS_CUSTOMERS M ON M.CUSTOMER_ID = H.CUSTOMER_ID "
-				+ "LEFT JOIN CM_ORDER_SHIPPING_ADDRESS SA ON SA.ORDER_NO = H.ORDER_NO " + "WHERE H.ORDER_NO = ? ";
+				+ "SA.SHIP_PROVINCE , SA.SHIP_POSTCODE , SA.SHIP_PHONE , H.ORDER_DATE, H.STEP_ID AS stepId , SG.STEP_ID_GROUP AS stepId_group "
+				+ "FROM CMY_DEMAND_ORDER_H H " 
+				+ "LEFT JOIN CM_MAS_STEP S ON S.STEP_ID = H.STEP_ID "  
+                + "LEFT JOIN CM_MAS_STEP_GROUP SG ON SG.STEP_ID_GROUP = S.STEP_ID_GROUP "
+				+ "LEFT JOIN CM_MAS_CUSTOMERS M ON M.CUSTOMER_ID = H.CUSTOMER_ID "
+				+ "LEFT JOIN CM_ORDER_SHIPPING_ADDRESS SA ON SA.ORDER_NO = H.ORDER_NO " 
+				+ "WHERE H.ORDER_NO = ? ";
 
 		OrderProfile response = new OrderProfile();
 
 		try {
 			response = jdbcTemplate.queryForObject(baseSql, new BeanPropertyRowMapper<>(OrderProfile.class),
 					new Object[] { orderNo });
+
+			System.out.println("SQL Result: " + response);
 		} catch (DataAccessException e) {
 			System.out.println(e);
 		}
@@ -207,7 +215,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				+ "    LEFT JOIN CM_MAS_CUP_SIZES C ON D.CUP = C.CUP AND D.[SIZE] = C.[SIZE] "
 				+ "        AND C.PRODUCT_ID = D.PRODUCT_ID "
 				+ "    LEFT JOIN CM_TWC_USERS TU ON TU.EMP_ID = D.CHECK_STOCK_BY " 
-				+ "    WHERE H.STEP_ID IN ('20', '22', '24') "
+				+ "    WHERE H.STEP_ID IN ('20', '22', '24', '10') "
 				+ "        AND H.STATUS_ID = 'A' " + "    GROUP BY H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, "
 				+ "             D.[STYLE], D.CUP, D.[SIZE], D.COLOR, C.CUP_SAP, C.SIZE_SAP, D.PRICE_EXCVAT, "
 				+ "             D.PRODUCT_ID, D.SEQ_NO , TU.EMP_NAME, TU.EMP_SURNAME , D.CHECK_STOCK_BY, D.CHECK_STOCK_ON ) "
@@ -736,5 +744,6 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	    }
 	    return response;
 	}
+
 
 }

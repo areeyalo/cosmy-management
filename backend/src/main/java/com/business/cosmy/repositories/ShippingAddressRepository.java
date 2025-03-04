@@ -17,6 +17,8 @@ public interface ShippingAddressRepository extends JpaRepository<ShippingAddress
     
     ShippingAddress findByCompanyIdAndMainAddress(Integer companyId, String mainAddress);
 
+    //ShippingAddress findByOrderNo(String orderNo);
+
 }
 
 
