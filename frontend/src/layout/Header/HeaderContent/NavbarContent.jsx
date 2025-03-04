@@ -49,13 +49,10 @@ import RequestPageIcon from '@mui/icons-material/RequestPage';
 import TaskIcon from '@mui/icons-material/Task';
 import ColorLensIcon from '@mui/icons-material/ColorLens';
 import SummarizeIcon from '@mui/icons-material/Summarize';
-<<<<<<< Updated upstream
 import AddPhotoAlternateIcon from '@mui/icons-material/AddPhotoAlternate';
 import LoyaltyIcon from '@mui/icons-material/Loyalty';
 
-=======
 import TimelineIcon from '@mui/icons-material/Timeline';
->>>>>>> Stashed changes
 
 const NavbarContent = (props) => {
   const [username, setUsername] = useState("");
@@ -124,20 +121,12 @@ const NavbarContent = (props) => {
     InventoryIcon: <InventoryIcon />,
     DiscountIcon: <DiscountIcon />,
     CheckroomIcon: <CheckroomIcon />,
-<<<<<<< Updated upstream
     RequestPageIcon: <RequestPageIcon />,
     TaskIcon: <TaskIcon />,
     ColorLensIcon: <ColorLensIcon />,
     SummarizeIcon: <SummarizeIcon />,
-    AddPhotoAlternateIcon: <AddPhotoAlternateIcon />
-
-=======
-    RequestPageIcon: <RequestPageIcon/>,
-    TaskIcon:<TaskIcon/>,
-    ColorLensIcon:<ColorLensIcon/>,
-    SummarizeIcon:<SummarizeIcon/>,
+    AddPhotoAlternateIcon: <AddPhotoAlternateIcon />,
     TimelineIcon: <TimelineIcon />
->>>>>>> Stashed changes
   };
 
   const menuList = [

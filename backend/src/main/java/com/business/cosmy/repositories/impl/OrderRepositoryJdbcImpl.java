@@ -714,7 +714,6 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 
 		return new PageImpl<>(orderList, pageable, total);
 	}
-<<<<<<< Updated upstream
 	
 	@Override
 	public ResponseDTO processUpdateStockByOrderNo(String orderNo) {
@@ -745,8 +744,6 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	    }
 	    return response;
 	}
-=======
 
->>>>>>> Stashed changes
 
 }

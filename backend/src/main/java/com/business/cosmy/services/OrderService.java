@@ -22,11 +22,8 @@ import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.StockItem;
 import com.business.cosmy.entity.OrderDetail;
-<<<<<<< Updated upstream
 import com.business.cosmy.entity.OrderHead;
-=======
 import com.business.cosmy.entity.ProductCupSize;
->>>>>>> Stashed changes
 import com.business.cosmy.entity.TotalOrderDiscounted;
 import com.business.cosmy.repositories.OrderDetailRepository;
 import com.business.cosmy.repositories.OrderHeadRepository;
@@ -50,12 +47,9 @@ public class OrderService {
 	@Autowired
 	private OrderDetailRepository orderDetailRepository;
 
-<<<<<<< Updated upstream
-=======
 	@Autowired
 	private ProductCupSizeRepository productCupSizeRepository;
 	
->>>>>>> Stashed changes
 	@Autowired
 	private DatabaseLogger databaseLogger;
 
@@ -70,13 +64,10 @@ public class OrderService {
 		Pageable paging = PageRequest.of(pageNo, pageSize, sort);
 		return orderRepositoryJdbc.findAllCheckStock(busName, stepId, paging);
 	}
-<<<<<<< Updated upstream
 
-=======
 	// public OrderProfile findByOrderNo(String orderNo) {
 	// 	return orderRepositoryJdbc.findByOrderNo(orderNo);
 	// }
->>>>>>> Stashed changes
 	public OrderProfile findByOrderNoAndBusName(String orderNo, List<String> busName) {
 		OrderProfile response = new OrderProfile();
 		OrderProfile opData = orderRepositoryJdbc.findOrderProfileByOrderNo(orderNo);
