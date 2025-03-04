@@ -97,12 +97,27 @@ const deleteProductImage = async (imageId, empId) => {
         });
 };
 
+const deleteProductImageAll = async (productId, colorCode, empId) => {
+    return await axios
+        .delete(`${baseURL}/api/productimage/deleteall?productId=${productId}&colorCode=${colorCode}&empId=${empId}`, {
+            headers: headers,
+        })
+        .then((response) => {
+            return response.data;
+        })
+        .catch((error) => {
+            console.log(error.response);
+            return Promise.reject(error.response.data);
+        });
+};
+
 const ProductImageService = {
     getProductImageData,
     saveOrUpdateProductImage,
     updateFlagHeadProductImage,
     updateFlagDel,
-    deleteProductImage
+    deleteProductImage,
+    deleteProductImageAll
 };
 
 export default ProductImageService;

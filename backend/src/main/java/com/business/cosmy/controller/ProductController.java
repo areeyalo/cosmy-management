@@ -134,8 +134,15 @@ public class ProductController {
 	public ResponseEntity<ProductDTO> saveOrUpdateform(@RequestBody ProductDTO productDTO, @RequestParam String empId)
 			throws CustomException {
 		try {
-			ProductDTO result = productService.saveOrUpdate(productDTO, empId);
-			return ResponseEntity.ok(result);
+			// check image
+			Product chk_product = productService.findByProductName(productDTO.getProductName());
+			if (chk_product.getProductName() == null) {
+				ProductDTO result = productService.saveOrUpdate(productDTO, empId);
+				return ResponseEntity.ok(result);
+			} else {
+				throw new CustomException("มีข้อมูลสินค้านี้ในระบบแล้ว!!");
+			}
+
 		} catch (Exception e) {
 			throw new CustomException("Cannot Get Product Data: " + e.getMessage());
 		}
@@ -166,8 +173,12 @@ public class ProductController {
 
 					productDTO.setFlagDel("0");
 					productDTO.setUnitId(1);
-
-					result = productService.saveOrUpdate(productDTO, empId);
+					
+					// check image
+					Product chk_product = productService.findByProductName(productDTO.getProductName());
+					if (chk_product.getProductName() == null) {
+						result = productService.saveOrUpdate(productDTO, empId);
+					}
 				}
 			}
 

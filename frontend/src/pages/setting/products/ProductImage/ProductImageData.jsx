@@ -262,11 +262,49 @@ const ProductImageData = (props) => {
     dispatch(unLoading());
   };
 
+  const handleDeleteAllImage = async (images) => {
+    Swal.fire({
+      icon: "warning",
+      title: "คุณแน่ใจใช่หรือไม่?",
+      html: `ต้องการลบ<b style= 'color : #cc0000;'>รูปภาพทั้งหมด</b>ของ <strong>สินค้า ${images.productName}</strong> </br>โดยข้อมูลนี้จะถูกลบออกจากระบบถาวร`,
+      showCancelButton: true,
+      confirmButtonText: "ยืนยัน",
+      confirmButtonColor: "#003F51",
+      cancelButtonText: "ยกเลิก",
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        dispatch(showLoading());
+        let result = await ProductImageService.deleteProductImageAll(
+          images.productId,
+          images.colorCode,
+          empId
+        ).catch((error) => {
+          AlertService.showMessageErrorAPI(error);
+          return;
+        });
+        if (result === "success") {
+          Swal.fire({
+            title: "Success",
+            text: "ลบข้อมูลสำเร็จ",
+            icon: "success",
+            confirmButtonText: "OK",
+          }).then((result) => {
+            if (result.isConfirmed) {
+              navigate('/setting/productImage', { state: { refresh: true } });
+              window.location.reload();
+            }
+          });
+        }
+      }
+      dispatch(unLoading());
+    });
+  };
+
   const handleDeleteImage = async (images) => {
     Swal.fire({
       icon: "warning",
       title: "คุณแน่ใจใช่หรือไม่?",
-      html: `ต้องการลบข้อมูลของ <strong>สินค้า ${images.productId} (${images.fileName})</strong> </br>โดยข้อมูลนี้จะถูกลบออกจากระบบถาวร`,
+      html: `ต้องการลบรูปของ <strong>สินค้า ${images.productName} (${images.fileName})</strong> </br>โดยข้อมูลนี้จะถูกลบออกจากระบบถาวร`,
       showCancelButton: true,
       confirmButtonText: "ยืนยัน",
       confirmButtonColor: "#003F51",
@@ -355,15 +393,13 @@ const ProductImageData = (props) => {
           />
         </StyledTableCell2>
         <StyledTableCell2 align="center">
-          {row.flagNoImage == "Y" ?
-            <IconButton
-              aria-label="delete"
-              color="error"
-              onClick={() => handleDeleteImage(row)}
-            >
-              <DeleteIcon />
-            </IconButton>
-            : <div></div>}
+          <IconButton
+            aria-label="delete"
+            color="error"
+            onClick={() => handleDeleteAllImage(row)}
+          >
+            <DeleteIcon />
+          </IconButton>
         </StyledTableCell2>
       </TableRow>
       <TableRow>

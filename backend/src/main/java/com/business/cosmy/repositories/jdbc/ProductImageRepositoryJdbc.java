@@ -23,4 +23,6 @@ public interface ProductImageRepositoryJdbc {
     int findMaxImageNoByProductIdColorCode(Integer productId, String colorCode);
 
     int updateImageHead(Integer imageHead, Long imageId, String empId);
+
+    int deleteProductImageByProductIdColorCode(Integer productId, String colorCode);
 }
