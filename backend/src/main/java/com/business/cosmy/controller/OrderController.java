@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.business.cosmy.dto.OrderDTO;
 import com.business.cosmy.dto.OrderProfile;
 import com.business.cosmy.dto.OrderResponse;
+import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.entity.Company;
 import com.business.cosmy.entity.OrderDetail;
 import com.business.cosmy.exception.CustomException;
@@ -35,9 +36,10 @@ public class OrderController {
 	public ResponseEntity<OrderResponse> getAllCustomer(
 	        @RequestParam(defaultValue = "0") Integer pageNo,
 	        @RequestParam(defaultValue = "5") Integer pageSize,
-	        @RequestParam(defaultValue = "orderNo") String sortBy) throws CustomException {
+	        @RequestParam(defaultValue = "orderNo") String sortBy,
+	        @RequestParam Integer stepId) throws CustomException {
 	    try {
-	        Page<OrderDTO> response = orderService.findAll(pageNo, pageSize, sortBy);
+	        Page<OrderDTO> response = orderService.findAll(stepId, pageNo, pageSize, sortBy);
 	        List<OrderDTO> listOrder = response.getContent();
 	        OrderResponse result = new OrderResponse();
 	        result.setTotal(response.getTotalElements());
@@ -53,9 +55,10 @@ public class OrderController {
 	        @RequestParam(defaultValue = "0") Integer pageNo,
 	        @RequestParam(defaultValue = "5") Integer pageSize,
 	        @RequestParam(defaultValue = "orderNo") String sortBy,
+	        @RequestParam Integer stepId,
 	        @RequestParam List<String> busName) throws CustomException {
 	    try {
-	        Page<OrderDTO> response = orderService.findAllCheckStock(busName, pageNo, pageSize, sortBy);
+	        Page<OrderDTO> response = orderService.findAllCheckStock(busName, stepId, pageNo, pageSize, sortBy);
 	        List<OrderDTO> listOrder = response.getContent();
 	        OrderResponse result = new OrderResponse();
 	        result.setTotal(response.getTotalElements());
@@ -147,12 +150,43 @@ public class OrderController {
     }
     
 	@PutMapping("/check-stock")
-	public ResponseEntity<List<OrderDetail>> checkStock(@RequestParam String orderNo, @RequestParam List<String> busName, @RequestParam String empId) throws CustomException {
+	public ResponseEntity<ResponseDTO> checkStock(@RequestParam String orderNo, @RequestParam List<String> busName, @RequestParam String empId) throws CustomException {
 	   try {
-	       List<OrderDetail> result = orderService.checkStock(orderNo, busName, empId);
+		   ResponseDTO result = orderService.checkStock(orderNo, busName, empId);
 	       return ResponseEntity.ok(result);
 	   } catch (Exception e) {
-	       throw new CustomException("Cannot Get List Company Data: " + e.getMessage());
+	       throw new CustomException("Cannot check stock : " + e.getMessage());
 	   }
 	}
+	
+	@GetMapping("/check-stock-order/{orderNo}")
+	public ResponseEntity<ResponseDTO> checkStock(@PathVariable String orderNo) throws CustomException {
+	   try {
+		   ResponseDTO result = orderService.checkOrderAllCheckStock(orderNo);
+	       return ResponseEntity.ok(result);
+	   } catch (Exception e) {
+	       throw new CustomException("Cannot check stock order : " + e.getMessage());
+	   }
+	}
+	
+	@PutMapping("/update-stock/{orderNo}")
+	public ResponseEntity<ResponseDTO> updateStockByOrder(@PathVariable String orderNo) throws CustomException {
+	   try {
+		   ResponseDTO result = orderService.updateStockByOrder(orderNo);
+	       return ResponseEntity.ok(result);
+	   } catch (Exception e) {
+	       throw new CustomException("Cannot update stock : " + e.getMessage());
+	   }
+	}
+	
+	@PutMapping("/update-status-check-stock")
+	public ResponseEntity<ResponseDTO> checkStockUpdateByCenter(@RequestParam String orderNo, @RequestParam String empId) throws CustomException {
+	   try {
+		   ResponseDTO result = orderService.checkStockUpdateByCenter(orderNo, empId);
+	       return ResponseEntity.ok(result);
+	   } catch (Exception e) {
+	       throw new CustomException("Cannot update status : " + e.getMessage());
+	   }
+	}
+	
 }
