@@ -51,7 +51,7 @@ public class StepService {
 
 			LogStepData log = new LogStepData();
 			log.setLogId(UUID.randomUUID()); 
-			log.setEmpId(empId);
+			log.setUserId(empId);
 			log.setName(user.getEmpName());
 			log.setSurName(user.getEmpSurname());
 			log.setOrderId(order.getOrderId());

@@ -22,9 +22,9 @@ public class LogStepData {
     @Column(name = "LOG_ID", columnDefinition = "uniqueidentifier")
     private UUID logId;
     
-    @Size(max = 20)
-    @Column(name = "EMP_ID")
-    private String empId;
+    @Size(max = 200)
+    @Column(name = "USER_ID")
+    private String userId;
 
     @Size(max = 200)
     @Column(name = "Name")
