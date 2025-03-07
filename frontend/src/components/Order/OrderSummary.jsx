@@ -248,7 +248,9 @@ const OrderSummarry = (props) => {
                                     let productTotalQty = 0;
                                     let productTotalAmount = 0;
 
-                                    product.productDetails.forEach((detail) => {
+                                    const filteredDetails = product.productDetails.filter((detail) => detail.checkStock === 1);
+
+                                     filteredDetails.forEach((detail) => {
                                         detail.itemRate.forEach((item) => {
                                             productTotalQty += item.qty;
                                             productTotalAmount += item.price * item.qty;
@@ -290,7 +292,7 @@ const OrderSummarry = (props) => {
 
                                 <StyledTableCell align='right'>{(totalAmount * 0.07).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
                             </StyledTableRow><StyledTableRow sx={{ borderTop: '3px solid #68939F' }}>
-                                <StyledTableCell colSpan={2} sx={{ fontWeight: "600" }}>Net Ant Inc.Vat</StyledTableCell>
+                                <StyledTableCell colSpan={2} sx={{ fontWeight: "600" }}>Net Amt Inc.Vat</StyledTableCell>
                                 <StyledTableCell align='right'> {(totalAmount + (totalAmount * 0.07)).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
                             </StyledTableRow>
                         </TableBody>

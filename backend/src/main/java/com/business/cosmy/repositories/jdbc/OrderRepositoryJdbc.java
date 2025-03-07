@@ -46,7 +46,7 @@ public interface OrderRepositoryJdbc {
 	
 	List<DiscountRateOrder> findByOrderNo(String orderNo);
 	
-	List<Product> findProductByOrderNoAndCheckQty(String orderNo);
+	List<Product> findProductOrderDetailByOrderNo(String orderNo);
 	
 	List<Product> findCalProductByOrderNoAndCheckQty(String orderNo);
 	
@@ -62,7 +62,7 @@ public interface OrderRepositoryJdbc {
 			Integer discountRate, Integer productId);
 	
 	List<CartItemDiscountRate> findCartItemNoCalByOrderNoAndProductIdAndColor(
-			String orderNo, Integer productId, String color);
+			String orderNo, Integer productId, String color, Integer checkStock);
 	
 	List<OrderRateDTO> findOrderRateByOrderNo(String orderNo);
 	
