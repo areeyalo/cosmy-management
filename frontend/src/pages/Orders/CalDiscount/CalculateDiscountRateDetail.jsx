@@ -227,7 +227,7 @@ const CalculateDiscountRateDetail = () => {
                         <OrderSummary orderData={orderData} discountData={discountData} stepId={stepId}/>
                 {!discountData && (
                      <>
-                     <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
+                     <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={1}>
                         <Button
                             variant="contained"
                             color="error"
@@ -238,7 +238,7 @@ const CalculateDiscountRateDetail = () => {
                             Back
                         </Button>
                     </Box>
-                    <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
+                    <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={1}>
                             <Button
                                 variant="contained"
                                 color="primary"

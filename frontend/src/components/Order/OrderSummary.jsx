@@ -80,7 +80,7 @@ const OrderSummarry = (props) => {
     const totalAmount = (stepId == '22' || stepId == '24' || stepId == '35') && orderData?.products?.length
         ? orderData.products.reduce((total, product) => {
             let productTotalAmount = 0;
-            product.productDetails.forEach((detail) => {
+            product.productDetails.filter((detail) => detail.checkStock === 1).forEach((detail) => {
                 detail.itemRate.forEach((item) => {
                     productTotalAmount += item.price * item.qty;
                 });
@@ -88,6 +88,7 @@ const OrderSummarry = (props) => {
             return total + productTotalAmount;
         }, 0)
         : 0;
+     
 
     const discountSummary = discountData
         ? discountData.discountData.map((discount) => {
@@ -331,7 +332,6 @@ const OrderSummarry = (props) => {
                                             let productTotalQty = 0;
                                             let productTotalAmount = 0;
 
-                                            // Calculate total quantity and amount for the product
                                             product.productDetails.forEach((detail) => {
                                                 detail.itemRate.forEach((item) => {
                                                     productTotalQty += item.qty;
@@ -339,7 +339,6 @@ const OrderSummarry = (props) => {
                                                 });
                                             });
 
-                                            // Render rows with totals only once at the end of each product
                                             return product.productDetails.map((details, detailsIdx) => (
                                                 <StyledTableRow key={`${productIdx}-${detailsIdx}`} sx={{ borderBottom: 'none' }}>
                                                     {detailsIdx === product.productDetails.length - 1 && (
@@ -385,7 +384,7 @@ const OrderSummarry = (props) => {
                                 <StyledTableCell align='right'>{(netAmount * 0.07).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
                             </StyledTableRow>
                             <StyledTableRow sx={{ borderTop: '3px solid #68939F' }}>
-                                <StyledTableCell colSpan={2} sx={{ fontWeight: "600" }}><span style={{ color: "green" }} >Net Ant Inc.Vat</span></StyledTableCell>
+                                <StyledTableCell colSpan={2} sx={{ fontWeight: "600" }}><span style={{ color: "green" }} >Net Amt Inc.Vat</span></StyledTableCell>
                                 <StyledTableCell align='right'> <span style={{ color: "green" }} > {(netAmount + (netAmount * 0.07)).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</span></StyledTableCell>
                             </StyledTableRow>
                         </TableBody>
