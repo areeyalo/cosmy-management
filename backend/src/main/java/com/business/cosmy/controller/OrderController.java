@@ -18,8 +18,6 @@ import com.business.cosmy.dto.OrderDTO;
 import com.business.cosmy.dto.OrderProfile;
 import com.business.cosmy.dto.OrderResponse;
 import com.business.cosmy.dto.ResponseDTO;
-import com.business.cosmy.entity.Company;
-import com.business.cosmy.entity.OrderDetail;
 import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.services.OrderService;
 

@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.business.cosmy.entity.ProductCupSize;
 
-public interface ProductCupSizeRepository extends JpaRepository<ProductCupSize, Integer>{
+public interface ProductCupSizeRepository extends JpaRepository<ProductCupSize, BigInteger> {
 
-        ProductCupSize findByProductIdAndCupAndSize(Integer productId, String cup, String size);
+     ProductCupSize findByProductIdAndCupAndSize(Integer productId, String cup, String size);
 }
