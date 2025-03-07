@@ -18,6 +18,7 @@ import com.business.cosmy.dto.ProductDTO;
 import com.business.cosmy.dto.ProductResponse;
 import com.business.cosmy.entity.CupSizes;
 import com.business.cosmy.entity.Product;
+import com.business.cosmy.entity.ProductGroupCode;
 import com.business.cosmy.entity.ProductImage;
 import com.business.cosmy.entity.Unit;
 import com.business.cosmy.exception.CustomException;
@@ -50,6 +51,9 @@ public class ProductService {
 
 	@Autowired
 	ProductGetCupSizeService productGetCupSizeService;
+
+	@Autowired
+	ProductGroupCodeService productGroupCodeService;
 
 	@Autowired
 	DatabaseLogger databaseLogger;
@@ -146,6 +150,21 @@ public class ProductService {
 				}
 				productRepository.save(productData);
 
+				ProductGroupCode pro_grp = productGroupCodeService
+						.findAllByProdgrpCode(productInput.getProductName().substring(0, 3));
+				if (pro_grp == null) {
+
+					ProductGroupCode newProdGrp = new ProductGroupCode();
+					newProdGrp.setProdgrpCode(productInput.getProductName().substring(1, 3));
+					newProdGrp.setBusName(productInput.getBusName());
+					newProdGrp.setFlagDel("0");
+					newProdGrp.setCreatedOn(now_date);
+					newProdGrp.setCreatedBy(empId);
+					newProdGrp.setProductTypeId(productInput.getProductTypeId());
+
+					productGroupCodeService.saveOrUpdate(newProdGrp);
+				}
+
 				if (itemCS != null) {
 
 					for (int i = 0; i < itemCS.length(); i++) {
@@ -171,25 +190,26 @@ public class ProductService {
 					}
 				}
 
-				Product newProduct = productRepository.findByProductName(productData.getProductName());
-				if (newProduct != null) {
-					// Save new product profile
-					String imagName = productInput.getProductName().trim() + "_0.jpg";
-					productImageData = new ProductImage();
-					productImageData.setProductId(Long.valueOf(newProduct.getProductId()));
-					productImageData.setImageNo(1);
-					productImageData.setFileName(imagName);
-					productImageData
-							.setFilePath("https://itemphotos.wacoal.co.th/cosmy_product_img/noimage.jpg");
-					productImageData.setImageHead(1);
-					productImageData.setColorCode("WH");
-					productImageData.setHexColorCode("#ffffff");
-					productImageData.setCreatedOn(now_date);
-					productImageData.setCreatedBy(empId);
-					productImageData.setFlagDel("0");
+				// Product newProduct =
+				// productRepository.findByProductName(productData.getProductName());
+				// if (newProduct != null) {
+				// // Save new product profile
+				// String imagName = productInput.getProductName().trim() + "_0.jpg";
+				// productImageData = new ProductImage();
+				// productImageData.setProductId(Long.valueOf(newProduct.getProductId()));
+				// productImageData.setImageNo(1);
+				// productImageData.setFileName(imagName);
+				// productImageData
+				// .setFilePath("https://itemphotos.wacoal.co.th/cosmy_product_img/noimage.jpg");
+				// productImageData.setImageHead(1);
+				// productImageData.setColorCode("WH");
+				// productImageData.setHexColorCode("#ffffff");
+				// productImageData.setCreatedOn(now_date);
+				// productImageData.setCreatedBy(empId);
+				// productImageData.setFlagDel("0");
 
-					productImageRepository.save(productImageData);
-				}
+				// productImageRepository.save(productImageData);
+				// }
 
 				databaseLogger.log("Save Product", "/product/saveOrUpdate", productInput, 200, productData, empId);
 			}

@@ -6,34 +6,23 @@ import java.math.BigDecimal;
 import java.net.URL;
 import java.security.SecureRandom;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
-import com.business.cosmy.dto.ProductDTO;
 import com.business.cosmy.entity.CupSizes;
 import com.business.cosmy.entity.Product;
 import com.business.cosmy.repositories.CupSizesRepository;
 import com.business.cosmy.repositories.ProductRepository;
 import com.business.cosmy.repositories.jdbc.UnitRepositoryJdbc;
 import com.business.cosmy.utils.DatabaseLogger;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 
-import jakarta.transaction.Transactional;
 import net.sf.json.JSONObject;
 
 @Service

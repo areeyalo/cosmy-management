@@ -11,7 +11,7 @@ import {
   TextField,
   IconButton,
   Modal,
-  Icon,
+  Tooltip,
   Switch,
   Card,
   CardMedia,
@@ -169,12 +169,12 @@ const ProductDescData = (props) => {
     dispatch(unLoading());
   };
 
-  const handleSaveNewProduct = async () => {
+  const handleSaveEditNewProduct = async () => {
     setIsSubmitted(true);
 
-    if (!productName || !currency) {
+    if (!productName) {
       return;
-    } else if (productName.trim().length == 0 || currency.trim().length == 0) {
+    } else if (productName.trim().length == 0) {
       return;
     }
 
@@ -193,7 +193,7 @@ const ProductDescData = (props) => {
     };
 
     dispatch(showLoading());
-    let result = await ProductService.saveOrUpdateFormProduct(datas, empId).catch(
+    let result = await ProductService.updateFormProduct(datas, empId).catch(
       (error) => {
         AlertService.showMessageError(error.message);
         return;
@@ -213,10 +213,10 @@ const ProductDescData = (props) => {
           getProductData();
         }
       });
-    }else{
+    } else {
       handleClose();
     }
-    
+
     dispatch(unLoading());
   };
 
@@ -348,17 +348,19 @@ const ProductDescData = (props) => {
         sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
       >
         <StyledTableCell2>
-          <IconButton
-            aria-label="expand row"
-            size="small"
-            onClick={() => setOpen(!open)}
-          >
-            {open ? (
-              <KeyboardArrowDownIcon color="secondary" />
-            ) : (
-              <ChevronRightIcon color="secondary" />
-            )}
-          </IconButton>
+          <Tooltip title='Display Cup-Sizes'>
+            <IconButton
+              aria-label="expand row"
+              size="small"
+              onClick={() => setOpen(!open)}
+            >
+              {open ? (
+                <KeyboardArrowDownIcon color="secondary" />
+              ) : (
+                <ChevronRightIcon color="secondary" />
+              )}
+            </IconButton>
+          </Tooltip>
         </StyledTableCell2>
         <StyledTableCell2 align="center">
           <CardMedia
@@ -378,27 +380,28 @@ const ProductDescData = (props) => {
         <StyledTableCell2 align="center">{row.productTypeName}</StyledTableCell2>
         <StyledTableCell2 align="center">{row.productName}</StyledTableCell2>
         <StyledTableCell2 align="center">{row.productDesc}</StyledTableCell2>
-        <StyledTableCell2 align="center">{row.minPrice.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell2>
-        <StyledTableCell2 align="center">{row.maxPrice.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell2>
-        <StyledTableCell2 align="center">{row.currency}({row.currencyCode})</StyledTableCell2>
         <StyledTableCell2 align="center">
           {row.otherCupSize.length > 0 ? row.otherCupSize.length : <span > - </span>}
           <br />
-          <IconButton
-            color="warning"
-            onClick={() => handleNewCupSize(row)}
-          >
-            <LoopIcon />
-          </IconButton>
+          <Tooltip title='Load New Cup-Size Click!!'>
+            <IconButton
+              color="warning"
+              onClick={() => handleNewCupSize(row)}
+            >
+              <LoopIcon />
+            </IconButton>
+          </Tooltip>
         </StyledTableCell2>
         <StyledTableCell2 align="center">
-          <IconButton
-            aria-label="edit"
-            color="secondary"
-            onClick={() => handleEditProduct(row)}
-          >
-            <EditIcon />
-          </IconButton>
+          <Tooltip title='Edit Click!!'>
+            <IconButton
+              aria-label="edit"
+              color="secondary"
+              onClick={() => handleEditProduct(row)}
+            >
+              <EditIcon />
+            </IconButton>
+          </Tooltip>
         </StyledTableCell2>
         <StyledTableCell2 align="center">
           <Switch
@@ -433,7 +436,6 @@ const ProductDescData = (props) => {
                   <TableRow>
                     <StyledTableCell align="center">CUP</StyledTableCell>
                     <StyledTableCell align="center">SIZE</StyledTableCell>
-                    <StyledTableCell align="center">PRICE</StyledTableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -445,7 +447,6 @@ const ProductDescData = (props) => {
                       >
                         <StyledTableCell align="center">{oi.cup}{oi.sizeSap}</StyledTableCell>
                         <StyledTableCell align="center">{oi.size}</StyledTableCell>
-                        <StyledTableCell align="center">{oi.price}</StyledTableCell>
                       </TableRow>
                     ))
                   ) : (
@@ -533,62 +534,6 @@ const ProductDescData = (props) => {
                 inputProps={{ maxLength: 500 }}
               />
             </Grid>
-            <Grid item xs={12} md={12}>
-              <FormGroup>
-                <InputLabel
-                  id="label-select-unit"
-                  variant="subtitle1"
-                >
-                  หน่วยราคา
-                </InputLabel>
-                <Select
-                  labelId="label-select-unit"
-                  id="select-unit"
-                  value={selectedUnit}
-                  label="unit"
-                  onChange={handleUnitChange}
-                  fullWidth
-                  required
-                  error={isSubmitted && selectedUnit === '-1'}
-                >
-                  <MenuItem value="-1">กรุณาเลือก</MenuItem>
-                  {unitData.map((unit) => (
-                    <MenuItem value={unit.unitId}>({unit.unitSign}) {unit.unitName}</MenuItem>
-                  ))}
-                </Select>
-                {isSubmitted && selectedUnit === '-1' && (
-                  <FormHelperText error>กรุณาเลือกหน่วย</FormHelperText>
-                )}
-              </FormGroup>
-            </Grid>
-            <Grid item xs={6} md={6}>
-              <TextField
-                disabled
-                margin="normal"
-                id="minPrice"
-                label="ราคาต่ำสุด"
-                name="minPrice"
-                autoComplete="minPrice"
-                variant="standard"
-                fullWidth
-                value={minPrice}
-                onChange={(e) => setMinPrice(e.target.value)}
-              />
-            </Grid>
-            <Grid item xs={6} md={6}>
-              <TextField
-                disabled
-                margin="normal"
-                id="maxPrice"
-                label="ราคาสูงสุด"
-                name="maxPrice"
-                autoComplete="maxPrice"
-                variant="standard"
-                fullWidth
-                value={maxPrice}
-                onChange={(e) => setMaxPrice(e.target.value)}
-              />
-            </Grid>
             <br />
             <Grid item xs={12} md={12}>
               <br />
@@ -604,7 +549,7 @@ const ProductDescData = (props) => {
               <Button
                 variant="contained"
                 sx={{ float: "right", marginRight: 2 }}
-                onClick={handleSaveNewProduct}
+                onClick={handleSaveEditNewProduct}
               >
                 Save
               </Button>

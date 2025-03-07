@@ -23,7 +23,6 @@ const getColorHexData = async (pageNo, pageSize, search) => {
         });
 };
 
-
 const getAllColorHexData = async () => {
     return await axios
         .get(`${baseURL}/api/colorhex/list/all`, { headers: headers })
