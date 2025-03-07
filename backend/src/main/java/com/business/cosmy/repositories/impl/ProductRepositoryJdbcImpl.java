@@ -14,7 +14,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.business.cosmy.dto.ProductDTO;
-import com.business.cosmy.dto.ProductImageDTO;
 import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
 
 import jakarta.transaction.Transactional;

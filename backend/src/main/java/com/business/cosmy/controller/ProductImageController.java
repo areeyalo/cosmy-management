@@ -1,11 +1,8 @@
 package com.business.cosmy.controller;
 
 import java.io.BufferedInputStream;
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.sql.Blob;
 import java.util.List;
 
 import org.apache.commons.net.ftp.FTP;
@@ -31,7 +28,6 @@ import com.business.cosmy.dto.ProductImageDTO;
 import com.business.cosmy.dto.ProductImageResponse;
 import com.business.cosmy.entity.ProductImage;
 import com.business.cosmy.exception.CustomException;
-import com.business.cosmy.repositories.ProductRepository;
 import com.business.cosmy.repositories.jdbc.ProductImageRepositoryJdbc;
 import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
 import com.business.cosmy.services.ProductImageService;

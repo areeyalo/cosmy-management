@@ -11,7 +11,7 @@ const headers = {
 const getMasterBusiness = async ()=>{
     
       return await axios
-        .get(`${baseURL}/api/master/business/list`, { headers: headers })
+        .get(`${baseURL}/api/business/listmaster`, { headers: headers })
         .then((response) => {
           return response.data;
         })

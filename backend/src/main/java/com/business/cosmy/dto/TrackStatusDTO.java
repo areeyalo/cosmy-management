@@ -1,11 +1,6 @@
 package com.business.cosmy.dto;
 
 import java.sql.Date;
-import java.time.LocalDateTime;
-import java.util.List;
-
-import com.business.cosmy.entity.Company;
-import com.business.cosmy.entity.ShippingAddress;
 
 import lombok.Data;
 

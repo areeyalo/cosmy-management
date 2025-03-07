@@ -10,12 +10,12 @@ import {
     Paper,
     TextField,
     FormGroup,
-    FormControlLabel,
-    Checkbox,
+    Tooltip,
     InputLabel,
     Select,
     MenuItem,
-    FormHelperText
+    FormHelperText,
+    colors
 } from "@mui/material";
 import PropTypes from 'prop-types';
 import ProductService from "../../../../services/ProductService";
@@ -25,10 +25,12 @@ import { showLoading, unLoading } from "../../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
 import { useNavigate } from 'react-router-dom';
 import ProductTypeService from "../../../../services/ProductTypeService";
+import BusinessService from "../../../../services/BusinessService.js";
 import UnitService from "../../../../services/UnitService.js";
 import Swal from "sweetalert2";
 import * as XLSX from 'xlsx';
 import "../../../../cssExternalStyles.css"
+import { saveAs } from 'file-saver';
 
 function CustomTabPanel(props) {
     const { children, value, index, ...other } = props;
@@ -61,8 +63,10 @@ function a11yProps(index) {
 
 const AddProuctDesc = () => {
     const [productTypeData, setProductTypeData] = useState([]);
+    const [businessData, setBusinessData] = useState([]);
     const [unitData, setUnitData] = useState([]);
     const [selectedProductType, setSelectedProductType] = React.useState("-1");
+    const [selectedBusiness, setSelectedBusiness] = React.useState("-1");
     const [selectedUnit, setSelectedUnit] = React.useState("-1");
 
 
@@ -75,8 +79,10 @@ const AddProuctDesc = () => {
     const [currency, setCurrency] = useState("THB");
     const [currencyCode, setCurrencyCode] = useState("฿");
     const [productTypeId, setProductTypeId] = useState(null);
+    const [unitId, setUnitId] = useState(1);
     const [building, setBuilding] = useState('');
     const [floor, setFloor] = useState('');
+    const [busName, setBusName] = useState('');
     const [flagDel, setFlagDel] = useState(0);
     const [isSubmitted, setIsSubmitted] = useState(false);
 
@@ -94,6 +100,7 @@ const AddProuctDesc = () => {
         setProductTypeId(0);
         setBuilding('');
         setFloor('');
+        setBusName('');
     }
 
     useEffect(() => {
@@ -116,14 +123,21 @@ const AddProuctDesc = () => {
         dispatch(unLoading());
     };
 
-    const handleUnitChange = (event) => {
-        setSelectedUnit(event.target.value);
+    const handleBusinessChange = (event) => {
+        setSelectedBusiness(event.target.value);
     };
 
-    useEffect(() => {
-        getProductTypeData();
-        getUnitData();
-    }, []);
+    const getBusinessData = async () => {
+        dispatch(showLoading());
+        let result = await BusinessService.getBusinessAllData().catch((error) => {
+            if (error) {
+                AlertService.showMessageError(error.message);
+                return;
+            }
+        });
+        setBusinessData(result);
+        dispatch(unLoading());
+    };
 
     const getUnitData = async () => {
         dispatch(showLoading());
@@ -137,10 +151,16 @@ const AddProuctDesc = () => {
         dispatch(unLoading());
     };
 
+    useEffect(() => {
+        getProductTypeData();
+        getBusinessData();
+        getUnitData();
+    }, []);
+
     const handleSaveNewProductForm = async () => {
         setIsSubmitted(true);
 
-        if (selectedProductType === '-1' || !productName || selectedUnit === '-1') {
+        if (selectedProductType === '-1' || !productName || selectedBusiness === '-1') {
             AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
             return;
         } else if (productName.trim().length == 0) {
@@ -154,7 +174,8 @@ const AddProuctDesc = () => {
             productName: productName,
             productDesc: productDesc,
             productTypeId: selectedProductType,
-            unitId: selectedUnit,
+            busName: selectedBusiness,
+            unitId: 1,
             flagDel: flagDel,
             createdOn: createdOn,
         };
@@ -180,36 +201,44 @@ const AddProuctDesc = () => {
         }
     }
 
-
-
     const handleSaveNewProductFile = async () => {
-        setIsSubmitted(true);
 
-        dispatch(showLoading());
+        if (fileData != null) {
 
-        const createdOn = moment().format('YYYY-MM-DDTHH:mm:ss.SSSZ');
-        let datas = {
-            createdOn: createdOn,
-            fileData: fileData,
-        };
+            setIsSubmitted(true);
 
-        let result = await ProductService.saveOrUpdateFileProduct(datas, empId).catch((error) => {
-            dispatch(unLoading());
-            AlertService.showMessageError(error.message);
-            return;
-        });
-        if (result) {
-            dispatch(unLoading());
+            dispatch(showLoading());
+
+            const createdOn = moment().format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+            let datas = {
+                createdOn: createdOn,
+                fileData: fileData,
+            };
+
+            let result = await ProductService.saveOrUpdateFileProduct(datas, empId).catch((error) => {
+                dispatch(unLoading());
+                AlertService.showMessageError(error.message);
+                return;
+            });
+            if (result) {
+                dispatch(unLoading());
+                Swal.fire({
+                    title: "Success",
+                    text: "เพิ่มข้อมูลสำเร็จแล้ว",
+                    icon: "success",
+                    confirmButtonText: "OK",
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        navigate('/setting/products', { state: { refresh: true } });
+                        window.location.reload();
+                    }
+                });
+            }
+        } else {
             Swal.fire({
-                title: "Success",
-                text: "เพิ่มข้อมูลสำเร็จแล้ว",
-                icon: "success",
-                confirmButtonText: "OK",
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    navigate('/setting/products', { state: { refresh: true } });
-                    window.location.reload();
-                }
+                icon: "warning",
+                html: "กรุณา Upload File.",
+                showCloseButton: false
             });
         }
     }
@@ -217,25 +246,47 @@ const AddProuctDesc = () => {
     const [fileData, setFileData] = React.useState(null);
 
     const handleFileUpload = (e) => {
-        const file = e.target.files[0];
-        const reader = new FileReader();
 
-        reader.onload = (event) => {
-            const workbook = XLSX.read(event.target.result, { type: 'binary' });
-            const sheetName = workbook.SheetNames[0];
-            const sheet = workbook.Sheets[sheetName];
-            const sheetData = XLSX.utils.sheet_to_json(sheet);
+        if (e.target.files[0].type == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" || e.target.files[0].type == "application/vnd.ms-excel") {
+            const file = e.target.files[0];
+            const reader = new FileReader();
 
-            setFileData(sheetData);
-        };
+            reader.onload = (event) => {
+                const workbook = XLSX.read(event.target.result, { type: 'binary' });
+                const sheetName = workbook.SheetNames[0];
+                const sheet = workbook.Sheets[sheetName];
+                const sheetData = XLSX.utils.sheet_to_json(sheet);
 
-        reader.readAsBinaryString(file);
+                setFileData(sheetData);
+            };
+
+            reader.readAsBinaryString(file);
+        } else {
+            AlertService.showMessageError("file must be .xls or .xlsx only!!");
+            e.target.value = null;
+        }
+
     };
 
     const [value, setValue] = React.useState(0);
 
     const handleChange = (event, newValue) => {
         setValue(newValue);
+    };
+
+    const handleLoadFormatExcel = () => {
+
+        const data = [
+            { "Product": "WB7986", "Item_3POS": "WB7", "Product_Type": "Brassiere", "Business": "1M" },
+            { "Product": "WH9C24", "Item_3POS": "WH9", "Product_Type": "Camisole", "Business": "2L" }
+        ];
+
+        const worksheet = XLSX.utils.json_to_sheet(data);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
+        const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+        const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
+        saveAs(blob, "Example_Import.xlsx");
     };
 
     return (
@@ -281,27 +332,28 @@ const AddProuctDesc = () => {
                 </Tabs>
             </Box>
             <CustomTabPanel value={value} index={0}>
-                File Upload
+                <Box sx={{ display: 'flex', justifyContent: 'left', mt: 1, mb: 1, padding: '0px' }}>
+                    <Button onClick={handleLoadFormatExcel}>
+                        <img width="40" height="40" src="https://img.icons8.com/color/48/export-excel.png" alt="export-excel" />
+                        <b>&nbsp; Load Format Import.</b>
+                    </Button>
+                </Box>
                 <br></br>
+                File Upload (<span style={{ color: "red" }}>&nbsp; .xls or .xlsx only!! </span>)
+                <br />
                 <div>
                     <input type="file" onChange={handleFileUpload} />
+
                     <Box sx={{ display: 'flex', justifyContent: 'left', mt: 5, mb: 5, paddingRight: '16px' }}>
                         <Button variant="contained" sx={{ width: '200px', ml: 2, font: 'bold 16px NotoSansThai', borderRadius: "10px", margin: "0px;" }} onClick={handleSaveNewProductFile}>
                             Save
                         </Button>
                     </Box>
-                    {/* {fileData && (
-        <div>
-            <h2>Imported Data:</h2>
-            <pre>{JSON.stringify(fileData, null, 2)}</pre>
-        </div>
-    )} */}
                 </div>
 
             </CustomTabPanel>
             <CustomTabPanel value={value} index={1} sx={{ padding: "0px" }}>
                 <Grid container spacing={2} mt={3} sx={{ padding: "0px", marginTop: "0px" }}>
-
                     <Grid item xs={6} md={6}>
                         <Box p={2} component="form">
                             <FormGroup>
@@ -336,28 +388,28 @@ const AddProuctDesc = () => {
                         <Box p={2} component="form">
                             <FormGroup>
                                 <InputLabel
-                                    id="label-select-unit"
+                                    id="label-select-busName"
                                     variant="subtitle1"
                                 >
-                                    หน่วยราคา
+                                    ประเภทธุรกิจ
                                 </InputLabel>
                                 <Select
-                                    labelId="label-select-unit"
-                                    id="select-unit"
-                                    value={selectedUnit}
-                                    label="unit"
-                                    onChange={handleUnitChange}
+                                    labelId="label-select-busName"
+                                    id="select-busName"
+                                    value={selectedBusiness}
+                                    label="busName"
+                                    onChange={handleBusinessChange}
                                     fullWidth
                                     required
-                                    error={isSubmitted && selectedUnit === '-1'}
+                                    error={isSubmitted && selectedBusiness === '-1'}
                                 >
                                     <MenuItem value="-1">กรุณาเลือก</MenuItem>
-                                    {unitData.map((unit) => (
-                                        <MenuItem value={unit.unitId}>({unit.unitSign}) {unit.unitName}</MenuItem>
+                                    {businessData.map((bus) => (
+                                        <MenuItem value={bus.busId}>{bus.busName} - {bus.busDesc}</MenuItem>
                                     ))}
                                 </Select>
-                                {isSubmitted && selectedUnit === '-1' && (
-                                    <FormHelperText error>กรุณาเลือกหน่วย</FormHelperText>
+                                {isSubmitted && selectedBusiness === '-1' && (
+                                    <FormHelperText error>กรุณาเลือกประเภทธุรกิจ</FormHelperText>
                                 )}
                             </FormGroup>
                         </Box>
@@ -403,8 +455,7 @@ const AddProuctDesc = () => {
                 </Box>
             </CustomTabPanel>
 
-
-        </TableContainer>
+        </TableContainer >
     )
 }
 
