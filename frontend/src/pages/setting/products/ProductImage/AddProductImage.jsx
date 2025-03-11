@@ -79,9 +79,9 @@ const AddProuctImage = () => {
                 html_err += "<br/>" + (i + 1) + ") " + file_name + " <b>:</b> <span style='color : #cc0000;'>file type incorrect.</span>"
             }
 
-            var filesize = ((e.target.files[i].size / 1024) / 1024).toFixed(4); // MB
-            // 2000000 = 2MB 
-            if (filesize <= 0.02) {
+            var filesize = (e.target.files[i].size / 1024).toFixed(4); // KB
+            // 2048 = 2MB 
+            if (filesize <= 2048) {
                 tot_size_pass++;
             } else {
                 if (file_name == "") {
