@@ -3,7 +3,7 @@ import MinimalLayout from "../layout/MinimalLayout";
 import Loadable from "../components/third-party/Loadable";
 
 //render - login
-const AuthLogin = Loadable(lazy(() => import("../pages/authentication/login")));
+const AuthLogin = Loadable(lazy(() => import("../pages/authentication/Login")));
 
 const LoginRoutes = {
   path: "/",
