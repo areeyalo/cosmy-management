@@ -259,7 +259,7 @@ public class ProductController {
 		}
 	}
 
-	@DeleteMapping("/newcupsizes")
+	@GetMapping("/newcupsizes")
 	public String newCupSizesProductData(@RequestParam Integer productId, @RequestParam String empId)
 			throws CustomException {
 		try {
