@@ -23,7 +23,8 @@ import {
   TableBody,
   TableHead,
   Alert,
-  FormControlLabel
+  FormControlLabel,
+  Tooltip
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -344,17 +345,19 @@ const ProductImageData = (props) => {
         sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
       >
         <StyledTableCell2>
-          <IconButton
-            aria-label="expand row"
-            size="small"
-            onClick={() => setOpen(!open)}
-          >
-            {open ? (
-              <KeyboardArrowDownIcon color="secondary" />
-            ) : (
-              <ChevronRightIcon color="secondary" />
-            )}
-          </IconButton>
+          <Tooltip title='Display Other Images'>
+            <IconButton
+              aria-label="expand row"
+              size="small"
+              onClick={() => setOpen(!open)}
+            >
+              {open ? (
+                <KeyboardArrowDownIcon color="secondary" />
+              ) : (
+                <ChevronRightIcon color="secondary" />
+              )}
+            </IconButton>
+          </Tooltip>
         </StyledTableCell2>
         <StyledTableCell2 align="center">
           <CardMedia

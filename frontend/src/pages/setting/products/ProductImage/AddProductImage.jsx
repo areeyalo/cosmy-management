@@ -11,25 +11,27 @@ import {
     Icon,
     Autocomplete,
     InputLabel,
-    Select,
-    MenuItem,
     FormHelperText,
     ImageList,
     ImageListItem,
     ImageListItemBar,
-    IconButton
+    IconButton,
+    FormControlLabel,
+    Checkbox
 } from "@mui/material";
 import ProductImageService from "../../../../services/ProductImageService";
 import ProductService from "../../../../services/ProductService";
+import ColorHexService from "../../../../services/ColorHexService";
+import BusColorsService from "../../../../services/BusColorsService";
 import AlertService from "../../../../services/AlertService";
 import moment from 'moment';
 import { showLoading, unLoading } from "../../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
 import { useNavigate } from 'react-router-dom';
-import ColorHexService from "../../../../services/ColorHexService";
 import "../../../../cssExternalStyles.css"
 import Swal from "sweetalert2";
 import AddPhotoAlternateIcon from '@mui/icons-material/AddPhotoAlternate';
+import parse from 'html-react-parser';
 
 const AddProuctImage = () => {
     const [productData, setProductData] = useState([]);
@@ -48,6 +50,8 @@ const AddProuctImage = () => {
     const [colorCode, setColorCode] = useState("");
     const [hexColorCode, setHexColorCode] = useState("");
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [labelShowImgErr, setLabelShowImgErr] = useState("");
+    const [colorAll, setColorAll] = useState(true);
 
     var multipleFileObj = [];
     var multipleFileArray = [];
@@ -57,12 +61,60 @@ const AddProuctImage = () => {
 
     const uploadMultipleFiles = (e) => {
 
+        var tot_rec = e.target.files.length;
+        var tot_size_pass = 0;
+        var tot_type_pass = 0;
+
+        var html_err = "<div style='text-align: left;'>";
+
+        html_err += "<span style='color : #cc0000; font-size: 23px;'><h2></h3>กรุณาตรวจสอบรูปภาพ!!</h2></span>";
+
+        for (let i = 0; i < e.target.files.length; i++) {
+            var file_name = "";
+            if (e.target.files[i].type == "image/jpeg" || e.target.files[i].type == "image/png") {
+                tot_type_pass++;
+            } else {
+                html_err += "<br/>";
+                file_name = e.target.files[i].name;
+                html_err += "<br/>" + (i + 1) + ") " + file_name + " <b>:</b> <span style='color : #cc0000;'>file type incorrect.</span>"
+            }
+
+            var filesize = (e.target.files[i].size / 1024).toFixed(4); // KB
+            // 2048 = 2MB 
+            if (filesize <= 2048) {
+                tot_size_pass++;
+            } else {
+                if (file_name == "") {
+                    html_err += "<br/>";
+                    file_name = e.target.files[i].name;
+                    html_err += "<br/>" + (i + 1) + ") " + file_name + " <b>:</b> <span style='color : #cc6600'>size more than 2MB.</span>"
+                } else {
+                    html_err += "<br/><span style='color : #ffffff;'>" + (i + 1) + ") " + file_name + "</span> <b>:</b> <span style='color : #cc6600'>size more than 2MB.</span>"
+                }
+            }
+
+        }
+        html_err += "</div>";
+
+
         multipleFileObj.push(e.target.files);
-        setObjFile(multipleFileObj);
+
         for (let i = 0; i < multipleFileObj[0].length; i++) {
             multipleFileArray.push(URL.createObjectURL(multipleFileObj[0][i]));
         }
         setMultipleFile(multipleFileArray);
+
+        if (tot_rec == tot_size_pass && tot_rec == tot_size_pass) {
+            setLabelShowImgErr("");
+            setObjFile(multipleFileObj);
+        } else {
+            setLabelShowImgErr(html_err);
+            Swal.fire({
+                icon: "error",
+                html: "กรุณา Upload รูปภาพให้ถูกต้อง!",
+                showCloseButton: false
+            });
+        }
     };
 
     const dispatch = useDispatch();
@@ -85,8 +137,11 @@ const AddProuctImage = () => {
     }, []);
 
     const handleProductChange = (event, value) => {
-        setSelectedProduct(value.productId);
-        setProductId(value.productId);
+        if (value != null) {
+            setSelectedProduct(value.productId);
+            setProductId(value.productId);
+            getListBusColorData(value.productName);
+        }
     };
 
     const getProductData = async () => {
@@ -102,19 +157,44 @@ const AddProuctImage = () => {
     };
 
     const handleColorHexChange = (event, value) => {
-        setSelectedColorHex(value.colorCode);
-        setColorCode(value.colorCode);
-        setHexColorCode(value.colorCodeHex);
+        if (value != null) {
+            setSelectedColorHex(value.colorCode);
+            setColorCode(value.colorCode);
+            setHexColorCode(value.colorCodeHex);
+        }
     };
+    // const [columns, setColumns] = useState([]);
+    // const [selectAll, setSelectAll] = useState(true);
+  
+    // const handleCheckColorAll = () => {
+    //   setSelectAll((prev) => {
+    //     if (!prev) setColumns([...colorHexData]);
+    //     else setColumns([]);
+    //     return !prev;
+    //   });
+    // };
 
     useEffect(() => {
         getProductData();
-        getColorHexData();
+        // getColorHexData();
     }, []);
 
     const getColorHexData = async () => {
         dispatch(showLoading());
         let result = await ColorHexService.getAllColorHexData().catch((error) => {
+            if (error) {
+                AlertService.showMessageError(error.message);
+                return;
+            }
+        });
+        setColorHexData(result);
+        dispatch(unLoading());
+    };
+
+    const getListBusColorData = async (productName) => {
+
+        dispatch(showLoading());
+        let result = await BusColorsService.getListBusColorData(productName).catch((error) => {
             if (error) {
                 AlertService.showMessageError(error.message);
                 return;
@@ -132,6 +212,11 @@ const AddProuctImage = () => {
             return;
         }
 
+        if (objFile.length == 0) {
+            AlertService.showMessageError("กรุณา Upload รูปภาพให้ถูกต้อง");
+            return;
+        }
+
         dispatch(showLoading());
 
         const createdOn = moment().format('YYYY-MM-DDTHH:mm:ss.SSSZ');
@@ -142,7 +227,6 @@ const AddProuctImage = () => {
             objFile: objFile
         };
 
-        
         let result = await ProductImageService.saveOrUpdateProductImage(datas, empId).catch((error) => {
             dispatch(unLoading());
             AlertService.showMessageError(error.message);
@@ -196,7 +280,7 @@ const AddProuctImage = () => {
                 เพิ่มรูปภาพสินค้า
 
             </Typography>
-            <Grid container spacing={2} mt={3}>
+            <Grid container spacing={2} mt={1}>
                 <Grid item xs={12} md={4}>
                     <Box p={2} component="form">
                         <FormGroup>
@@ -204,11 +288,12 @@ const AddProuctImage = () => {
                                 id="label-select-colorHex"
                                 variant="subtitle1"
                             >
-                                เลือกรูปภาพ
+                                เลือกรูปภาพ <br />
+                                <span style={{ color: "red" }}>.jpg or .png only, Size less than 2MB.</span>
                             </InputLabel>
                             <div className="upload-btn-wrapper">
                                 <button className="btn">
-                                <AddPhotoAlternateIcon />
+                                    <AddPhotoAlternateIcon />
                                 </button>
                                 <input
                                     type="file"
@@ -231,7 +316,7 @@ const AddProuctImage = () => {
                             <InputLabel
                                 id="label-select-productType"
                                 variant="subtitle1"
-                            >
+                            ><br />
                                 สินค้า
                             </InputLabel>
                             <Autocomplete
@@ -269,9 +354,16 @@ const AddProuctImage = () => {
                             <InputLabel
                                 id="label-select-colorHex"
                                 variant="subtitle1"
-                            >
-                                สี
+                            ><br />
+                                สี &nbsp;
+                                {/* <FormControlLabel
+                                    control={<Checkbox defaultChecked />}
+                                    label="(ทั้งหมด)"
+                                    value={colorAll}
+                                    onChange={handleCheckColorAll}
+                                /> */}
                             </InputLabel>
+
                             <Autocomplete
                                 id="free-solo-demo"
                                 freeSolo
@@ -338,7 +430,7 @@ const AddProuctImage = () => {
                                         </ImageListItem>
                                     ))}
                             </ImageList>
-
+                            {parse(labelShowImgErr)}
                         </FormGroup>
                     </Box>
                 </Grid>

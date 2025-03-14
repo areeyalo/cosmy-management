@@ -2,11 +2,9 @@ package com.business.cosmy.controller;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.Set;
 
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,12 +22,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.business.cosmy.dto.BusThreePos;
 import com.business.cosmy.dto.MinMaxPrice;
 import com.business.cosmy.dto.ProductDTO;
 import com.business.cosmy.dto.ProductImageDTO;
 import com.business.cosmy.dto.ProductResponse;
 import com.business.cosmy.entity.CupSizes;
 import com.business.cosmy.entity.Product;
+import com.business.cosmy.entity.ProductGroupCode;
 import com.business.cosmy.entity.ProductType;
 import com.business.cosmy.entity.Unit;
 import com.business.cosmy.exception.CustomException;
@@ -37,11 +37,10 @@ import com.business.cosmy.repositories.CupSizesRepository;
 import com.business.cosmy.repositories.ProductTypeRepository;
 import com.business.cosmy.repositories.jdbc.CupSizesRepositoryJdbc;
 import com.business.cosmy.services.ProductGetCupSizeService;
+import com.business.cosmy.services.ProductGroupCodeService;
 import com.business.cosmy.services.ProductImageService;
 import com.business.cosmy.services.ProductService;
 import com.business.cosmy.services.UnitService;
-
-import jakarta.transaction.Transactional;
 
 @RestController
 @CrossOrigin(origins = "*", allowedHeaders = "*")
@@ -71,6 +70,9 @@ public class ProductController {
 
 	@Autowired
 	ProductImageService productimageService;
+
+	@Autowired
+	ProductGroupCodeService productGroupCodeService;
 
 	@GetMapping("/list")
 	public ResponseEntity<ProductResponse> getAllProducts(
@@ -136,15 +138,29 @@ public class ProductController {
 		try {
 			// check image
 			Product chk_product = productService.findByProductName(productDTO.getProductName());
-			if (chk_product.getProductName() == null) {
+			if (chk_product == null) {
 				ProductDTO result = productService.saveOrUpdate(productDTO, empId);
+
 				return ResponseEntity.ok(result);
 			} else {
 				throw new CustomException("มีข้อมูลสินค้านี้ในระบบแล้ว!!");
 			}
 
 		} catch (Exception e) {
-			throw new CustomException("Cannot Get Product Data: " + e.getMessage());
+			throw new CustomException("Cannot Add Product Data: " + e.getMessage());
+		}
+	}
+
+	@PostMapping("/updateform")
+	public ResponseEntity<ProductDTO> updateform(@RequestBody ProductDTO productDTO, @RequestParam String empId)
+			throws CustomException {
+		try {
+
+			ProductDTO result = productService.saveOrUpdate(productDTO, empId);
+			return ResponseEntity.ok(result);
+
+		} catch (Exception e) {
+			throw new CustomException("Cannot Update Product Data: " + e.getMessage());
 		}
 	}
 
@@ -157,27 +173,51 @@ public class ProductController {
 
 			ProductDTO result = new ProductDTO();
 
+			Set<BusThreePos> three_pos = new HashSet<>();
 			org.json.JSONArray file_data = new org.json.JSONArray(fileData);
 			if (file_data != null) {
 
 				for (int i = 0; i < file_data.length(); i++) {
+
 					// Save new cupsizes
 					JSONObject obj = file_data.getJSONObject(i);
 					ProductDTO productDTO = new ProductDTO();
-					productDTO.setProductName(obj.getString("รุ่นสินค้า"));
-					productDTO.setProductDesc(obj.getString("ประเภทสินค้า"));
+					productDTO.setProductName(obj.getString("Product"));
+					productDTO.setProductDesc(obj.getString("Product_Type"));
 
 					ProductType productType = productTypeRepository
-							.findByProductTypeName(obj.getString("ประเภทสินค้า"));
+							.findByProductTypeName(obj.getString("Product_Type"));
 					productDTO.setProductTypeId(productType.getProductTypeId());
 
 					productDTO.setFlagDel("0");
 					productDTO.setUnitId(1);
-					
-					// check image
-					Product chk_product = productService.findByProductName(productDTO.getProductName());
-					if (chk_product.getProductName() == null) {
-						result = productService.saveOrUpdate(productDTO, empId);
+
+					BusThreePos bus = new BusThreePos();
+					bus.setThreePos(obj.getString("Item_3POS"));
+					bus.setBusMain(obj.getString("Business"));
+					bus.setProductType(productType.getProductTypeId());
+					three_pos.add(bus);
+
+					result = productService.saveOrUpdate(productDTO, empId);
+				}
+
+				SimpleDateFormat d_now = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+				Date now_date = d_now.parse(d_now.format(new Date()));
+
+				// Save CM_MAS_PRODGRP_CODE
+				for (BusThreePos name : three_pos) {
+					ProductGroupCode pro_grp = productGroupCodeService.findAllByProdgrpCode(name.getThreePos());
+					if (pro_grp == null) {
+
+						ProductGroupCode newProdGrp = new ProductGroupCode();
+						newProdGrp.setProdgrpCode(name.getThreePos());
+						newProdGrp.setBusName(name.getBusMain());
+						newProdGrp.setFlagDel("0");
+						newProdGrp.setCreatedOn(now_date);
+						newProdGrp.setCreatedBy(empId);
+						newProdGrp.setProductTypeId(name.getProductType());
+
+						productGroupCodeService.saveOrUpdate(newProdGrp);
 					}
 				}
 			}
@@ -185,7 +225,7 @@ public class ProductController {
 			return ResponseEntity.ok(result);
 
 		} catch (Exception e) {
-			throw new CustomException("Cannot Get Product Data: " + e.getMessage());
+			throw new CustomException("Cannot Insert from File : " + e.getMessage());
 		}
 	}
 
@@ -196,7 +236,7 @@ public class ProductController {
 			productService.updateFlagDel(product, empId);
 			return ResponseEntity.ok("success");
 		} catch (Exception e) {
-			throw new CustomException("Cannot Get Product Data: " + e.getMessage());
+			throw new CustomException("Cannot Set Flag Del : " + e.getMessage());
 		}
 	}
 
@@ -219,7 +259,7 @@ public class ProductController {
 		}
 	}
 
-	@DeleteMapping("/newcupsizes")
+	@GetMapping("/newcupsizes")
 	public String newCupSizesProductData(@RequestParam Integer productId, @RequestParam String empId)
 			throws CustomException {
 		try {

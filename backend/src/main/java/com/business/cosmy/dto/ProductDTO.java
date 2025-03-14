@@ -28,6 +28,7 @@ public class ProductDTO {
     private String building;
     private String floor;
     private String productTypeName;
+    private String busName;
 
     private List<CupSizes> otherCupSize;
 

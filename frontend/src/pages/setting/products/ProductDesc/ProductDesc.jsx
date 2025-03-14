@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import {
   Grid,
   Box,
-  Button,
   Table,
   TableHead,
   TableRow,
@@ -13,16 +12,8 @@ import {
   Link,
   TableContainer,
   Paper,
-  IconButton,
-  Modal,
-  FormControlLabel,
-  Checkbox,
-  Icon,
-  Switch,
   TablePagination,
-  Card,
-  CardMedia,
-  CardContent
+  Card
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -308,10 +299,7 @@ const ProuctDesc = () => {
                 <StyledTableCell align="center">ประเภท</StyledTableCell>
                 <StyledTableCell align="center">สินค้า</StyledTableCell>
                 <StyledTableCell align="center">รายละเอียด</StyledTableCell>
-                <StyledTableCell align="center">ราคา (min)</StyledTableCell>
-                <StyledTableCell align="center">ราคา (max)</StyledTableCell>
-                <StyledTableCell align="center">หน่วย</StyledTableCell>
-                <StyledTableCell align="center">Total Size</StyledTableCell>
+                <StyledTableCell align="center" style={{ whiteSpace: "nowrap" }}>Total Size</StyledTableCell>
                 <StyledTableCell align="center">แก้ไข</StyledTableCell>
                 <StyledTableCell align="center">เปิดการใช้งาน</StyledTableCell>
                 <StyledTableCell align="center">ลบ</StyledTableCell>
@@ -333,91 +321,8 @@ const ProuctDesc = () => {
             onRowsPerPageChange={handleChangeRowsPerPage}
           />
         </TableContainer>
-        <Modal
-          open={open}
-          onClose={handleClose}
-          aria-labelledby="modal-modal-title"
-          aria-describedby="modal-modal-description"
-        >
-          <Box sx={modalStyle}>
-            <Typography id="modal-modal-title" variant="h6" component="h2">
-              แก้ไขข้อมูลรายละเอียดสินค้า
-            </Typography>
-            <br />
-            <Icon
-              sx={{
-                border: 2,
-                bgcolor: currency,
-                borderColor: "black",
-                borderRadius: 10,
-              }}
-            ></Icon>
-            <br />
-            <TextField
-              required
-              error={isSubmitted && (!productName || productName.trim().length == 0)}
-              helperText={isSubmitted && (!productName || productName.trim().length == 0) ? "กรุณากรอกชื่อสินค้า" : ""}
-              margin="normal"
-              id="productName"
-              label="ชื่อสินค้า"
-              name="productName"
-              autoComplete="productName"
-              variant="standard"
-              fullWidth
-              value={productName}
-              onChange={(e) => setProductName(e.target.value)}
-              inputProps={{ maxLength: 20 }}
-            />
-            <br />
-            <TextField
-              margin="normal"
-              id="productDesc"
-              label="รายละเอียด"
-              name="productDesc"
-              autoComplete="productDesc"
-              variant="standard"
-              fullWidth
-              value={productDesc}
-              onChange={(e) => setProductDesc(e.target.value)}
-              inputProps={{ maxLength: 500 }}
-            />
-            <TextField
-              required
-              error={isSubmitted && (!currency || currency.trim().length == 0)}
-              helperText={isSubmitted && (!currency || currency.trim().length == 0) ? "กรุณากรอกรหัสสี(HEX)" : ""}
-              margin="normal"
-              id="currency"
-              label="รหัสสี (HEX)"
-              name="currency"
-              autoComplete="currency"
-              variant="standard"
-              fullWidth
-              value={currency}
-              onChange={(e) => setCurrency(e.target.value)}
-              inputProps={{ maxLength: 7 }}
-            />
-
-            <br />
-            <Button
-              variant="contained"
-              color="error"
-              sx={{ float: "right" }}
-              onClick={handleClose}
-            >
-              Close
-            </Button>
-            &nbsp;&nbsp;&nbsp;
-            <Button
-              variant="contained"
-              sx={{ float: "right", marginRight: 2 }}
-              onClick={handleSaveNewProduct}
-            >
-              Save
-            </Button>
-          </Box>
-        </Modal>
       </Grid>
-    </Grid>
+    </Grid >
   );
 };
 

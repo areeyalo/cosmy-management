@@ -1,8 +1,5 @@
 package com.business.cosmy.entity;
 
-import java.math.BigDecimal;
-import java.util.Date;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

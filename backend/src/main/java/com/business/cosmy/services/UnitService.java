@@ -1,6 +1,5 @@
 package com.business.cosmy.services;
 
-import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -8,8 +7,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.business.cosmy.dto.UnitResponse;
-import com.business.cosmy.dto.UnitResponse;
-import com.business.cosmy.entity.Unit;
 import com.business.cosmy.entity.Unit;
 import com.business.cosmy.repositories.UnitRepository;
 import com.business.cosmy.repositories.jdbc.UnitRepositoryJdbc;
