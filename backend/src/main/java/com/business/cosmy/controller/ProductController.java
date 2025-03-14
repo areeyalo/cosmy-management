@@ -87,7 +87,7 @@ public class ProductController {
 			for (ProductDTO pd : listProduct) {
 				// find Image Path
 				ProductImageDTO img = new ProductImageDTO();
-				img = productImageService.findProductImageHeadByProductId(Math.toIntExact(pd.getProductId()));
+				img = productImageService.findProductImageHeadDTOByProductId(pd.getProductId());
 				String img_path = img.getFilePath() != null ? img.getFilePath()
 						: "../assets/images/products/noimage.jpg";
 				pd.setFilePath(img_path);
@@ -126,6 +126,16 @@ public class ProductController {
 	public ResponseEntity<List<ProductResponse>> getListAllProducts() throws CustomException {
 		try {
 			List<ProductResponse> result = productService.findAll();
+			return ResponseEntity.ok(result);
+		} catch (Exception e) {
+			throw new CustomException("Cannot Get List Product Data: " + e.getMessage());
+		}
+	}
+
+	@GetMapping("/list/allsbyname")
+	public ResponseEntity<List<ProductResponse>> getListAllProductsSortByName() throws CustomException {
+		try {
+			List<ProductResponse> result = productService.findAllSortByProductName();
 			return ResponseEntity.ok(result);
 		} catch (Exception e) {
 			throw new CustomException("Cannot Get List Product Data: " + e.getMessage());
@@ -191,6 +201,7 @@ public class ProductController {
 
 					productDTO.setFlagDel("0");
 					productDTO.setUnitId(1);
+					productDTO.setBusName(obj.getString("Business"));
 
 					BusThreePos bus = new BusThreePos();
 					bus.setThreePos(obj.getString("Item_3POS"));
@@ -241,7 +252,7 @@ public class ProductController {
 	}
 
 	@DeleteMapping("/delete")
-	public String deleteProductData(@RequestParam Integer productId, @RequestParam String empId)
+	public String deleteProductData(@RequestParam Long productId, @RequestParam String empId)
 			throws CustomException {
 		try {
 			// delete cupsize

@@ -63,7 +63,7 @@ public class ProductGetCupSizeService {
 			if (obj != null) {
 				if (obj.has("MAT_STYLE")) {
 					if (obj.getString("MAT_STYLE") != null) {
-						cupSizesRepository.deleteByProductId(productId);
+						cupSizesRepository.deleteByProductId(productId.longValue());
 					}
 				}
 			}

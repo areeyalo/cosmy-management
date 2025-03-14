@@ -11,7 +11,7 @@ const headers = {
 const getProductImageData = async (pageNo, pageSize, search) => {
     return await axios
         .get(`${baseURL}/api/productimage/list`, {
-            params: { pageNo, pageSize, sortBy: 'productId', search },
+            params: { pageNo, pageSize, sortBy: 'fileName', search },
             headers: headers
         })
         .then((response) => {
@@ -27,8 +27,6 @@ const saveOrUpdateProductImage = async (body, empId) => {
 
     const formData = new FormData();
     formData.append("productId", body.productId);
-    formData.append("colorCode", body.colorCode);
-    formData.append("hexColorCode", body.hexColorCode);
     formData.append("empId", empId);
 
     for (let i = 0; i < body.objFile[0].length; i++) {
@@ -51,8 +49,6 @@ const updateFlagHeadProductImage = async (body, empId) => {
 
     const formData = new FormData();
     formData.append("productId", body.productId);
-    formData.append("colorCode", body.colorCode);
-    formData.append("hexColorCode", body.hexColorCode);
     formData.append("imageHead", body.imageHead == true ? 1 : 0);
     formData.append("imageId", body.imageId);
     formData.append("imageNo", body.imageNo);
@@ -97,9 +93,9 @@ const deleteProductImage = async (imageId, empId) => {
         });
 };
 
-const deleteProductImageAll = async (productId, colorCode, empId) => {
+const deleteProductImageAll = async (productId, empId) => {
     return await axios
-        .delete(`${baseURL}/api/productimage/deleteall?productId=${productId}&colorCode=${colorCode}&empId=${empId}`, {
+        .delete(`${baseURL}/api/productimage/deleteall?productId=${productId}&empId=${empId}`, {
             headers: headers,
         })
         .then((response) => {

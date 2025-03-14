@@ -48,6 +48,10 @@ public class BusinessService {
 		return arrayBusiness;
 	}
 
+	public Business findByBusId(Integer busId) {
+		return businessRepository.findByBusId(busId);
+	}
+
 	public List<MasterBusiness> findByFlagDel(Integer flagDel) {
 		return masterBusinessRepository.findByFlagDel(flagDel);
 	}

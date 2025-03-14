@@ -23,10 +23,21 @@ const getProductData = async (pageNo, pageSize, search) => {
         });
 };
 
-
 const getAllProductData = async () => {
     return await axios
         .get(`${baseURL}/api/product/list/alls`, { headers: headers })
+        .then((response) => {
+            return response.data;
+        })
+        .catch((error) => {
+            console.log(error.response);
+            return Promise.reject(error.response.data);
+        });
+};
+
+const getAllProductDataSortByName = async () => {
+    return await axios
+        .get(`${baseURL}/api/product/list/allsbyname`, { headers: headers })
         .then((response) => {
             return response.data;
         })
@@ -130,6 +141,7 @@ const getNewCupSizes = async (productId, empId) => {
 const ProductService = {
     getProductData,
     getAllProductData,
+    getAllProductDataSortByName,
     saveOrUpdateFileProduct,
     saveOrUpdateFormProduct,
     updateFormProduct,

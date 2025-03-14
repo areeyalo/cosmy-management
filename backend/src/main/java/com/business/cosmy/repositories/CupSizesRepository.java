@@ -20,6 +20,6 @@ public interface CupSizesRepository extends JpaRepository<CupSizes, Integer>{
 	int deleteByCupSizeId(Integer cupSizeId);
 
 	@Transactional
-    int deleteByProductId(Integer productId);
+    int deleteByProductId(Long productId);
 
 }

@@ -67,7 +67,6 @@ const AddProuctDesc = () => {
     const [unitData, setUnitData] = useState([]);
     const [selectedProductType, setSelectedProductType] = React.useState("-1");
     const [selectedBusiness, setSelectedBusiness] = React.useState("-1");
-    const [selectedUnit, setSelectedUnit] = React.useState("-1");
 
 
     const [empId, setEmpId] = useState("");
@@ -79,7 +78,6 @@ const AddProuctDesc = () => {
     const [currency, setCurrency] = useState("THB");
     const [currencyCode, setCurrencyCode] = useState("฿");
     const [productTypeId, setProductTypeId] = useState(null);
-    const [unitId, setUnitId] = useState(1);
     const [building, setBuilding] = useState('');
     const [floor, setFloor] = useState('');
     const [busName, setBusName] = useState('');

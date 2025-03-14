@@ -12,17 +12,17 @@ public interface ProductImageRepositoryJdbc {
 
     Page<ProductImageDTO> findAll(Pageable pageable, String search);
 
-    ProductImageDTO findByProductId(Integer ProductId);
+    ProductImageDTO findByProductId(Long ProductId);
 
-    List<ProductImageDTO> findListNoHeadByProductIdColorCode(Long ProductId, String colorCode);
+    List<ProductImageDTO> findListNoHeadByProductId(Long ProductId);
 
-    ProductImageDTO findImageHeadByProductId(Integer productId);
+    ProductImageDTO findImageHeadDTOByProductId(Long productId);
 
-    ProductImage findImageHeadByProductIdColorCode(Integer productId, String colorCode);
+    ProductImage findImageHeadByProductId(Long productId);
 
-    int findMaxImageNoByProductIdColorCode(Integer productId, String colorCode);
+    int findMaxImageNoByProductId(Long productId);
 
     int updateImageHead(Integer imageHead, Long imageId, String empId);
 
-    int deleteProductImageByProductIdColorCode(Integer productId, String colorCode);
+    int deleteProductImageByProductId(Long productId);
 }

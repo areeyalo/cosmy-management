@@ -8,21 +8,16 @@ import {
     Paper,
     TextField,
     FormGroup,
-    Icon,
     Autocomplete,
     InputLabel,
     FormHelperText,
     ImageList,
     ImageListItem,
     ImageListItemBar,
-    IconButton,
-    FormControlLabel,
-    Checkbox
+    IconButton
 } from "@mui/material";
 import ProductImageService from "../../../../services/ProductImageService";
 import ProductService from "../../../../services/ProductService";
-import ColorHexService from "../../../../services/ColorHexService";
-import BusColorsService from "../../../../services/BusColorsService";
 import AlertService from "../../../../services/AlertService";
 import moment from 'moment';
 import { showLoading, unLoading } from "../../../../redux/action/loadingAction";
@@ -35,9 +30,7 @@ import parse from 'html-react-parser';
 
 const AddProuctImage = () => {
     const [productData, setProductData] = useState([]);
-    const [colorHexData, setColorHexData] = useState([]);
     const [selectedProduct, setSelectedProduct] = React.useState("-1");
-    const [selectedColorHex, setSelectedColorHex] = React.useState("-1");
 
     const [empId, setEmpId] = useState("");
     const [imageId, setImageId] = useState("");
@@ -47,11 +40,8 @@ const AddProuctImage = () => {
     const [filePath, setFilePath] = useState("");
     const [flagDel, setFlagDel] = useState(0);
     const [imageHead, setImageHead] = useState("");
-    const [colorCode, setColorCode] = useState("");
-    const [hexColorCode, setHexColorCode] = useState("");
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [labelShowImgErr, setLabelShowImgErr] = useState("");
-    const [colorAll, setColorAll] = useState(true);
 
     var multipleFileObj = [];
     var multipleFileArray = [];
@@ -128,8 +118,6 @@ const AddProuctImage = () => {
         setFilePath('');
         setFlagDel('');
         setImageHead('');
-        setColorCode(0);
-        setHexColorCode('');
     }
 
     useEffect(() => {
@@ -140,13 +128,12 @@ const AddProuctImage = () => {
         if (value != null) {
             setSelectedProduct(value.productId);
             setProductId(value.productId);
-            getListBusColorData(value.productName);
         }
     };
 
     const getProductData = async () => {
         dispatch(showLoading());
-        let result = await ProductService.getAllProductData().catch((error) => {
+        let result = await ProductService.getAllProductDataSortByName().catch((error) => {
             if (error) {
                 AlertService.showMessageError(error.message);
                 return;
@@ -156,58 +143,14 @@ const AddProuctImage = () => {
         dispatch(unLoading());
     };
 
-    const handleColorHexChange = (event, value) => {
-        if (value != null) {
-            setSelectedColorHex(value.colorCode);
-            setColorCode(value.colorCode);
-            setHexColorCode(value.colorCodeHex);
-        }
-    };
-    // const [columns, setColumns] = useState([]);
-    // const [selectAll, setSelectAll] = useState(true);
-  
-    // const handleCheckColorAll = () => {
-    //   setSelectAll((prev) => {
-    //     if (!prev) setColumns([...colorHexData]);
-    //     else setColumns([]);
-    //     return !prev;
-    //   });
-    // };
-
     useEffect(() => {
         getProductData();
-        // getColorHexData();
     }, []);
-
-    const getColorHexData = async () => {
-        dispatch(showLoading());
-        let result = await ColorHexService.getAllColorHexData().catch((error) => {
-            if (error) {
-                AlertService.showMessageError(error.message);
-                return;
-            }
-        });
-        setColorHexData(result);
-        dispatch(unLoading());
-    };
-
-    const getListBusColorData = async (productName) => {
-
-        dispatch(showLoading());
-        let result = await BusColorsService.getListBusColorData(productName).catch((error) => {
-            if (error) {
-                AlertService.showMessageError(error.message);
-                return;
-            }
-        });
-        setColorHexData(result);
-        dispatch(unLoading());
-    };
 
     const handleSaveNewProduct = async () => {
         setIsSubmitted(true);
 
-        if (selectedProduct === '-1' || selectedColorHex === '-1' || multipleFile.length == 0) {
+        if (selectedProduct === '-1' || multipleFile.length == 0) {
             AlertService.showMessageError("กรุณากรอกข้อมูลให้ครบถ้วน");
             return;
         }
@@ -222,8 +165,6 @@ const AddProuctImage = () => {
         const createdOn = moment().format('YYYY-MM-DDTHH:mm:ss.SSSZ');
         let datas = {
             productId: selectedProduct,
-            colorCode: selectedColorHex,
-            hexColorCode: hexColorCode,
             objFile: objFile
         };
 
@@ -281,7 +222,7 @@ const AddProuctImage = () => {
 
             </Typography>
             <Grid container spacing={2} mt={1}>
-                <Grid item xs={12} md={4}>
+                <Grid item xs={12} md={6}>
                     <Box p={2} component="form">
                         <FormGroup>
                             <InputLabel
@@ -310,7 +251,7 @@ const AddProuctImage = () => {
                         </FormGroup>
                     </Box>
                 </Grid>
-                <Grid item xs={12} md={4}>
+                <Grid item xs={12} md={6}>
                     <Box p={2} component="form">
                         <FormGroup>
                             <InputLabel
@@ -348,64 +289,6 @@ const AddProuctImage = () => {
                         </FormGroup>
                     </Box>
                 </Grid>
-                <Grid item xs={12} md={4}>
-                    <Box p={2} component="form">
-                        <FormGroup>
-                            <InputLabel
-                                id="label-select-colorHex"
-                                variant="subtitle1"
-                            ><br />
-                                สี &nbsp;
-                                {/* <FormControlLabel
-                                    control={<Checkbox defaultChecked />}
-                                    label="(ทั้งหมด)"
-                                    value={colorAll}
-                                    onChange={handleCheckColorAll}
-                                /> */}
-                            </InputLabel>
-
-                            <Autocomplete
-                                id="free-solo-demo"
-                                freeSolo
-                                onChange={handleColorHexChange}
-                                options={colorHexData.map((col) => col)}
-                                getOptionLabel={(option) => option.colorCode}
-                                renderOption={(props, col) => {
-                                    const { key, ...optionProps } = props;
-                                    return (
-                                        <Box
-                                            key={key}
-                                            component="li"
-                                            sx={{ '& > img': { mr: 2, flexShrink: 0 } }}
-                                            {...optionProps}
-                                        >
-
-                                            <Icon
-                                                sx={{
-                                                    border: 2,
-                                                    bgcolor: col.colorCodeHex,
-                                                    borderColor: "black",
-                                                    borderRadius: 10,
-                                                }}
-                                            ></Icon>
-                                            &nbsp;&nbsp;
-                                            ({col.colorCode})
-                                            &nbsp;{col.colorCodeHex}
-
-                                        </Box>
-                                    );
-                                }}
-                                renderInput={(params) => <TextField {...params} label="กรุณาเลือก" />}
-                                required
-                                error={isSubmitted && selectedColorHex === '-1'}
-                            />
-                            {isSubmitted && selectedColorHex === '-1' && (
-                                <FormHelperText error>กรุณาเลือกสี</FormHelperText>
-                            )}
-                        </FormGroup>
-                    </Box>
-                </Grid>
-
                 <Grid item xs={12} md={12}>
                     <Box p={2} component="form">
                         <FormGroup>
