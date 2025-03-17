@@ -60,7 +60,7 @@ public class ProductImageController {
 	public ResponseEntity<ProductImageResponse> getAllProductImages(
 			@RequestParam(defaultValue = "0") Integer pageNo,
 			@RequestParam(defaultValue = "10") Integer pageSize,
-			@RequestParam(defaultValue = "productId") String sortBy,
+			@RequestParam(defaultValue = "fileName") String sortBy,
 			@RequestParam(required = false, defaultValue = "") String search) throws CustomException {
 		try {
 			Page<ProductImageDTO> response = productimageService.findAll(pageNo, pageSize, sortBy, search);
@@ -69,8 +69,11 @@ public class ProductImageController {
 
 				// set list image
 				List<ProductImageDTO> listOtherImage = productimageService
-						.findListNoHeadByProductIdColorCode(pd.getProductId(), pd.getColorCode());
+						.findListNoHeadByProductId(pd.getProductId());
 				if (listOtherImage.size() > 0) {
+					for (ProductImageDTO ot : listOtherImage) {
+						ot.setProductName(pd.getProductName());
+					}
 					pd.setOtherImages(listOtherImage);
 				}
 
@@ -102,14 +105,9 @@ public class ProductImageController {
 			ProductDTO product = new ProductDTO();
 			product = productService.findByProductId(productimageDTO.getProductId());
 
-			// get product image
-			ProductImage p_img = new ProductImage();
-			p_img = productimageService.findProductImageHeadByProductIdColorCode(
-					productimageDTO.getProductId().intValue(), productimageDTO.getColorCode());
-
 			// get max image no.
-			int maxNo = productimageService.findMaxImageNoByProductIdColorCode(
-					Math.toIntExact(productimageDTO.getProductId()), productimageDTO.getColorCode());
+			int maxNo = productimageService.findMaxImageNoByProductId(
+					productimageDTO.getProductId());
 
 			for (MultipartFile file_i : file) {
 
@@ -119,7 +117,7 @@ public class ProductImageController {
 				productimageDTO.setImageNo(maxNo);
 
 				// set file name
-				String filename = product.getProductName() + "_" + productimageDTO.getColorCode() + "_" + maxNo
+				String filename = product.getProductName() + "_" + maxNo
 						+ ".jpg";
 				productimageDTO.setFileName(filename);
 
@@ -152,9 +150,8 @@ public class ProductImageController {
 			@RequestParam String empId)
 			throws CustomException {
 		try {
-			Integer pdi = productImageDTO.getProductId().intValue();
-			ProductImage image_head = productimageService.findProductImageHeadByProductIdColorCode(pdi,
-					productImageDTO.getColorCode());
+			Long pdimg = productImageDTO.getProductId();
+			ProductImage image_head = productimageService.findProductImageHeadByProductId(pdimg);
 
 			productImageRepositoryJdbc.updateImageHead(1, productImageDTO.getImageId(), empId);
 			productImageRepositoryJdbc.updateImageHead(0, image_head.getImageId(), empId);
@@ -177,7 +174,7 @@ public class ProductImageController {
 	}
 
 	@DeleteMapping("/delete")
-	public String deleteProductImageData(@RequestParam Integer imageId, @RequestParam String empId)
+	public String deleteProductImageData(@RequestParam Long imageId, @RequestParam String empId)
 			throws CustomException {
 		try {
 			productimageService.deleteProductImage(imageId, empId);
@@ -188,11 +185,10 @@ public class ProductImageController {
 	}
 
 	@DeleteMapping("/deleteall")
-	public String deleteProductImageAllData(@RequestParam Integer productId, @RequestParam String colorCode,
-			@RequestParam String empId)
+	public String deleteProductImageAllData(@RequestParam Long productId, @RequestParam String empId)
 			throws CustomException {
 		try {
-			productimageService.deleteProductImageByProductIdColorCode(productId, colorCode, empId);
+			productimageService.deleteProductImageByProductId(productId, empId);
 			return "success";
 		} catch (Exception e) {
 			throw new CustomException("Cannot Delete ProductImage All Data : " + e.getMessage());

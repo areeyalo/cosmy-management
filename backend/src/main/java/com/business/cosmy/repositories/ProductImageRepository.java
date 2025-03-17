@@ -12,11 +12,11 @@ public interface ProductImageRepository extends JpaRepository<ProductImage, Inte
 	
 	ProductImage findByImageId(Long imageId);
 
-	List<ProductImage> findByProductId(Integer productId);
+	List<ProductImage> findByProductId(Long productId);
 
-	int deleteByImageId(Integer ImageId);
+	int deleteByImageId(Long ImageId);
 
-    int deleteByProductId(Integer productId);
+    int deleteByProductId(Long productId);
 
   
 

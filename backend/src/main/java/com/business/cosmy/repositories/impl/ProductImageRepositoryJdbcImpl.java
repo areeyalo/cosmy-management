@@ -43,14 +43,13 @@ public class ProductImageRepositoryJdbcImpl implements ProductImageRepositoryJdb
         if (search != null && !search.trim().isEmpty()) {
             baseSql += " WHERE PI.PRODUCT_ID LIKE ? "
                     + "OR MP.PRODUCT_NAME LIKE ? "
-                    + "OR [FILE_NAME] LIKE ? "
-                    + "OR COLOR_CODE LIKE ? ";
+                    + "OR [FILE_NAME] LIKE ? ";
 
             String searchPattern = "%" + search + "%";
             params.add(searchPattern);
             params.add(searchPattern);
             params.add(searchPattern);
-            params.add(searchPattern);
+            ;
         }
 
         // Ensure sorting by customerId by default
@@ -59,6 +58,8 @@ public class ProductImageRepositoryJdbcImpl implements ProductImageRepositoryJdb
                     switch (order.getProperty()) {
                         case "productId":
                             return "PI.PRODUCT_ID " + order.getDirection().name();
+                        case "fileName":
+                            return "FILE_NAME " + order.getDirection().name();
                         case "imageId":
                             return "IMAGE_ID " + order.getDirection().name();
                         default:
@@ -89,8 +90,7 @@ public class ProductImageRepositoryJdbcImpl implements ProductImageRepositoryJdb
         if (search != null && !search.trim().isEmpty()) {
             countSql += " WHERE PI.PRODUCT_ID LIKE ? "
                     + "OR MP.PRODUCT_NAME LIKE ? "
-                    + "OR [FILE_NAME] LIKE ? "
-                    + "OR COLOR_CODE LIKE ? ";
+                    + "OR [FILE_NAME] LIKE ? ";
         }
 
         int total = jdbcTemplate.queryForObject(countSql, Integer.class,
@@ -100,7 +100,7 @@ public class ProductImageRepositoryJdbcImpl implements ProductImageRepositoryJdb
     }
 
     @Override
-    public ProductImageDTO findByProductId(Integer productId) {
+    public ProductImageDTO findByProductId(Long productId) {
         String sSql = "SELECT IMAGE_ID, PRODUCT_ID, IMAGE_NO, FILE_NAME, FILE_PATH, FLAG_DEL, IMAGE_HEAD, COLOR_CODE, HEX_COLOR_CODE "
                 + "FROM CM_PRODUCT_IMAGES "
                 + "WHERE PRODUCT_ID = ? ";
@@ -119,17 +119,17 @@ public class ProductImageRepositoryJdbcImpl implements ProductImageRepositoryJdb
     }
 
     @Override
-    public List<ProductImageDTO> findListNoHeadByProductIdColorCode(Long productId, String colorCode) {
+    public List<ProductImageDTO> findListNoHeadByProductId(Long productId) {
         String sSql = "SELECT IMAGE_ID, PRODUCT_ID, IMAGE_NO, FILE_NAME, FILE_PATH, FLAG_DEL, IMAGE_HEAD, COLOR_CODE, HEX_COLOR_CODE "
                 + "FROM CM_PRODUCT_IMAGES "
-                + "WHERE PRODUCT_ID = ? AND COLOR_CODE = ? AND IMAGE_HEAD != 1 ";
+                + "WHERE PRODUCT_ID = ? AND IMAGE_HEAD != 1 ";
 
         List<ProductImageDTO> imageList = new ArrayList<>();
 
         try {
             imageList = jdbcTemplate.query(sSql, new BeanPropertyRowMapper<>(ProductImageDTO.class),
                     new Object[] {
-                            productId, colorCode
+                            productId
                     });
         } catch (DataAccessException e) {
             System.out.println(e);
@@ -138,7 +138,7 @@ public class ProductImageRepositoryJdbcImpl implements ProductImageRepositoryJdb
     }
 
     @Override
-    public ProductImageDTO findImageHeadByProductId(Integer productId) {
+    public ProductImageDTO findImageHeadDTOByProductId(Long productId) {
         String sSql = "SELECT TOP 1 IMAGE_ID, PRODUCT_ID, IMAGE_NO, FILE_NAME, FILE_PATH, FLAG_DEL, IMAGE_HEAD, COLOR_CODE, HEX_COLOR_CODE "
                 + "FROM CM_PRODUCT_IMAGES "
                 + "WHERE PRODUCT_ID = ? AND IMAGE_HEAD = 1 "
@@ -158,17 +158,17 @@ public class ProductImageRepositoryJdbcImpl implements ProductImageRepositoryJdb
     }
 
     @Override
-    public ProductImage findImageHeadByProductIdColorCode(Integer productId, String colorCode) {
+    public ProductImage findImageHeadByProductId(Long productId) {
         String sSql = "SELECT IMAGE_ID, PRODUCT_ID, IMAGE_NO, FILE_NAME, FILE_PATH, FLAG_DEL, IMAGE_HEAD, COLOR_CODE, HEX_COLOR_CODE "
                 + "FROM CM_PRODUCT_IMAGES "
-                + "WHERE PRODUCT_ID = ? AND COLOR_CODE = ? AND IMAGE_HEAD = 1 ";
+                + "WHERE PRODUCT_ID = ? AND IMAGE_HEAD = 1 ";
 
         ProductImage images = new ProductImage();
 
         try {
             images = jdbcTemplate.queryForObject(sSql, new BeanPropertyRowMapper<>(ProductImage.class),
                     new Object[] {
-                            productId, colorCode
+                            productId
                     });
         } catch (DataAccessException e) {
             System.out.println(e);
@@ -177,12 +177,11 @@ public class ProductImageRepositoryJdbcImpl implements ProductImageRepositoryJdb
     }
 
     @Override
-    public int findMaxImageNoByProductIdColorCode(Integer productId, String colorCode) {
+    public int findMaxImageNoByProductId(Long productId) {
         String countSql = "SELECT MAX([IMAGE_NO]) FROM [CM_PRODUCT_IMAGES] ";
 
-        if (productId != null && !colorCode.trim().isEmpty()) {
-            countSql += " WHERE PRODUCT_ID = ? "
-                    + "AND COLOR_CODE = ? ";
+        if (productId != null) {
+            countSql += " WHERE PRODUCT_ID = ? ";
         }
         countSql += "GROUP BY PRODUCT_ID, COLOR_CODE";
 
@@ -190,7 +189,7 @@ public class ProductImageRepositoryJdbcImpl implements ProductImageRepositoryJdb
         try {
             maxValue = jdbcTemplate.queryForObject(countSql, Integer.class,
                     new Object[] {
-                            productId.longValue(), colorCode
+                            productId
                     });
         } catch (DataAccessException e) {
             System.out.println(e);
@@ -216,13 +215,12 @@ public class ProductImageRepositoryJdbcImpl implements ProductImageRepositoryJdb
     }
 
     @Override
-    public int deleteProductImageByProductIdColorCode(Integer productId, String colorCode) {
+    public int deleteProductImageByProductId(Long productId) {
 
         String sql = "DELETE FROM dbo.[CM_PRODUCT_IMAGES] "
-                + " WHERE PRODUCT_ID = ? "
-                + " AND COLOR_CODE = ? ";
+                + " WHERE PRODUCT_ID = ? ";
 
-        return jdbcTemplate.update(sql, productId, colorCode);
+        return jdbcTemplate.update(sql, productId);
     }
 
 }

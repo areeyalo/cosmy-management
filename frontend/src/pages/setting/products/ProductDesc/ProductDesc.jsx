@@ -15,14 +15,11 @@ import {
   TablePagination,
   Card
 } from "@mui/material";
-import EditIcon from "@mui/icons-material/Edit";
-import DeleteIcon from "@mui/icons-material/Delete";
 import { showLoading, unLoading } from "../../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
 import { useNavigate } from 'react-router-dom';
 import ProductService from "../../../../services/ProductService";
 import AlertService from "../../../../services/AlertService";
-import Swal from "sweetalert2";
 import AddProductDesc from "../ProductDesc/AddProductDesc";
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
@@ -32,18 +29,6 @@ const CardItem = styled(Card)({
   minWidth: '200px',
   maxWidth: '300px',
 });
-
-const modalStyle = {
-  position: "absolute",
-  top: "50%",
-  left: "50%",
-  transform: "translate(-50%, -50%)",
-  width: 400,
-  bgcolor: "background.paper",
-  borderRadius: "15px",
-  boxShadow: 24,
-  p: 4,
-};
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -59,14 +44,6 @@ const ProuctDesc = () => {
   const [empId, setEmpId] = useState("");
   const [productId, setProductId] = useState("");
   const [productData, setProductData] = useState([]);
-  const [productName, setProductName] = useState("");
-  const [productDesc, setProductDesc] = useState("");
-  const [minPrice, setMinPrice] = useState(0.00);
-  const [maxPrice, setMaxPrice] = useState(0.00);
-  const [currency, setCurrency] = useState("THB");
-  const [currencyCode, setCurrencyCode] = useState("฿");
-  const [productTypeId, setProductTypeId] = useState(null);
-  const [flagDel, setFlagDel] = useState(0);
 
 
   const [pageNo, setPageNo] = useState(0);
@@ -74,12 +51,7 @@ const ProuctDesc = () => {
   const [totalCount, setTotalCount] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const [open, setOpen] = useState(false);
-  const handleOpen = (colhex) => setOpen(true);
-  const handleClose = () => setOpen(false);
   const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const [isSubmitted, setIsSubmitted] = useState(false);
 
   useEffect(() => {
     setProductId(localStorage.getItem("productId"));
@@ -102,7 +74,7 @@ const ProuctDesc = () => {
         return;
       }
     });
-    // console.log(result);
+    
     setProductData(result.productList);
     setTotalCount(result.total);
     dispatch(unLoading());
@@ -119,112 +91,6 @@ const ProuctDesc = () => {
 
   const handleSearch = (event) => {
     setSearchQuery(event.target.value);
-  };
-
-  const handleSaveNewProduct = async () => {
-    setIsSubmitted(true);
-
-    if (!productName || !maxPrice || !currency) {
-      return;
-    } else if (productName.trim().length == 0 || maxPrice.trim().length == 0 || currency.trim().length == 0) {
-      return;
-    }
-
-    let datas = {
-      productId: productId,
-      productName: productName,
-      productDesc: productDesc,
-      currency: currency,
-      currencyCode: currencyCode,
-      productTypeId: productTypeId,
-      flagDel: flagDel,
-    };
-
-    dispatch(showLoading());
-
-    let result = await ProductService.saveOrUpdateFormProduct(datas, empId).catch(
-      (error) => {
-        AlertService.showMessageError(error.message);
-        return;
-      }
-    );
-    if (result) {
-      handleClose();
-      AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
-      getProductData(pageNo, rowsPerPage, searchQuery, empId);
-    }
-    dispatch(unLoading());
-  };
-
-  const handleEditProduct = (products) => {
-    dispatch(showLoading());
-    setProductId(products.productId);
-    setProductName(products.productName);
-    setProductDesc(products.productDesc);
-    // setMinPrice(products.minPrice);
-    // setMaxPrice(products.maxPrice);
-    setCurrency(products.currency);
-    setCurrencyCode(products.currencyCode);
-    setProductTypeId(products.productTypeId);
-    setFlagDel(products.flagDel);
-
-    dispatch(showLoading());
-    handleOpen();
-    dispatch(unLoading());
-  };
-
-  const handleCancelProduct = async (products, checked) => {
-    const flagDel = checked ? "0" : "1";
-    const data = {
-      productId: products.productId,
-      flagDel: flagDel,
-    };
-
-    dispatch(showLoading());
-
-    let result = await ProductService.updateFlagDel(data, empId).catch(
-      (error) => {
-        AlertService.showMessageError(error.message);
-        return;
-      }
-    );
-    if (result === "success") {
-      if (flagDel === "1") {
-        AlertService.showMessageSuccess("ปิดการใช้งานเรียบร้อยแล้ว");
-      } else {
-        AlertService.showMessageSuccess("เปิดการใช้งานเรียบร้อยแล้ว");
-      }
-    }
-
-    dispatch(unLoading());
-  };
-
-  const handleDeleteUser = async (products) => {
-    Swal.fire({
-      icon: "warning",
-      title: "คุณแน่ใจใช่หรือไม่?",
-      html: `คุณแน่ใจว่าต้องการลบข้อมูลของ <strong>สินค้า ${products.productDesc} (${products.productName})</strong> </br>โดยข้อมูลนี้จะถูกลบออกจากระบบถาวร`,
-      showCancelButton: true,
-      confirmButtonText: "ยืนยัน",
-      confirmButtonColor: "#003F51",
-      cancelButtonText: "ยกเลิก",
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        dispatch(showLoading());
-        let result = await ProductService.deleteProduct(
-          products.productId,
-          empId
-        ).catch((error) => {
-          AlertService.showMessageErrorAPI(error);
-          return;
-        });
-        if (result === "success") {
-          AlertService.showMessageSuccess("ลบข้อมูลสำเร็จ");
-          getProductData(pageNo, rowsPerPage, searchQuery, empId);
-        }
-      }
-      dispatch(unLoading());
-    });
   };
 
   return (
