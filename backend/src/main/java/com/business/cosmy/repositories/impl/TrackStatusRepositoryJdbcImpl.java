@@ -52,8 +52,8 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
                         "H.ORDER_DATE AS orderDate, " + 
                         "C.CUST_NAME AS custName, " + 
                         "SUM(D.REQ_QTY * cz.PRICE) AS amount, " +
-                        "H.STEP_ID AS stepId, SG.STEP_ID_GROUP AS stepId_group, mc.PARENT_COMPANY, " +
-                        "H.SO, H.DO, H.BO " +
+                        "H.STEP_ID AS stepId, SG.STEP_ID_GROUP AS stepId_group, mc.PARENT_COMPANY " +
+//                        "H.SO, H.DO, H.BO " +
                         "FROM CMY_DEMAND_ORDER_H H " +  
                         "LEFT JOIN CM_MAS_STEP S ON S.STEP_ID = H.STEP_ID " + 
                         "LEFT JOIN CM_MAS_STEP_GROUP SG ON SG.STEP_ID_GROUP = S.STEP_ID_GROUP " + 
@@ -74,11 +74,11 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 
         if (search != null && !search.trim().isEmpty()) {
             
-            queryStr += "AND (H.ORDER_NO LIKE ? "
+            queryStr += "AND (H.ORDER_NO LIKE ? ";
                     //+ "OR H.ORDER_DATE LIKE ? "
-                    + "OR H.SO LIKE ? "
-                    + "OR H.DO LIKE ? "
-                    + "OR H.BO LIKE ? ) ";
+//                    + "OR H.SO LIKE ? "
+//                    + "OR H.DO LIKE ? "
+//                    + "OR H.BO LIKE ? ) ";
                     //+ "OR SG.STEP_ID_GROUP LIKE ? ) ";
             String searchPattern = "%" + search + "%";
             params.add(searchPattern);
@@ -118,7 +118,8 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
                 }).collect(Collectors.joining(", "))
                 : "H.ORDER_DATE DESC, SG.STEP_ID_GROUP ASC ";
     
-        queryStr += "GROUP BY H.ORDER_NO, H.ORDER_DATE, C.CUST_NAME, H.STEP_ID, mc.PARENT_COMPANY, SG.STEP_ID_GROUP, H.SO, H.DO, H.BO ";
+        queryStr += "GROUP BY H.ORDER_NO, H.ORDER_DATE, C.CUST_NAME, H.STEP_ID, mc.PARENT_COMPANY, SG.STEP_ID_GROUP ";
+//        		+ ",H.SO, H.DO, H.BO ";
 
         queryStr += " ORDER BY " + sortClause + " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
     
@@ -171,11 +172,11 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
             } else {
                 sql += "AND ";
             }
-            sql += "(H.ORDER_NO LIKE ? "
+            sql += "(H.ORDER_NO LIKE ? ";
             //+ "OR H.ORDER_DATE LIKE ? "
-            + "OR H.SO LIKE ? "
-            + "OR H.DO LIKE ? "
-            + "OR H.BO LIKE ? ) ";
+//            + "OR H.SO LIKE ? "
+//            + "OR H.DO LIKE ? "
+//            + "OR H.BO LIKE ? ) ";
             //+ "OR SG.STEP_ID_GROUP LIKE ? ) ";
             String searchPattern = "%" + search + "%";
             params2.add(searchPattern);
