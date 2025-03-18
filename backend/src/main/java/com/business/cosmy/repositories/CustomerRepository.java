@@ -15,7 +15,5 @@ public interface CustomerRepository extends JpaRepository<Customer, Integer>{
 
 	void deleteByUsername(String username);
 	
-	Optional<Customer> findByUsernameAndCompanyCode(String username,String companyCode);
-	
 	Optional<Customer> findByCustomerId(Integer customerId);
 }

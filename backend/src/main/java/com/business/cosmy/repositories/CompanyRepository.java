@@ -13,11 +13,7 @@ public interface CompanyRepository extends JpaRepository<Company, Integer> {
 
 	List<Company> findAll();
 
-	Company findByCompanyCode(String companyCode);
-
 	Company findByCompanyId(Integer companyId);
-
-	void deleteByCompanyCode(String companyCode);
 
 	List<Company> findByParentCompany(Integer parentCompany);
 

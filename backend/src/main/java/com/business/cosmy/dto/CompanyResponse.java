@@ -13,7 +13,6 @@ public class CompanyResponse {
 	    private Integer companyId;
 	    private String companyName;
 	    private String companyDesc;
-	    private String companyCode;
 	    private String flagDel;
 	    private Integer parentCompany;
 		private String customerSAP;

@@ -75,7 +75,7 @@ public class CustomerRepositoryJdbcImpl implements CustomerRepositoryJdbc {
                             return "C.EMAIL " + order.getDirection().name();
                         case "companyName":
                             return "CM1.COMPANY_NAME " + order.getDirection().name();
-                        case "companyCode":
+                        case "companyId":
                             return "C.COMPANY_ID " + order.getDirection().name();
                         case "role":
                             return "C.[ROLE] " + order.getDirection().name();
@@ -104,7 +104,7 @@ public class CustomerRepositoryJdbcImpl implements CustomerRepositoryJdbc {
 
         // Count query logic remains the same...
         String countSql = "SELECT COUNT(*) FROM CM_MAS_CUSTOMERS C "
-                + "LEFT JOIN CM_MAS_COMPANY CM1 ON CM1.COMPANY_CODE = C.COMPANY_CODE ";
+                + "LEFT JOIN CM_MAS_COMPANY CM1 ON CM1.COMPANY_ID = C.COMPANY_ID ";
 
         if (search != null && !search.trim().isEmpty()) {
             countSql += "WHERE (C.CUSTOMER_ID LIKE ? "
@@ -126,10 +126,10 @@ public class CustomerRepositoryJdbcImpl implements CustomerRepositoryJdbc {
     @Override
     public CustomerDTO findByCustId(Integer custId) {
         String sSql = "SELECT C.CUSTOMER_ID, C.USERNAME, C.PASSWORD, C.[ROLE], C.EMAIL, "
-                + "C.COMPANY_CODE, CM.COMPANY_NAME, CP.CUST_NAME, CP.CUST_SURNAME, C.FLAG_DEL "
+                + "C.COMPANY_ID, CM.COMPANY_NAME, CP.CUST_NAME, CP.CUST_SURNAME, C.FLAG_DEL "
                 + "FROM CM_MAS_CUSTOMERS C "
                 + "INNER JOIN CM_MAS_CUSTOMER_PROFILES CP ON CP.CUST_ID = C.CUSTOMER_ID  "
-                + "INNER JOIN CM_MAS_COMPANY CM ON CM.COMPANY_CODE = C.COMPANY_CODE "
+                + "INNER JOIN CM_MAS_COMPANY CM ON CM.COMPANY_ID = C.COMPANY_ID "
                 + "WHERE C.CUSTOMER_ID = ? ";
 
         CustomerDTO customer = new CustomerDTO();

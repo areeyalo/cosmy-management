@@ -23,10 +23,7 @@ public class Company {
 
     @Column(name = "COMPANY_DESC")
     private String companyDesc;
-
-    @Column(name = "COMPANY_CODE")
-    private String companyCode;
-    
+  
     @Column(name = "FLAG_DEL")
     private String flagDel;
     
@@ -36,6 +33,4 @@ public class Company {
     @Column(name = "CUSTOMER_SAP")
     private String customerSAP;
 
-    @Column(name = "SHIP_NO")
-    private Integer shipNo;
 }

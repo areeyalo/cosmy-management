@@ -52,9 +52,7 @@ public class CustomerService {
 	
 	public Customer saveOrUpdate(Customer customer, String empId) throws CustomException {
 	    try { 
-	        //Optional<Customer> customerOpt = customerRepository.findByUsernameAndCompanyCode(customer.getUsername(), companyCodeToUse);
 	        
-
 	        Optional<Customer> customerOpt = customerRepository.findByCustomerId(customer.getCustomerId());
 
 	        Customer customerData;
@@ -69,7 +67,6 @@ public class CustomerService {
 	            }
 
 	            customerData.setFlagDel(customer.getFlagDel());
-	            // customerData.setCompanyCode(companyData.getParentCompany());
 	            customerData.setRole(customer.getRole());
 	            customerData.setEmail(customer.getEmail());
 	            customerData.setUpdatedAt(customer.getUpdatedAt());
@@ -86,7 +83,6 @@ public class CustomerService {
 	            customerData.setUsername(customer.getUsername());
 	            customerData.setPassword(hashingService.HashStringToSHA256(customer.getPassword()));
 	            customerData.setFlagDel("0");
-	            // customerData.setCompanyCode(companyData.getParentCompany());
 	            customerData.setRole(customer.getRole());
 	            customerData.setEmail(customer.getEmail());
 	            customerData.setCreatedAt(customer.getCreatedAt()); 

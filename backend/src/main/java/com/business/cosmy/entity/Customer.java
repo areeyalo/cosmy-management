@@ -41,9 +41,6 @@ public class Customer {
 	@Column(name = "FLAG_DEL")
 	private String flagDel;
 	
-	@Column(name = "COMPANY_CODE")
-	private String companyCode;
-	
 	@Column(name = "CUST_NAME")
 	private String custName;
 	
