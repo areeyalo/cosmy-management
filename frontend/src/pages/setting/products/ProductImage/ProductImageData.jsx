@@ -39,7 +39,7 @@ import AlertService from "../../../../services/AlertService";
 import Swal from "sweetalert2";
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
-import ColorHexService from "../../../../services/ColorHexService";
+import ProductImage from "./ProductImage";
 
 const CardItem = styled(Card)({
   minWidth: '200px',
@@ -77,6 +77,7 @@ const StyledTableCell2 = styled(TableCell)(({ theme }) => ({
 }));
 
 const ProductImageData = (props) => {
+ 
   const [productData, setProductData] = useState([]);
   const [selectedProduct, setSelectedProduct] = React.useState("-1");
 
@@ -97,6 +98,11 @@ const ProductImageData = (props) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [isSubmitted, setIsSubmitted] = useState(false);
+
+  const pageNo = props.pageNo;
+  const rowsPerPage = props.rowsPerPage;
+  const [totalCount, setTotalCount] = useState(0);
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     setImageId(localStorage.getItem("imageId"));
@@ -127,7 +133,7 @@ const ProductImageData = (props) => {
     getProductData();
   }, []);
 
- 
+
   const handleChangeImageHead = async () => {
     setIsSubmitted(true);
 

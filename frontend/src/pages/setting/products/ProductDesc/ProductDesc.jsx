@@ -63,21 +63,24 @@ const ProuctDesc = () => {
   }, [pageNo, rowsPerPage, searchQuery, empId]);
 
   const getProductData = async (pageNo, rowsPerPage, searchQuery) => {
-    dispatch(showLoading());
-    let result = await ProductService.getProductData(
-      pageNo,
-      rowsPerPage,
-      searchQuery
-    ).catch((error) => {
-      if (error) {
-        AlertService.showMessageError(error.message);
-        return;
-      }
-    });
-    
-    setProductData(result.productList);
-    setTotalCount(result.total);
-    dispatch(unLoading());
+
+    if (searchQuery.length == 0 || searchQuery.length >= 3) {
+      dispatch(showLoading());
+      let result = await ProductService.getProductData(
+        pageNo,
+        rowsPerPage,
+        searchQuery
+      ).catch((error) => {
+        if (error) {
+          AlertService.showMessageError(error.message);
+          return;
+        }
+      });
+
+      setProductData(result.productList);
+      setTotalCount(result.total);
+      dispatch(unLoading());
+    }
   };
 
   const handleChangePage = (event, newPage) => {
