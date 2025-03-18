@@ -30,7 +30,7 @@ public class LogTokenApicenterJdbcImpl implements LogTokenApicenterJdbc {
     @Override
     public LogTokenApicenter findActiveAccessToken() {
         String sSql = "SELECT TOP 1 * FROM [CM_LOG_TOKEN] "
-                + "WHERE GETDATE() < EXPIRES AND USERNAME= 'cosmy' ORDER BY TIME_STAMP DESC";
+                + "WHERE GETDATE() < EXPIRES AND USERNAME= 'cosmy' AND [HOST]= 'https://twcapitest.wacoal.co.th' ORDER BY TIME_STAMP DESC";
 
         LogTokenApicenter token = new LogTokenApicenter();
 
@@ -58,6 +58,7 @@ public class LogTokenApicenterJdbcImpl implements LogTokenApicenterJdbc {
                 String userName = json.getString("userName");
                 String issued = json.getString(".issued");
                 String expires = json.getString(".expires");
+                String host = "https://twcapitest.wacoal.co.th";
 
                 SimpleDateFormat sdf = new SimpleDateFormat("E, dd MMM yyyy HH:mm:ss z");
                 DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
@@ -72,6 +73,7 @@ public class LogTokenApicenterJdbcImpl implements LogTokenApicenterJdbc {
                         + ",[EXPIRES_IN]"
                         + ",[REFRESH_TOKEN]"
                         + ",[CLIENT_ID]"
+                        + ",[HOST]"
                         + ",[ISSUED]"
                         + ",[EXPIRES]"
                         + ",[TIME_STAMP])"
@@ -84,10 +86,11 @@ public class LogTokenApicenterJdbcImpl implements LogTokenApicenterJdbc {
                         + ",?"
                         + ",?"
                         + ",?"
+                        + ",?"
                         + ",GETDATE())";
 
                 int rtn = jdbcTemplate.update(sql, userName, access_token, token_type, expires_in, refresh_token,
-                        client_id, issuedDate, expiresDate);
+                        client_id, host, issuedDate, expiresDate);
             }
         } catch (Exception ex) {
             ex.printStackTrace();
