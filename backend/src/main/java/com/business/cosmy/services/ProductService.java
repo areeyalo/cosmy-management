@@ -19,7 +19,6 @@ import com.business.cosmy.dto.ProductResponse;
 import com.business.cosmy.entity.CupSizes;
 import com.business.cosmy.entity.Product;
 import com.business.cosmy.entity.ProductGroupCode;
-import com.business.cosmy.entity.ProductImage;
 import com.business.cosmy.entity.Unit;
 import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.repositories.CupSizesRepository;
@@ -87,12 +86,34 @@ public class ProductService {
 		return arrayProduct;
 	}
 
+	public List<ProductResponse> findAllSortByProductName() {
+		List<ProductResponse> arrayProduct = new ArrayList<>();
+		List<Product> listData = productRepositoryJdbc.findAllSortByProductName();
+
+		for (Product data : listData) {
+			if (data.getProductId() != null) {
+				ProductResponse response = new ProductResponse();
+				response.setProductId(Long.valueOf(data.getProductId()));
+				response.setProductTypeId(data.getProductTypeId());
+				response.setProductName(data.getProductName());
+				response.setProductDesc(data.getProductDesc());
+				response.setMinPrice(data.getMinPrice());
+				response.setMaxPrice(data.getMaxPrice());
+				response.setCurrency(data.getCurrency());
+				response.setCurrencyCode(data.getCurrencyCode());
+				response.setFlagDel(data.getFlagDel());
+				arrayProduct.add(response);
+			}
+		}
+
+		return arrayProduct;
+	}
+
 	public ProductDTO saveOrUpdate(ProductDTO productInput, String empId) throws CustomException {
 		try {
 			Unit unitData = unitRepository.findByUnitId(productInput.getUnitId());
 
 			Product productData;
-			ProductImage productImageData;
 			CupSizes cupSizesData;
 
 			SimpleDateFormat d_now = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
@@ -106,8 +127,6 @@ public class ProductService {
 
 				// Update existing product
 				existingProduct.setProductTypeId(productInput.getProductTypeId());
-				existingProduct.setProductName(productInput.getProductName());
-				existingProduct.setProductDesc(productInput.getProductDesc());
 				existingProduct.setMinPrice(productInput.getMinPrice());
 				existingProduct.setMaxPrice(productInput.getMaxPrice());
 				existingProduct.setCurrency(unitData.getUnitName());
@@ -153,9 +172,9 @@ public class ProductService {
 				ProductGroupCode pro_grp = productGroupCodeService
 						.findAllByProdgrpCode(productInput.getProductName().substring(0, 3));
 				if (pro_grp == null) {
-
+				
 					ProductGroupCode newProdGrp = new ProductGroupCode();
-					newProdGrp.setProdgrpCode(productInput.getProductName().substring(1, 3));
+					newProdGrp.setProdgrpCode(productInput.getProductName().substring(0, 3));
 					newProdGrp.setBusName(productInput.getBusName());
 					newProdGrp.setFlagDel("0");
 					newProdGrp.setCreatedOn(now_date);
@@ -237,7 +256,7 @@ public class ProductService {
 	}
 
 	@Transactional
-	public void deleteProduct(Integer productId, String empId) {
+	public void deleteProduct(Long productId, String empId) {
 		try {
 			productImageRepository.deleteByProductId(productId);
 			productRepository.deleteByProductId(productId);

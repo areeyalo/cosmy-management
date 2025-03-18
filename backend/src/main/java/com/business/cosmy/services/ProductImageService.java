@@ -34,7 +34,7 @@ public class ProductImageService {
 	DatabaseLogger databaseLogger;
 
 	public Page<ProductImageDTO> findAll(Integer pageNo, Integer pageSize, String sortBy, String search) {
-		Sort sort = Sort.by(Sort.Direction.ASC, "productId");
+		Sort sort = Sort.by(Sort.Direction.ASC, sortBy);
 		Pageable paging = PageRequest.of(pageNo, pageSize, sort);
 		return productImageRepositoryJdbc.findAll(paging, search);
 	}
@@ -51,8 +51,6 @@ public class ProductImageService {
 				response.setFileName(data.getFileName());
 				response.setFilePath(data.getFilePath());
 				response.setImageHead(data.getImageHead());
-				response.setColorCode(data.getColorCode());
-				response.setHexColorCode(data.getHexColorCode());
 				response.setFlagDel(data.getFlagDel());
 				arrayProductImage.add(response);
 			}
@@ -64,20 +62,20 @@ public class ProductImageService {
 		return productImageRepository.findAll();
 	}
 
-	public ProductImageDTO findProductImageHeadByProductId(Integer productId) {
+	public ProductImageDTO findProductImageHeadDTOByProductId(Long productId) {
+		return productImageRepositoryJdbc.findImageHeadDTOByProductId(productId);
+	}
+
+	public List<ProductImageDTO> findListNoHeadByProductId(Long productId) {
+		return productImageRepositoryJdbc.findListNoHeadByProductId(productId);
+	}
+
+	public ProductImage findProductImageHeadByProductId(Long productId) {
 		return productImageRepositoryJdbc.findImageHeadByProductId(productId);
 	}
 
-	public List<ProductImageDTO> findListNoHeadByProductIdColorCode(Long productId, String colorCode) {
-		return productImageRepositoryJdbc.findListNoHeadByProductIdColorCode(productId, colorCode);
-	}
-
-	public ProductImage findProductImageHeadByProductIdColorCode(Integer productId, String colorCode) {
-		return productImageRepositoryJdbc.findImageHeadByProductIdColorCode(productId, colorCode);
-	}
-
-	public int findMaxImageNoByProductIdColorCode(Integer productId, String colorCode) {
-		return productImageRepositoryJdbc.findMaxImageNoByProductIdColorCode(productId, colorCode);
+	public int findMaxImageNoByProductId(Long productId) {
+		return productImageRepositoryJdbc.findMaxImageNoByProductId(productId);
 	}
 
 	public ProductImage saveOrUpdate(ProductImage productImage, String empId) throws CustomException {
@@ -110,8 +108,6 @@ public class ProductImageService {
 			productImageData.setFilePath(productImageInput.getFilePath());
 			productImageData.setFlagDel(productImageInput.getFlagDel());
 			productImageData.setImageHead(productImageInput.getImageHead());
-			productImageData.setColorCode(productImageInput.getColorCode());
-			productImageData.setHexColorCode(productImageInput.getHexColorCode());
 			productImageData.setCreatedBy(empId);
 			productImageData.setCreatedOn(now_date);
 
@@ -146,7 +142,7 @@ public class ProductImageService {
 	}
 
 	@Transactional
-	public void deleteProductImage(Integer imageId, String empId) {
+	public void deleteProductImage(Long imageId, String empId) {
 		try {
 			productImageRepository.deleteByImageId(imageId);
 			databaseLogger.log("deleteProductImage", "/productimage/deleteProductImage", imageId, 200,
@@ -160,7 +156,7 @@ public class ProductImageService {
 	}
 
 	@Transactional
-	public void deleteProductImageByProductId(Integer productId, String empId) {
+	public void deleteProductImageByProductId(Long productId, String empId) {
 		try {
 			productImageRepository.deleteByProductId(productId);
 			databaseLogger.log("deleteProductImageByProductId", "/productimage/deleteProductImageByProductId",
@@ -169,22 +165,6 @@ public class ProductImageService {
 					empId);
 		} catch (Exception e) {
 			databaseLogger.log("deleteProductImageByProductId", "/productimage/deleteProductImageByProductId",
-					productId, 500,
-					e.getMessage(), empId);
-			throw e;
-		}
-	}
-
-	@Transactional
-	public void deleteProductImageByProductIdColorCode(Integer productId, String colorCode, String empId) {
-		try {
-			productImageRepositoryJdbc.deleteProductImageByProductIdColorCode(productId, colorCode);
-			databaseLogger.log("deleteProductImageByProductIdColorCode", "/productimage/deleteProductImageByProductIdColorCode",
-					productId, 200,
-					"Deleted successfully",
-					empId);
-		} catch (Exception e) {
-			databaseLogger.log("deleteProductImageByProductIdColorCode", "/productimage/deleteProductImageByProductIdColorCode",
 					productId, 500,
 					e.getMessage(), empId);
 			throw e;

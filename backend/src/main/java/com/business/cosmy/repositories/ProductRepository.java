@@ -9,7 +9,7 @@ import com.business.cosmy.entity.Product;
 public interface ProductRepository extends JpaRepository<Product, Integer>{
 	
 	List<Product> findAll();
-	
+
 	Product findByProductId(Long productId);
 
 	Product findByProductName(String productName);

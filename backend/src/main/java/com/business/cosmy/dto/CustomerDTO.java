@@ -12,7 +12,6 @@ public class CustomerDTO {
 	private String password;
 	private String role;
 	private String email;
-	private String companyCode;
 	private String companyName;
 	private String custName;
 	private String custSurname;

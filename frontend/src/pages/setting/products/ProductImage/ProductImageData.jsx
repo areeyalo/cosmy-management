@@ -78,11 +78,8 @@ const StyledTableCell2 = styled(TableCell)(({ theme }) => ({
 
 const ProductImageData = (props) => {
   const [productData, setProductData] = useState([]);
-  const [colorHexData, setColorHexData] = useState([]);
   const [selectedProduct, setSelectedProduct] = React.useState("-1");
-  const [selectedColorHex, setSelectedColorHex] = React.useState("-1");
 
-  const [productImageData, setProductImageData] = useState([]);
   const [empId, setEmpId] = useState("");
   const [imageId, setImageId] = useState("");
   const [productId, setProductId] = useState("");
@@ -91,14 +88,7 @@ const ProductImageData = (props) => {
   const [filePath, setFilePath] = useState("");
   const [flagDel, setFlagDel] = useState(0);
   const [imageHead, setImageHead] = useState(0);
-  const [colorCode, setColorCode] = useState("");
-  const [hexColorCode, setHexColorCode] = useState("");
   const row = props.data;
-
-  const [pageNo, setPageNo] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [totalCount, setTotalCount] = useState(0);
-  const [searchQuery, setSearchQuery] = useState("");
 
   const [open, setOpen] = useState(false);
   const [open2, setOpen2] = useState(false);
@@ -117,20 +107,6 @@ const ProductImageData = (props) => {
 
   }, []);
 
-  const getProductImageData = async () => {
-    dispatch(showLoading());
-    let result = await ProductImageService.getProductImageData().catch((error) => {
-      if (error) {
-        AlertService.showMessageError(error.message);
-        return;
-      }
-    });
-    setProductImageData(result.imageList);
-    setTotalCount(result.total);
-    dispatch(unLoading());
-  };
-
-
   const handleProductChange = (event) => {
     setSelectedProduct(event.target.value);
   };
@@ -147,27 +123,11 @@ const ProductImageData = (props) => {
     dispatch(unLoading());
   };
 
-  const handleColorHexChange = (event) => {
-    setSelectedColorHex(event.target.value);
-  };
-
   useEffect(() => {
     getProductData();
-    getColorHexData();
   }, []);
 
-  const getColorHexData = async () => {
-    dispatch(showLoading());
-    let result = await ColorHexService.getAllColorHexData().catch((error) => {
-      if (error) {
-        AlertService.showMessageError(error.message);
-        return;
-      }
-    });
-    setColorHexData(result);
-    dispatch(unLoading());
-  };
-
+ 
   const handleChangeImageHead = async () => {
     setIsSubmitted(true);
 
@@ -185,8 +145,6 @@ const ProductImageData = (props) => {
       filePath: filePath,
       flagDel: flagDel,
       imageHead: imageHead,
-      colorCode: colorCode,
-      hexColorCode: hexColorCode,
     };
 
     dispatch(showLoading());
@@ -228,9 +186,6 @@ const ProductImageData = (props) => {
     setFilePath(images.filePath);
     setFlagDel(images.flagDel);
     setImageHead(images.imageHead);
-    setColorCode(images.colorCode);
-    setSelectedColorHex(images.colorCode);
-    setHexColorCode(images.hexColorCode);
 
     dispatch(showLoading());
     handleOpen();
@@ -373,17 +328,6 @@ const ProductImageData = (props) => {
               e.target.src = "../assets/images/products/noimage.jpg";
             }}
           />
-        </StyledTableCell2>
-        <StyledTableCell2 align="center">
-          {row.colorCode}<br />
-          <Icon
-            sx={{
-              border: 2,
-              bgcolor: row.hexColorCode,
-              borderColor: "black",
-              borderRadius: 10,
-            }}
-          ></Icon>
         </StyledTableCell2>
         <StyledTableCell2 align="center">{row.productName}</StyledTableCell2>
         <StyledTableCell2 align="center">{row.fileName}</StyledTableCell2>
@@ -550,35 +494,6 @@ const ProductImageData = (props) => {
                 </Select>
                 {isSubmitted && selectedProduct === '-1' && (
                   <FormHelperText error>กรุณาเลือกสินค้า</FormHelperText>
-                )}
-              </FormGroup>
-            </Grid>
-            <Grid item xs={12} md={12}>
-              <FormGroup>
-                <InputLabel
-                  id="label-select-colorHex"
-                  variant="subtitle1"
-                >
-                  สี
-                </InputLabel>
-                <Select
-                  disabled
-                  labelId="label-select-colorHex"
-                  id="select-colorHex"
-                  value={selectedColorHex}
-                  label="colorHex"
-                  onChange={handleColorHexChange}
-                  fullWidth
-                  required
-                  error={isSubmitted && selectedColorHex === '-1'}
-                >
-                  <MenuItem value="-1">กรุณาเลือก</MenuItem>
-                  {colorHexData.map((col) => (
-                    <MenuItem value={col.colorCode}>({col.colorCode}) {col.colorHexData}</MenuItem>
-                  ))}
-                </Select>
-                {isSubmitted && selectedColorHex === '-1' && (
-                  <FormHelperText error>กรุณาเลือกสี</FormHelperText>
                 )}
               </FormGroup>
             </Grid>

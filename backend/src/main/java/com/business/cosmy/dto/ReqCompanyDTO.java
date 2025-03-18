@@ -18,8 +18,6 @@ public class ReqCompanyDTO {
 	private String shipProvince;
 	private String shipPostcode;
 	private String shipPhone;
-
-	private String companyCode;                     //ยังไม่ได้แก้
 	
 	private String defaultAddressFlag;
     private String mainAddress;

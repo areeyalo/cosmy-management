@@ -14,6 +14,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.business.cosmy.dto.ProductDTO;
+import com.business.cosmy.entity.Product;
 import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
 
 import jakarta.transaction.Transactional;
@@ -91,5 +92,23 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc {
                 params.subList(0, params.size() - 2).toArray());
 
         return new PageImpl<>(ptoductList, pageable, total);
+    }
+
+    @Override
+    public List<Product> findAllSortByProductName() {
+        String baseSql = " SELECT [PRODUCT_ID], [PRODUCT_NAME], [PRODUCT_DESC], [MIN_PRICE], [MAX_PRICE],"
+                + " [CURRENCY], [CURRENCY_CODE], [PRODUCT_TYPE_ID], [BUILDING], [FLOOR],"
+                + " [CREATED_ON], [CREATED_BY], [CHANGED_ON], [CHANGED_BY], [FLAG_DEL] "
+                + " FROM [dbo].[CM_MAS_PRODUCTS] "
+                + " ORDER BY [PRODUCT_NAME] ASC";
+
+        List<Product> ptoductList = new ArrayList<>();
+
+        try {
+            ptoductList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(Product.class));
+        } catch (DataAccessException e) {
+            System.out.println(e);
+        }
+        return ptoductList;
     }
 }
