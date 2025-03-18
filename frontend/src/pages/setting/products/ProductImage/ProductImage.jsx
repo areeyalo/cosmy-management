@@ -91,21 +91,23 @@ const ProuctImage = () => {
   }, [pageNo, rowsPerPage, searchQuery, empId]);
 
   const getProductImageData = async (pageNo, rowsPerPage, searchQuery) => {
-    dispatch(showLoading());
-    let result = await ProductImageService.getProductImageData(
-      pageNo,
-      rowsPerPage,
-      searchQuery
-    ).catch((error) => {
-      if (error) {
-        AlertService.showMessageError(error.message);
-        return;
-      }
-    });
+    if (searchQuery.length == 0 || searchQuery.length >= 3) {
+      dispatch(showLoading());
+      let result = await ProductImageService.getProductImageData(
+        pageNo,
+        rowsPerPage,
+        searchQuery
+      ).catch((error) => {
+        if (error) {
+          AlertService.showMessageError(error.message);
+          return;
+        }
+      });
 
-    setProductImageData(result.imageList);
-    setTotalCount(result.total);
-    dispatch(unLoading());
+      setProductImageData(result.imageList);
+      setTotalCount(result.total);
+      dispatch(unLoading());
+    }
   };
 
   const handleChangePage = (event, newPage) => {
@@ -198,7 +200,7 @@ const ProuctImage = () => {
             </TableHead>
             <TableBody>
               {productImageData.map((row, index) => {
-                return <ProductImageData data={row} index={index} />;
+                return <ProductImageData data={row} index={index} pageNo={pageNo} rowsPerPage={rowsPerPage} />;
               })}
             </TableBody>
           </Table>
