@@ -47,7 +47,7 @@ public class PageRepositoryJdbcImpl implements PageRepositoryJdbc {
 	public List<PageGroup> findByRoleNameAndMenuGroupName(String roleName, String menuGroupName) {
 		String sSql = "SELECT PAGE_ID , PAGE_NAME , PAGE_PATH , LINE_NO, CSS_ICON " 
 					+ "FROM CM_MAS_PAGES "
-					+ "WHERE ROLE_NAME = ? AND MENU_GROUP_NAME = ? ";
+					+ "WHERE ROLE_NAME = ? AND MENU_GROUP_NAME = ? AND FLAG_DEL = '0'";
 
 		List<PageGroup> listPageGroups = new ArrayList<>();
 		try {

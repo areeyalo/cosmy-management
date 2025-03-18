@@ -169,7 +169,7 @@ const OrderDetail = (props) => {
                                 <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>Style</StyledTableCell>
                                 <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>Color</StyledTableCell>
                                 <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>Size</StyledTableCell>
-                                <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>Price(฿)</StyledTableCell>
+                                <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>Price (Exc.Vat)(฿)</StyledTableCell>
                                 <StyledTableCell sx={{ width: '20%', textAlign: 'right' }}>Req Qty / Stock Qty</StyledTableCell>
                                 <StyledTableCell sx={{ width: '15%', textAlign: 'right' }}>Qty Req Over</StyledTableCell>
                                 <StyledTableCell sx={{ width: '15%', textAlign: 'right' }}>Storage G</StyledTableCell>
@@ -335,7 +335,7 @@ const OrderDetail = (props) => {
                                 <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>Style</StyledTableCell>
                                 <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>Color</StyledTableCell>
                                 <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>Size</StyledTableCell>
-                                <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>Price(฿)</StyledTableCell>
+                                <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>Price (Exc.Vat)(฿)</StyledTableCell>
                                 <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>Qty</StyledTableCell>
                             </TableRow>
                         </TableHead>
@@ -911,7 +911,7 @@ const OrderDetail = (props) => {
                                 <StyledTableCell sx={{ width: '15%', textAlign: 'center' }}>Style</StyledTableCell>
                                 <StyledTableCell sx={{ width: '10%', textAlign: 'center' }}>Color</StyledTableCell>
                                 <StyledTableCell sx={{ width: '20%', textAlign: 'center' }}>Size</StyledTableCell>
-                                <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>Price(฿)</StyledTableCell>
+                                <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>Price (Exc.Vat)(฿)</StyledTableCell>
                                 <StyledTableCell sx={{ width: '20%', textAlign: 'right' }}>Req Qty / Stock Qty</StyledTableCell>
                                 <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>Qty Req Over</StyledTableCell>
                                 <StyledTableCell sx={{ width: '10%', textAlign: 'right' }}>Storage G</StyledTableCell>

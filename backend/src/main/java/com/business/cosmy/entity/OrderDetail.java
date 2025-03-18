@@ -42,8 +42,8 @@ public class OrderDetail {
     @Column(name = "REQ_QTY")
     private Integer reqQty;
     
-    @Column(name = "ORDER_QTY")
-    private Integer orderQty;
+    @Column(name = "STOCK_QTY")
+    private Integer stockQty;
     
     @Column(name = "DISC_SEQ_NO")
     private Integer discSeqNo;
