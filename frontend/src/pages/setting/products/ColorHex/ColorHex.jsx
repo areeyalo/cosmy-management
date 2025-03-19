@@ -89,20 +89,22 @@ const ColorHex = () => {
   }, [pageNo, rowsPerPage, searchQuery, empId]);
 
   const getColorHexData = async (pageNo, rowsPerPage, searchQuery) => {
-    dispatch(showLoading());
-    let result = await ColorHexService.getColorHexData(
-      pageNo,
-      rowsPerPage,
-      searchQuery
-    ).catch((error) => {
-      if (error) {
-        AlertService.showMessageError(error.message);
-        return;
-      }
-    });
-    setColorHexData(result.colorHexList);
-    setTotalCount(result.total);
-    dispatch(unLoading());
+    if (searchQuery.length == 0 || searchQuery.length >= 3) {
+      dispatch(showLoading());
+      let result = await ColorHexService.getColorHexData(
+        pageNo,
+        rowsPerPage,
+        searchQuery
+      ).catch((error) => {
+        if (error) {
+          AlertService.showMessageError(error.message);
+          return;
+        }
+      });
+      setColorHexData(result.colorHexList);
+      setTotalCount(result.total);
+      dispatch(unLoading());
+    }
   };
 
   const handleChangePage = (event, newPage) => {
@@ -159,7 +161,7 @@ const ColorHex = () => {
           window.location.reload();
         }
       });
-    }else{
+    } else {
       handleClose();
     }
     dispatch(unLoading());
