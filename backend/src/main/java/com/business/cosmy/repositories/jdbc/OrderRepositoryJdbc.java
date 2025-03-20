@@ -88,4 +88,6 @@ public interface OrderRepositoryJdbc {
 	
 	ResponseDTO processUpdateStockByOrderNo(String orderNo);
 	
+	int insertOrderReserved(String orderNo, List<String> busName, String empId);
+	
 }
