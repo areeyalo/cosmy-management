@@ -176,8 +176,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	public List<ProductDetail> findProductDetailByOrderNoAndProductId(String orderNo, Integer productId) {
 		String baseSql = "SELECT DISTINCT D.COLOR , COALESCE(IM.FILE_PATH, NULL) AS FILE_PATH "
 				+ "FROM CMY_DEMAND_ORDER_D D " 
-				+ "LEFT JOIN CM_PRODUCT_IMAGES IM ON IM.PRODUCT_ID = D.PRODUCT_ID   "
-				+ "AND IM.COLOR_CODE = D.COLOR  "
+				+ "LEFT JOIN CM_PRODUCT_IMAGES IM ON IM.PRODUCT_ID = D.PRODUCT_ID "
 				+ "AND IM.IMAGE_HEAD = '1' " 
 				+ "AND IM.FLAG_DEL = '0' " 
 				+ "WHERE D.ORDER_NO = ? AND D.PRODUCT_ID = ? ";
