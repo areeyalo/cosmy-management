@@ -15,9 +15,11 @@ import org.springframework.web.bind.annotation.RestController;
 import com.business.cosmy.dto.AuthenUserDTO;
 import com.business.cosmy.dto.ErrorDTO;
 import com.business.cosmy.dto.LoginDTO;
+import com.business.cosmy.entity.Roles;
 import com.business.cosmy.entity.TwcUserBusiness;
 import com.business.cosmy.entity.TwcUsers;
 import com.business.cosmy.exception.CustomException;
+import com.business.cosmy.repositories.TwcRoleRepository;
 import com.business.cosmy.repositories.TwcUserRepository;
 import com.business.cosmy.responses.JwtResponse;
 import com.business.cosmy.services.AdAuthorizeService;
@@ -45,6 +47,9 @@ public class AuthenController {
     
     @Autowired
     TwcUserBusinessService twcUserBusinessService;
+    
+    @Autowired
+    TwcRoleRepository twcRoleRepository;
 
     @PostMapping("/signin")
     public ResponseEntity<?> authen(@RequestBody LoginDTO login) throws CustomException {
@@ -80,8 +85,10 @@ public class AuthenController {
             List<TwcUserBusiness> listTwcBus = twcUserBusinessService.findByEmpIdAndFlagDel(user.getEmpId(),false);
             if(twcUsers.size() > 0){
                 TwcUsers twc = twcUsers.get(0);
-                String role = twc.getRole();
-                user.setRole(role);
+                user.setRoleId(twc.getRoleId());
+                
+                Roles role = twcRoleRepository.findRoleByRoleId(twc.getRoleId());
+                user.setRoleName(role.getRoleName());
                 
                 List<TwcUserBusiness> twcBuses = new ArrayList<>();
                 for(TwcUserBusiness bus : listTwcBus) {

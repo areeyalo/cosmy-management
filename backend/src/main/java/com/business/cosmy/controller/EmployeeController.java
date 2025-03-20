@@ -89,7 +89,7 @@ public class EmployeeController {
             List<TwcUserBusiness> result = twcUserBusinessService.saveTwcBusiness(user.getBusinessList());
             // Update data
             LocalDateTime ldt = LocalDateTime.now();
-            twcUserService.updateTwcUserData(user.getRole(), ldt, user.getUpdatedBy(), user.getUserId());
+            twcUserService.updateTwcUserData(user.getRoleId(), ldt, user.getUpdatedBy(), user.getUserId());
             return ResponseEntity.ok("success");
         } catch (Exception e) {
             throw new CustomException("Cannot Update Employee Data : " + e.getMessage());

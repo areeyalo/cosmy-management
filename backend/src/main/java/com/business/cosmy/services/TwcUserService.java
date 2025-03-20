@@ -12,9 +12,11 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Service;
 
+import com.business.cosmy.entity.Roles;
 import com.business.cosmy.entity.TwcUserBusiness;
 import com.business.cosmy.entity.TwcUsers;
 import com.business.cosmy.exception.CustomException;
+import com.business.cosmy.repositories.TwcRoleRepository;
 import com.business.cosmy.repositories.TwcUserBusinessRepository;
 import com.business.cosmy.repositories.TwcUserRepository;
 import com.business.cosmy.repositories.jdbc.TwcUserRepositoryJdbc;
@@ -34,6 +36,9 @@ public class TwcUserService {
 
     @Autowired
     TwcUserBusinessRepository twcUserBusinessRepository;
+    
+    @Autowired
+    TwcRoleRepository twcRoleRepository;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -58,7 +63,9 @@ public class TwcUserService {
         for(TwcUsers user: users){
             String empId = user.getEmpId();
             List<TwcUserBusiness> bus = twcUserBusinessRepository.findByEmpId(empId); 
+            Roles role = twcRoleRepository.findRoleByRoleId(user.getRoleId());
             user.setBusinessList(bus);
+            user.setRole(role);
         }
         return users;
     }
@@ -77,8 +84,8 @@ public class TwcUserService {
 
     @Modifying
     @Transactional
-    public void updateTwcUserData(String role, LocalDateTime ldt, String updatedBy, Integer userId) {
-        twcUserRepository.updateTwcUserData(role, ldt, updatedBy, userId);
+    public void updateTwcUserData(Integer roleId, LocalDateTime ldt, String updatedBy, Integer userId) {
+        twcUserRepository.updateTwcUserData(roleId, ldt, updatedBy, userId);
     }
 
     public void deleteTwcUsers(Integer userId) {

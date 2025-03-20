@@ -10,4 +10,5 @@ public interface TwcRoleRepository  extends JpaRepository<Roles, Integer>{
 
     List<Roles> findAllByFlagDel(Integer flagDel);
     List<Roles> findByFlagDel(Integer flagDel);
+    Roles findRoleByRoleId(Integer roleId);
 }     
