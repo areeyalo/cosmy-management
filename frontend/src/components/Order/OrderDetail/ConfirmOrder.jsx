@@ -290,7 +290,7 @@ const AdminOrCenterRole = ({ orderData }) => {
                                                                 </>
                                                             )}
 
-                                                            <TableCell className="table-cell-head" sx={{ textAlign: 'right' }}>{item.cup}{item.size}({item.cupSap}{item.sizeSap})
+                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{item.cup}{item.size}({item.cupSap}{item.sizeSap})
                                                                 <IconButton
                                                                     aria-label="expand row"
                                                                     size="small"
@@ -378,25 +378,25 @@ const AdminOrCenterRole = ({ orderData }) => {
                                                 </React.Fragment>
                                             );
                                         })}
-                                        <TableCell className="table-cell-line-body" colSpan={10} />
+                                        <TableCell className="table-cell-line-body" colSpan={11} />
                                         {detailIndex === product.productDetails.length - 1 && (
                                             <>
                                                 <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
-                                                    <TableCell className="table-cell-body" colSpan={5} />
+                                                    <TableCell className="table-cell-body" colSpan={6} />
                                                     <TableCell className="table-cell-body" colSpan={2}>
                                                         <Typography sx={{ color: '#254151', font: '600 14px NotoSansThai' }}>Req Qty</Typography>
                                                     </TableCell>
                                                     <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{productTotalReqQty}</TableCell>
                                                 </TableRow>
                                                 <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderBottom: '3px solid #68939F' }}>
-                                                    <TableCell className="table-cell-body" colSpan={5} />
+                                                    <TableCell className="table-cell-body" colSpan={6} />
                                                     <TableCell className="table-cell-body" colSpan={2}>
                                                         <Typography sx={{ color: '#254151', font: '600 14px NotoSansThai' }}>Req Over</Typography>
                                                     </TableCell>
                                                     <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: 'red' }}>{productTotalReqOver}</TableCell>
                                                 </TableRow>
                                                 <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
-                                                    <TableCell className="table-cell-body" colSpan={5} />
+                                                    <TableCell className="table-cell-body" colSpan={6} />
                                                     <TableCell className="table-cell-body" colSpan={2}>
                                                         <Typography sx={{ color: '#254151', font: '600 14px NotoSansThai' }}>Total Qty</Typography>
                                                     </TableCell>
