@@ -161,8 +161,8 @@ const OrderSummarry = (props) => {
                         <TableHead>
                             <TableRow sx={{ border: 0 }}>
                                 <StyledTableCell align="left">Style</StyledTableCell>
-                                <StyledTableCell align="right">Qty</StyledTableCell>
-                                <StyledTableCell align="right">Amount</StyledTableCell>
+                                <StyledTableCell align="right"></StyledTableCell>
+                                <StyledTableCell align="right">Total Qty</StyledTableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -172,7 +172,9 @@ const OrderSummarry = (props) => {
                                     let productTotalAmount = 0;
 
                                     product.productDetails.forEach((detail) => {
-                                        detail.items.forEach((item) => {
+                                        detail.items
+                                        .filter((item) => item.overReqQty === 0)
+                                        .forEach((item) => {
                                             productTotalQty += item.reqQty;
                                             productTotalAmount += item.price * item.reqQty;
                                         });
@@ -183,10 +185,8 @@ const OrderSummarry = (props) => {
                                             {detailsIdx === product.productDetails.length - 1 && (
                                                 <>
                                                     <StyledTableCell align="left">{product.productName}</StyledTableCell>
+                                                    <StyledTableCell align="right"></StyledTableCell>
                                                     <StyledTableCell align="right">{productTotalQty}</StyledTableCell>
-                                                    <StyledTableCell align="right">
-                                                        {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
-                                                    </StyledTableCell>
                                                 </>
                                             )}
                                         </StyledTableRow>

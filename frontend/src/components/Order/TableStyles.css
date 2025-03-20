@@ -1,0 +1,42 @@
+.table-cell-head {
+    font: 600 14px NotoSansThai !important;
+    background-color: #68939F !important;
+    color: white !important;
+    border-bottom: none !important;
+    padding: 5px 16px !important;
+}
+
+.table-cell-body {
+    font: 600 14px NotoSansThai !important;
+    border-bottom: none !important;
+    padding: 3px 16px !important;
+}
+
+.table-cell-lot-head {
+    font: 600 14px NotoSansThai !important;
+    background-color: #8da8b0 !important;
+    color: white !important;
+    border-bottom: none !important;
+    padding: 6px 16px !important;
+}
+
+.table-cell-lot-body {
+    font: 600 14px NotoSansThai !important;
+    background-color: #EEEEEE !important;
+    padding: 6px 16px !important;
+}
+
+.table-cell-line-head {
+    font: 600 12px NotoSansThai !important;
+    border-bottom: none !important;
+    padding: 3px !important;
+}
+
+.table-cell-line-body {
+    border-bottom: 3px solid #68939F !important;
+    padding: 3px !important;
+}
+
+.table-row-last-child td, .table-row-last-child th {
+    border-bottom: none !important;
+}

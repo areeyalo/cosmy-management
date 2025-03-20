@@ -89,6 +89,7 @@ export default function LoginPage() {
       //TokenService.setUser(result.nameTh);
       localStorage.setItem("empId", result.empId); 
       localStorage.setItem("role", result.roleName); 
+      localStorage.setItem("roleId", result.roleId); 
       localStorage.setItem("listBusName", JSON.stringify(result.listBusName));
       TokenService.setAccessToken(result.accessToken);
       let access_token = result.accessToken;

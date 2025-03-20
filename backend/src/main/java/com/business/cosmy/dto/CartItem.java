@@ -23,6 +23,7 @@ public class CartItem {
     private Integer overReqQty;
     private String checkStockBy;
     private Date checkStockOn;
+    private Integer orderReserved;
     
     List<StockItem> stockItem;
 

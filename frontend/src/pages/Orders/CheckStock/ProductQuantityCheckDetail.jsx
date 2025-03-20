@@ -10,20 +10,21 @@ import {
     Paper,
     Box
 } from "@mui/material";
-import OrderDetail from "../../../components/Order/OrderDetail";
-import OrderSummary from "../../../components/Order/OrderSummary";
 import OrderService from "../../../services/OrderService";
 import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
 import AlertService from "../../../services/AlertService";
 import Swal from "sweetalert2";
 import { useNavigate } from 'react-router-dom';
+import ConfirmOrder from "../../../components/Order/OrderDetail/ConfirmOrder";
+import ConfirmOrderSummary from "../../../components/Order/OrderSummary/ConfirmOrderSummary";
 
 const ProductQuantityCheckDetail = () => {
     const { orderNo } = useParams();
     const [orderData, setOrderData] = useState("");
     const [listBusName, setListBusName] = useState([]);
     const [stepId, setStepId] = useState("");
+    const [roleId, setRoleId] = useState("");
     const [empId, setEmpId] = useState("");
     const [role, setRole] = useState("");
     const dispatch = useDispatch();
@@ -36,6 +37,7 @@ const ProductQuantityCheckDetail = () => {
             setListBusName(JSON.parse(storedListBusName)); 
         }
         setRole(localStorage.getItem("role"));
+        setRoleId(localStorage.getItem("roleId"));
     }, []);
 
     useEffect(() => {
@@ -57,7 +59,6 @@ const ProductQuantityCheckDetail = () => {
                 return;
             }
         });
-        console.log(result)
         setOrderData(result);
         setStepId(result.stepId);
         dispatch(unLoading());
@@ -80,7 +81,7 @@ const ProductQuantityCheckDetail = () => {
     const formatDateTime = (dateString) => {
         const date = new Date(dateString);
 
-        const formattedDate = date.toLocaleDateString('th-TH', {
+        const formattedDate = date.toLocaleDateString('en-GB', {
             day: '2-digit',
             month: '2-digit',
             year: 'numeric',
@@ -89,12 +90,13 @@ const ProductQuantityCheckDetail = () => {
         const formattedTime = date.toLocaleTimeString('th-TH', {
             hour: '2-digit',
             minute: '2-digit',
-            hour12: false,
+            second: '2-digit',
+            hour12: false,  
         });
 
         return {
             formattedDate,
-            formattedTime: `${formattedTime} น.`
+            formattedTime: `${formattedTime} `
         };
     };
 
@@ -235,14 +237,11 @@ const ProductQuantityCheckDetail = () => {
         }
     };
     
-    
-
-
     return (
         <Grid container lg={12} spacing={3} sx={{ marginTop: "2rem", backgroundColor: "#F5F5F5" }}>
-            <Grid item lg={2} md={12} sm={12} xs={12}>
+            <Grid item lg={1} md={12} sm={12} xs={12}>
             </Grid>
-            <Grid item lg={10} md={12} sm={12} xs={12}>
+            <Grid item lg={11} md={12} sm={12} xs={12}>
                 <Breadcrumbs
                     aria-label="breadcrumb"
                     sx={{ color: "primary.main", padding: "1rem" }}
@@ -261,10 +260,10 @@ const ProductQuantityCheckDetail = () => {
                     </Typography>
                 </Box>
             </Grid>
-            <Grid item lg={2} >
+            <Grid item lg={1} >
             </Grid>
-            <Grid item lg={7} md={12} sm={12} xs={12} mb={2}>
-                <OrderDetail orderData={orderData} stepId={stepId}/>
+            <Grid item lg={8} md={12} sm={12} xs={12} mb={2}>
+                <ConfirmOrder orderData={orderData} roleId={roleId}/>
             </Grid>
             <Grid item lg={3} md={12} sm={12} xs={12}>
                 <TableContainer
@@ -295,8 +294,8 @@ const ProductQuantityCheckDetail = () => {
                     <Typography fontSize={16} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography>
                     <Typography fontSize={14} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>
                 </TableContainer>
-                    <OrderSummary orderData={orderData} stepId={stepId}/>
-                    {role =="Business" &&(
+                    <ConfirmOrderSummary orderData={orderData}/>
+                    {roleId =="2" &&(
                          <><Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={3}>
                         <Button
                             variant="contained"
@@ -319,7 +318,7 @@ const ProductQuantityCheckDetail = () => {
                             </Button>
                         </Box></>
                     )}
-                    {role !="Business" && (
+                    {roleId !="2" && (
                          <><Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
                         <Button
                             variant="contained"

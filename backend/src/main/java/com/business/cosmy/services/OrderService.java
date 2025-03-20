@@ -32,6 +32,10 @@ import com.business.cosmy.repositories.TotalOrderDiscountedRepository;
 import com.business.cosmy.repositories.jdbc.OrderRepositoryJdbc;
 import com.business.cosmy.utils.DatabaseLogger;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.transaction.Transactional;
+
 @Service
 public class OrderService {
 
@@ -52,6 +56,12 @@ public class OrderService {
 	
 	@Autowired
 	private DatabaseLogger databaseLogger;
+	
+	@Autowired
+	private StepService stepService;
+	
+	@PersistenceContext
+	private EntityManager entityManager;  
 
 	public Page<OrderDTO> findAll(Integer stepId, Integer pageNo, Integer pageSize, String sortBy) {
 		Sort sort = Sort.by(Sort.Direction.ASC, "orderNo");
@@ -120,6 +130,7 @@ public class OrderService {
 						item.setReqQty(imDetail.getReqQty());
 						item.setPrice(imDetail.getPrice());
 						item.setStockQtyBgk5(imDetail.getStockQtyBgk5() != null ? imDetail.getStockQtyBgk5() : 0);
+						item.setOrderReserved(imDetail.getOrderReserved());
 						item.setStockQtyG(imDetail.getStockQtyG() != null ? imDetail.getStockQtyG() : 0);
 						item.setOverReqQty(imDetail.getOverReqQty());
 						item.setCheckStockBy(imDetail.getCheckStockBy());
@@ -212,6 +223,7 @@ public class OrderService {
 						item.setReqQty(imDetail.getReqQty());
 						item.setPrice(imDetail.getPrice());
 						item.setStockQtyBgk5(imDetail.getStockQtyBgk5() != null ? imDetail.getStockQtyBgk5() : 0);
+						item.setOrderReserved(imDetail.getOrderReserved());
 						item.setStockQtyG(imDetail.getStockQtyG() != null ? imDetail.getStockQtyG() : 0);
 						item.setOverReqQty(imDetail.getOverReqQty());
 						item.setCheckStockBy(imDetail.getCheckStockBy());
@@ -599,6 +611,7 @@ public class OrderService {
 			total = orderRepositoryJdbc.updateOrderDetailbyOrderNoAndEmpId(orderNo, busName, empId);
 
 			if (total > 0) {
+				orderRepositoryJdbc.insertOrderReserved(orderNo, busName, empId);
 				response.setMessage("Update stock is success for order: " + orderNo);
 				response.setTotalSuccess(total);
 
@@ -620,50 +633,58 @@ public class OrderService {
 		return response;
 	}
 
+	@Transactional
 	public ResponseDTO checkStockUpdateByCenter(String orderNo, String empId) {
-		ResponseDTO response = new ResponseDTO();
-		int updateStep = 0;
-		try {
-			OrderHead checkStatus = orderHeadRepository.findByOrderNo(orderNo);
-			if (checkStatus != null && checkStatus.getStepId() == 20) {
+	    ResponseDTO response = new ResponseDTO();
 
-				List<OrderDetail> orderData = orderDetailRepository.findByOrderNo(orderNo);
-				boolean allChecked = orderData.stream().allMatch(od -> od.getCheckStockBy() != null);
+	    try {
+	        OrderHead checkStatus = orderHeadRepository.findByOrderNo(orderNo);
+	        if (checkStatus == null || checkStatus.getStepId() != 20) {
+	            response.setMessage("Step is not Received!");
+	            response.setTotalFail(1);
+	            return response;
+	        }
 
-				if (allChecked) {
+	        List<OrderDetail> orderData = orderDetailRepository.findByOrderNo(orderNo);
+	        boolean allChecked = orderData.stream().allMatch(od -> od.getCheckStockBy() != null);
 
-					updateStep = orderHeadRepository.updateStepIdByOrderNo(orderNo, empId);
+	        if (!allChecked) {
+	            response.setMessage("Error! Order detail is not all check stock for order: " + orderNo);
+	            response.setTotalFail(1);
+	            return response;
+	        }
 
-				} else {
-					response.setMessage("Error! order detail is not all check stock for order: " + orderNo);
-					response.setTotalFail(1);
-				}
+	        int updateStep = orderHeadRepository.updateStepIdByOrderNo(orderNo, empId);
+	        if (updateStep == 0) {
+	            response.setMessage("Stock update failed");
+	            response.setTotalFail(1);
+	            return response;
+	        }
 
-				if (updateStep != 0) {
-					
-					ResponseDTO assignStockSkuUpdate = orderRepositoryJdbc.processAssignStockSkuUpdate(orderNo);
-					response.setMessage(assignStockSkuUpdate.getMessage());
+	        ResponseDTO assignStockSkuUpdate = orderRepositoryJdbc.processAssignStockSkuUpdate(orderNo);
 
-				} else {
-					response.setMessage("Stock update failed");
-					response.setTotalSuccess(0);
-				}
-			} else {
-				response.setMessage("StepId is not 20 or Order not found");
-				response.setTotalSuccess(0);
-			}
-		} catch (DataAccessException e) {
-			System.out.println("Database access error: " + e.getMessage());
-//	        databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), empId);
-		} catch (Exception e) {
-			System.out.println("An error occurred: " + e.getMessage());
-//	        databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), empId);
-		}
+	        response.setMessage(assignStockSkuUpdate.getMessage());
+	        response.setTotalSuccess(1);
 
-		// Final logging regardless of update status
-//	    databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 200, response, empId);
-		return response;
+	        if(response.getTotalSuccess() == 1) {
+	        	entityManager.flush();
+		        entityManager.clear(); 
+		        stepService.updateStep(orderNo, empId);
+	        }
+	    } catch (DataAccessException e) {
+	        response.setMessage("Database access error: " + e.getMessage());
+	        response.setTotalFail(1);
+	        System.out.println("Database access error: " + e.getMessage());
+
+	    } catch (Exception e) {
+	        response.setMessage("An error occurred: " + e.getMessage());
+	        response.setTotalFail(1);
+	        System.out.println("An error occurred: " + e.getMessage());
+	    }
+
+	    return response;
 	}
+
 	
 	public ResponseDTO updateStockByOrder(String orderNo) {
 		ResponseDTO response = new ResponseDTO();
