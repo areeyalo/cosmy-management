@@ -80,7 +80,7 @@ const ProductQuantityCheckDetail = () => {
     const formatDateTime = (dateString) => {
         const date = new Date(dateString);
 
-        const formattedDate = date.toLocaleDateString('th-TH', {
+        const formattedDate = date.toLocaleDateString('en-GB', {
             day: '2-digit',
             month: '2-digit',
             year: 'numeric',
@@ -89,12 +89,13 @@ const ProductQuantityCheckDetail = () => {
         const formattedTime = date.toLocaleTimeString('th-TH', {
             hour: '2-digit',
             minute: '2-digit',
-            hour12: false,
+            second: '2-digit',
+            hour12: false,  
         });
 
         return {
             formattedDate,
-            formattedTime: `${formattedTime} น.`
+            formattedTime: `${formattedTime} `
         };
     };
 
@@ -240,9 +241,9 @@ const ProductQuantityCheckDetail = () => {
 
     return (
         <Grid container lg={12} spacing={3} sx={{ marginTop: "2rem", backgroundColor: "#F5F5F5" }}>
-            <Grid item lg={2} md={12} sm={12} xs={12}>
+            <Grid item lg={1} md={12} sm={12} xs={12}>
             </Grid>
-            <Grid item lg={10} md={12} sm={12} xs={12}>
+            <Grid item lg={11} md={12} sm={12} xs={12}>
                 <Breadcrumbs
                     aria-label="breadcrumb"
                     sx={{ color: "primary.main", padding: "1rem" }}
@@ -261,9 +262,9 @@ const ProductQuantityCheckDetail = () => {
                     </Typography>
                 </Box>
             </Grid>
-            <Grid item lg={2} >
+            <Grid item lg={1} >
             </Grid>
-            <Grid item lg={7} md={12} sm={12} xs={12} mb={2}>
+            <Grid item lg={8} md={12} sm={12} xs={12} mb={2}>
                 <OrderDetail orderData={orderData} stepId={stepId}/>
             </Grid>
             <Grid item lg={3} md={12} sm={12} xs={12}>

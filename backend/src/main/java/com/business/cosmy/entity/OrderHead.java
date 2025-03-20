@@ -68,10 +68,4 @@ public class OrderHead {
     @Column(name = "UPDATE_BY_CAL_DIS_RATE")
     private String updateByCalDisRate;
 
-    @Column(name = "SO")
-    private String sO;
-    @Column(name = "DO")
-    private String dO;
-    @Column(name = "BO")
-    private String bO;
 }
