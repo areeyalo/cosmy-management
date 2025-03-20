@@ -127,7 +127,7 @@ const UsersSetting = () => {
     console.log(row);
     dispatch(showLoading());
     setCurrentUser(row);
-    setSelectRole(row.role);
+    setSelectRole(row.role.roleId);
     //assign business
     let busList = row.businessList;
     let busArr = [];
@@ -224,7 +224,7 @@ const UsersSetting = () => {
       // empSurname: currentUser.empSru,
       // empNameEn: employee.firstNameEn,
       // empSurnameEn: employee.surnameEn,
-      role: selectRole,
+      roleId: selectRole,
       updatedBy: localStorage.getItem("empId"),
       updatedOn: new Date(),
       businessList: businessList,
@@ -350,7 +350,7 @@ const UsersSetting = () => {
                     <TableCell align="center">
                       {row.empName} {row.empSurname}
                     </TableCell>
-                    <TableCell align="center">{row.role}</TableCell>
+                    <TableCell align="center">{row.role.roleName}</TableCell>
                     <TableCell align="center">
                       {row.businessList.map((bus) => (
                         <Chip
@@ -449,7 +449,7 @@ const UsersSetting = () => {
               >
                 <MenuItem value="-1">กรุณาเลือก</MenuItem>
                 {roles.map((row) => (
-                  <MenuItem value={row.roleName}>{row.roleName}</MenuItem>
+                  <MenuItem value={row.roleId}>{row.roleName}</MenuItem>
                 ))}
               </Select>
             </FormGroup>

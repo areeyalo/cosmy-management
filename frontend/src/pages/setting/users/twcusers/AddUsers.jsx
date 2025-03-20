@@ -137,7 +137,7 @@ const AddUsers = ({ GetUserData }) => {
       empSurname: employee.surnameTh,
       empNameEn: employee.firstNameEn,
       empSurnameEn: employee.surnameEn,
-      role: selectRole,
+      roleId: selectRole,
       createdBy: localStorage.getItem("empId"),
       businessList: businessList,
     };
@@ -252,7 +252,7 @@ const AddUsers = ({ GetUserData }) => {
             >
               <MenuItem value="-1">กรุณาเลือก</MenuItem>
               {roles.map((row) => (
-                <MenuItem value={row.roleName}>{row.roleName}</MenuItem>
+                <MenuItem value={row.roleId}>{row.roleName}</MenuItem>
               ))}
             </Select>
           </FormGroup>
