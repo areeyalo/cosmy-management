@@ -15,7 +15,8 @@ public class AuthenUserDTO {
     private String surnameEn;
     private String departmentTh;
     private String email;
-    private String role;
+    private Integer roleId;
+    private String roleName;
     private String accessToken;
     List<TwcUserBusiness> listBusName;
 }
