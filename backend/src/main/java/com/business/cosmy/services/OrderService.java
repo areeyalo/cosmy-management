@@ -661,9 +661,9 @@ public class OrderService {
 	            return response;
 	        }
 
-//	        ResponseDTO assignStockSkuUpdate = orderRepositoryJdbc.processAssignStockSkuUpdate(orderNo);
-//
-//	        response.setMessage(assignStockSkuUpdate.getMessage());
+	        ResponseDTO assignStockSkuUpdate = orderRepositoryJdbc.processAssignStockSkuUpdate(orderNo);
+
+	        response.setMessage(assignStockSkuUpdate.getMessage());
 	        response.setTotalSuccess(1);
 
 	        if(response.getTotalSuccess() == 1) {
