@@ -24,6 +24,7 @@ import Report from "../pages/Orders/Reports/Report";
 import TrackStatusDetail from "../pages/TrackStatusDetail";
 import TrackStatusOrderDetail from "../pages/TrackStatusOrderDetail";
 import TrackStatusOrderSummary from "../pages/TrackStatusOrderSummary";
+import ColorUsage from "../pages/ColorUsage";
 // import TrackStatus from "../pages/TrackStatus";
 // import ProductQuantityCheck from "../pages/product-quantity-check/ProductQuantityCheck";
 // import ProductQuantityCheckDetail from "../pages/product-quantity-check/ProductQuantityCheckDetail";
@@ -123,6 +124,10 @@ const MainRoutes = {
     {
       path: "/order/report",
       element: <Report/>
+    },
+    {
+      path: "setting/color",
+      element: <ColorUsage />
     },
     // {
     //   path: "trackstatusorderdetail",

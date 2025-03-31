@@ -1,5 +1,6 @@
 package com.business.cosmy.controller;
 
+import java.math.BigInteger;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashSet;
@@ -14,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -23,14 +25,20 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.business.cosmy.dto.BusThreePos;
+import com.business.cosmy.dto.ColorInactiveDTO;
 import com.business.cosmy.dto.MinMaxPrice;
+import com.business.cosmy.dto.ProductColorDTO;
 import com.business.cosmy.dto.ProductDTO;
 import com.business.cosmy.dto.ProductImageDTO;
 import com.business.cosmy.dto.ProductResponse;
+import com.business.cosmy.entity.ColorInactive;
+import com.business.cosmy.entity.Company;
 import com.business.cosmy.entity.CupSizes;
+import com.business.cosmy.entity.Customer;
 import com.business.cosmy.entity.Product;
 import com.business.cosmy.entity.ProductGroupCode;
 import com.business.cosmy.entity.ProductType;
+import com.business.cosmy.entity.ShippingAddress;
 import com.business.cosmy.entity.Unit;
 import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.repositories.CupSizesRepository;
@@ -280,4 +288,26 @@ public class ProductController {
 			throw new CustomException("Cannot Update CupSizes : " + e.getMessage());
 		}
 	}
+
+	@GetMapping("/{productId}/colors")
+	public ResponseEntity<List<ProductColorDTO>> getProductColors(@PathVariable BigInteger productId)
+			throws CustomException {
+		try {
+			List<ProductColorDTO> colors = productService.getProductColors(productId);
+			return ResponseEntity.ok(colors);
+		} catch (Exception e) {
+			throw new CustomException("Product Not Found : " + e.getMessage());
+		}
+	}
+
+	//main
+	@PostMapping("/colorflagdel/saveOrUpdate")
+	public ResponseEntity<List<ColorInactive>> saveOrUpdateProductColorFlagDel(
+		@RequestParam BigInteger productId,
+		@RequestBody List<ColorInactive> updateData
+	) {
+		List<ColorInactive> response = productService.saveOrUpdateProductColorFlagDel(productId, updateData);
+		return ResponseEntity.ok(response);
+	}
+
 }
