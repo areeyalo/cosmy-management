@@ -20,8 +20,6 @@ import com.business.cosmy.dto.ProductDTO;
 import com.business.cosmy.entity.Product;
 import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
 
-
-
 import jakarta.transaction.Transactional;
 
 @Transactional
@@ -117,92 +115,50 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc {
         return ptoductList;
     }
 
-    //version ที่ใช้เป็นหลักก่อนจะเปลี่ยนไปใช้ sku
-    // @Override
-	// public List<ProductColorDTO> getProductColors(BigInteger productId) {
-	// 	String sSql = " SELECT V.PRODUCT_NAME, V.COLOR_SAP, CH.COLOR_CODE, CH.COLOR_CODE_HEX " + 
-    //                     "FROM VIEW_PRODUCT_MASTER V " + 
-    //                     "LEFT JOIN CM_MAS_COLOR_HEX CH ON CH.COLOR_CODE = V.COLOR_SAP " + 
-    //                     "WHERE V.PRODUCT_ID = ? " + 
-    //                     "GROUP BY PRODUCT_NAME, COLOR_SAP, COLOR_CODE, COLOR_CODE_HEX ";
-
-	// 	List<ProductColorDTO> response = new ArrayList<>();
-	// 	try {
-	// 		response = jdbcTemplate.query(sSql, new BeanPropertyRowMapper<ProductColorDTO>(ProductColorDTO.class),
-	// 				new Object[] {
-	// 						productId
-	// 				});
-	// 	} catch (DataAccessException e) {
-	// 		System.out.println(e);
-	// 	}
-	// 	return response;
-	// }
-
-    //หลังจากปรับไปใช้ sku
-    // @Override
-	// public List<ProductColorDTO> getProductColors(BigInteger productId) {
-	// 	String sSql = "SELECT prods.PRODUCT_ID, SKU.ITEM_COLOR AS COLOR_SAP, CH.COLOR_CODE_HEX " +
-    //                   "FROM CM_ITEM_SKU SKU " +
-    //                   "LEFT JOIN CM_MAS_COLOR_HEX CH ON CH.COLOR_CODE = SKU.ITEM_COLOR " +
-    //                   "INNER JOIN CM_MAS_PRODUCTS prods ON SKU.ITEM_STYLE = prods.PRODUCT_NAME " +
-    //                   "WHERE prods.PRODUCT_ID = ? " +
-    //                   "GROUP BY prods.PRODUCT_ID, SKU.ITEM_COLOR, CH.COLOR_CODE_HEX ";
-
-	// 	List<ProductColorDTO> response = new ArrayList<>();
-	// 	try {
-	// 		response = jdbcTemplate.query(sSql, new BeanPropertyRowMapper<ProductColorDTO>(ProductColorDTO.class),
-	// 				new Object[] {
-	// 						productId
-	// 				});
-	// 	} catch (DataAccessException e) {
-	// 		System.out.println(e);
-	// 	}
-	// 	return response;
-	// }
-
-    //รวม COLOR_CODE_HEX กับ COLOR_INACTIVE ที่มาจาก sku
+    // รวม COLOR_CODE_HEX กับ COLOR_INACTIVE ที่มาจาก sku
     @Override
-	public List<ProductColorDTO> getProductColors(BigInteger productId) {
-		String sSql = "SELECT prods.PRODUCT_ID, SKU.ITEM_COLOR AS COLOR_SAP, CH.COLOR_CODE_HEX, COALESCE(I.FLAG_DEL, '') AS FLAG_DEL " +
-                      "FROM CM_ITEM_SKU SKU " +
-                      "LEFT JOIN CM_MAS_COLOR_HEX CH ON CH.COLOR_CODE = SKU.ITEM_COLOR " +
-                      "INNER JOIN CM_MAS_PRODUCTS prods ON SKU.ITEM_STYLE = prods.PRODUCT_NAME " +
-                      "LEFT JOIN CM_MAS_COLOR_INACTIVE I ON I.PRODUCT_ID = prods.PRODUCT_ID AND I.COLOR_CODE = SKU.ITEM_COLOR " +
-                      "WHERE prods.PRODUCT_ID = ? " +
-                      "GROUP BY prods.PRODUCT_ID, SKU.ITEM_COLOR, CH.COLOR_CODE_HEX, I.FLAG_DEL ";
+    public List<ProductColorDTO> getProductColors(BigInteger productId) {
+        String sSql = "SELECT prods.PRODUCT_ID, SKU.ITEM_COLOR AS COLOR_SAP, CH.COLOR_CODE_HEX, COALESCE(I.FLAG_DEL, '') AS FLAG_DEL "
+                +
+                "FROM CM_ITEM_SKU SKU " +
+                "LEFT JOIN CM_MAS_COLOR_HEX CH ON CH.COLOR_CODE = SKU.ITEM_COLOR " +
+                "INNER JOIN CM_MAS_PRODUCTS prods ON SKU.ITEM_STYLE = prods.PRODUCT_NAME " +
+                "LEFT JOIN CM_MAS_COLOR_INACTIVE I ON I.PRODUCT_ID = prods.PRODUCT_ID AND I.COLOR_CODE = SKU.ITEM_COLOR "
+                +
+                "WHERE prods.PRODUCT_ID = ? " +
+                "GROUP BY prods.PRODUCT_ID, SKU.ITEM_COLOR, CH.COLOR_CODE_HEX, I.FLAG_DEL ";
 
-		List<ProductColorDTO> response = new ArrayList<>();
-		try {
-			response = jdbcTemplate.query(sSql, new BeanPropertyRowMapper<ProductColorDTO>(ProductColorDTO.class),
-					new Object[] {
-							productId
-					});
-		} catch (DataAccessException e) {
-			System.out.println(e);
-		}
-		return response;
-	}
+        List<ProductColorDTO> response = new ArrayList<>();
+        try {
+            response = jdbcTemplate.query(sSql, new BeanPropertyRowMapper<ProductColorDTO>(ProductColorDTO.class),
+                    new Object[] {
+                            productId
+                    });
+        } catch (DataAccessException e) {
+            System.out.println(e);
+        }
+        return response;
+    }
 
     @Override
-	public List<ColorInactiveDTO> getProductColorFlagDel(BigInteger productId) {
-		String sSql = " SELECT V.PRODUCT_NAME, V.COLOR_SAP, I.FLAG_DEL " + 
-                        "FROM VIEW_PRODUCT_MASTER V " + 
-                        "LEFT JOIN CM_MAS_COLOR_INACTIVE I ON I.PRODUCT_ID = V.PRODUCT_ID " + 
-                        "WHERE V.PRODUCT_ID = ? " + 
-                        "GROUP BY V.PRODUCT_NAME, V.COLOR_SAP, I.FLAG_DEL ";
+    public List<ColorInactiveDTO> getProductColorFlagDel(BigInteger productId) {
+        String sSql = " SELECT V.PRODUCT_NAME, V.COLOR_SAP, I.FLAG_DEL " +
+                "FROM VIEW_PRODUCT_MASTER V " +
+                "LEFT JOIN CM_MAS_COLOR_INACTIVE I ON I.PRODUCT_ID = V.PRODUCT_ID " +
+                "WHERE V.PRODUCT_ID = ? " +
+                "GROUP BY V.PRODUCT_NAME, V.COLOR_SAP, I.FLAG_DEL ";
 
-		List<ColorInactiveDTO> response = new ArrayList<>();
-		try {
-			response = jdbcTemplate.query(sSql, new BeanPropertyRowMapper<ColorInactiveDTO>(ColorInactiveDTO.class),
-					new Object[] {
-							productId
-					});
-                    System.out.println(response);
-		} catch (DataAccessException e) {
-			System.out.println(e);
-		}
-		return response;
-	}
+        List<ColorInactiveDTO> response = new ArrayList<>();
+        try {
+            response = jdbcTemplate.query(sSql, new BeanPropertyRowMapper<ColorInactiveDTO>(ColorInactiveDTO.class),
+                    new Object[] {
+                            productId
+                    });
+            System.out.println(response);
+        } catch (DataAccessException e) {
+            System.out.println(e);
+        }
+        return response;
+    }
 
-    
 }
