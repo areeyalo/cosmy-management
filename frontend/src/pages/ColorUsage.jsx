@@ -113,7 +113,7 @@ const ColorUsage = () => {
 
                 setTimeout(() => {
                     window.location.reload();
-                }, 1000);
+                }, 1500);
 
                 return;
 
@@ -139,7 +139,7 @@ const ColorUsage = () => {
         if (productId && productId !== "-1") {
             getProductColors(productId);
         } else {
-            AlertService.showMessageError("กรุณาเลือกสินค้า");
+            AlertService.showMessageError("ไม่พบสินค้า");
         }
     };
 
@@ -179,14 +179,16 @@ const ColorUsage = () => {
 
             // ✅ โหลดข้อมูลสีใหม่หลังบันทึก
             getProductColors(productId);
-
+            setTimeout(() => {
+                window.location.reload();
+            }, 1500);
 
         } catch (error) {
             dispatch(unLoading());
             AlertService.showMessageError("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
             setTimeout(() => {
                 window.location.reload();
-            }, 1000);
+            }, 1500);
         }
 
         dispatch(unLoading());
