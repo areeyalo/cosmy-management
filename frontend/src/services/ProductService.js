@@ -138,6 +138,26 @@ const getNewCupSizes = async (productId, empId) => {
         });
 };
 
+const getProductColors = async (productId) => {
+    return await axios.get(`${baseURL}/api/product/${productId}/colors`).then((response) => {
+        console.log("API Response:", response); // ✅ ตรวจสอบ response
+        return response.data;
+    })
+}
+
+
+
+//main
+const saveOrUpdateProductColorFlagDel = async (productId, updateData) => {
+    return await axios.post(`${baseURL}/api/product/colorflagdel/saveOrUpdate?productId=${productId}`, updateData)
+        .then((response) => {
+            console.log("API Response SaveOrUpdateProductColorFlagDel:", response);
+            return response.data;
+        });
+};
+
+
+
 const ProductService = {
     getProductData,
     getAllProductData,
@@ -147,7 +167,9 @@ const ProductService = {
     updateFormProduct,
     updateFlagDel,
     deleteProduct,
-    getNewCupSizes
+    getNewCupSizes,
+    getProductColors,
+    saveOrUpdateProductColorFlagDel,
 };
 
 export default ProductService;

@@ -1,6 +1,7 @@
 package com.business.cosmy.services;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -14,13 +15,21 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import com.business.cosmy.dto.ColorInactiveDTO;
+import com.business.cosmy.dto.ProductColorDTO;
 import com.business.cosmy.dto.ProductDTO;
 import com.business.cosmy.dto.ProductResponse;
+import com.business.cosmy.entity.ColorHex;
+import com.business.cosmy.entity.ColorInactive;
+import com.business.cosmy.entity.Company;
 import com.business.cosmy.entity.CupSizes;
+import com.business.cosmy.entity.Customer;
 import com.business.cosmy.entity.Product;
 import com.business.cosmy.entity.ProductGroupCode;
+import com.business.cosmy.entity.ShippingAddress;
 import com.business.cosmy.entity.Unit;
 import com.business.cosmy.exception.CustomException;
+import com.business.cosmy.repositories.ColorInactiveRepository;
 import com.business.cosmy.repositories.CupSizesRepository;
 import com.business.cosmy.repositories.ProductImageRepository;
 import com.business.cosmy.repositories.ProductRepository;
@@ -35,6 +44,9 @@ public class ProductService {
 
 	@Autowired
 	ProductRepository productRepository;
+
+	@Autowired
+	ColorInactiveRepository colorInactiveRepository;
 
 	@Autowired
 	ProductRepositoryJdbc productRepositoryJdbc;
@@ -172,7 +184,7 @@ public class ProductService {
 				ProductGroupCode pro_grp = productGroupCodeService
 						.findAllByProdgrpCode(productInput.getProductName().substring(0, 3));
 				if (pro_grp == null) {
-				
+
 					ProductGroupCode newProdGrp = new ProductGroupCode();
 					newProdGrp.setProdgrpCode(productInput.getProductName().substring(0, 3));
 					newProdGrp.setBusName(productInput.getBusName());
@@ -296,4 +308,48 @@ public class ProductService {
 
 		return data;
 	}
+
+	public List<ProductColorDTO> getProductColors(BigInteger productId) {
+		// ดึงข้อมูลจาก Repository
+		return productRepositoryJdbc.getProductColors(productId);
+	}
+
+	// เผื่อไว้
+	public List<ColorInactiveDTO> getProductColorFlagDel(BigInteger productId) {
+		// ดึงข้อมูลจาก Repository
+		return productRepositoryJdbc.getProductColorFlagDel(productId);
+	}
+
+	@Transactional
+	public List<ColorInactive> saveOrUpdateProductColorFlagDel(BigInteger productId, List<ColorInactive> updateData) {
+		List<ColorInactive> resultList = new ArrayList<>();
+
+		for (ColorInactive colorData : updateData) {
+			ColorInactive existingColor = colorInactiveRepository.findByProductIdAndColorCode(productId,
+					colorData.getColorCode());
+
+			if (existingColor != null) {
+				if (colorData.getFlagDel() == null || colorData.getFlagDel().isEmpty()) {
+					// 🔥 ลบออกจากฐานข้อมูล ถ้ากลับมาเปิดใช้งาน
+					colorInactiveRepository.delete(existingColor);
+				} else {
+					// ✅ อัปเดตค่า flagDel ถ้าปิดใช้งาน
+					existingColor.setFlagDel(colorData.getFlagDel());
+					resultList.add(colorInactiveRepository.save(existingColor));
+				}
+			} else {
+				if (colorData.getFlagDel() != null && !colorData.getFlagDel().isEmpty()) {
+					// ✅ เพิ่มข้อมูลใหม่ ถ้าปิดใช้งาน
+					ColorInactive newColor = new ColorInactive();
+					newColor.setProductId(productId);
+					newColor.setColorCode(colorData.getColorCode());
+					newColor.setFlagDel(colorData.getFlagDel());
+					resultList.add(colorInactiveRepository.save(newColor));
+				}
+			}
+		}
+
+		return resultList;
+	}
+
 }

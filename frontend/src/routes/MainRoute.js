@@ -24,11 +24,8 @@ import Report from "../pages/Orders/Reports/Report";
 import TrackStatusDetail from "../pages/TrackStatusDetail";
 import TrackStatusOrderDetail from "../pages/TrackStatusOrderDetail";
 import TrackStatusOrderSummary from "../pages/TrackStatusOrderSummary";
-// import TrackStatus from "../pages/TrackStatus";
-// import ProductQuantityCheck from "../pages/product-quantity-check/ProductQuantityCheck";
-// import ProductQuantityCheckDetail from "../pages/product-quantity-check/ProductQuantityCheckDetail";
-// import CalculateDiscountRate from "../pages/calculate-discount-rate/CalculateDiscountRate";
-// import CalculateDiscountRateDetail from "../pages/calculate-discount-rate/CalculateDiscountRateDetail";
+import ColorUsage from "../pages/ColorUsage";
+
 
 const MainPageDefault = Loadable(lazy(() => import("../pages/Main")));
 
@@ -78,11 +75,11 @@ const MainRoutes = {
     },
     {
       path: "dashboard",
-      element: <Dashboard/>
+      element: <Dashboard />
     },
     {
       path: "order/trackstatus",
-      element: <TrackStatus/>
+      element: <TrackStatus />
     },
     {
       path: "order/trackstatus/detail/:orderNo",
@@ -90,48 +87,45 @@ const MainRoutes = {
     },
     {
       path: "order/quantity-check",
-      element: <ProductQuantityCheck/>
+      element: <ProductQuantityCheck />
     },
     {
       path: "order/quantity-check/detail/:orderNo",
-      element: <ProductQuantityCheckDetail/>
+      element: <ProductQuantityCheckDetail />
     },
     {
       path: "order/calculate-discount",
-      element: <CalculateDiscountRate/>
+      element: <CalculateDiscountRate />
     },
     {
       path: "order/calculate-discount/detail/:orderNo",
-      element: <CalculateDiscountRateDetail/>
+      element: <CalculateDiscountRateDetail />
     },
     {
       path: "order/create-sales-order",
-      element: <CreateSalesOrders/>
+      element: <CreateSalesOrders />
     },
     {
       path: "order/create-sales-order/detail/:orderNo",
-      element: <CreateSalesOrdersDetail/>
+      element: <CreateSalesOrdersDetail />
     },
     {
       path: "/order/approve-order",
-      element: <ApproveOrders/>
+      element: <ApproveOrders />
     },
     {
       path: "/order/approve-order/detail/:orderNo",
-      element: <ApproveOrderDetail/>
+      element: <ApproveOrderDetail />
     },
     {
       path: "/order/report",
-      element: <Report/>
+      element: <Report />
     },
-    // {
-    //   path: "trackstatusorderdetail",
-    //   element: <TrackStatusOrderDetail/>
-    // },
-    // {
-    //   path: "trackstatusordersummary",
-    //   element: <TrackStatusOrderSummary/>
-    // }
+    {
+      path: "setting/color",
+      element: <ColorUsage />
+    },
+
   ],
 };
 
