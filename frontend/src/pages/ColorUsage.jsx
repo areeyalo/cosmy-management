@@ -66,6 +66,13 @@ const ColorUsage = () => {
     const [colorCode, setColorCode] = useState([]);
     const [flagDel, setFlagDel] = useState([]);
 
+    const [empId, setEmpId] =useState("");
+    useEffect(() => {
+        setEmpId(localStorage.getItem("empId"));
+    }, []);
+
+    console.log("empoyee Id:", empId);
+
     const dispatch = useDispatch();
 
     const handleProductChange = (event, value) => {
@@ -124,7 +131,7 @@ const ColorUsage = () => {
             // ✅ อัปเดตสถานะ colorUsage จาก flagDel
             setColorUsage(
                 result.reduce((acc, color) => {
-                    acc[color.colorSap] = color.flagDel === "1"; // สีที่ไม่ใช้ = true
+                    acc[color.colorSap] = color.inactive === "1"; // สีที่ไม่ใช้ = true
                     return acc;
                 }, {})
             );
@@ -150,6 +157,12 @@ const ColorUsage = () => {
         }));
     };
 
+    const formatTimestamp = (timestamp) => {
+        const date = new Date(timestamp);
+        return new Date(date.getTime() + 7 * 60 * 60 * 1000) 
+            .toISOString()
+            //.split('.')[0]; // ตัด milliseconds ออก
+    };
 
     //update color
     const handleSave = async () => {
@@ -166,7 +179,9 @@ const ColorUsage = () => {
                 .map((color) => ({
                     productId: productId,
                     colorCode: color.colorSap,
-                    flagDel: colorUsage[color.colorSap] ? "1" : "",
+                    inactive: colorUsage[color.colorSap] ? "1" : "",
+                    created_By: empId,
+                    created_On: formatTimestamp(new Date ())
                 }))
 
 

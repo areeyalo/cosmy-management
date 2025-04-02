@@ -329,21 +329,25 @@ public class ProductService {
 					colorData.getColorCode());
 
 			if (existingColor != null) {
-				if (colorData.getFlagDel() == null || colorData.getFlagDel().isEmpty()) {
+				if (colorData.getInactive() == null || colorData.getInactive().isEmpty()) {
 					// 🔥 ลบออกจากฐานข้อมูล ถ้ากลับมาเปิดใช้งาน
 					colorInactiveRepository.delete(existingColor);
 				} else {
 					// ✅ อัปเดตค่า flagDel ถ้าปิดใช้งาน
-					existingColor.setFlagDel(colorData.getFlagDel());
+					existingColor.setInactive(colorData.getInactive());
+					existingColor.setCreated_By(colorData.getCreated_By());
+					existingColor.setCreated_On(colorData.getCreated_On());
 					resultList.add(colorInactiveRepository.save(existingColor));
 				}
 			} else {
-				if (colorData.getFlagDel() != null && !colorData.getFlagDel().isEmpty()) {
+				if (colorData.getInactive() != null && !colorData.getInactive().isEmpty()) {
 					// ✅ เพิ่มข้อมูลใหม่ ถ้าปิดใช้งาน
 					ColorInactive newColor = new ColorInactive();
 					newColor.setProductId(productId);
 					newColor.setColorCode(colorData.getColorCode());
-					newColor.setFlagDel(colorData.getFlagDel());
+					newColor.setInactive(colorData.getInactive());
+					newColor.setCreated_By(colorData.getCreated_By());
+					newColor.setCreated_On(colorData.getCreated_On());
 					resultList.add(colorInactiveRepository.save(newColor));
 				}
 			}
