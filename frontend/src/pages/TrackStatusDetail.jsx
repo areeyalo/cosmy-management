@@ -21,14 +21,14 @@ import {
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import TrackStatusService from "../services/TrackStatusService";
-//import OrderSummary from "../../components/OrderSummary/OrderSummary";
+
 import Swal from "sweetalert2";
 import { useDispatch } from "react-redux";
 import { useNavigate } from 'react-router-dom';
-//import { showLoading, unLoading } from "../../redux/action/loadingAction";
+
 import { showLoading, unLoading } from "../redux/action/loadingAction";
 import ShippingAddressService from "../services/ShippingAddressService";
-//import OrderService from "../services/OrderService";
+
 import AlertService from "../services/AlertService";
 
 import OrderDetail from "../components/Order/OrderDetail";
@@ -37,7 +37,7 @@ import OrderService from "../services/OrderService";
 
 import TrackStatusOrderDetail from "./TrackStatusOrderDetail";
 import TrackStatusOrderSummary from "./TrackStatusOrderSummary";
-//import ProfileService from "../../services/ProfileService";
+
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
         fontWeight: "bold",
@@ -104,9 +104,7 @@ const TrackStatusDetail = () => {
     
     const dispatch = useDispatch();
 const navigate = useNavigate();
-    // useEffect(() => {
-    //     setCustomerId(localStorage.getItem("id"));
-    // });
+    
 
     useEffect(() => {
     setEmpId(localStorage.getItem("empId"));
@@ -120,7 +118,7 @@ const navigate = useNavigate();
         useEffect(() => {
         if (orderNo) {
             if (role === "Business" && listBusName.length > 0) {
-                //getOrderDataDetailByBusName(orderNo, listBusName);
+               
             } else if (role !== "Business") {
                 getOrderDataDetail(orderNo);
             }
@@ -128,21 +126,6 @@ const navigate = useNavigate();
         }, [orderNo, listBusName, role]);
 
 
-        // const getOrderDataDetailByBusName = async (orderNo, listBusName) => {
-        //     dispatch(showLoading());
-        //     const busNamesArray = listBusName.map(item => item.busName);
-        //     let result = await OrderService.getOrderDataDetailByBusName(orderNo,busNamesArray).catch((error) => {
-        //         if (error) {
-        //             AlertService.showMessageError(error.message);
-        //             return;
-        //         }
-        //     });
-        //     console.log(result)
-        //     setOrderData(result);
-        //     setStepId(result.stepId);
-        //     dispatch(unLoading());
-        // };
-    
         const getOrderDataDetail = async (orderNo) => {
             dispatch(showLoading());
             let result = await TrackStatusService.getOrderDataDetail(orderNo).catch((error) => {
@@ -274,57 +257,7 @@ const navigate = useNavigate();
         dispatch(unLoading());
     }; 
 
-    // useEffect(() => {
-    //     getOrderDetailDiscountRateNoCal(orderNo);
-    // }, [orderNo]);
-
-    // const getOrderDetailDiscountRateNoCal = async (orderNo) => {
-    //     dispatch(showLoading());
-    //     let result = await TrackStatusService.getOrderDetailDiscountRateNoCal(orderNo).catch((error) => {
-    //         if (error) {
-    //             AlertService.showMessageError(error.message);
-    //             return;
-    //         }
-    //     });
-    //     setStepId(result.stepId);
-    //     setStepId_group(result.stepId_group);
-    //     if (result.stepId_group == '24'){
-    //     // if (result.stepId == '24'){
-    //         await TrackStatusService.getOrderDetailDiscountRateCal(orderNo).then((res => {
-    //         setDiscountData(res);
-    //         setOrderDate(res.orderDate);
-
-    //         let cust = {
-    //             custName : res.custName,
-    //             custSurname : res.custSurname,
-    //             shipAddress : res.shipAddress,
-    //             shipDistrict : res.shipDistrict,
-    //             shipProvince : res.shipProvince,
-    //             shipPostcode : res.shipPostcode,
-    //             shipPhone : res.shipPhone
-    //         }
-    //         setCustData(cust);
-    //         }))
-    //     }else{
-    //         await TrackStatusService.getOrderDataDetail(orderNo).then((result => {
-    //             setOrderData(result); 
-    //         setOrderDate(result.orderDate);
-    //         let cust = {
-    //             custName : result.custName,
-    //             custSurname : result.custSurname,
-    //             shipAddress : result.shipAddress,
-    //             shipDistrict : result.shipDistrict,
-    //             shipProvince : result.shipProvince,
-    //             shipPostcode : result.shipPostcode,
-    //             shipPhone : result.shipPhone
-    //         }
-    //         setCustData(cust);
-    //         }))
-            
-    //     }
-    //     dispatch(unLoading());
-    // };
-
+    
     const formatDateTime = (dateString) => {
         const date = new Date(dateString);
 
@@ -441,7 +374,7 @@ const navigate = useNavigate();
                     aria-label="breadcrumb"
                     sx={{ color: "primary.main", padding: "1rem" }}
                 >
-                    <Link underline="hover" color="inherit" href="/trackstatus">
+                    <Link underline="hover" color="inherit" href="/order/trackstatus">
                         Track Status
                     </Link>
                     
@@ -456,7 +389,6 @@ const navigate = useNavigate();
             <Grid item lg={2} >
             </Grid>
             <Grid item lg={7} md={12} sm={12} xs={12} mb={2}>
-                {/*<OrderDetail orderData={orderData} discountData={discountData} stepId={stepId}/>*/}
                 <TrackStatusOrderDetail orderData={orderData} discountData={discountData} stepId_group={stepId_group}/>
             </Grid>
             <Grid item lg={3} md={12} sm={12} xs={12}>
@@ -491,8 +423,7 @@ const navigate = useNavigate();
                         </Box>
                         <Typography fontSize={12} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography><Typography fontSize={12} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>     
                 </TableContainer>
-                        {/* จริงๆต้องใช้ orderdatasummary */}
-                        {/*<OrderSummary orderData={orderData} discountData={discountData} stepId={stepId} custData={custData} orderNo={orderNo}/>*/}
+                        
                         <TrackStatusOrderSummary orderData={orderData} discountData={discountData} stepId_group={stepId_group} />
                         <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
                        <Button
@@ -500,25 +431,13 @@ const navigate = useNavigate();
                            color="primary"
                            fontSize={12}
                            sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
-                           href={`/trackstatus`}
+                           href={`/order/trackstatus`}
                        >
                            Back
                        </Button>
                    </Box>
                  
-                {/* {stepId_group == '24' && (
-                       <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
-                       <Button
-                           variant="contained"
-                           color="error"
-                           fontSize={12}
-                           sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
-                           href={`/trackstatus`}
-                       >
-                           Back
-                       </Button>
-                   </Box>
-                 )} */}
+                
             </Grid>
         </Grid>
     )

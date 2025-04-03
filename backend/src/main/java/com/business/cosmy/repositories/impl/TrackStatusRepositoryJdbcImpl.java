@@ -48,24 +48,28 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
     @Override
     public Page<TrackStatusDTO> findByCustomerId(Pageable pageable, String search, String startDate, String endDate, Integer filterId_group) {
 
-        String queryStr ="SELECT H.ORDER_NO AS orderNo, " +
+        String queryStr ="SELECT H.ORDER_NO AS orderNo, H.ORDER_ID, " +
                         "H.ORDER_DATE AS orderDate, " + 
                         "C.CUST_NAME AS custName, " + 
-                        "SUM(D.REQ_QTY * cz.PRICE) AS amount, " +
-                        "H.STEP_ID AS stepId, SG.STEP_ID_GROUP AS stepId_group, mc.PARENT_COMPANY " +
-//                        "H.SO, H.DO, H.BO " +
+                        "H.TOTAL_ORDER_AMT_INCVAT AS amount, " +
+                        "H.STEP_ID AS stepId, SG.STEP_ID_GROUP AS stepId_group, mc.PARENT_COMPANY, " +
+						"LS.USER_ID, LS.NAME, LS.SURNAME, LS.STEP_ID, LS.TIME_STAMP " +
                         "FROM CMY_DEMAND_ORDER_H H " +  
                         "LEFT JOIN CM_MAS_STEP S ON S.STEP_ID = H.STEP_ID " + 
                         "LEFT JOIN CM_MAS_STEP_GROUP SG ON SG.STEP_ID_GROUP = S.STEP_ID_GROUP " + 
+						"LEFT JOIN LOG_STEP_DATA LS ON LS.ORDER_ID = H.ORDER_ID " +
+						"AND LS.TIME_STAMP = ( " + 
+						"        SELECT MAX(LS1.TIME_STAMP) " + 
+						"        FROM LOG_STEP_DATA LS1 " + 
+						"        WHERE LS1.ORDER_ID = H.ORDER_ID " + 
+						"        AND LS1.STEP_ID = LS.STEP_ID " + 
+						"    )" +
                         "LEFT JOIN CM_MAS_CUSTOMERS C ON C.CUSTOMER_ID = H.CUSTOMER_ID " + 
                         "LEFT JOIN CM_MAS_COMPANY mc ON mc.COMPANY_ID = C.COMPANY_ID " + 
                         "INNER JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO " + 
                         "LEFT JOIN CM_MAS_PRODUCTS prod ON prod.PRODUCT_NAME = D.STYLE " + 
                         "LEFT JOIN CM_MAS_CUP_SIZES cz ON cz.PRODUCT_ID = prod.PRODUCT_ID AND cz.CUP = D.CUP AND cz.SIZE = D.SIZE " +
                         "WHERE (CONVERT(DATE, H.ORDER_DATE, 107) >= ? AND CONVERT(DATE, H.ORDER_DATE, 107) <= ? ) " ;
-                        // "GROUP BY H.ORDER_NO, H.CREATED_DATE, H.STEP_ID, mc.PARENT_COMPANY, SG.STEP_ID_GROUP " +
-                                            
-                        // "ORDER BY H.STEP_ID ASC, H.CREATED_DATE DESC ";
         List<Object> params = new ArrayList<>();
 
 
@@ -75,19 +79,10 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
         if (search != null && !search.trim().isEmpty()) {
             
             queryStr += "AND (H.ORDER_NO LIKE ? ";
-                    //+ "OR H.ORDER_DATE LIKE ? "
-//                    + "OR H.SO LIKE ? "
-//                    + "OR H.DO LIKE ? "
-//                    + "OR H.BO LIKE ? ) ";
-                    //+ "OR SG.STEP_ID_GROUP LIKE ? ) ";
+                   
             String searchPattern = "%" + search + "%";
             params.add(searchPattern);
-            //params.add(searchPattern);
-            params.add(searchPattern);
-            params.add(searchPattern);
-            params.add(searchPattern);
-            //params.add(searchPattern);
-           
+            
             System.out.println("Params search: " + params);
         }
 
@@ -118,8 +113,7 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
                 }).collect(Collectors.joining(", "))
                 : "H.ORDER_DATE DESC, SG.STEP_ID_GROUP ASC ";
     
-        queryStr += "GROUP BY H.ORDER_NO, H.ORDER_DATE, C.CUST_NAME, H.STEP_ID, mc.PARENT_COMPANY, SG.STEP_ID_GROUP ";
-//        		+ ",H.SO, H.DO, H.BO ";
+                queryStr += "GROUP BY H.ORDER_NO, H.ORDER_ID, H.ORDER_DATE, C.CUST_NAME, H.TOTAL_ORDER_AMT_INCVAT, H.STEP_ID, mc.PARENT_COMPANY, SG.STEP_ID_GROUP, LS.USER_ID, LS.NAME, LS.SURNAME, LS.STEP_ID, LS.TIME_STAMP ";
 
         queryStr += " ORDER BY " + sortClause + " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
     
@@ -134,18 +128,6 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
             System.out.println(e);
         }
 
-
-        //Count and search
-        // String sql = "SELECT COUNT(ORDER_NO) AS ORDER_COUNT FROM ( "
-        //         + "SELECT DISTINCT H.ORDER_NO "
-        //         + "FROM CMY_DEMAND_ORDER_H H "
-        //         + "LEFT JOIN CM_MAS_STEP S ON S.STEP_ID = H.STEP_ID "
-        //         + "LEFT JOIN CM_MAS_STEP_GROUP SG ON SG.STEP_ID_GROUP = S.STEP_ID_GROUP "
-        //         + "INNER JOIN CM_MAS_CUSTOMERS C ON C.CUSTOMER_ID = H.CUSTOMER_ID "
-        //         + "LEFT JOIN CM_MAS_COMPANY mc ON mc.COMPANY_ID = C.COMPANY_ID "
-        //         + "LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO "
-        //         + "INNER JOIN CM_MAS_PRODUCTS prod ON prod.PRODUCT_NAME = D.STYLE "
-        //         + "INNER JOIN CM_MAS_CUP_SIZES cz ON cz.PRODUCT_ID = prod.PRODUCT_ID AND cz.CUP = D.CUP AND cz.SIZE = D.SIZE " ;
 
 		String sql = "SELECT COUNT(ORDER_ID) AS ORDER_COUNT FROM ( "
                 + "SELECT DISTINCT H.ORDER_ID "
@@ -173,18 +155,10 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
                 sql += "AND ";
             }
             sql += "(H.ORDER_NO LIKE ? ";
-            //+ "OR H.ORDER_DATE LIKE ? "
-//            + "OR H.SO LIKE ? "
-//            + "OR H.DO LIKE ? "
-//            + "OR H.BO LIKE ? ) ";
-            //+ "OR SG.STEP_ID_GROUP LIKE ? ) ";
+           
             String searchPattern = "%" + search + "%";
             params2.add(searchPattern);
-            //params2.add(searchPattern);
-            params2.add(searchPattern);
-            params2.add(searchPattern);
-            params2.add(searchPattern);
-            //params2.add(searchPattern);
+           
         }
 
 		if (filterId_group != null) {

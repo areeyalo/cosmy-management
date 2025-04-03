@@ -1,11 +1,13 @@
 package com.business.cosmy.dto;
 
 import java.sql.Date;
+import java.time.LocalDateTime;
 
 import lombok.Data;
 
 @Data
 public class TrackStatusDTO {
+    private Integer orderId;
     private String orderNo;
     private Date createdDate;
     private Date orderDate;
@@ -33,6 +35,11 @@ public class TrackStatusDTO {
     private Integer stepId;
     private Integer stepId_group;
 
+    private String user_id;
+    private String name;
+    private String surname;
+    private Integer step_id;
+    private LocalDateTime time_stamp;
     // private String flagDel;
   
     // List<Company> subsidiaryCompany;

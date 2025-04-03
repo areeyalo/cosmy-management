@@ -66,20 +66,17 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
 
 const TrackStatus = () => {
   const [rows, setRows] = useState([]);
-  // const [searchOrderID, setSearchOrderID] = useState('');
-  // const [searchSalesOrder, setSearchSalesOrder] = useState('');
-  // const [customerId, setCustomerId] = useState('');
-  //const customerId = localStorage.getItem("id");
- const [orderData, setOrderData] = useState([]);
+
+  const [orderData, setOrderData] = useState([]);
   const [pageNo, setPageNo] = useState(0);
   const [total, setTotal] = useState(0);
   const [search, setSearch] = useState("");
   const [pageSize, setPageSize] = useState(20);
 
   const [rowsPerPage, setRowsPerPage] = useState(20);
-    const [totalCount, setTotalCount] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
 
-    const dispatch = useDispatch();
+  const dispatch = useDispatch();
 
   let today = new Date();
   let oneMonthAgo = new Date();
@@ -94,30 +91,30 @@ const TrackStatus = () => {
   const [filter, setFilter] = useState('all'); //คำว่า all ต้องตรงกับปุ่ม Filter by Step
   useEffect(() => {
     const fetchStepIdGroups = async () => {
-        try {
-            const data = await TrackStatusService.getStepIdGroup();
-          
-            const newStepIdGroupMap = data.reduce((acc, item) => {
-              acc[item.stepId_group_name] = item.stepId_group; // เก็บค่าทั้งหมด
-              return acc;
-          }, {});
-            setStepIdGroupMap(newStepIdGroupMap);
-            console.log("Step ID Group Map:", newStepIdGroupMap);
-        } catch (error) {
-            console.error("Failed to fetch step ID groups", error);
-        }
+      try {
+        const data = await TrackStatusService.getStepIdGroup();
+
+        const newStepIdGroupMap = data.reduce((acc, item) => {
+          acc[item.stepId_group_name] = item.stepId_group; // เก็บค่าทั้งหมด
+          return acc;
+        }, {});
+        setStepIdGroupMap(newStepIdGroupMap);
+        console.log("Step ID Group Map:", newStepIdGroupMap);
+      } catch (error) {
+        console.error("Failed to fetch step ID groups", error);
+      }
     };
 
     fetchStepIdGroups();
-}, []);
+  }, []);
 
-const handleFilterChange = (status) => {
-  setFilter(status);
-  setPageNo(0);
-  const newFilterIdGroup = stepIdGroupMap[status] || "";
-  setFilterId_group(newFilterIdGroup);
-  
-};
+  const handleFilterChange = (status) => {
+    setFilter(status);
+    setPageNo(0);
+    const newFilterIdGroup = stepIdGroupMap[status] || "";
+    setFilterId_group(newFilterIdGroup);
+
+  };
 
 
   const handlePageChange = (event, value) => {
@@ -137,7 +134,7 @@ const handleFilterChange = (status) => {
   const totalPages = Math.ceil(total / pageSize);
 
   useEffect(() => {
-    console.log("Fetching data with filterId_group:", filterId_group); 
+    console.log("Fetching data with filterId_group:", filterId_group);
     fetchTrackStatusData(pageNo, pageSize, search, startDate, endDate, filterId_group);
   }, [pageNo, pageSize, search, startDate, endDate, filterId_group]);
 
@@ -150,7 +147,7 @@ const handleFilterChange = (status) => {
       let response = await TrackStatusService.findByCustomerId(pageNo, pageSize, search, moment(startDate).format('YYYY-MM-DD'), moment(endDate).format('YYYY-MM-DD'), filterId_group).catch((err) => {
 
         console.log(err);
-    });
+      });
       console.log("API Response:", response);
       setRows(response?.trackStatusList || []);
       setTotal(response?.total || 0);
@@ -166,24 +163,8 @@ const handleFilterChange = (status) => {
   };
 
 
-//   useEffect(() => {
-//     getOrderData(pageNo, rowsPerPage);
-// }, [pageNo, rowsPerPage]);
 
-// const getOrderData = async (pageNo, rowsPerPage) => {
-//     dispatch(showLoading());
-//     let result = await OrderService.getOrderData(pageNo, rowsPerPage).catch((error) => {
-//         if (error) {
-//             AlertService.showMessageError(error.message);
-//             return;
-//         }
-//     });
-//     setOrderData(result.orderList);
-//     setTotalCount(result.total);
-//     dispatch(unLoading());
-// };
 
- 
   const steps = [
     { id_group: 10, text: 'Pending' },
     { id_group: 20, text: 'Received' },
@@ -221,45 +202,43 @@ const handleFilterChange = (status) => {
     }
   }, [startDate, endDate]);
 
-  // const filteredRows = rows.filter(row => {
-  //   const stepId = stepIdGroupMap[filter]; // ดึงค่าที่แมปไว้
-  //   const matchesFilter = filter === 'All' || row.stepId_group === stepId;
-  //   const matchesStartDate = moment(row.orderDate).format('YYYY-MM-DD') >= moment(startDate).format('YYYY-MM-DD');
-  //   const matchesEndDate = moment(row.orderDate).format('YYYY-MM-DD') <= moment(endDate).format('YYYY-MM-DD');
 
-  //   const matchesSearchData = search.trim() === '' ||
-  //     row.orderNo?.toLowerCase().includes(search.trim().toLowerCase()) ||
-  //     row.so?.toLowerCase().includes(search.trim().toLowerCase()) ||
-  //     row.do?.toLowerCase().includes(search.trim().toLowerCase()) ||
-  //     row.bo?.toLowerCase().includes(search.trim().toLowerCase());
-  //   // row.companyName?.toLowerCase().includes(search.trim().toLowerCase()) ||
-  //   // row.custName?.toLowerCase().includes(search.trim().toLowerCase());
-  //   const matchesStepId_group = selectedStepId_group === '' || row.stepId_group === parseInt(selectedStepId_group, 10);
-  //   // const matchesSearchOrderID = searchOrderID === '' || row.orderNo.toLowerCase().includes(searchOrderID.toLowerCase());
-  //   // const matchesSearchSalesOrder = searchSalesOrder === '' || row.salesOrderNO.toLowerCase().includes(searchSalesOrder.toLowerCase());
-  //   if (matchesStartDate && matchesEndDate && matchesSearchData && matchesFilter) {
-  //     return rows;
-  //   } else return null;
-  // });
 
   const filteredRows = rows.filter(row => {
-    console.log("Row stepId_group:", row.stepId_group, "Filter ID:", filterId_group); 
+    console.log("Row stepId_group:", row.stepId_group, "Filter ID:", filterId_group);
     const matchesFilter = filterId_group === "" || row.stepId_group === parseInt(filterId_group, 10);
     const matchesStartDate = moment(row.orderDate).format('YYYY-MM-DD') >= moment(startDate).format('YYYY-MM-DD');
     const matchesEndDate = moment(row.orderDate).format('YYYY-MM-DD') <= moment(endDate).format('YYYY-MM-DD');
-  
+
     const matchesSearchData = search.trim() === '' ||
       row.orderNo?.toLowerCase().includes(search.trim().toLowerCase()) ||
       row.so?.toLowerCase().includes(search.trim().toLowerCase()) ||
       row.do?.toLowerCase().includes(search.trim().toLowerCase()) ||
       row.bo?.toLowerCase().includes(search.trim().toLowerCase());
-  
+
     return matchesStartDate && matchesEndDate && matchesSearchData && matchesFilter;
   });
 
   const formatCurrency = (amount) => {
     return Number(amount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
   };
+
+  const formatTimestamp = (timestamp) => {
+    const date = new Date(timestamp);
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0'); // เดือนเริ่มจาก 0
+    const year = date.getFullYear();
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    const seconds = String(date.getSeconds()).padStart(2, '0');
+
+    return <>
+      {day}/{month}/{year}
+      <br />
+      {hours}:{minutes}:{seconds}
+    </>;
+  };
+
 
   const formatDateTime = (dateString) => {
     const date = new Date(dateString);
@@ -282,6 +261,11 @@ const handleFilterChange = (status) => {
       formattedTime: `${formattedTime}`,
     };
   };
+
+  console.log(rows.map(data => ({
+    orderNo: data.orderNo,
+    step_id: data.step_id
+  })));
 
   return (
     <Grid
@@ -336,48 +320,26 @@ const handleFilterChange = (status) => {
               </Select>
             </FormControl>
           </Box>
-          <Box sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center'}}>
-            {/* <FormControl variant="outlined" size="small" sx={{ width: '200px', mr: 2 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
+
+
+            <FormControl variant="outlined" size="small" sx={{ width: '200px', mr: 2 }}>
               <InputLabel id="stepId-select-label">Filter by Step</InputLabel>
               <Select
                 labelId="stepId-select-label"
-                value={selectedStepId_group !== "" ? selectedStepId_group : "all"}
-                onChange={(e) => {
-                  setSelectedStepId_group(e.target.value === "all" ? "" : e.target.value);
-                  setPageNo(0);
-                }}
+                value={filter !== "" ? filter : "all"}
+                onChange={(e) => handleFilterChange(e.target.value === "all" ? "" : e.target.value)}
                 label="Filter by Step"
               >
-                {/* กรณีเลือก All Steps */}
-                {/*<MenuItem value="all">
-                  All Steps
-                </MenuItem>
-                {/* ตัวเลือกอื่นๆ จาก steps */}
-                {/*{steps.map((step) => (
-                  <MenuItem key={step.id_group} value={step.id_group}>
-                    {step.text}
+                <MenuItem value="all">All Steps</MenuItem>
+                {/* แสดง stepId_group จากฐานข้อมูล */}
+                {Object.entries(stepIdGroupMap).map(([stepName, stepId]) => (
+                  <MenuItem key={stepId} value={stepName}>
+                    {stepName}
                   </MenuItem>
                 ))}
               </Select>
-            </FormControl> */}
-
-<FormControl variant="outlined" size="small" sx={{ width: '200px', mr: 2 }}>
-  <InputLabel id="stepId-select-label">Filter by Step</InputLabel>
-  <Select
-    labelId="stepId-select-label"
-    value={filter !== "" ? filter : "all"} 
-    onChange={(e) => handleFilterChange(e.target.value === "all" ? "" : e.target.value)}
-    label="Filter by Step"
-  >
-    <MenuItem value="all">All Steps</MenuItem>
-    {/* แสดง stepId_group จากฐานข้อมูล */}
-    {Object.entries(stepIdGroupMap).map(([stepName, stepId]) => (
-      <MenuItem key={stepId} value={stepName}>
-        {stepName}
-      </MenuItem>
-    ))}
-  </Select>
-</FormControl>
+            </FormControl>
 
             <TextField
               label="Search Data"
@@ -386,44 +348,30 @@ const handleFilterChange = (status) => {
               variant="outlined"
             />
             <Tooltip title='Export Excel File'>
-               <Button
-                        >
-                          <img width="48" height="48" src="https://img.icons8.com/color/48/export-excel.png" alt="export-excel"/>
-                         
-                        </Button>
+              <Button
+              >
+                <img width="48" height="48" src="https://img.icons8.com/color/48/export-excel.png" alt="export-excel" />
+
+              </Button>
             </Tooltip>
-           
+
           </Box>
         </Box>
 
-        {/* <Box p={1} sx={{ display: 'flex', justifyContent: 'space-between' }}>
-          <TextField
-            label="Search Order ID"
-            value={searchOrderID}
-            onChange={(e) => setSearchOrderID(e.target.value)}
-            variant="outlined"
-          />
-          <TextField
-            label="Search Sales Order"
-            value={searchSalesOrder}
-            onChange={(e) => setSearchSalesOrder(e.target.value)}
-            variant="outlined"
-          />
-        </Box> */}
 
         <Typography sx={{
-            color: "#003F51",
-            font: "normal 14px NotoSansThai",
-            display: 'flex', 
-            flexDirection: 'row', 
-            justifyContent: 'flex-end', 
-            alignItems: 'center',
-            mr: 3
+          color: "#003F51",
+          font: "normal 14px NotoSansThai",
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'flex-end',
+          alignItems: 'center',
+          mr: 3
         }}>
-            Total order : {total}
-            <br></br>
-            <br></br>
-            
+          Total order : {total}
+          <br></br>
+          <br></br>
+
         </Typography>
 
 
@@ -440,13 +388,7 @@ const handleFilterChange = (status) => {
                 <StyledTableCell align="center">Order Date</StyledTableCell>
                 <StyledTableCell align="center">Total (฿)</StyledTableCell>
                 <StyledTableCell align="center">SAP DOC</StyledTableCell>
-                {/* <StyledTableCell align="center">Pending</StyledTableCell>
-                <StyledTableCell align="center">Recieved</StyledTableCell>
-                <StyledTableCell align="center">Confirm Order</StyledTableCell>
-                <StyledTableCell align="center">Calculate Order</StyledTableCell>
-                <StyledTableCell align="center">Create Billing</StyledTableCell>
-                <StyledTableCell align="center">Approved</StyledTableCell>
-                <StyledTableCell align="center">Cancelled</StyledTableCell> */}
+
                 {Object.entries(stepIdGroupMap).map(([stepName, stepId]) => (
                   <StyledTableCell key={stepId} align="center">
                     {stepName}
@@ -463,48 +405,50 @@ const handleFilterChange = (status) => {
 
                   return (
                     <StyledTableRow key={index}>
-                      {/* <TableCell align="center" sx={{ padding: "14px",fontSize: "14px" }}>{index + 1}</TableCell> */}
-                      <TableCell align="center" sx={{ padding: "14px",fontSize: "14px" }}>{(pageNo * pageSize) + (index + 1)}</TableCell>
+
+                      <TableCell align="center" sx={{ padding: "14px", fontSize: "14px" }}>{(pageNo * pageSize) + (index + 1)}</TableCell>
                       <TableCell align="left" sx={{ fontWeight: "bold", padding: "2px", fontSize: "14px" }}>{row.orderNo}</TableCell>
                       <TableCell align="center" sx={{ padding: "7px", fontSize: "14px" }}>{formattedDate}<br></br>{formattedTime}</TableCell>
                       <TableCell align="right" sx={{ padding: "7px", fontSize: "14px" }}>{formatCurrency(row.amount)}</TableCell>
                       <TableCell align="left" sx={{ padding: "7px", fontSize: "14px" }}>
-                                                <div>SO : {row.so || '-'}</div>
-                                                <div>DO : {row.do || '-'}</div>
-                                                <div>BO : {row.bo || '-'}</div>
-                                              
+                        <div>SO : {row.so || '-'}</div>
+                        <div>DO : {row.do || '-'}</div>
+                        <div>BO : {row.bo || '-'}</div>
+
                       </TableCell>
 
                       {steps.map(step => (
-                        <Tooltip title={row.custName} followCursor>
-                          <TableCell key={step.id_group} align="center" sx={{ padding: "7px"}}>
-                            <Checkbox
-                              checked={isStepCompleted(row.stepId_group, step.id_group)}
-                              sx={{
-                                '&.Mui-checked': {
-                                  color: step.id_group === 99 ? 'red' : 'green',
-                                },
-                              }}
-                              disabled
-                            >
-                              {step.text}
-                            </Checkbox>
-                          </TableCell>
 
-                        </Tooltip>
-                        // <TableCell key={step.id} align="center">
-                        //   <Checkbox
-                        //     checked={isStepCompleted(row.stepId, step.id)}
-                        //     sx={{
-                        //       '&.Mui-checked': {
-                        //         color: step.id === 99 ? 'red' : 'green',
-                        //       },
-                        //     }}
-                        //     disabled
-                        //   >
-                        //     {step.text}
-                        //   </Checkbox>
-                        // </TableCell>
+                        <TableCell key={step.id_group} align="center" sx={{ padding: "7px" }}>
+                          <Tooltip
+                            title={
+                              <Box>
+                                {rows
+                                  .filter((data) => data.orderNo === row.orderNo && Number(data.step_id) === Number(step.id_group)) // กรอง orderNo เดียวกันและ step_id ตรงกับสถานะ
+                                  .map((data, index) => (
+                                    <Typography key={index} align="center">
+                                      {data.name} {data.surname} <br /> {formatTimestamp(data.time_stamp)}
+                                    </Typography>
+                                  ))}
+                              </Box>
+                            }
+                            followCursor
+                          >
+                            <span>
+                              <Checkbox
+                                checked={isStepCompleted(row.stepId_group, step.id_group)}
+                                sx={{
+                                  '&.Mui-checked': {
+                                    color: step.id_group === 99 ? 'red' : 'green',
+                                  },
+                                }}
+                                disabled
+                              />
+                            </span>
+                          </Tooltip>
+                        </TableCell>
+
+
                       ))}
                       <TableCell align="center">
                         <Button
@@ -515,7 +459,7 @@ const handleFilterChange = (status) => {
                             backgroundColor: "#E6B100",
                             padding: "2px"
                           }}
-                        href={`trackstatus/detail/${row.orderNo}`}
+                          href={`trackstatus/detail/${row.orderNo}`}
                         >
                           <FilePresentIcon />
                         </Button>
