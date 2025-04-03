@@ -12,7 +12,7 @@ public class ColorInactiveDTO {
     private BigInteger productId;
     
     private String colorCode;
-    private String flagDel;
+    private String inactive;
     private LocalDateTime created_On;
     private String created_By;
 }

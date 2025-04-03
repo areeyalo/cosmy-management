@@ -12,5 +12,5 @@ public class ProductColorDTO {
 	private String colorSap;
     private String colorCode;
     private String colorCodeHex;
-	private String flagDel;
+	private String inactive;
 }

@@ -27,8 +27,8 @@ public class ColorInactive {
     @Column(name = "COLOR_CODE")
     private String colorCode;
 
-    @Column(name = "FLAG_DEL")
-    private String flagDel;
+    @Column(name = "INACTIVE")
+    private String inactive;
 
     @Column(name = "CREATED_ON")
     private LocalDateTime created_On;

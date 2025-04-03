@@ -118,7 +118,7 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc {
     // รวม COLOR_CODE_HEX กับ COLOR_INACTIVE ที่มาจาก sku
     @Override
     public List<ProductColorDTO> getProductColors(BigInteger productId) {
-        String sSql = "SELECT prods.PRODUCT_ID, SKU.ITEM_COLOR AS COLOR_SAP, CH.COLOR_CODE_HEX, COALESCE(I.FLAG_DEL, '') AS FLAG_DEL "
+        String sSql = "SELECT prods.PRODUCT_ID, SKU.ITEM_COLOR AS COLOR_SAP, CH.COLOR_CODE_HEX, COALESCE(I.INACTIVE, '') AS INACTIVE "
                 +
                 "FROM CM_ITEM_SKU SKU " +
                 "LEFT JOIN CM_MAS_COLOR_HEX CH ON CH.COLOR_CODE = SKU.ITEM_COLOR " +
@@ -126,7 +126,7 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc {
                 "LEFT JOIN CM_MAS_COLOR_INACTIVE I ON I.PRODUCT_ID = prods.PRODUCT_ID AND I.COLOR_CODE = SKU.ITEM_COLOR "
                 +
                 "WHERE prods.PRODUCT_ID = ? " +
-                "GROUP BY prods.PRODUCT_ID, SKU.ITEM_COLOR, CH.COLOR_CODE_HEX, I.FLAG_DEL ";
+                "GROUP BY prods.PRODUCT_ID, SKU.ITEM_COLOR, CH.COLOR_CODE_HEX, I.INACTIVE ";
 
         List<ProductColorDTO> response = new ArrayList<>();
         try {
@@ -142,11 +142,11 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc {
 
     @Override
     public List<ColorInactiveDTO> getProductColorFlagDel(BigInteger productId) {
-        String sSql = " SELECT V.PRODUCT_NAME, V.COLOR_SAP, I.FLAG_DEL " +
+        String sSql = " SELECT V.PRODUCT_NAME, V.COLOR_SAP, I.INACTIVE " +
                 "FROM VIEW_PRODUCT_MASTER V " +
                 "LEFT JOIN CM_MAS_COLOR_INACTIVE I ON I.PRODUCT_ID = V.PRODUCT_ID " +
                 "WHERE V.PRODUCT_ID = ? " +
-                "GROUP BY V.PRODUCT_NAME, V.COLOR_SAP, I.FLAG_DEL ";
+                "GROUP BY V.PRODUCT_NAME, V.COLOR_SAP, I.INACTIVE ";
 
         List<ColorInactiveDTO> response = new ArrayList<>();
         try {
