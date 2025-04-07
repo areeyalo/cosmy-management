@@ -105,6 +105,7 @@ const TrackStatusDetail = () => {
     const dispatch = useDispatch();
 const navigate = useNavigate();
     
+const [stepIdGroupMap, setStepIdGroupMap] = useState({});
 
     useEffect(() => {
     setEmpId(localStorage.getItem("empId"));
@@ -141,70 +142,39 @@ const navigate = useNavigate();
         };
 
     
-
-    const getStatusProps = (stepId_group) => {
-        switch (stepId_group) {
-            case 10:
-                return {
-                    statusText: "Pending",
-                    statusColorClass: "text-warning",
-                    buttonColor: "warning",
-                    color: "#A4A4A4",
-                };
-            case 20:
-                return {
-                    statusText: "Received",
-                    statusColorClass: "text-info",
-                    buttonColor: "info",
-                    color: "#E6B100",
-                };
-            case 22:
-                return {
-                    statusText: "Confirm Order",
-                    statusColorClass: "text-info",
-                    buttonColor: "info",
-                    color: "#E6B100",
-                };
-            case 24:
-                return {
-                    statusText: "Caculate Order",
-                    statusColorClass: "text-info",
-                    buttonColor: "info",
-                    color: "#E6B100",
-                };
-            case 30:
-                return {
-                    statusText: "Create Billing",
-                    statusColorClass: "text-info",
-                    buttonColor: "info",
-                    color: "#E6B100",
-                };
-            case 50:
-                return {
-                    statusText: "Approved",
-                    statusColorClass: "text-success",
-                    buttonColor: "success",
-                    color: "success.main",
-                };
-            case 99:
-                return {
-                    statusText: "Cancelled",
-                    statusColorClass: "text-danger",
-                    buttonColor: "error",
-                    color: "error.main",
-                };
-            default:
-                return {
-                    statusText: "Unknown",
-                    statusColorClass: "",
-                    buttonColor: "default",
-                    color: "default.main",
-                };
-        }
-    };
-
-    
-    const { statusText, color } = getStatusProps(stepId_group);
+        useEffect(() => {
+            const fetchStepIdGroups = async () => {
+              try {
+                const data = await TrackStatusService.getStepIdGroup();
+        
+                const statusColors = {
+                    10: "#A4A4A4",
+                    20: "#E6B100",
+                    22: "#E6B100",
+                    24: "#E6B100",
+                    30: "#E6B100",
+                    50: "success.main",
+                    99: "error.main",
+                  };
+            
+                  const map = data.reduce((acc, item) => {
+                    acc[item.stepId_group] = {
+                      name: item.stepId_group_name,
+                      color: statusColors[item.stepId_group] || "#68939F"
+                    };
+                    return acc;
+                  }, {});
+            
+                  setStepIdGroupMap(map);
+                  console.log("Mapped Step Group Data:", map);
+                //console.log("Step List: ", stepList);
+              } catch (error) {
+                console.error("Failed to fetch step ID groups", error);
+              }
+            };
+        
+            fetchStepIdGroups();
+          }, []);
 
     useEffect(() => {
             getOrderDetailDiscountRateCal(orderNo);
@@ -362,8 +332,7 @@ const navigate = useNavigate();
     }
 
     
-
-
+    
 
     return (
         <Grid container lg={12} spacing={3} sx={{ marginTop: "2rem", backgroundColor: "#F5F5F5" }}>
@@ -401,20 +370,22 @@ const navigate = useNavigate();
     <Box sx={{ borderBottom: '2px solid #68939F' }}>
     <Grid item lg={12} sx={{ display: 'flex', justifyContent: 'space-between' }}>
     <Typography fontSize={14} color="primary.main" fontWeight={600} mt={3}>{custData.custName} {custData.custSurname}</Typography>
-    <Box
-                            sx={{
-                                bgcolor: color,
-                                color: 'secondary.contrastText',
-                                px: 2,
-                                py: 1,
-                                display: 'flex',
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                width: 'auto',
-                                borderRadius: 50,
-                            }}
+
+                            <Box
+                                sx={{
+                                    borderRadius: 1,
+                                    bgcolor:  stepIdGroupMap[stepId_group]?.color || "#68939F",
+                                    color: 'secondary.contrastText',
+                                    px: 2,
+                                    py: 1,
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    width: 'auto',
+                                    borderRadius: 50,
+                                }}
                             >
-                                {statusText}
+                                {stepIdGroupMap[stepId_group]?.name || "Unknown"}
                             </Box>
     </Grid>
                             <Typography fontSize={12} color="primary.main" mt={2}>{custData.shipAddress} {custData.shipDistrict}</Typography>
