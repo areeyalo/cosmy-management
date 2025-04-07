@@ -23,6 +23,7 @@ import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.StockItem;
 import com.business.cosmy.dto.TrackStatusDTO;
+import com.business.cosmy.dto.TrackStatusResponse;
 import com.business.cosmy.repositories.jdbc.TrackStatusRepositoryJdbc;
 
 import com.business.cosmy.dto.StepIdGroupDTO;
@@ -46,11 +47,12 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
     }
 
     @Override
-    public Page<TrackStatusDTO> findByCustomerId(Pageable pageable, String search, String startDate, String endDate, Integer filterId_group) {
+    public TrackStatusResponse findByCustomerId(Pageable pageable, String search, String startDate, String endDate, Integer filterId_group) {
 
         String queryStr ="SELECT H.ORDER_NO AS orderNo, H.ORDER_ID, " +
                         "H.ORDER_DATE AS orderDate, " + 
                         "C.CUST_NAME AS custName, " + 
+						"C.CUST_SURNAME AS custSurname, " + 
                         "H.TOTAL_ORDER_AMT_INCVAT AS amount, " +
                         "H.STEP_ID AS stepId, SG.STEP_ID_GROUP AS stepId_group, mc.PARENT_COMPANY, " +
 						"LS.USER_ID, LS.NAME, LS.SURNAME, LS.STEP_ID, LS.TIME_STAMP " +
@@ -78,7 +80,7 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 
         if (search != null && !search.trim().isEmpty()) {
             
-            queryStr += "AND (H.ORDER_NO LIKE ? ";
+            queryStr += "AND (H.ORDER_NO LIKE ? ) ";
                    
             String searchPattern = "%" + search + "%";
             params.add(searchPattern);
@@ -113,7 +115,7 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
                 }).collect(Collectors.joining(", "))
                 : "H.ORDER_DATE DESC, SG.STEP_ID_GROUP ASC ";
     
-                queryStr += "GROUP BY H.ORDER_NO, H.ORDER_ID, H.ORDER_DATE, C.CUST_NAME, H.TOTAL_ORDER_AMT_INCVAT, H.STEP_ID, mc.PARENT_COMPANY, SG.STEP_ID_GROUP, LS.USER_ID, LS.NAME, LS.SURNAME, LS.STEP_ID, LS.TIME_STAMP ";
+                queryStr += "GROUP BY H.ORDER_NO, H.ORDER_ID, H.ORDER_DATE, C.CUST_NAME, C.CUST_SURNAME, H.TOTAL_ORDER_AMT_INCVAT, H.STEP_ID, mc.PARENT_COMPANY, SG.STEP_ID_GROUP, LS.USER_ID, LS.NAME, LS.SURNAME, LS.STEP_ID, LS.TIME_STAMP ";
 
         queryStr += " ORDER BY " + sortClause + " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
     
@@ -154,7 +156,7 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
             } else {
                 sql += "AND ";
             }
-            sql += "(H.ORDER_NO LIKE ? ";
+            sql += "(H.ORDER_NO LIKE ? ) ";
            
             String searchPattern = "%" + search + "%";
             params2.add(searchPattern);
@@ -177,9 +179,11 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
                 + ") AS A ";
                     
                 int total =  jdbcTemplate.queryForObject(sql, Integer.class, params2.toArray());
-                System.out.println("total: " +total);
-
-        return new PageImpl<>(trackStatusList, pageable, total);
+                System.out.println("total:~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ " +total);
+				TrackStatusResponse response = new TrackStatusResponse();
+				response.setTrackStatusList(trackStatusList);
+				response.setTotal(total);
+        return response;
 }
 
 @Override

@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 //import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -26,6 +27,7 @@ import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.StepIdGroupDTO;
 import com.business.cosmy.dto.StockItem;
 import com.business.cosmy.dto.TrackStatusDTO;
+import com.business.cosmy.dto.TrackStatusResponse;
 import com.business.cosmy.dto.StepIdGroupDTO;
 import com.business.cosmy.entity.Company;
 import com.business.cosmy.entity.OrderDetail;
@@ -76,7 +78,7 @@ public class TrackStatusService {
 	@Autowired
 	DatabaseLogger databaseLogger;
 
-	public Page<TrackStatusDTO> findByCustomerId(Integer pageNo, Integer pageSize, String sortBy, String search, String startDate, String endDate, Integer filterId_group) { 
+	public TrackStatusResponse findByCustomerId(Integer pageNo, Integer pageSize, String sortBy, String search, String startDate, String endDate, Integer filterId_group) { 
         // Sort sort = Sort.by(Sort.Direction.ASC, "orderNo");
 		Sort sort;
     if (sortBy == null || sortBy.isEmpty()) {
@@ -98,8 +100,15 @@ public class TrackStatusService {
         sort = Sort.by(orders);
     }
 	    Pageable paging = PageRequest.of(pageNo, pageSize, sort);
-        Page<TrackStatusDTO> result = trackStatusRepositoryJdbc.findByCustomerId(paging, search, startDate, endDate, filterId_group);
-        System.out.println("Service result: " + result.getContent());
+		TrackStatusResponse result = trackStatusRepositoryJdbc.findByCustomerId(paging, search, startDate, endDate, filterId_group);
+       	Page<TrackStatusDTO> pagingTrackList = new PageImpl<>(result.getTrackStatusList(), paging, result.getTotal());
+		  
+		   List<TrackStatusDTO> listTrackStatus = pagingTrackList.getContent();
+
+		   TrackStatusResponse result2 = new TrackStatusResponse();
+		   result2.setTrackStatusList(listTrackStatus);
+		   result2.total = result.getTotal();
+		//System.out.println("Service result: " + result.getContent());
         return result;
     }
 

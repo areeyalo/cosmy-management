@@ -107,7 +107,8 @@ export default function LoginPage() {
       } else {
         dispatch(unLoading());
         sessionStorage.removeItem("error_message");
-        window.location.href = "/main";
+        //window.location.href = "/main";
+        window.location.href = "order/trackstatus";
       }
     }
   };

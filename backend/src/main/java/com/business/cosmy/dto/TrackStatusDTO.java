@@ -32,6 +32,8 @@ public class TrackStatusDTO {
 
     private String custName;
     // private String custId;
+    private String custSurname;
+
     private Integer stepId;
     private Integer stepId_group;
 
