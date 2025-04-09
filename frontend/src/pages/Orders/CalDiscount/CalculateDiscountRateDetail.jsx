@@ -9,20 +9,23 @@ import {
     Paper,
     Box
 } from "@mui/material";
-import OrderDetail from "../../../components/Order/OrderDetail";
+import CalDiscount from "../../../components/Order/OrderDetail/CalDiscount";
 import OrderService from "../../../services/OrderService";
 import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
 import AlertService from "../../../services/AlertService";
 import Swal from "sweetalert2";
 import { useParams } from "react-router-dom";
-import OrderSummary from "../../../components/Order/OrderSummary";
+import CalDiscountSummary from "../../../components/Order/OrderSummary/CalDiscountSummary";
+import moment from 'moment';
+import ContractService from "../../../services/ContractService";
+import DiscountService from "../../../services/DiscountService";
 
 const CalculateDiscountRateDetail = () => {
     const { orderNo } = useParams();
     const [orderData, setOrderData] = useState("");
     const [discountData, setDiscountData] = useState(null);
-    const [stepId , setStepId] = useState("");
+    const [stepId, setStepId] = useState("");
     const [orderDate, setOrderDate] = useState("");
     const [custData, setCustData] = useState("");
     const dispatch = useDispatch();
@@ -45,33 +48,33 @@ const CalculateDiscountRateDetail = () => {
             }
         });
         setStepId(result.stepId);
-        if (result.stepId == '24'){
+        if (result.stepId == '24') {
             await OrderService.getOrderDetailDiscountRateCal(orderNo).then((res => {
-            setDiscountData(res);
-            setOrderDate(res.orderDate);
+                setDiscountData(res);
+                setOrderDate(res.orderDate);
 
-            let cust = {
-                custName : res.custName,
-                custSurname : res.custSurname,
-                shipAddress : res.shipAddress,
-                shipDistrict : res.shipDistrict,
-                shipProvince : res.shipProvince,
-                shipPostcode : res.shipPostcode,
-                shipPhone : res.shipPhone
-            }
-            setCustData(cust);
+                let cust = {
+                    custName: res.custName,
+                    custSurname: res.custSurname,
+                    shipAddress: res.shipAddress,
+                    shipDistrict: res.shipDistrict,
+                    shipProvince: res.shipProvince,
+                    shipPostcode: res.shipPostcode,
+                    shipPhone: res.shipPhone
+                }
+                setCustData(cust);
             }))
-        }else{
-            setOrderData(result); 
+        } else {
+            setOrderData(result);
             setOrderDate(result.orderDate);
             let cust = {
-                custName : result.custName,
-                custSurname : result.custSurname,
-                shipAddress : result.shipAddress,
-                shipDistrict : result.shipDistrict,
-                shipProvince : result.shipProvince,
-                shipPostcode : result.shipPostcode,
-                shipPhone : result.shipPhone
+                custName: result.custName,
+                custSurname: result.custSurname,
+                shipAddress: result.shipAddress,
+                shipDistrict: result.shipDistrict,
+                shipProvince: result.shipProvince,
+                shipPostcode: result.shipPostcode,
+                shipPhone: result.shipPhone
             }
             setCustData(cust);
         }
@@ -82,7 +85,7 @@ const CalculateDiscountRateDetail = () => {
     const formatDateTime = (dateString) => {
         const date = new Date(dateString);
 
-        const formattedDate = date.toLocaleDateString('th-TH', {
+        const formattedDate = date.toLocaleDateString('en-GB', {
             day: '2-digit',
             month: '2-digit',
             year: 'numeric',
@@ -91,12 +94,13 @@ const CalculateDiscountRateDetail = () => {
         const formattedTime = date.toLocaleTimeString('th-TH', {
             hour: '2-digit',
             minute: '2-digit',
-            hour12: false,
+            second: '2-digit',
+            hour12: false,  
         });
 
         return {
             formattedDate,
-            formattedTime: `${formattedTime} น.`
+            formattedTime: `${formattedTime} `
         };
     };
 
@@ -114,11 +118,26 @@ const CalculateDiscountRateDetail = () => {
     const handleCalculateDiscount = async () => {
         try {
             dispatch(showLoading());
-            await OrderService.deleteCalculateDiscountRate(orderNo,empId);
+            let date =  new Date();
+            let formattedDate = moment(date).format("YYYY-MM-DD");
+            let check = await ContractService.getCheckContract(orderNo,formattedDate);
+            if(check.totalSuccess != 1){
+                 Swal.fire({
+                    title: "แจ้งเตือน !",
+                    text: "สัญญาของบริษัทนี้ได้สิ้นสุดลงแล้ว กรุณาเลื่อนสัญญาเพื่อใช้ในการคำนวณส่วนลดในออเดอร์นี้",
+                    icon: "warning",
+                    confirmButtonText: "OK",
+                  }).then((result) => {
+                    if (result.isConfirmed) {
+                      window.location.href =  `/order/calculate-discount/detail/${orderNo}`;
+                    }
+                  });
+            }else{
+            await DiscountService.clearTempDiscountRate(orderNo, empId);
             dispatch(unLoading());
 
             dispatch(showLoading());
-            await OrderService.calculateDiscountRate(orderNo,empId);
+            await DiscountService.testRunDiscountRate(orderNo, empId);
             dispatch(unLoading());
 
             dispatch(showLoading());
@@ -126,6 +145,7 @@ const CalculateDiscountRateDetail = () => {
             setDiscountData(discountData);
             setStepId(discountData.stepId);
             console.log(discountData)
+            }
             dispatch(unLoading());
         } catch (error) {
             console.error("Error fetching discount data", error);
@@ -134,7 +154,7 @@ const CalculateDiscountRateDetail = () => {
 
     const handleCancel = async () => {
         dispatch(showLoading());
-        await OrderService.deleteCalculateDiscountRate(orderNo,empId);
+        await OrderService.deleteCalculateDiscountRate(orderNo, empId);
         setDiscountData(null);
         dispatch(unLoading());
     };
@@ -150,24 +170,23 @@ const CalculateDiscountRateDetail = () => {
             if (result.isConfirmed) {
                 try {
                     dispatch(showLoading());
-
-                    let result = await await OrderService.updateCalculateDiscountRate(orderNo,empId).catch((error) => {
+                    let result = await OrderService.updateCalculateDiscountRate(orderNo, empId).catch((error) => {
                         AlertService.showMessageError(error.message);
                         return;
                     });
                     if (result) {
-                        await OrderService.deleteCalculateDiscountRate(orderNo,empId);
+                        await OrderService.deleteCalculateDiscountRate(orderNo, empId);
                         setDiscountData(null);
                         Swal.fire({
                             title: "Success",
                             text: "คำนวณส่วนลดสำเร็จแล้ว",
                             icon: "success",
                             confirmButtonText: "OK",
-                          }).then((result) => {
+                        }).then((result) => {
                             if (result.isConfirmed) {
                                 window.location.href = `/calculate-discount-rate`;
                             }
-                          });
+                        });
                     }
                     dispatch(unLoading());
                 } catch (err) {
@@ -184,18 +203,18 @@ const CalculateDiscountRateDetail = () => {
 
     return (
         <Grid container lg={12} spacing={3} sx={{ marginTop: "2rem", backgroundColor: "#F5F5F5" }}>
-            <Grid item lg={2} md={12} sm={12} xs={12}>
+            <Grid item lg={1} md={12} sm={12} xs={12}>
             </Grid>
-            <Grid item lg={10} md={12} sm={12} xs={12}>
+            <Grid item lg={11} md={12} sm={12} xs={12}>
                 <Breadcrumbs
                     aria-label="breadcrumb"
                     sx={{ color: "primary.main", padding: "1rem" }}
                 >
                     <Link underline="hover" color="inherit" href="/product-quantity-check">
-                    Manage Orders
+                        Manage Orders
                     </Link>
                     <Link underline="hover" color="inherit" href="/product-quantity-check">
-                    คำนวณส่วนลด
+                        คำนวณส่วนลด
                     </Link>
                     <Typography color="primary.main">รายละเอียดคำนวณส่วนลด</Typography>
                 </Breadcrumbs>
@@ -205,10 +224,10 @@ const CalculateDiscountRateDetail = () => {
                     </Typography>
                 </Box>
             </Grid>
-            <Grid item lg={2} >
+            <Grid item lg={1} >
             </Grid>
-            <Grid item lg={7} md={12} sm={12} xs={12} mb={2}>
-                 <OrderDetail orderData={orderData} discountData={discountData} stepId={stepId}/>
+            <Grid item lg={8} md={12} sm={12} xs={12} mb={2}>
+                <CalDiscount orderData={orderData} discountData={discountData} />
             </Grid>
             <Grid item lg={3} md={12} sm={12} xs={12}>
                 <TableContainer
@@ -216,29 +235,44 @@ const CalculateDiscountRateDetail = () => {
                     elevation={1}
                     sx={{ border: "1rem solid transparent", boxSizing: "border-box", minHeight: "25vh" }}
                 >
-                   <Box sx={{ borderBottom: '2px solid #68939F' }}>
-                            <Typography fontSize={14} color="primary.main" fontWeight={600} mt={3}>{custData.custName} {custData.custSurname}</Typography>
-                            <Typography fontSize={12} color="primary.main" mt={2}>{custData.shipAddress} {custData.shipDistrict}</Typography>
-                            <Typography fontSize={12} color="primary.main" mt={1}>{custData.shipProvince} {custData.shipPostcode}</Typography>
-                            <Typography fontSize={12} color="primary.main" fontWeight={600} mt={2} mb={1}>{formatPhoneNumber(custData.shipPhone)}</Typography>
-                        </Box>
-                        <Typography fontSize={12} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography><Typography fontSize={12} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>     
-                </TableContainer>
-                        <OrderSummary orderData={orderData} discountData={discountData} stepId={stepId}/>
-                {!discountData && (
-                     <>
-                     <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={1}>
-                        <Button
-                            variant="contained"
-                            color="error"
-                            fontSize={12}
-                            sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
-                            href={`/order/calculate-discount`}
-                        >
-                            Back
-                        </Button>
+                    <Box sx={{ borderBottom: '2px solid #68939F' }}>
+                        <Typography fontSize={16} color="primary.main" fontWeight={600} mt={1}>{orderData.custName} {orderData.custSurname}</Typography>
+
+                        {orderData.shipNo != null && (
+                            <>
+                                <Typography fontSize={14} color="primary.main" mt={2}>{orderData.shipAddress} {orderData.shipDistrict}</Typography>
+                                <Typography fontSize={14} color="primary.main" mt={1}>{orderData.shipProvince} {orderData.shipPostcode}</Typography>
+                                <Typography fontSize={14} color="primary.main" fontWeight={600} mt={2} mb={1}>{formatPhoneNumber(orderData.shipPhone)}</Typography>
+                            </>
+                        )}
+                        {orderData.shipNo == null && (
+                            <>
+                                <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                                    <Typography fontSize={14} fontWeight={600} mt={3} mb={3} color="primary.main" component="h2">
+                                        - Not specified -
+                                    </Typography>
+                                </Box>
+                            </>
+                        )}
                     </Box>
-                    <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={1}>
+                    <Typography fontSize={16} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography>
+                    <Typography fontSize={14} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>
+                </TableContainer>
+                <CalDiscountSummary orderData={orderData} discountData={discountData}/>
+                {!discountData && (
+                    <>
+                        <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={1}>
+                            <Button
+                                variant="contained"
+                                color="error"
+                                fontSize={12}
+                                sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
+                                href={`/order/calculate-discount`}
+                            >
+                                Back
+                            </Button>
+                        </Box>
+                        <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={1}>
                             <Button
                                 variant="contained"
                                 color="primary"
@@ -249,10 +283,10 @@ const CalculateDiscountRateDetail = () => {
                                 คำนวณส่วนลด
                             </Button>
                         </Box>
-                        </>
-                 )}
-                  {discountData && stepId != '24' && (
-                <><Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
+                    </>
+                )}
+                {discountData && stepId != '24' && (
+                    <><Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
                         <Button
                             variant="contained"
                             color="error"
@@ -263,7 +297,7 @@ const CalculateDiscountRateDetail = () => {
                             ยกเลิก
                         </Button>
                     </Box>
-                    <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2} mb={2}>
+                        <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2} mb={2}>
                             <Button
                                 variant="contained"
                                 color="success"
@@ -274,20 +308,20 @@ const CalculateDiscountRateDetail = () => {
                                 ยืนยัน
                             </Button>
                         </Box></>
-                 )}
-                 {stepId == '24' && (
-                       <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
-                       <Button
-                           variant="contained"
-                           color="error"
-                           fontSize={12}
-                           sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
-                           href={`/order/calculate-discount`}
-                       >
-                           Back
-                       </Button>
-                   </Box>
-                 )}
+                )}
+                {stepId == '24' && (
+                    <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
+                        <Button
+                            variant="contained"
+                            color="error"
+                            fontSize={12}
+                            sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
+                            href={`/order/calculate-discount`}
+                        >
+                            Back
+                        </Button>
+                    </Box>
+                )}
             </Grid>
         </Grid>
     )

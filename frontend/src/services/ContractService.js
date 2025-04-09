@@ -88,13 +88,26 @@ const deleteContract = async (contractId,empId) => {
         });
 };
 
+const getCheckContract = async (orderNo, date) => {
+    return await axios
+        .get(`${baseURL}/api/contract/checkContract?orderNo=${orderNo}&date=${date}`, { headers: headers })
+        .then((response) => {
+            return response.data;
+        })
+        .catch((error) => {
+            console.log(error.response);
+            return Promise.reject(error.response.data);
+        });
+};
+
 const ContractService = {
     getContractData,
     saveOrUpdateContract,
     updateActive,
     deleteContract,
     getCheckDate,
-    getContractDataAll
+    getContractDataAll,
+    getCheckContract
 };
 
 export default ContractService;

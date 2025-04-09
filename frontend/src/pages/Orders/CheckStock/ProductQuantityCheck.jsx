@@ -41,6 +41,7 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
     },
 }));
 
+
 const ProductQuantityCheck = () => {
     const [empId, setEmpId] = useState("");
     const [orderData, setOrderData] = useState([]);
@@ -49,7 +50,7 @@ const ProductQuantityCheck = () => {
     const [pageNo, setPageNo] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(5);
     const [totalCount, setTotalCount] = useState(0);
-    const stepId = 20;
+    const stepId = process.env.REACT_APP_STEP_RECEIVED;
 
     const dispatch = useDispatch();
 

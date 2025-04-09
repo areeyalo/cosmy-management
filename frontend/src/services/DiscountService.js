@@ -70,6 +70,31 @@ const getByContractId = async (contractId) => {
     });
 };
 
+const testRunDiscountRate = async (orderNo, empId) => {
+  return await axios
+  .put(`${baseURL}/api/cal/discount/${orderNo}?userId=${empId}`, { headers: headers })
+  .then((response) => {
+    return response.data;
+  })
+  .catch((error) => {
+    console.log(error.response);
+    return Promise.reject(error.response.data);
+  });
+}
+
+const clearTempDiscountRate = async (orderNo, empId) => {
+  return await axios
+  .delete(`${baseURL}/api/cal/discount/del/${orderNo}?userId=${empId}`, { headers: headers })
+  .then((response) => {
+    return response.data;
+  })
+  .catch((error) => {
+    console.log(error.response);
+    return Promise.reject(error.response.data);
+  });
+}
+
+
 
 const DiscountService = {
   getDiscountData,
@@ -77,6 +102,8 @@ const DiscountService = {
   saveOrUpdateDiscount,
   deleteDiscount,
   getByContractId,
+  testRunDiscountRate,
+  clearTempDiscountRate
 };
 
 export default DiscountService;

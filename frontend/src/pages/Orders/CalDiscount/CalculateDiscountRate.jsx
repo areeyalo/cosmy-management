@@ -46,7 +46,7 @@ const CalculateDiscountRate = () => {
     const [pageNo, setPageNo] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(5);
     const [totalCount, setTotalCount] = useState(0);
-    const stepId = 22;
+    const stepId = process.env.REACT_APP_STEP_CONFIRM_ORDER;
 
     const dispatch = useDispatch();
 

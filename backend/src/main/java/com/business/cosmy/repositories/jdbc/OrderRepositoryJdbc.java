@@ -70,7 +70,7 @@ public interface OrderRepositoryJdbc {
 	
 	int insertToTempTotalOrder(int contractId);
 	
-	int deleteByOrderNoAndContractId(String orderNo, int contractId);
+	int deleteByContractId(int contractId);
 	
 	int deleteOrderRateByOrderNo(String orderNo);
 	
@@ -89,5 +89,11 @@ public interface OrderRepositoryJdbc {
 	ResponseDTO processUpdateStockByOrderNo(String orderNo);
 	
 	int insertOrderReserved(String orderNo, List<String> busName, String empId);
+	
+	int insertToTempDiscountRate(int contractId);
+	
+	int deleteTempDiscountRateByContractId(int contractId);
+	
+	int updateActiveDiscountRateByContractId(int contractId);
 	
 }

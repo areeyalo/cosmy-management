@@ -1,5 +1,6 @@
 package com.business.cosmy.controller;
 
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.business.cosmy.dto.ContractDTO;
 import com.business.cosmy.dto.ContractPageDTO;
+import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.entity.Contracts;
 import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.services.ContractService;
@@ -99,6 +101,16 @@ public class ContractController {
         	}else {
         		return "noactive";
         	}
+        } catch (Exception e) {
+            throw new CustomException("Cannot Get Contracts Data: " + e.getMessage());
+        }
+    }
+    
+    @GetMapping("/checkContract")
+    public ResponseEntity<ResponseDTO> getCheckContractInDate(@RequestParam String orderNo,@RequestParam String date) throws CustomException {
+        try {
+        	ResponseDTO result = contractService.checkContractInDate(orderNo,date);
+        	return ResponseEntity.ok(result);
         } catch (Exception e) {
             throw new CustomException("Cannot Get Contracts Data: " + e.getMessage());
         }

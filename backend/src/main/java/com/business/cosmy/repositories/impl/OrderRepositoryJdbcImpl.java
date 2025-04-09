@@ -307,11 +307,19 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	@Override
 	public List<Product> findProductOrderDetailByOrderNo(String orderNo) {
 
-		String baseSql = "SELECT DISTINCT PD.PRODUCT_ID ,PD.PRODUCT_NAME AS PRODUCT_NAME, PY.PRODUCT_TYPE_ID, PY.PRODUCT_TYPE_NAME   "
+		String baseSql = "WITH SeqNoProducts AS ( "
+				+ "SELECT PD.PRODUCT_ID, PD.PRODUCT_NAME AS PRODUCT_NAME, PY.PRODUCT_TYPE_ID, PY.PRODUCT_TYPE_NAME, R.SEQ_NO, "
+				+ "ROW_NUMBER() OVER (PARTITION BY PD.PRODUCT_ID ORDER BY R.SEQ_NO ASC) AS RowNum "
 				+ "FROM CMY_DEMAND_ORDER_D_RATE R "
-				+ "LEFT JOIN CM_MAS_PRODUCTS PD ON PD.PRODUCT_NAME  = LEFT(R.ITEM_CODE, 6) "
-				+ "LEFT JOIN CM_MAS_PRODUCT_TYPE PY ON PY.PRODUCT_TYPE_ID = PD.PRODUCT_TYPE_ID  "
-				+ "WHERE R.ORDER_NO = ? ";
+				+ "LEFT JOIN CM_MAS_PRODUCTS PD "
+				+ "ON PD.PRODUCT_NAME = LEFT(R.ITEM_CODE, 6) "
+				+ "LEFT JOIN CM_MAS_PRODUCT_TYPE PY "
+				+ "ON PY.PRODUCT_TYPE_ID = PD.PRODUCT_TYPE_ID "
+				+ "WHERE R.ORDER_NO = ? ) "
+				+ "SELECT SEQ_NO, PRODUCT_ID, PRODUCT_NAME, PRODUCT_TYPE_ID, PRODUCT_TYPE_NAME "
+				+ "FROM SeqNoProducts "
+				+ "WHERE RowNum = 1 "
+				+ "ORDER BY SEQ_NO ASC ";
 
 		List<Product> productList = new ArrayList<>();
 		try {
@@ -350,7 +358,6 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 						+ "FROM CMY_DEMAND_ORDER_D_RATE R "
 						+ "LEFT JOIN CM_MAS_PRODUCTS PD ON PD.PRODUCT_NAME = LEFT(R.ITEM_CODE, 6) "
 						+ "LEFT JOIN CM_PRODUCT_IMAGES IM ON IM.PRODUCT_ID = PD.PRODUCT_ID "
-						+ "AND IM.COLOR_CODE = SUBSTRING(R.ITEM_CODE, 9, 2) " 
 						+ "AND IM.IMAGE_HEAD = '1' "
 						+ "AND IM.FLAG_DEL = '0' " 
 						+ "WHERE R.ORDER_NO = ? " 
@@ -383,7 +390,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 						+ "FROM TEMP_CMY_DEMAND_ORDER_D_RATE R "
 						+ "LEFT JOIN CM_MAS_PRODUCTS PD ON PD.PRODUCT_NAME = LEFT(R.ITEM_CODE, 6) "
 						+ "LEFT JOIN CM_PRODUCT_IMAGES IM ON IM.PRODUCT_ID = PD.PRODUCT_ID "
-						+ "AND IM.COLOR_CODE = SUBSTRING(R.ITEM_CODE, 9, 2) " + "AND IM.IMAGE_HEAD = '1' "
+						+ "AND IM.IMAGE_HEAD = '1' "
 						+ "AND IM.FLAG_DEL = '0' " + "WHERE R.ORDER_NO = ? " + "AND CHECK_STOCK = '1' "
 						+ "AND PD.PRODUCT_ID = ? ");
 
@@ -552,11 +559,11 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	}
 
 	@Override
-	public int deleteByOrderNoAndContractId(String orderNo, int contractId) {
+	public int deleteByContractId(int contractId) {
 		String sql = "DELETE FROM COSMY_ONLINE.dbo.TEMP_CM_TOTAL_DISCOUNTED "
-				+ "WHERE ORDER_NO = ? AND CONTRACT_ID = ?";
+				+ "WHERE CONTRACT_ID = ?";
 
-		return jdbcTemplate.update(sql, orderNo, contractId);
+		return jdbcTemplate.update(sql, contractId);
 	}
 
 	@Override
@@ -744,9 +751,13 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	    try {
 	        jdbcTemplate.update(sSql, orderNo);
 	        response.setMessage("Success");
+	        response.setTotalSuccess(1);
+	        response.setTotalFail(0);
 	    } catch (DataAccessException e) {
 	        System.out.println(e.getMessage());
 	        response.setMessage("Fail");
+	        response.setTotalFail(1);
+	        response.setTotalSuccess(0);
 	    }
 	    return response;
 	}
@@ -803,6 +814,53 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	    }
 	}
 
+	@Override
+	public int insertToTempDiscountRate(int contractId) {
 
+	    String selectQuery = "SELECT DISC_ID, LOT_NO, DISC_SEQ_ID, DISC_SEQ_CYCLE, CONTRACT_ID, DISC_MIN_ITEM_QTY, "
+	            + "DISC_MAX_ITEM_QTY, DISC_PER_RATE ,ACTIVE "
+	            + "FROM CM_MAS_DISCOUNTRATES WHERE CONTRACT_ID = ?";
+
+	    String insertQuery = "INSERT INTO TEMP_CM_MAS_DISCOUNTRATES (DISC_ID, LOT_NO, DISC_SEQ_ID,  "
+	            + "DISC_SEQ_CYCLE, CONTRACT_ID, DISC_MIN_ITEM_QTY, DISC_MAX_ITEM_QTY,DISC_PER_RATE,ACTIVE )  "
+	            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+	    List<Map<String, Object>> rows = jdbcTemplate.queryForList(selectQuery, contractId);
+
+	    int insertCount = 0;
+
+	    for (Map<String, Object> row : rows) {
+
+	        insertCount += jdbcTemplate.update(insertQuery, row.get("DISC_ID"), row.get("LOT_NO"), 
+	            row.get("DISC_SEQ_ID"),row.get("DISC_SEQ_CYCLE"), row.get("CONTRACT_ID"), row.get("DISC_MIN_ITEM_QTY"), 
+	            row.get("DISC_MAX_ITEM_QTY"),row.get("DISC_PER_RATE"), row.get("ACTIVE"));
+	    }
+
+	    return insertCount;
+	}
+	
+	@Override
+	public int deleteTempDiscountRateByContractId(int contractId) {
+		String sql = "DELETE FROM COSMY_ONLINE.dbo.TEMP_CM_MAS_DISCOUNTRATES " + "WHERE CONTRACT_ID = ? ";
+
+		return jdbcTemplate.update(sql, contractId);
+	}
+
+	@Override
+	public int updateActiveDiscountRateByContractId(int contractId) {
+		String sql = "UPDATE CM_MAS_DISCOUNTRATES "
+				+ "SET CM_MAS_DISCOUNTRATES.ACTIVE = TEMP_CM_MAS_DISCOUNTRATES.ACTIVE"
+				+ "FROM CM_MAS_DISCOUNTRATES"
+				+ "INNER JOIN TEMP_CM_MAS_DISCOUNTRATES "
+				+ "ON CM_MAS_DISCOUNTRATES.DISC_ID = TEMP_CM_MAS_DISCOUNTRATES.DISC_ID"
+				+ "WHERE CM_MAS_DISCOUNTRATES.CONTRACT_ID = ? ";
+		
+	    try {
+	        return jdbcTemplate.update(sql, contractId);
+	    } catch (Exception e) {
+	        System.out.println("Error update Discount rate : " + e.getMessage());
+	        return 0;
+	    }
+	}
 
 }

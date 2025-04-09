@@ -1,0 +1,96 @@
+package com.business.cosmy.services;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataAccessException;
+import org.springframework.stereotype.Service;
+
+import com.business.cosmy.dto.ResponseDTO;
+import com.business.cosmy.entity.DiscountRate;
+import com.business.cosmy.entity.TotalOrderDiscounted;
+import com.business.cosmy.repositories.TotalOrderDiscountedRepository;
+import com.business.cosmy.repositories.jdbc.CalculateDiscountRepositoryJdbc;
+import com.business.cosmy.repositories.jdbc.OrderRepositoryJdbc;
+
+@Service
+public class CalculateDiscountService {
+
+	@Autowired
+	CalculateDiscountRepositoryJdbc calRepository;
+
+	@Autowired
+	OrderRepositoryJdbc orderRepository;
+
+	@Autowired
+	TotalOrderDiscountedRepository totalOrderDiscountedRepository;
+
+	public ResponseDTO testRunCalculateDiscountRate(String orderNo, String userId) {
+
+		ResponseDTO response = new ResponseDTO();
+		try {
+			// Clear Temp Data
+			clearTempData(orderNo, userId);
+
+			calRepository.insertDRateToTemp(orderNo, userId);
+
+			int contractId = orderRepository.findContractId(orderNo);
+
+			if (contractId > 0) {
+
+				List<TotalOrderDiscounted> totOrderDisc = totalOrderDiscountedRepository.findByContractId(contractId);
+				if (totOrderDisc.size() > 0) {
+					calRepository.insertTotalDiscountToTemp(contractId, userId);
+
+				}
+				calRepository.insertDiscountToTemp(contractId, userId);
+			} else {
+				response.setMessage("The contract has expired. Or No The contract");
+				response.setTotalSuccess(0);
+				response.setTotalFail(1);
+			}
+
+			int totalTestRun = calRepository.testRunCalDiscountRate(contractId, orderNo, userId);
+
+		} catch (DataAccessException e) {
+
+			System.out.println("Database access error: " + e.getMessage());
+
+		} catch (Exception e) {
+
+			System.out.println("An error occurred: " + e.getMessage());
+
+		}
+
+		return response;
+	}
+
+	public ResponseDTO clearTempData(String orderNo, String userId) {
+		ResponseDTO response = new ResponseDTO();
+
+		try {
+			int contractId = orderRepository.findContractId(orderNo);
+
+			calRepository.deleteTempDRate(orderNo, userId);
+			calRepository.deleteTempTotalDiscount(contractId, userId);
+			calRepository.deleteTempDiscount(contractId, userId);
+
+			response.setTotalSuccess(1);
+			response.setMessage("Clear Temp Data Order : " + orderNo);
+
+		} catch (DataAccessException e) {
+			response.setTotalFail(1);
+			response.setMessage(e.getMessage());
+			System.out.println("Database access error: " + e.getMessage());
+
+		} catch (Exception e) {
+			response.setTotalFail(1);
+			response.setMessage(e.getMessage());
+			System.out.println("An error occurred: " + e.getMessage());
+
+		}
+
+		return response;
+	}
+
+}
