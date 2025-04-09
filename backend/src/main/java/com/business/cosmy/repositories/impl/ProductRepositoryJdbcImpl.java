@@ -1,5 +1,6 @@
 package com.business.cosmy.repositories.impl;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -13,6 +14,8 @@ import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import com.business.cosmy.dto.ColorInactiveDTO;
+import com.business.cosmy.dto.ProductColorDTO;
 import com.business.cosmy.dto.ProductDTO;
 import com.business.cosmy.entity.Product;
 import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
@@ -111,4 +114,51 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc {
         }
         return ptoductList;
     }
+
+    // รวม COLOR_CODE_HEX กับ COLOR_INACTIVE ที่มาจาก sku
+    @Override
+    public List<ProductColorDTO> getProductColors(BigInteger productId) {
+        String sSql = "SELECT prods.PRODUCT_ID, SKU.ITEM_COLOR AS COLOR_SAP, CH.COLOR_CODE_HEX, COALESCE(I.INACTIVE, '') AS INACTIVE "
+                +
+                "FROM CM_ITEM_SKU SKU " +
+                "LEFT JOIN CM_MAS_COLOR_HEX CH ON CH.COLOR_CODE = SKU.ITEM_COLOR " +
+                "INNER JOIN CM_MAS_PRODUCTS prods ON SKU.ITEM_STYLE = prods.PRODUCT_NAME " +
+                "LEFT JOIN CM_MAS_COLOR_INACTIVE I ON I.PRODUCT_ID = prods.PRODUCT_ID AND I.COLOR_CODE = SKU.ITEM_COLOR "
+                +
+                "WHERE prods.PRODUCT_ID = ? " +
+                "GROUP BY prods.PRODUCT_ID, SKU.ITEM_COLOR, CH.COLOR_CODE_HEX, I.INACTIVE ";
+
+        List<ProductColorDTO> response = new ArrayList<>();
+        try {
+            response = jdbcTemplate.query(sSql, new BeanPropertyRowMapper<ProductColorDTO>(ProductColorDTO.class),
+                    new Object[] {
+                            productId
+                    });
+        } catch (DataAccessException e) {
+            System.out.println(e);
+        }
+        return response;
+    }
+
+    @Override
+    public List<ColorInactiveDTO> getProductColorFlagDel(BigInteger productId) {
+        String sSql = " SELECT V.PRODUCT_NAME, V.COLOR_SAP, I.INACTIVE " +
+                "FROM VIEW_PRODUCT_MASTER V " +
+                "LEFT JOIN CM_MAS_COLOR_INACTIVE I ON I.PRODUCT_ID = V.PRODUCT_ID " +
+                "WHERE V.PRODUCT_ID = ? " +
+                "GROUP BY V.PRODUCT_NAME, V.COLOR_SAP, I.INACTIVE ";
+
+        List<ColorInactiveDTO> response = new ArrayList<>();
+        try {
+            response = jdbcTemplate.query(sSql, new BeanPropertyRowMapper<ColorInactiveDTO>(ColorInactiveDTO.class),
+                    new Object[] {
+                            productId
+                    });
+            System.out.println(response);
+        } catch (DataAccessException e) {
+            System.out.println(e);
+        }
+        return response;
+    }
+
 }
