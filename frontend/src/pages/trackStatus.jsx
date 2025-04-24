@@ -73,7 +73,7 @@ const TrackStatus = () => {
   const [search, setSearch] = useState("");
   const [pageSize, setPageSize] = useState(20);
 
-  
+  const [stepList, setStepList] = useState([]);
 
   const dispatch = useDispatch();
 
@@ -123,11 +123,8 @@ const TrackStatus = () => {
     setPageNo(0);
     const newFilterIdGroup = stepIdGroupMap[status] || "";
     setFilterId_group(newFilterIdGroup);
-
+    console.log("Filter label:", status, "Mapped Step ID:", newFilterIdGroup);
   };
-
-
-
 
   const handlePageChange = (event, value) => {
     setPageNo(value - 1);
@@ -153,8 +150,7 @@ const TrackStatus = () => {
 
   const fetchTrackStatusData = async (pageNo, pageSize, search, startDate, endDate, filterId_group) => {
     console.log("Fetching Data - Step ID:", filterId_group, "Page:", pageNo);
-    console.log("startDate before: ", startDate);
-    console.log("endDate before: ", endDate);
+    
     try {
       let response = await TrackStatusService.findByCustomerId(pageNo, pageSize, search, moment(startDate).format('YYYY-MM-DD'), moment(endDate).format('YYYY-MM-DD'), filterId_group).catch((err) => {
 
@@ -166,25 +162,14 @@ const TrackStatus = () => {
 
       console.log("total: ", response?.total);
 
-      console.log("startDate after: ", startDate);
-      console.log("endDate after: ", endDate);
-
+      const allStepLists = (response?.trackStatusList || []).flatMap(item => item.stepList || []);
+      console.log("All stepList DTOs:", allStepLists);
+      setStepList(allStepLists);
+      
     } catch (error) {
       console.error("Error fetching track status data:", error);
     }
   };
-
-
-
-
-  
-  const isStepCompleted = (stepId_group, requiredStepId_group) => {
-    if (stepId_group === 99) {
-      return requiredStepId_group === 99; // ติ๊กถูกเฉพาะช่อง Cancel Order เมื่อ stepId_group = 99
-    }
-    return stepId_group >= requiredStepId_group;
-
-  }
 
   const formattedStartDate = startDate ? moment(startDate).format('YYYY-MM-DD') : null;
   const formattedEndDate = endDate ? moment(endDate).format('YYYY-MM-DD') : null;
@@ -205,10 +190,7 @@ const TrackStatus = () => {
     }
   }, [startDate, endDate]);
 
-
-
   const filteredRows = rows.filter(row => {
-    console.log("Row stepId_group:", row.stepId_group, "Filter ID:", filterId_group);
     const matchesFilter = filterId_group === "" || row.stepId_group === parseInt(filterId_group, 10);
     const matchesStartDate = moment(row.orderDate).format('YYYY-MM-DD') >= moment(startDate).format('YYYY-MM-DD');
     const matchesEndDate = moment(row.orderDate).format('YYYY-MM-DD') <= moment(endDate).format('YYYY-MM-DD');
@@ -223,25 +205,19 @@ const TrackStatus = () => {
   });
 
   const groupedFilteredRows = filteredRows.reduce((acc, row) => {
-    const existingOrder = acc.find(item => item.orderNo === row.orderNo);
-    if (existingOrder) {
-      existingOrder.stepIds.push({
-        step_id: row.step_id,
-        name: row.name,
-        surname: row.surname,
-        time_stamp: row.time_stamp
-      });
-    } else {
-      acc.push({
-        ...row,
-        stepIds: [{
-          step_id: row.step_id,
-          name: row.name,
-          surname: row.surname,
-          time_stamp: row.time_stamp
-        }]
-      });
-    }
+    // หา stepList ที่ match กับ order นี้
+    const relatedSteps = stepList.filter(step => step.orderId === row.orderId);
+  
+    acc.push({
+      ...row,
+      stepIds: relatedSteps.map(step => ({
+        step_id: step.step_id,
+        name: step.name,
+        surname: step.surname,
+        time_stamp: step.time_stamp
+      }))
+    });
+  
     return acc;
   }, []);
 
@@ -287,11 +263,6 @@ const TrackStatus = () => {
       formattedTime: `${formattedTime}`,
     };
   };
-
-  console.log(rows.map(data => ({
-    orderNo: data.orderNo,
-    step_id: data.step_id
-  })));
 
   return (
     <Grid
@@ -442,56 +413,54 @@ const TrackStatus = () => {
                         <div>BO : {row.bo || '-'}</div>
                       </TableCell>
 
+{/* แบบดึงจาก log step data */}
+                        {/*color: step.id_group === 99 ? 'red' : 'green',*/}
+        {stepOptions.map(step => {
+          const mappedStepIds = row.stepIds.map(data => ({
+            ...data,
+            step_id: [32, 35, 38].includes(Number(data.step_id)) ? 30 : Number(data.step_id),
+          }));
 
+          const stepInfo = mappedStepIds.filter(data => Number(data.step_id) === Number(step.id_group));
+          const hasStep = stepInfo.length > 0;
+          const hasCancelledStep = row.stepIds.some(data => Number(data.step_id) === 99);
 
-                      {stepOptions.map(step => {
-                        const mappedStepIds = row.stepIds.map(data => ({
-                          ...data,
-                          step_id: [32, 35, 38].includes(Number(data.step_id)) ? 30 : Number(data.step_id),
-                        }));
-                        
-                        const stepInfo = mappedStepIds.filter(data => Number(data.step_id) === Number(step.id_group));
-
-                        const isPendingStep = step.id_group === 10;
-                        const hasStep = isPendingStep || stepInfo.length > 0;
-
-                        return (
-                          <TableCell key={step.id_group} align="center">
-                            <Tooltip
-                              title={
-                                hasStep ? (
-                                  <Box>
-                                    {isPendingStep ? (
-                                      <Typography align="center">
-                                        {row.custName} {row.custSurname} <br /> {formatDateTime(row.orderDate).formattedDate} <br /> {formatDateTime(row.orderDate).formattedTime}
-                                      </Typography>
-                                    ) : (
-                                      stepInfo.map((data, idx) => (
-                                        <Typography key={idx} align="center">
-                                          {data.name} {data.surname} <br /> {formatTimestamp(data.time_stamp)}
-                                        </Typography>
-                                      ))
-                                    )}
-                                  </Box>
-                                ) : ''
-                              }
-                              followCursor
-                            >
-                              <span>
-                                <Checkbox
-                                  checked={hasStep}
-                                  sx={{
-                                    '&.Mui-checked': {
-                                      color: step.id_group === 99 ? 'red' : 'green',
-                                    },
-                                  }}
-                                  disabled
-                                />
-                              </span>
-                            </Tooltip>
-                          </TableCell>
-                        );
-                      })}
+          return (
+            <TableCell key={step.id_group} align="center">
+              <Tooltip
+                title={
+                  hasStep ? (
+                    <Box>
+                      {stepInfo.map((data, idx) => (
+                        <Typography key={idx} align="center">
+                          {data.name} {data.surname} <br /> {formatTimestamp(data.time_stamp)}
+                        </Typography>
+                      ))}
+                    </Box>
+                  ) : ''
+                }
+                followCursor
+              >
+                <span>
+                  <Checkbox
+                    checked={hasStep}
+                    sx={{
+                      '&.Mui-checked': {
+                        color:
+                          step.id_group === 99
+                            ? 'red'
+                            : hasCancelledStep
+                            ? 'gray' // เปลี่ยนเป็นเทา ถ้าใน order มี cancelled
+                            : 'green',
+                      },
+                    }}
+                    disabled
+                  />
+                </span>
+              </Tooltip>
+            </TableCell>
+          );
+        })}
 
                       <TableCell align="center">
                         <Button
