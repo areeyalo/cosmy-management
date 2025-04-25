@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.business.cosmy.dto.OrderDTO;
 import com.business.cosmy.dto.OrderProfile;
 import com.business.cosmy.dto.OrderResponse;
+import com.business.cosmy.dto.OrderSAPInfo;
 import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.services.OrderService;
@@ -116,6 +117,18 @@ public class OrderController {
             throw new CustomException("Cannot Get Order Detail: " + e.getMessage());
         }
     }
+
+	
+    @GetMapping("/list/sapinfo")
+    public ResponseEntity<List<OrderSAPInfo>> OrderSAPInfomation(@RequestParam String orderNo) throws CustomException {
+        try {
+            List<OrderSAPInfo> result = orderService.OrderSAPInfomationByOrderNo(orderNo);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            throw new CustomException("Cannot Get Order Detail: " + e.getMessage());
+        }
+    }
+      
       
     @PutMapping("/{orderNo}/delete/total")
     public ResponseEntity<Integer> deleteToTemp(@PathVariable String orderNo,@RequestParam String createdBy) {

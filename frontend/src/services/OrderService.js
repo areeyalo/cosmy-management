@@ -9,7 +9,7 @@ const headers = {
 };
 
 const getOrderData = async (stepId, pageNo, pageSize) => {
-  
+
   return await axios.get(`${baseURL}/api/order/list?pageNo=${pageNo}&pageSize=${pageSize}&sortBy=orderNo&stepId=${stepId}`)
     .then((response) => {
       return response.data;
@@ -40,13 +40,13 @@ const getOrderDataDetailByBusName = async (orderNo, busNames) => {
 };
 
 const getOrderDataDetail = async (orderNo) => {
-    try {
-      const response = await axios.get(`${baseURL}/api/order/list/detail?orderNo=${orderNo}`);
-      return response.data;
-    } catch (error) {
-      console.error("API Error:", error.response);
-      return Promise.reject(error.response.data);
-    }
+  try {
+    const response = await axios.get(`${baseURL}/api/order/list/detail?orderNo=${orderNo}`);
+    return response.data;
+  } catch (error) {
+    console.error("API Error:", error.response);
+    return Promise.reject(error.response.data);
+  }
 };
 
 // const updateStatusCheckQty = (orderNo) => {
@@ -76,6 +76,7 @@ const updateStatusCheckQty = (orderNo, listBusname, empId) => {
 
 const getOrderDetailDiscountRateNoCal = (orderNo) => {
   return axios.get(`${baseURL}/api/order/list/detail/discount/nocal?orderNo=${orderNo}`).then((response) => {
+
     return response.data;
   })
     .catch((error) => {
@@ -153,7 +154,7 @@ const getOrderByBusNameData = async (pageNo, pageSize, stepId, listBusname) => {
   }
 };
 
-const checkStockOrder = async(order) => {
+const checkStockOrder = async (order) => {
   try {
     const response = await axios.get(`${baseURL}/api/order/check-stock-order/${order}`);
     return response.data;
@@ -183,6 +184,17 @@ const updateStatusCheckStockByCenter = (orderNo, empId) => {
     });
 }
 
+const getOrderSAPInfo = (orderNo) => {
+  return axios.get(`${baseURL}/api/order/list/sapinfo?orderNo=${orderNo}`).then((response) => {
+
+    return response.data;
+  })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+}
+
 const OrderService = {
   getOrderData,
   getOrderDataDetailByBusName,
@@ -197,7 +209,8 @@ const OrderService = {
   getOrderDataDetail,
   checkStockOrder,
   updateStatusCheckStockByCenter,
-  updateStockByOrder
+  updateStockByOrder,
+  getOrderSAPInfo
 };
 
 export default OrderService;

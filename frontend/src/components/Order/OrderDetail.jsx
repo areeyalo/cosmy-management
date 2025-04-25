@@ -108,7 +108,7 @@ const OrderDetail = (props) => {
     const [collapseState, setCollapseState] = useState({});
     const [role, setRole] = useState("");
 
-    console.log(orderData)
+    //console.log(discountData)
     useEffect(() => {
         setOrderData(props.orderData);
     }, [props.orderData]);
@@ -161,7 +161,7 @@ const OrderDetail = (props) => {
                 border: "1rem solid transparent", height: 'calc(100vh)', overflowY: 'auto', position: "relative",
                 boxSizing: "border-box"
             }}>
-                {(stepId == '35') && discountData && (
+                {(stepId == process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE) && discountData && (
                     <Table stickyHeader aria-label="sticky table" sx={{ width: '100%', tableLayout: 'fixed' }}>
                         <TableHead>
                             <TableRow>
@@ -227,8 +227,10 @@ const OrderDetail = (props) => {
                                             return (
                                                 <React.Fragment key={`${discountIndex}-${productIndex}`}>
                                                     {product.productDetails.map((detail, detailIndex) => {
+                                                        
                                                         const totalStockItemsLength = detail.itemRate.reduce((sum, item) => sum + item.stockItem.length, 0);
                                                         const itemCount = detail.itemRate.length;
+                                                        //console.log(product.productDetails);
                                                         return (
                                                             <React.Fragment key={`${productIndex}-${detailIndex}`}>
                                                                 {detail.itemRate.map((item, itemIndex) => (

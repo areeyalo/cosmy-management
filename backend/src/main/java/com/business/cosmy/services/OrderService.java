@@ -15,9 +15,11 @@ import org.springframework.stereotype.Service;
 
 import com.business.cosmy.dto.CartItem;
 import com.business.cosmy.dto.CartItemDiscountRate;
+import com.business.cosmy.dto.DetailSAPData;
 import com.business.cosmy.dto.DiscountRateOrder;
 import com.business.cosmy.dto.OrderDTO;
 import com.business.cosmy.dto.OrderProfile;
+import com.business.cosmy.dto.OrderSAPInfo;
 import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.ResponseDTO;
@@ -644,14 +646,17 @@ public class OrderService {
 
 		} catch (DataAccessException e) {
 			System.out.println("Database access error: " + e.getMessage());
-//	        databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), empId);
+			// databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500,
+			// e.getMessage(), empId);
 		} catch (Exception e) {
 			System.out.println("An error occurred: " + e.getMessage());
-//	        databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), empId);
+			// databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500,
+			// e.getMessage(), empId);
 		}
 
 		// Final logging regardless of update status
-//	    databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 200, response, empId);
+		// databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 200,
+		// response, empId);
 		return response;
 	}
 
@@ -660,7 +665,7 @@ public class OrderService {
 
 		try {
 			ResponseDTO updateStepCheckStock = stepService.updateStepCheckStock(orderNo, empId);
-			
+
 			if (updateStepCheckStock.getTotalSuccess() == 1) {
 
 				ResponseDTO funcAssignStockSku = funcServcie.assignStockSkuUpdate(orderNo);
@@ -703,10 +708,12 @@ public class OrderService {
 
 		} catch (DataAccessException e) {
 			System.out.println("Database access error: " + e.getMessage());
-//	        databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), empId);
+			// databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500,
+			// e.getMessage(), empId);
 		} catch (Exception e) {
 			System.out.println("An error occurred: " + e.getMessage());
-//	        databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), empId);
+			// databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500,
+			// e.getMessage(), empId);
 		}
 		return response;
 	}
@@ -799,6 +806,15 @@ public class OrderService {
 		}
 		response.setProducts(productList);
 		return response;
+	}
+
+	public List<OrderSAPInfo> OrderSAPInfomationByOrderNo(String orderNo) {
+		List<OrderSAPInfo> listOrders = orderRepositoryJdbc.findOrderSAPInfomationByOrderNo(orderNo);
+		for (OrderSAPInfo ord : listOrders) {
+			List<DetailSAPData> listDetail = orderRepositoryJdbc.findOrderDetailSAPDataByOrderNo(orderNo);
+			ord.setDetailData(listDetail);
+		}
+		return listOrders;
 	}
 
 }

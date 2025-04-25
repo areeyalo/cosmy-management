@@ -84,6 +84,7 @@ const CreateSalesOrdersDetail = () => {
     const handleClose = () => setOpen(false);
     const handleOpen = () => setOpen(true);
     const [collapseState, setCollapseState] = useState({});
+    const [salesOrderData, setSalesOrderData] = useState([]);
     useEffect(() => {
         setEmpId(localStorage.getItem("empId"));
     }, []);
@@ -100,6 +101,7 @@ const CreateSalesOrdersDetail = () => {
                 return;
             }
         });
+
         setStepId(result.stepId);
         await OrderService.getOrderDetailDiscountRateCal(orderNo).then((res => {
             setDiscountData(res);
@@ -180,7 +182,21 @@ const CreateSalesOrdersDetail = () => {
 
     const handleCreate = () => {
         dispatch(showLoading());
+        getOrderWaitCreateSales();
         handleOpen();
+        dispatch(unLoading());
+    };
+
+    const getOrderWaitCreateSales = async () => {
+        dispatch(showLoading());
+        let result = await OrderService.getOrderSAPInfo(orderNo).catch((error) => {
+            if (error) {
+                AlertService.showMessageError(error.message);
+                return;
+            }
+        });
+
+        setSalesOrderData(result);
         dispatch(unLoading());
     };
 
@@ -235,29 +251,6 @@ const CreateSalesOrdersDetail = () => {
         dispatch(unLoading());
     };
 
-    const salesOrderData = {
-        "orderNo": "C240900009",
-        "customerId": 5,
-        "stepId": 35,
-        "status": "Success",
-        "detailData": [
-            {
-                "discountRate": 40,
-                "SO": "1680000",
-                "DO": "1680001",
-                "BO": "1680002",
-                "products": [
-                    {
-                        "reqQty": 1,
-                        "actualQty": 1,
-                        "amount": 1200,
-                        "status": "success"
-                    }
-                ]
-            }
-        ]
-    }
-
     const handleToggleCollapse = (rowKey) => {
         setCollapseState((prevState) => ({
             ...prevState,
@@ -278,7 +271,7 @@ const CreateSalesOrdersDetail = () => {
                         Manage Orders
                     </Link>
                     <Link underline="hover" color="inherit" href="/order/create-sales-order">
-                    สร้างใบรายการขาย
+                        สร้างใบรายการขาย
                     </Link>
                     <Typography color="primary.main">รายละเอียดสร้างใบรายการขาย</Typography>
                 </Breadcrumbs>
@@ -308,31 +301,7 @@ const CreateSalesOrdersDetail = () => {
                     <Typography fontSize={12} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography><Typography fontSize={12} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>
                 </TableContainer>
                 <OrderSummary orderData={orderData} discountData={discountData} stepId={stepId} />
-                {stepId == '35' && (
-                    <><Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
-                        <Button
-                            variant="contained"
-                            color="primary"
-                            fontSize={12}
-                            sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
-                            onClick={handleCancel}
-                        >
-                            พิมพ์ PDF
-                        </Button>
-                    </Box>
-                        <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2} mb={2}>
-                            <Button
-                                variant="contained"
-                                color="primary"
-                                fontSize={12}
-                                sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
-                                href={`/order/create-sales-order`}
-                            >
-                                กลับ
-                            </Button>
-                        </Box></>
-                )}
-                {stepId == '24' && (
+                {stepId == process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE && (
                     <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
                         <Button
                             variant="contained"
@@ -344,6 +313,32 @@ const CreateSalesOrdersDetail = () => {
                             สร้างใบรายการขาย
                         </Button>
                     </Box>
+                )}
+                {stepId == process.env.REACT_APP_STEP_CREATE_SALES_ORDER && (
+                    <>
+                        <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
+                            <Button
+                                variant="contained"
+                                color="primary"
+                                fontSize={12}
+                                sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
+                                onClick={handleCancel}
+                            >
+                                พิมพ์ PDF
+                            </Button>
+                        </Box>
+                        <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2} mb={2}>
+                            <Button
+                                variant="contained"
+                                color="primary"
+                                fontSize={12}
+                                sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
+                                href={`/order/create-sales-order`}
+                            >
+                                กลับ
+                            </Button>
+                        </Box>
+                    </>
                 )}
             </Grid>
             <Modal
@@ -407,32 +402,33 @@ const CreateSalesOrdersDetail = () => {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {salesOrderData.detailData.map((sales, salesIndex) => {
+                            {salesOrderData.map((sales, salesIndex) => {
+                                console.log(sales);
                                 return (
                                     <React.Fragment key={salesIndex}>
                                         <TableRow>
                                             <StyledTableCellDiscount sx={{ textAlign: 'center' }}>
                                                 {salesIndex + 1}
                                             </StyledTableCellDiscount>
-                                            <StyledTableCellDiscount sx={{ textAlign: 'center' }}> {salesOrderData.orderNo}    
+                                            <StyledTableCellDiscount sx={{ textAlign: 'center' }}> {sales.ORDER_NO}
                                             </StyledTableCellDiscount>
                                             <StyledTableCellDiscount align="center"><IconButton
-                                                    aria-label="expand row"
-                                                    size="small"
-                                                    onClick={() => handleToggleCollapse(`${salesIndex}`)}
-                                                >
-                                                    {collapseState[`${salesIndex}`] ? (
-                                                        <KeyboardArrowDownIcon color="secondary" />
-                                                    ) : (
-                                                        <ChevronRightIcon color="secondary" />
-                                                    )}
-                                                </IconButton></StyledTableCellDiscount>
+                                                aria-label="expand row"
+                                                size="small"
+                                                onClick={() => handleToggleCollapse(`${salesIndex}`)}
+                                            >
+                                                {collapseState[`${salesIndex}`] ? (
+                                                    <KeyboardArrowDownIcon color="secondary" />
+                                                ) : (
+                                                    <ChevronRightIcon color="secondary" />
+                                                )}
+                                            </IconButton></StyledTableCellDiscount>
                                             <StyledTableCellDiscount align="center"></StyledTableCellDiscount>
                                             <StyledTableCellDiscount align="center"></StyledTableCellDiscount>
                                             <StyledTableCellDiscount align="center"></StyledTableCellDiscount>
                                             <StyledTableCellDiscount align="center"></StyledTableCellDiscount>
                                             <StyledTableCellDiscount align="center"></StyledTableCellDiscount>
-                                            <StyledTableCellDiscount align="center">{salesOrderData.status}</StyledTableCellDiscount>
+                                            <StyledTableCellDiscount align="center">{sales.status}</StyledTableCellDiscount>
                                         </TableRow>
                                         <TableRow >
                                             <TableCell
@@ -442,20 +438,20 @@ const CreateSalesOrdersDetail = () => {
                                                 <Collapse in={collapseState[`${salesIndex}`]} timeout="auto" unmountOnExit>
                                                     <Box sx={{ margin: -2, mb: 1 }}>
                                                         <Table aria-label="simple table" sx={{ mt: 1 }}>
-                                                            
-                                                            {sales.products.map((product, productIndex) => {
+
+                                                            {sales.detailData.map((detail, detailIndex) => {
                                                                 return (
                                                                     <TableBody sx={{ height: '15px' }}>
                                                                         <StyledTableCellDiscount align="center"></StyledTableCellDiscount>
                                                                         <StyledTableCellDiscount align="center"></StyledTableCellDiscount>
                                                                         <StyledTableCellDiscount align="center"></StyledTableCellDiscount>
-                                                                        <StyledTableCellDiscount align="center">{sales.SO}</StyledTableCellDiscount>
-                                                                        <StyledTableCellDiscount align="center">{sales.DO}</StyledTableCellDiscount>
-                                                                        <StyledTableCellDiscount align="left">{sales.BO}</StyledTableCellDiscount>
-                                                                        <StyledTableCellDiscount align="right">{product.reqQty} / {product.actualQty}</StyledTableCellDiscount>
-                                                                        <StyledTableCellDiscount align="right">{product.amount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCellDiscount>
-                                                                        <StyledTableCellDiscount align="right">{sales.discountRate} %</StyledTableCellDiscount>
-                                                                        <StyledTableCellDiscount align="right">{product.status}</StyledTableCellDiscount>
+                                                                        <StyledTableCellDiscount align="center">{detail.SO}</StyledTableCellDiscount>
+                                                                        <StyledTableCellDiscount align="center">{detail.DO}</StyledTableCellDiscount>
+                                                                        <StyledTableCellDiscount align="left">{detail.BO}</StyledTableCellDiscount>
+                                                                        <StyledTableCellDiscount align="right">{detail.reqQty} / {detail.actualQty}</StyledTableCellDiscount>
+                                                                        <StyledTableCellDiscount align="right">{detail.amount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCellDiscount>
+                                                                        <StyledTableCellDiscount align="right">{detail.discountRate} %</StyledTableCellDiscount>
+                                                                        <StyledTableCellDiscount align="right">{detail.status}</StyledTableCellDiscount>
                                                                     </TableBody>
                                                                 );
                                                             })}
@@ -464,6 +460,7 @@ const CreateSalesOrdersDetail = () => {
                                                 </Collapse>
                                             </TableCell>
                                         </TableRow>
+
                                     </React.Fragment>
                                 );
                             })}

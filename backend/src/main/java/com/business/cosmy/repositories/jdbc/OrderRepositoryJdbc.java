@@ -1,6 +1,5 @@
 package com.business.cosmy.repositories.jdbc;
 
-import java.math.BigInteger;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
@@ -8,15 +7,16 @@ import org.springframework.data.domain.Pageable;
 
 import com.business.cosmy.dto.CartItem;
 import com.business.cosmy.dto.CartItemDiscountRate;
+import com.business.cosmy.dto.DetailSAPData;
 import com.business.cosmy.dto.DiscountRateOrder;
 import com.business.cosmy.dto.OrderDTO;
 import com.business.cosmy.dto.OrderProfile;
 import com.business.cosmy.dto.OrderRateDTO;
+import com.business.cosmy.dto.OrderSAPInfo;
 import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.StockItem;
-import com.business.cosmy.entity.OrderDetail;
 
 public interface OrderRepositoryJdbc {
 
@@ -95,5 +95,9 @@ public interface OrderRepositoryJdbc {
 	int deleteTempDiscountRateByContractId(int contractId);
 	
 	int updateActiveDiscountRateByContractId(int contractId);
+
+    List<OrderSAPInfo> findOrderSAPInfomationByOrderNo(String orderNo);
+
+    List<DetailSAPData> findOrderDetailSAPDataByOrderNo(String orderNo);
 	
 }
