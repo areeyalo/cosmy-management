@@ -13,7 +13,7 @@ public class CartItem {
 
 	private Integer seqNo;
     private String cup;
-    private Integer size;
+    private String size;
     private String cupSap;
     private Integer sizeSap;
     private Integer reqQty;

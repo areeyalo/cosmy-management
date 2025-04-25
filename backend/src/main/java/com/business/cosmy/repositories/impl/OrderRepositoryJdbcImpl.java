@@ -199,7 +199,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				+ "           SUBSTRING(STOCK.item_code, 7, 1) AS ITEM_CUP, "
 				+ "           SUBSTRING(STOCK.item_code, 8, 1) AS ITEM_SIZE, "
 				+ "    SUBSTRING(STOCK.item_code, 9, 2) AS ITEM_COLOR,"
-				+ "    SUM(STOCK.site_BGK5) AS STOCK_QTY_BGK5, "
+				+ "    COALESCE(SUM(STOCK.site_BGK5), 0) AS STOCK_QTY_BGK5, "
 				+ "    COALESCE(SUM(REQ.ORDER_RESERVED), 0) AS ORDER_RESERVED,"
 				+ "           SUM(STOCK.site_040) AS STOCK_QTY_G " 
 				+ "    FROM dbo.CM_ITEM_SKU_ORIGINAL STOCK "
@@ -223,7 +223,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				+ "             D.[STYLE], D.CUP, D.[SIZE], D.COLOR, C.CUP_SAP, C.SIZE_SAP, D.PRICE_EXCVAT, "
 				+ "             D.PRODUCT_ID, D.SEQ_NO , TU.EMP_NAME, TU.EMP_SURNAME , D.CHECK_STOCK_BY, D.CHECK_STOCK_ON ) "
 				+ "SELECT DISTINCT D.SEQ_NO, D.CUP, D.SIZE, D.CUP_SAP, D.SIZE_SAP, D.REQ_QTY, D.PRICE, "
-				+ "       S.STOCK_QTY_BGK5, S.STOCK_QTY_G, S.ORDER_RESERVED,"
+				+ "       COALESCE(S.STOCK_QTY_BGK5, 0) AS STOCK_QTY_BGK5, COALESCE(S.STOCK_QTY_G, 0) AS STOCK_QTY_G, COALESCE(S.ORDER_RESERVED, 0) AS ORDER_RESERVED, "
 				+ "       CASE WHEN D.REQ_QTY > S.STOCK_QTY_BGK5 THEN D.REQ_QTY - S.STOCK_QTY_BGK5 ELSE 0 END AS overReqQty, "
 				+ "D.CHECK_STOCK_BY ,D.CHECK_STOCK_ON "
 				+ "FROM DemandData D " + "LEFT JOIN StockData S ON S.ITEM_STYLE = D.[STYLE] "
@@ -232,7 +232,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				+ "    AND D.COLOR = ?";
 
 		List<CartItem> itemList = new ArrayList<>();
-		try {
+		try {		
 			itemList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(CartItem.class), orderNo, productId,
 					color);
 		} catch (DataAccessException e) {
