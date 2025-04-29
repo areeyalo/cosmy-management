@@ -12,7 +12,8 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
-
+import { useDispatch } from "react-redux";
+import { showLoading, unLoading } from "../redux/action/loadingAction";
 const StyledTableCellDiscount = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
         font: "600 12px NotoSansThai",
@@ -57,7 +58,7 @@ const TrackStatusOrderSummary = (props) => {
     const [discountData, setDiscountData] = useState(props.discountData);
     // const [stepId, setStepId] = useState(props.stepId);
     const [stepId_group, setStepId_group] = useState('');
-
+    const dispatch = useDispatch();
     useEffect(() => {
         setOrderData(props.orderData);
     }, [props.orderData]);
@@ -73,18 +74,22 @@ const TrackStatusOrderSummary = (props) => {
 
     const totalAmount = (stepId_group == '22' || stepId_group == '24' || stepId_group == '35') && orderData?.products?.length
         ? orderData.products.reduce((total, product) => {
+            dispatch(showLoading());
             let productTotalAmount = 0;
             product.productDetails.forEach((detail) => {
                 detail.itemRate.forEach((item) => {
                     productTotalAmount += item.price * item.qty;
                 });
             });
+            dispatch(unLoading());
             return total + productTotalAmount;
+            
         }, 0)
         : 0;
 
     const discountSummary = discountData
         ? discountData.discountData.map((discount) => {
+            dispatch(showLoading());
             const discountRate = discount.discountRate;
             const totalDiscount = discount.products.reduce((sum, product) => {
                 return sum + product.productDetails.reduce((detailSum, detail) => {
@@ -93,7 +98,7 @@ const TrackStatusOrderSummary = (props) => {
                     }, 0);
                 }, 0);
             }, 0);
-
+            dispatch(unLoading());
             return { discountRate, totalDiscount };
         })
         : [];

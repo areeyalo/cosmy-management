@@ -151,6 +151,8 @@ const TrackStatus = () => {
   const fetchTrackStatusData = async (pageNo, pageSize, search, startDate, endDate, filterId_group) => {
     console.log("Fetching Data - Step ID:", filterId_group, "Page:", pageNo);
     
+    dispatch(showLoading());
+
     try {
       let response = await TrackStatusService.findByCustomerId(pageNo, pageSize, search, moment(startDate).format('YYYY-MM-DD'), moment(endDate).format('YYYY-MM-DD'), filterId_group).catch((err) => {
 
@@ -169,6 +171,7 @@ const TrackStatus = () => {
     } catch (error) {
       console.error("Error fetching track status data:", error);
     }
+    dispatch(unLoading());
   };
 
   const formattedStartDate = startDate ? moment(startDate).format('YYYY-MM-DD') : null;

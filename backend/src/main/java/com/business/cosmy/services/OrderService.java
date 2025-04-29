@@ -2,6 +2,7 @@ package com.business.cosmy.services;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,15 +54,15 @@ public class OrderService {
 
 	@Autowired
 	private ProductCupSizeRepository productCupSizeRepository;
-	
+
 	@Autowired
 	private DatabaseLogger databaseLogger;
-	
+
 	@Autowired
 	private StepService stepService;
-	
+
 	@PersistenceContext
-	private EntityManager entityManager;  
+	private EntityManager entityManager;
 
 	public Page<OrderDTO> findAll(Integer stepId, Integer pageNo, Integer pageSize, String sortBy) {
 		Sort sort = Sort.by(Sort.Direction.ASC, "orderNo");
@@ -69,14 +70,15 @@ public class OrderService {
 		return orderRepositoryJdbc.findAll(stepId, paging);
 	}
 
-	public Page<OrderDTO> findAllCheckStock(List<String> busName,Integer stepId, Integer pageNo, Integer pageSize, String sortBy) {
+	public Page<OrderDTO> findAllCheckStock(List<String> busName, Integer stepId, Integer pageNo, Integer pageSize,
+			String sortBy) {
 		Sort sort = Sort.by(Sort.Direction.ASC, "orderNo");
 		Pageable paging = PageRequest.of(pageNo, pageSize, sort);
 		return orderRepositoryJdbc.findAllCheckStock(busName, stepId, paging);
 	}
 
 	// public OrderProfile findByOrderNo(String orderNo) {
-	// 	return orderRepositoryJdbc.findByOrderNo(orderNo);
+	// return orderRepositoryJdbc.findByOrderNo(orderNo);
 	// }
 	public OrderProfile findByOrderNoAndBusName(String orderNo, List<String> busName) {
 		OrderProfile response = new OrderProfile();
@@ -585,10 +587,10 @@ public class OrderService {
 		int response = 0;
 		try {
 			response = orderRepositoryJdbc.updateCalDiscountRate(orderNo);
-			
+
 			orderRepositoryJdbc.updateCalTotalOrder();
 			orderRepositoryJdbc.updateStatusCalDiscountByOrderNo(orderNo);
-			
+
 		} catch (DataAccessException e) {
 
 			System.out.println("Database access error: " + e.getMessage());
@@ -622,98 +624,110 @@ public class OrderService {
 
 		} catch (DataAccessException e) {
 			System.out.println("Database access error: " + e.getMessage());
-//	        databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), empId);
+			// databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500,
+			// e.getMessage(), empId);
 		} catch (Exception e) {
 			System.out.println("An error occurred: " + e.getMessage());
-//	        databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), empId);
+			// databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500,
+			// e.getMessage(), empId);
 		}
 
 		// Final logging regardless of update status
-//	    databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 200, response, empId);
+		// databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 200,
+		// response, empId);
 		return response;
 	}
 
 	@Transactional
 	public ResponseDTO checkStockUpdateByCenter(String orderNo, String empId) {
-	    ResponseDTO response = new ResponseDTO();
+		ResponseDTO response = new ResponseDTO();
 
-	    try {
-	        OrderHead checkStatus = orderHeadRepository.findByOrderNo(orderNo);
-	        if (checkStatus == null || checkStatus.getStepId() != 20) {
-	            response.setMessage("Step is not Received!");
-	            response.setTotalFail(1);
-	            return response;
-	        }
+		try {
+			OrderHead checkStatus = orderHeadRepository.findByOrderNo(orderNo);
+			OrderHead orderHead = checkStatus;
+			if (checkStatus == null || checkStatus.getStepId() != 20) {
+				response.setMessage("Step is not Received!");
+				response.setTotalFail(1);
+				return response;
+			}
 
-	        List<OrderDetail> orderData = orderDetailRepository.findByOrderNo(orderNo);
-	        boolean allChecked = orderData.stream().allMatch(od -> od.getCheckStockBy() != null);
+			List<OrderDetail> orderData = orderDetailRepository.findByOrderNo(orderNo);
+			boolean allChecked = orderData.stream().allMatch(od -> od.getCheckStockBy() != null);
 
-	        if (!allChecked) {
-	            response.setMessage("Error! Order detail is not all check stock for order: " + orderNo);
-	            response.setTotalFail(1);
-	            return response;
-	        }
+			if (!allChecked) {
+				response.setMessage("Error! Order detail is not all check stock for order: " + orderNo);
+				response.setTotalFail(1);
+				return response;
+			}
 
-	        int updateStep = orderHeadRepository.updateStepIdByOrderNo(orderNo, empId);
-	        if (updateStep == 0) {
-	            response.setMessage("Stock update failed");
-	            response.setTotalFail(1);
-	            return response;
-	        }
+			orderHead.setStepId(22);
+			orderHead.setUpdateDateCheckQty(new Date());
+			orderHead.setUpdateByCheckQty(empId);
 
-	        ResponseDTO assignStockSkuUpdate = orderRepositoryJdbc.processAssignStockSkuUpdate(orderNo);
+			OrderHead updatedOrderHead = orderHeadRepository.save(orderHead);
 
-	        response.setMessage(assignStockSkuUpdate.getMessage());
-	        response.setTotalSuccess(1);
+			// int updateStep = orderHeadRepository.updateStepIdByOrderNo(orderNo, empId);
+			if (updatedOrderHead == null) {
+				response.setMessage("Stock update failed");
+				response.setTotalFail(1);
+				return response;
+			}
 
-	        if(response.getTotalSuccess() == 1) {
-	        	entityManager.flush();
-		        entityManager.clear(); 
-		        stepService.updateStep(orderNo, empId);
-	        }
-	    } catch (DataAccessException e) {
-	        response.setMessage("Database access error: " + e.getMessage());
-	        response.setTotalFail(1);
-	        System.out.println("Database access error: " + e.getMessage());
+			ResponseDTO assignStockSkuUpdate = orderRepositoryJdbc.processAssignStockSkuUpdate(orderNo);
 
-	    } catch (Exception e) {
-	        response.setMessage("An error occurred: " + e.getMessage());
-	        response.setTotalFail(1);
-	        System.out.println("An error occurred: " + e.getMessage());
-	    }
+			response.setMessage(assignStockSkuUpdate.getMessage());
+			response.setTotalSuccess(1);
 
-	    return response;
+			if (response.getTotalSuccess() == 1) {
+				// entityManager.flush();
+				// entityManager.clear();
+				stepService.updateStep(updatedOrderHead,orderNo, empId);
+			}
+		} catch (DataAccessException e) {
+			response.setMessage("Database access error: " + e.getMessage());
+			response.setTotalFail(1);
+			System.out.println("Database access error: " + e.getMessage());
+
+		} catch (Exception e) {
+			response.setMessage("An error occurred: " + e.getMessage());
+			response.setTotalFail(1);
+			System.out.println("An error occurred: " + e.getMessage());
+		}
+
+		return response;
 	}
 
-	
 	public ResponseDTO updateStockByOrder(String orderNo) {
 		ResponseDTO response = new ResponseDTO();
 		try {
-			response =  orderRepositoryJdbc.processUpdateStockByOrderNo(orderNo);
-			
+			response = orderRepositoryJdbc.processUpdateStockByOrderNo(orderNo);
+
 		} catch (DataAccessException e) {
 			System.out.println("Database access error: " + e.getMessage());
-//	        databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), empId);
+			// databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500,
+			// e.getMessage(), empId);
 		} catch (Exception e) {
 			System.out.println("An error occurred: " + e.getMessage());
-//	        databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), empId);
+			// databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500,
+			// e.getMessage(), empId);
 		}
 		return response;
 	}
-	
+
 	public ResponseDTO checkOrderAllCheckStock(String orderNo) {
 		ResponseDTO response = new ResponseDTO();
-		
+
 		List<OrderDetail> orderData = orderDetailRepository.findByOrderNo(orderNo);
 		boolean allChecked = orderData.stream().allMatch(od -> od.getCheckStockBy() != null);
 		if (allChecked) {
 			response.setMessage("Success");
-		}else {
+		} else {
 			response.setMessage("Fail");
 		}
-		
+
 		return response;
 	}
+
 	public OrderProfile findPendingByOrderNo(String orderNo) {
 		OrderProfile response = new OrderProfile();
 		OrderProfile opData = orderRepositoryJdbc.findOrderProfileByOrderNo(orderNo);
@@ -753,30 +767,32 @@ public class OrderService {
 				}
 
 				List<CartItem> itemList = new ArrayList<>();
-				// List<CartItem> itemData = orderRepositoryJdbc.findCartItemByOrderNoAndProductIdAndColor(orderNo,
-				// 		prod.getProductId(), pdDetail.getColor());
+				// List<CartItem> itemData =
+				// orderRepositoryJdbc.findCartItemByOrderNoAndProductIdAndColor(orderNo,
+				// prod.getProductId(), pdDetail.getColor());
 
-				List<OrderDetail>  itemData = orderDetailRepository.findByOrderNoAndProductIdAndColor(orderNo, prod.getProductId(), pdDetail.getColor());		
+				List<OrderDetail> itemData = orderDetailRepository.findByOrderNoAndProductIdAndColor(orderNo,
+						prod.getProductId(), pdDetail.getColor());
 				for (OrderDetail oDtDetail : itemData) {
 					ProductCupSize cupSize = productCupSizeRepository.findByProductIdAndCupAndSize(
 							oDtDetail.getProductId(), oDtDetail.getCup(), oDtDetail.getSize());
-					
-							if (itemData != null) {
-								CartItem item = new CartItem();
-								item.setSeqNo(oDtDetail.getSeqNo());
-								item.setCup(cupSize.getCup());
-								// item.setSize(cupSize.getSize());
-								item.setCupSap(cupSize.getCupSap());
-								// item.setSizeSap(cupSize.getSizeSap());
-								item.setReqQty(oDtDetail.getReqQty());
-								item.setPrice(cupSize.getPrice());
-								itemList.add(item);
-							
-							}
-						
-				// detail.setItems(items);
-				// details.add(detail);
-			}
+
+					if (itemData != null) {
+						CartItem item = new CartItem();
+						item.setSeqNo(oDtDetail.getSeqNo());
+						item.setCup(cupSize.getCup());
+						// item.setSize(cupSize.getSize());
+						item.setCupSap(cupSize.getCupSap());
+						// item.setSizeSap(cupSize.getSizeSap());
+						item.setReqQty(oDtDetail.getReqQty());
+						item.setPrice(cupSize.getPrice());
+						itemList.add(item);
+
+					}
+
+					// detail.setItems(items);
+					// details.add(detail);
+				}
 
 				productDetail.setItems(itemList);
 				productDetailList.add(productDetail);

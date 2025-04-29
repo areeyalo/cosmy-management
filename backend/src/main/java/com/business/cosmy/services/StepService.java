@@ -15,6 +15,9 @@ import com.business.cosmy.repositories.LogStepDataRepository;
 import com.business.cosmy.repositories.OrderHeadRepository;
 import com.business.cosmy.repositories.TwcUserRepository;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+
 
 @Service
 public class StepService {
@@ -29,18 +32,23 @@ public class StepService {
 	@Autowired
 	TwcUserRepository twcUserRepository;
 
-	public ResponseDTO updateStep(String orderNo, String empId) {
+	@PersistenceContext
+	private EntityManager entityManager;
+
+	public ResponseDTO updateStep(OrderHead order, String orderNo, String empId) {
         
 		ResponseDTO response = new ResponseDTO();
 
 		try {
-			OrderHead order = orderHeadRepository.findByOrderNo(orderNo);
+			//OrderHead order = orderHeadRepository.findByOrderNo(orderNo);
 			if (order == null) {
 				response.setTotalSuccess(0);
 				response.setMessage("Order not found: " + orderNo);
 				return response;
 			}
 		     
+			//entityManager.refresh(order); // ดึงข้อมูลล่าสุด
+			
 			Optional<TwcUsers> userOptional = twcUserRepository.findByEmpId(empId);
 			if (!userOptional.isPresent()) {
 				response.setTotalSuccess(0);
