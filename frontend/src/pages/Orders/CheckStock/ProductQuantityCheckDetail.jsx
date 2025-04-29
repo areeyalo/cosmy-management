@@ -206,6 +206,7 @@ const ProductQuantityCheckDetail = () => {
                             dispatch(unLoading()); 
     
                             if (res) {
+                                    await OrderService.updateStep(orderNo, empId);
                                 Swal.fire({
                                     title: "Success",
                                     text: "ยืนยันจำนวนเรียบร้อย",

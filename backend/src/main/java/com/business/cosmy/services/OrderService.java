@@ -666,11 +666,6 @@ public class OrderService {
 	        response.setMessage(assignStockSkuUpdate.getMessage());
 	        response.setTotalSuccess(1);
 
-	        if(response.getTotalSuccess() == 1) {
-	        	entityManager.flush();
-		        entityManager.clear(); 
-		        stepService.updateStep(orderNo, empId);
-	        }
 	    } catch (DataAccessException e) {
 	        response.setMessage("Database access error: " + e.getMessage());
 	        response.setTotalFail(1);

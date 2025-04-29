@@ -183,6 +183,16 @@ const updateStatusCheckStockByCenter = (orderNo, empId) => {
     });
 }
 
+const updateStep = (orderNo, createdBy) => {
+  return axios.put(`${baseURL}/api/order/update-step?orderNo=${orderNo}&empId=${createdBy}`).then((response) => {
+    return response.data;
+  })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+}
+
 const OrderService = {
   getOrderData,
   getOrderDataDetailByBusName,
@@ -197,7 +207,8 @@ const OrderService = {
   getOrderDataDetail,
   checkStockOrder,
   updateStatusCheckStockByCenter,
-  updateStockByOrder
+  updateStockByOrder,
+  updateStep
 };
 
 export default OrderService;

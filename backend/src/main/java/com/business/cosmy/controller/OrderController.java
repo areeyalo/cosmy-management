@@ -20,15 +20,18 @@ import com.business.cosmy.dto.OrderResponse;
 import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.services.OrderService;
+import com.business.cosmy.services.StepService;
 
 @RestController
 @CrossOrigin(origins = "*", allowedHeaders = "*")
 @RequestMapping("/api/order")
 public class OrderController {
 
-	
 	@Autowired
 	OrderService orderService;
+	
+	@Autowired
+	StepService stepService;
 
 	@GetMapping("/list")
 	public ResponseEntity<OrderResponse> getAllCustomer(
@@ -184,6 +187,16 @@ public class OrderController {
 	       return ResponseEntity.ok(result);
 	   } catch (Exception e) {
 	       throw new CustomException("Cannot update status : " + e.getMessage());
+	   }
+	}
+	
+	@PutMapping("/update-step")
+	public ResponseEntity<ResponseDTO> updateStep(@RequestParam String orderNo, @RequestParam String empId) throws CustomException {
+	   try {
+		   ResponseDTO result = stepService.updateStep(orderNo, empId);
+	       return ResponseEntity.ok(result);
+	   } catch (Exception e) {
+	       throw new CustomException("Cannot update step : " + e.getMessage());
 	   }
 	}
 	
