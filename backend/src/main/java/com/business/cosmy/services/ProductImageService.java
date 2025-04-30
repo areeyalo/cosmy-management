@@ -88,7 +88,7 @@ public class ProductImageService {
 
 		} catch (Exception e) {
 			databaseLogger.log("saveOrUpdate", "/productimage/saveOrUpdate", productImage, 500, e.getMessage(), empId);
-			throw new CustomException("Error Save Or Update Product Type");
+			throw new CustomException("Error Save Or Update Product Type >> " + e.getMessage());
 		}
 	}
 
@@ -121,7 +121,7 @@ public class ProductImageService {
 		} catch (Exception e) {
 			databaseLogger.log("Save Or Update", "/productimage/saveOrUpdate", productImageInput, 500, e.getMessage(),
 					empId);
-			throw new CustomException("Error Save Or Update Product Image");
+			throw new CustomException("Error Save Or Update Product Image >> " + e.getMessage());
 		}
 	}
 
