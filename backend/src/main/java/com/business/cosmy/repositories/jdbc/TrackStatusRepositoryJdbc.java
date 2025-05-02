@@ -13,10 +13,11 @@ import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.StockItem;
 import com.business.cosmy.dto.TrackStatusDTO;
+import com.business.cosmy.dto.TrackStatusResponse;
 import com.business.cosmy.dto.StepIdGroupDTO;
 
 public interface TrackStatusRepositoryJdbc {
-    Page<TrackStatusDTO> findByCustomerId(Pageable pageable, String search, String startDate, String endDate, Integer filterId_group);
+    TrackStatusResponse findByCustomerId(Pageable pageable, String search, String startDate, String endDate, Integer filterId_group);
     List<Product> findProductByOrderNoAndBusName(String orderNo, List<String> busName);
 	
 	List<Product> findProductByOrderNo(String orderNo);
