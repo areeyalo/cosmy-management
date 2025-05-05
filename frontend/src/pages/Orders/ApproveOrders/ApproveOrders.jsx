@@ -1,3 +1,4 @@
+//version ดูจาก quantity-chec
 import React, { useEffect, useState } from "react";
 import {
     Grid,
@@ -19,10 +20,13 @@ import {
 import FilePresentIcon from '@mui/icons-material/FilePresent';
 import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
+import moment from 'moment';
 import AlertService from "../../../services/AlertService";
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import OrderService from "../../../services/OrderService";
+import ApproveOrdersService from "../../../services/ApproveOrdersService";
+
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
@@ -55,91 +59,96 @@ const StyledTableCellSales = styled(TableCell)(({ theme }) => ({
 
 
 const ApproveOrders = () => {
-
+    const [rows, setRows] = useState([]);
     const [pageNo, setPageNo] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(5);
     const [totalCount, setTotalCount] = useState(0);
 
+    const [total, setTotal] = useState(0);
+    const [search, setSearch] = useState("");
+    const [pageSize, setPageSize] = useState(20);
+
+    const [filterId_group, setFilterId_group] = useState("");
+    
+    const [stepIdGroupMap, setStepIdGroupMap] = useState({});
+    //const [filter, setFilter] = useState('all'); //คำว่า all ต้องตรงกับปุ่ม Filter by Step
+
+    const [startDate, setStartDate] = useState("");
+    const [endDate, setEndDate] = useState("");
+
+    const [empId, setEmpId] = useState("");
+    const [orderData, setOrderData] = useState([]);
+    const [listBusName, setListBusName] = useState([]);
+    const [role, setRole] = useState("");
+  
+        const stepId = 50;
+
     const dispatch = useDispatch();
 
-    const orderData = {
-        "total": 4,
-        "orderList": [
-            {
-                "orderNo": "C241000000",
-                "saleOrder": [{
-                    "so": "1680000",
-                    "do": "1680001",
-                    "bo": "1680002"
-                }, {
-                    "so": "1680004",
-                    "do": "1680005",
-                    "bo": "1680006"
-                }],
-                "orderDate": "2024-10-03T15:34:48.81",
-                "reqQty": 142,
-                "overReqQty": 26,
-                "stepId": 35,
-                "totalPrice": 107111
-            },
-            {
-                "orderNo": "C240900009",
-                "saleOrder": [{
-                    "so": "1680000",
-                    "do": "1680001",
-                    "bo": "1680002"
-                }],
-                "orderDate": "2024-10-03T15:43:28.103",
-                "reqQty": 245,
-                "overReqQty": 0,
-                "stepId": 35,
-                "totalPrice": 204650
-            },
-            {
-                "orderNo": "C241100003",
-                "saleOrder": [{
-                    "so": "1680000",
-                    "do": "1680001",
-                    "bo": "1680002"
-                }],
-                "orderDate": "2024-11-13T16:26:27.907",
-                "reqQty": 22,
-                "overReqQty": 3,
-                "stepId": 35,
-                "totalPrice": 16703
-            },
-            {
-                "orderNo": "C241100007",
-                "saleOrder": [{
-                    "so": "1680000",
-                    "do": "1680001",
-                    "bo": "1680002"
-                }],
-                "orderDate": "2024-11-14T11:58:09.973",
-                "reqQty": 7,
-                "overReqQty": 0,
-                "stepId": 35,
-                "totalPrice": 9030
+    useEffect(() => {
+        setEmpId(localStorage.getItem("empId"));
+        const storedListBusName = localStorage.getItem("listBusName");
+        if (storedListBusName) {
+            setListBusName(JSON.parse(storedListBusName));
+        }
+        setRole(localStorage.getItem("role"));
+    }, []);
+
+    console.log(role)
+    useEffect(() => {
+        if (listBusName.length > 0 && role == 'Business') {
+        getOrderByBusNameData();
+        }else{
+        getOrderData()
+        }
+    }, [pageNo, rowsPerPage, listBusName]);
+
+    const getOrderByBusNameData = async () => {
+        dispatch(showLoading());
+        let result = await OrderService.getOrderByBusNameData(pageNo, rowsPerPage, stepId, listBusName).catch((error) => {
+            if (error) {
+                AlertService.showMessageError(error.message);
+                return;
             }
-        ]
-    }
+        });
+        console.log(result)
+        setOrderData(result.orderList);
+        setTotalCount(result.total);
+        dispatch(unLoading());
+    };
 
-    // useEffect(() => {
-    //     getOrderData(pageNo, rowsPerPage);
-    // }, [pageNo, rowsPerPage]);
+    const getOrderData = async () => {
+        dispatch(showLoading());
+        let result = await OrderService.getOrderData(stepId, pageNo, rowsPerPage).catch((error) => {
+            if (error) {
+                AlertService.showMessageError(error.message);
+                return;
+            }
+        });
+        setOrderData(result.orderList);
+        setTotalCount(result.total);
+        dispatch(unLoading());
+    };
 
-    // const getOrderData = async (pageNo, rowsPerPage) => {
-    //     dispatch(showLoading());
-    //     let result = await OrderService.getOrderData(pageNo, rowsPerPage).catch((error) => {
-    //         if (error) {
-    //             AlertService.showMessageError(error.message);
-    //             return;
-    //         }
-    //     });
-    //     setOrderData(result.orderList);
-    //     setTotalCount(result.total);
-    //     dispatch(unLoading());
-    // };
+
+    useEffect(() => {
+        const fetchStepIdGroups = async () => {
+            try {
+                const data = await ApproveOrdersService.getStepIdGroup();
+              
+                const newStepIdGroupMap = data.reduce((acc, item) => {
+                  acc[item.stepId_group_name] = item.stepId_group; // เก็บค่าทั้งหมด
+                  return acc;
+              }, {});
+                setStepIdGroupMap(newStepIdGroupMap);
+                console.log("Step ID Group Map:", newStepIdGroupMap);
+            } catch (error) {
+                console.error("Failed to fetch step ID groups", error);
+            }
+        };
+    
+        fetchStepIdGroups();
+    }, []);
 
     const handleChangePage = (event, newPage) => {
         dispatch(showLoading());
@@ -153,22 +162,58 @@ const ApproveOrders = () => {
         setPageNo(0);
         dispatch(unLoading());
     };
+    
+    const formatDateTime = (dateString) => {
+        const date = new Date(dateString);
+
+        const formattedDate = date.toLocaleDateString('en-GB', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+        });
+
+        const formattedTime = date.toLocaleTimeString('th-TH', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false,  
+        });
+
+        return {
+            formattedDate,
+            formattedTime: `${formattedTime} `
+        };
+    };
 
     const [filter, setFilter] = useState('ยังไม่อนุมัติ');
 
+    
+
     const handleFilterChange = (status) => {
-        dispatch(showLoading());
         setFilter(status);
-        dispatch(unLoading());
-    };
+        setPageNo(0);
+        const newFilterIdGroup = stepIdGroupMap[status] || "";
+        setFilterId_group(newFilterIdGroup);
+        
+      };
 
-    const filterMap = {
-        'ยังไม่อนุมัติ': 35,
-    };
+    const filteredRows = rows.filter(row => {
+        console.log("Start Date:", moment(startDate).format('YYYY-MM-DD'));
+        console.log("End Date:", moment(endDate).format('YYYY-MM-DD'));
+        console.log("Row stepId_group:", row.stepId_group, "Filter ID:", filterId_group); 
+        const matchesFilter = filterId_group === "" || row.stepId_group === parseInt(filterId_group, 10);
+        const matchesStartDate = moment(row.orderDate).format('YYYY-MM-DD') >= moment(startDate).format('YYYY-MM-DD');
+        const matchesEndDate = moment(row.orderDate).format('YYYY-MM-DD') <= moment(endDate).format('YYYY-MM-DD');
+      
+        const matchesSearchData = search.trim() === '' ||
+          row.orderNo?.toLowerCase().includes(search.trim().toLowerCase()) ||
+          row.so?.toLowerCase().includes(search.trim().toLowerCase()) ||
+          row.do?.toLowerCase().includes(search.trim().toLowerCase()) ||
+          row.bo?.toLowerCase().includes(search.trim().toLowerCase());
+      
+        return matchesStartDate && matchesEndDate && matchesSearchData && matchesFilter;
+    });
 
-    const filteredOrderData = filterMap[filter] instanceof Array
-        ? orderData.orderList.filter((order) => filterMap[filter].includes(order.stepId))
-        : orderData.orderList.filter((order) => order.stepId === filterMap[filter]);
 
     const getStatusProps = (stepId) => {
         switch (stepId) {
@@ -181,26 +226,7 @@ const ApproveOrders = () => {
         }
     };
 
-    const formatDateTime = (dateString) => {
-        const date = new Date(dateString);
-
-        const formattedDate = date.toLocaleDateString('th-TH', {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
-        });
-
-        const formattedTime = date.toLocaleTimeString('th-TH', {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false,
-        });
-
-        return {
-            formattedDate,
-            formattedTime: `${formattedTime} น.`
-        };
-    };
+    
 
     return (
         <Grid
@@ -241,25 +267,7 @@ const ApproveOrders = () => {
                         หน้าจอเมนูสร้างใบรายการขาย
                     </Typography>
                     <br></br>
-                    <Grid item lg={3} mb={3}>
-                        <Box>
-                            <Box className="button-container" sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                <Button
-                                    sx={{
-                                        font: 'normal normal bold 14px NotoSansThai',
-                                        flex: 1,
-                                        backgroundColor: filter === 'ยังไม่อนุมัติ' ? '#003F51' : 'initial',
-                                        color: filter === 'ยังไม่อนุมัติ' ? '#fff' : 'initial',
-                                        borderRadius: '20px',
-                                    }}
-                                    className={`button ${filter === 'ยังไม่อนุมัติ' ? 'active' : ''}`}
-                                    onClick={() => handleFilterChange('ยังไม่อนุมัติ')}
-                                >
-                                    ยังไม่อนุมัติ
-                                </Button>
-                            </Box>
-                        </Box>
-                    </Grid>
+                   
                     <Table aria-label="simple table" >
                         <TableHead>
                             <TableRow>
@@ -274,95 +282,35 @@ const ApproveOrders = () => {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {filteredOrderData.length > 0 ? (
-                                filteredOrderData.map((order, index) => {
-                                    const { statusText, color } = getStatusProps(order.stepId);
+                            
+                            {orderData.length > 0 ? (
+                                orderData.map((order, index) => {
                                     const { formattedDate, formattedTime } = formatDateTime(order.orderDate);
-                                    const rowBackgroundColor = index % 2 === 0 ? '#f7f7f7' : '#ffffff';
+    
                                     return (
                                         <TableRow
                                             key={order.orderNo}
                                             sx={{
-                                                backgroundColor: rowBackgroundColor,
-                                                "&:last-child td, &:last-child th": { border: 0 },
+                                                backgroundColor: index % 2 === 0 ? '#F5F5F5' : '#FFFFFF',
+                                                "&:last-child td, &:last-child th": { border: 0 }
                                             }}
                                         >
                                             <StyledTableCell align="left">{index + 1}</StyledTableCell>
                                             <StyledTableCell align="left">{order.orderNo}</StyledTableCell>
                                             <StyledTableCell align="right">{order.reqQty}</StyledTableCell>
                                             <StyledTableCell align="right">{order.totalPrice.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                            
                                             <StyledTableCell align="center">
-                                                <Table size="small" sx={{ margin: 1 }}>
-                                                    <TableBody>
-                                                        {order.saleOrder.length > 0 ? (
-                                                            order.saleOrder.map((sale, saleIndex) => (
-                                                                <React.Fragment key={saleIndex}>
-                                                                    <TableRow
-                                                                        sx={{
-                                                                            backgroundColor: rowBackgroundColor,
-                                                                            "&:last-child td, &:last-child th": { border: 0 },
-                                                                        }}
-                                                                    >
-                                                                        <StyledTableCellSales align="center">SO: {sale.so}</StyledTableCellSales>
-                                                                    </TableRow>
-                                                                    <TableRow
-                                                                        sx={{
-                                                                            backgroundColor: rowBackgroundColor,
-                                                                        }}
-                                                                    >
-                                                                        <StyledTableCellSales align="center">DO: {sale.do}</StyledTableCellSales>
-                                                                    </TableRow>
-                                                                    <TableRow
-                                                                        sx={{
-                                                                            backgroundColor: rowBackgroundColor,
-                                                                        }}
-                                                                    >
-                                                                        <StyledTableCellSales align="center">BO: {sale.bo}</StyledTableCellSales>
-                                                                    </TableRow>
-
-
-                                                                    {saleIndex < order.saleOrder.length - 1 && (
-                                                                        <TableRow
-                                                                            sx={{
-                                                                                backgroundColor: rowBackgroundColor,
-                                                                                borderBottom: '2px solid #000', 
-                                                                            }}
-                                                                        >
-                                                                        </TableRow>
-                                                                    )}
-                                                                </React.Fragment>
-                                                            ))
-                                                        ) : (
-                                                            <TableRow>
-                                                                <StyledTableCellSales colSpan={2} align="center">No Sale Order</StyledTableCellSales>
-                                                            </TableRow>
-                                                        )}
-                                                    </TableBody>
-                                                </Table>
+                                                No Data
                                             </StyledTableCell>
                                             <StyledTableCell align="center">
                                                 <div>{formattedDate}</div>
                                                 <div>{formattedTime}</div>
                                             </StyledTableCell>
                                             <StyledTableCell align="center">
-                                                <Tooltip title={statusText}>
-                                                    <Box
-                                                        sx={{
-                                                            borderRadius: 50,
-                                                            bgcolor: color,
-                                                            color: 'secondary.contrastText',
-                                                            textAlign: 'center',
-                                                            width: 'auto',
-                                                            display: 'flex',
-                                                            alignItems: 'center',
-                                                            justifyContent: 'center',
-                                                            p: 1
-                                                        }}
-                                                    >
-                                                        {statusText}
-                                                    </Box>
-                                                </Tooltip>
+                                                No Data
                                             </StyledTableCell>
+                                            
                                             <StyledTableCell align="center">
                                                 <Button
                                                     sx={{
@@ -393,7 +341,7 @@ const ApproveOrders = () => {
                     <TablePagination
                         rowsPerPageOptions={[5, 10, 25]}
                         component="div"
-                        count={filteredOrderData.length}
+                        count={totalCount}
                         rowsPerPage={rowsPerPage}
                         page={pageNo}
                         onPageChange={handleChangePage}

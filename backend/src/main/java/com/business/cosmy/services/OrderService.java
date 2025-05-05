@@ -22,14 +22,10 @@ import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.StockItem;
-import com.business.cosmy.entity.Contracts;
-import com.business.cosmy.entity.DiscountRate;
 import com.business.cosmy.entity.OrderDetail;
 import com.business.cosmy.entity.OrderHead;
 import com.business.cosmy.entity.ProductCupSize;
 import com.business.cosmy.entity.TotalOrderDiscounted;
-import com.business.cosmy.repositories.ContractRepository;
-import com.business.cosmy.repositories.DiscountRepository;
 import com.business.cosmy.repositories.OrderDetailRepository;
 import com.business.cosmy.repositories.OrderHeadRepository;
 import com.business.cosmy.repositories.ProductCupSizeRepository;
@@ -45,34 +41,28 @@ import jakarta.transaction.Transactional;
 public class OrderService {
 
 	@Autowired
-	OrderRepositoryJdbc orderRepositoryJdbc;
+	private OrderRepositoryJdbc orderRepositoryJdbc;
 
 	@Autowired
-	TotalOrderDiscountedRepository totalOrderDiscountedRepository;
+	private TotalOrderDiscountedRepository totalOrderDiscountedRepository;
 
 	@Autowired
-	OrderHeadRepository orderHeadRepository;
+	private OrderHeadRepository orderHeadRepository;
 
 	@Autowired
-	OrderDetailRepository orderDetailRepository;
+	private OrderDetailRepository orderDetailRepository;
 
 	@Autowired
-	ProductCupSizeRepository productCupSizeRepository;
+	private ProductCupSizeRepository productCupSizeRepository;
 
 	@Autowired
-	DatabaseLogger databaseLogger;
+	private DatabaseLogger databaseLogger;
 
 	@Autowired
-	StepService stepService;
+	private StepService stepService;
 
 	@PersistenceContext
-	EntityManager entityManager;
-
-	@Autowired
-	DiscountRepository discountRepository;
-
-	@Autowired
-	FunctionService funcServcie;
+	private EntityManager entityManager;
 
 	public Page<OrderDTO> findAll(Integer stepId, Integer pageNo, Integer pageSize, String sortBy) {
 		Sort sort = Sort.by(Sort.Direction.ASC, "orderNo");
@@ -293,7 +283,7 @@ public class OrderService {
 		response.setStepId(opData.getStepId());
 
 		List<Product> productList = new ArrayList<>();
-		List<Product> pdData = orderRepositoryJdbc.findProductOrderDetailByOrderNo(orderNo);
+		List<Product> pdData = orderRepositoryJdbc.findProductByOrderNoAndCheckQty(orderNo);
 		for (Product prod : pdData) {
 			Product product = new Product();
 			product.setProductId(prod.getProductId());
@@ -313,11 +303,11 @@ public class OrderService {
 				} else {
 					productDetail.setFilePath("");
 				}
-				productDetail.setCheckStock(pdDetail.getCheckStock());
+
 				List<CartItemDiscountRate> itemList = new ArrayList<>();
 				List<CartItemDiscountRate> itemData = orderRepositoryJdbc
 						.findCartItemNoCalByOrderNoAndProductIdAndColor(orderNo, prod.getProductId(),
-								pdDetail.getColor(), pdDetail.getCheckStock());
+								pdDetail.getColor());
 				if (itemData != null) {
 					for (CartItemDiscountRate imDetail : itemData) {
 						CartItemDiscountRate item = new CartItemDiscountRate();
@@ -328,7 +318,6 @@ public class OrderService {
 						item.setSizeSap(imDetail.getSizeSap());
 						item.setQty(imDetail.getQty());
 						item.setPrice(imDetail.getPrice());
-						item.setCheckStock(imDetail.getCheckStock());
 						itemList.add(item);
 					}
 				}
@@ -466,7 +455,7 @@ public class OrderService {
 			discountRate.setDiscountRate(rateRes.getDiscountRate());
 
 			List<Product> productList = new ArrayList<>();
-			List<Product> pdData = orderRepositoryJdbc.findProductOrderDetailByOrderNo(orderNo);
+			List<Product> pdData = orderRepositoryJdbc.findProductByOrderNoAndCheckQty(orderNo);
 			for (Product prod : pdData) {
 				Product product = new Product();
 				product.setProductId(prod.getProductId());
@@ -549,23 +538,18 @@ public class OrderService {
 			// Step 1: Insert Data to Temp Order D Rate
 			orderRepositoryJdbc.insertToTempOrderRate(orderNo);
 
-			// Step 2 : Find ContractId by OrderNo
+			// Step 2: Insert Data to Temp Total Order
+
+			// Step 2.1 : Find ContractId by OrderNo
 			int contractId = orderRepositoryJdbc.findContractId(orderNo);
 
-			if (contractId > 0) {
-				List<TotalOrderDiscounted> totOrderDisc = totalOrderDiscountedRepository.findByContractId(contractId);
-				if (totOrderDisc.size() > 0) {
-					orderRepositoryJdbc.insertToTempTotalOrder(contractId);
-				}
-
-				List<DiscountRate> discount = discountRepository.findAllByContractId(contractId);
-				if (discount.size() > 0) {
-					orderRepositoryJdbc.insertToTempDiscountRate(contractId);
-				}
-
-				// Step 3: Run sp_process_cal_discount_rate
-				response = orderRepositoryJdbc.testRunCalDiscountRate(contractId, orderNo, createdBy);
+			List<TotalOrderDiscounted> totOrderDisc = totalOrderDiscountedRepository.findByContractId(contractId);
+			if (totOrderDisc.size() > 0) {
+				orderRepositoryJdbc.insertToTempTotalOrder(contractId);
 			}
+
+			// Step 2: Run sp_process_cal_discount_rate
+			response = orderRepositoryJdbc.testRunCalDiscountRate(contractId, orderNo, createdBy);
 		} catch (DataAccessException e) {
 
 			System.out.println("Database access error: " + e.getMessage());
@@ -583,9 +567,8 @@ public class OrderService {
 		int response = 0;
 		try {
 			int contractId = orderRepositoryJdbc.findContractId(orderNo);
-			orderRepositoryJdbc.deleteByContractId(contractId);
+			orderRepositoryJdbc.deleteByOrderNoAndContractId(orderNo, contractId);
 			response = orderRepositoryJdbc.deleteOrderRateByOrderNo(orderNo);
-			orderRepositoryJdbc.deleteTempDiscountRateByContractId(contractId);
 
 		} catch (DataAccessException e) {
 
@@ -603,13 +586,10 @@ public class OrderService {
 	public int updateCalDiscountRate(String orderNo, String createdBy) {
 		int response = 0;
 		try {
-			int contractId = orderRepositoryJdbc.findContractId(orderNo);
-
 			response = orderRepositoryJdbc.updateCalDiscountRate(orderNo);
 
 			orderRepositoryJdbc.updateCalTotalOrder();
 			orderRepositoryJdbc.updateStatusCalDiscountByOrderNo(orderNo);
-			orderRepositoryJdbc.updateActiveDiscountRateByContractId(contractId);
 
 		} catch (DataAccessException e) {
 
@@ -644,44 +624,65 @@ public class OrderService {
 
 		} catch (DataAccessException e) {
 			System.out.println("Database access error: " + e.getMessage());
-//	        databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), empId);
+			// databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500,
+			// e.getMessage(), empId);
 		} catch (Exception e) {
 			System.out.println("An error occurred: " + e.getMessage());
-//	        databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), empId);
+			// databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500,
+			// e.getMessage(), empId);
 		}
 
 		// Final logging regardless of update status
-//	    databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 200, response, empId);
+		// databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 200,
+		// response, empId);
 		return response;
 	}
 
+	@Transactional
 	public ResponseDTO checkStockUpdateByCenter(String orderNo, String empId) {
 		ResponseDTO response = new ResponseDTO();
 
 		try {
-			ResponseDTO updateStepCheckStock = stepService.updateStepCheckStock(orderNo, empId);
-			
-			if (updateStepCheckStock.getTotalSuccess() == 1) {
-
-				ResponseDTO funcAssignStockSku = funcServcie.assignStockSkuUpdate(orderNo);
-
-				if (funcAssignStockSku.getTotalSuccess() == 1) {
-
-					ResponseDTO updateLogStep = stepService.updateStep(orderNo, empId);
-
-					if (updateLogStep.getTotalSuccess() == 1) {
-						return updateLogStep;
-
-					} else {
-						return updateLogStep;
-					}
-				} else {
-					return funcAssignStockSku;
-				}
-			} else {
-				return updateStepCheckStock;
+			OrderHead checkStatus = orderHeadRepository.findByOrderNo(orderNo);
+			OrderHead orderHead = checkStatus;
+			if (checkStatus == null || checkStatus.getStepId() != 20) {
+				response.setMessage("Step is not Received!");
+				response.setTotalFail(1);
+				return response;
 			}
 
+			List<OrderDetail> orderData = orderDetailRepository.findByOrderNo(orderNo);
+			boolean allChecked = orderData.stream().allMatch(od -> od.getCheckStockBy() != null);
+
+			if (!allChecked) {
+				response.setMessage("Error! Order detail is not all check stock for order: " + orderNo);
+				response.setTotalFail(1);
+				return response;
+			}
+
+			orderHead.setStepId(22);
+			orderHead.setUpdateDateCheckQty(new Date());
+			orderHead.setUpdateByCheckQty(empId);
+
+			OrderHead updatedOrderHead = orderHeadRepository.save(orderHead);
+
+			// int updateStep = orderHeadRepository.updateStepIdByOrderNo(orderNo, empId);
+			if (updatedOrderHead == null) {
+				response.setMessage("Stock update failed");
+				response.setTotalFail(1);
+				return response;
+			}
+
+			ResponseDTO assignStockSkuUpdate = orderRepositoryJdbc.processAssignStockSkuUpdate(orderNo);
+
+			response.setMessage(assignStockSkuUpdate.getMessage());
+			response.setTotalSuccess(1);
+
+			if (response.getTotalSuccess() == 1) {
+				// entityManager.flush();
+				// entityManager.clear();
+				stepService.updateStep(updatedOrderHead,orderNo, empId);
+			}
 		} catch (DataAccessException e) {
 			response.setMessage("Database access error: " + e.getMessage());
 			response.setTotalFail(1);
@@ -703,10 +704,12 @@ public class OrderService {
 
 		} catch (DataAccessException e) {
 			System.out.println("Database access error: " + e.getMessage());
-//	        databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), empId);
+			// databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500,
+			// e.getMessage(), empId);
 		} catch (Exception e) {
 			System.out.println("An error occurred: " + e.getMessage());
-//	        databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), empId);
+			// databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500,
+			// e.getMessage(), empId);
 		}
 		return response;
 	}

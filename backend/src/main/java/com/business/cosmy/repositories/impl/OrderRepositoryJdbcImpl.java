@@ -1,6 +1,5 @@
 package com.business.cosmy.repositories.impl;
 
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -25,7 +24,6 @@ import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.StockItem;
-import com.business.cosmy.entity.OrderDetail;
 import com.business.cosmy.repositories.jdbc.OrderRepositoryJdbc;
 
 import jakarta.transaction.Transactional;
@@ -468,6 +466,31 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	}
 
 	@Override
+    public List<CartItemDiscountRate> findCartItemNoCalByOrderNoAndProductIdAndColor(String orderNo, Integer productId, String color) {
+        String baseSql = "WITH DEMAND_ITEM_DATA AS ( "
+                + "SELECT DISTINCT R.ORDER_NO, VPM.PRODUCT_ID , R.SEQ_NO ,VPM.CUP, VPM.CUP_SAP ,VPM.[SIZE], VPM.SIZE_SAP "
+                + ",VPM.COLOR_SAP , COUNT(R.CHECK_QTY) AS QTY ,D.PRICE_EXCVAT AS PRICE ,R.CHECK_STOCK "
+                + "FROM CMY_DEMAND_ORDER_D_RATE R "
+                + "LEFT JOIN VIEW_PRODUCT_MASTER VPM ON VPM.ITEM_CODE = R.ITEM_CODE "
+                + "LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = R.ORDER_NO AND D.STYLE = LEFT(R.ITEM_CODE, 6) "
+                + "AND D.CUP = VPM.CUP AND D.SIZE = VPM.SIZE AND D.COLOR = SUBSTRING(R.ITEM_CODE ,9 ,2) "
+                + "GROUP BY R.ORDER_NO,VPM.PRODUCT_ID , R.SEQ_NO ,VPM.CUP,VPM.CUP_SAP ,VPM.[SIZE], VPM.SIZE_SAP,D.PRICE_EXCVAT , "
+                + "VPM.COLOR_SAP ,R.CHECK_STOCK ) " + "SELECT SEQ_NO ,CUP,CUP_SAP ,[SIZE], SIZE_SAP , QTY ,PRICE, CHECK_STOCK "
+                + "FROM DEMAND_ITEM_DATA "
+                + "WHERE ORDER_NO = ? AND PRODUCT_ID = ? AND COLOR_SAP = ? AND CHECK_STOCK = ?";
+
+        List<CartItemDiscountRate> cartList = new ArrayList<>();
+        try {
+            cartList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(CartItemDiscountRate.class), orderNo,
+                    productId, color);
+
+        } catch (DataAccessException e) {
+            System.out.println(e);
+        }
+        return cartList;
+    }
+
+	@Override
 	public List<CartItemDiscountRate> findCartItemNoCalByOrderNoAndProductIdAndColor(String orderNo, Integer productId,
 			String color, Integer checkStock) {
 		String baseSql = "WITH DEMAND_ITEM_DATA AS ( "
@@ -861,6 +884,19 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	        System.out.println("Error update Discount rate : " + e.getMessage());
 	        return 0;
 	    }
+	}
+
+	@Override
+	public List<Product> findProductByOrderNoAndCheckQty(String orderNo) {
+		// TODO Auto-generated method stub
+		throw new UnsupportedOperationException("Unimplemented method 'findProductByOrderNoAndCheckQty'");
+	}
+
+	
+	@Override
+	public int deleteByOrderNoAndContractId(String orderNo, int contractId) {
+		// TODO Auto-generated method stub
+		throw new UnsupportedOperationException("Unimplemented method 'deleteByOrderNoAndContractId'");
 	}
 
 }
