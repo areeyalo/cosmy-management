@@ -1,5 +1,6 @@
 package com.business.cosmy.services;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -12,12 +13,14 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.business.cosmy.dto.ContractDTO;
+import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.entity.Company;
 import com.business.cosmy.entity.Contracts;
 import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.repositories.CompanyRepository;
 import com.business.cosmy.repositories.ContractRepository;
 import com.business.cosmy.repositories.jdbc.ContractRepositoryJdbc;
+import com.business.cosmy.repositories.jdbc.OrderRepositoryJdbc;
 import com.business.cosmy.utils.DatabaseLogger;
 
 import jakarta.transaction.Transactional;
@@ -33,6 +36,9 @@ public class ContractService {
 	
 	@Autowired
 	ContractRepositoryJdbc contractRepositoryJdbc;
+	
+	@Autowired
+	OrderRepositoryJdbc orderRepositoryJdbc;
 	
 	@Autowired
 	DatabaseLogger databaseLogger;
@@ -167,4 +173,29 @@ public class ContractService {
 	public int findTotalContract(Integer companyId, String contractStart, String contractEnd) {
 		return contractRepositoryJdbc.findTotalContract(companyId, contractStart, contractEnd);
 	}
+	
+	public ResponseDTO checkContractInDate(String orderNo, String date) {
+		ResponseDTO response = new ResponseDTO();
+
+        try {
+    		int contractId = orderRepositoryJdbc.findContractId(orderNo);
+            Contracts contract = contractRepository.findValidContract(contractId, date);
+
+            if (contract != null) {
+                response.setMessage("Contract is valid within the given date.");
+                response.setTotalSuccess(1);
+                response.setTotalFail(0);
+            } else {
+                response.setMessage("No valid contract found for the given date.");
+                response.setTotalSuccess(0);
+                response.setTotalFail(1);
+            }
+        } catch (Exception e) {
+            response.setMessage("Error occurred: " + e.getMessage());
+            response.setTotalSuccess(0);
+            response.setTotalFail(1);
+        }
+
+        return response;
+    }
 }

@@ -12,7 +12,9 @@ public class ProductDetail {
     
     private String color;
     private String filePath;
+    private Integer checkStock;
     private List<CartItemDiscountRate> itemRate;
     private List<CartItem> items;
+  
     
 }

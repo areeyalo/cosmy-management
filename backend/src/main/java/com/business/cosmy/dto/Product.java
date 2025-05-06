@@ -12,5 +12,6 @@ public class Product {
     private Integer productTypeId;
     private String productTypeName;
     List<ProductDetail> productDetails;
+    
 }
 

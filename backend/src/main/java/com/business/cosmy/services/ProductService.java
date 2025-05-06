@@ -19,14 +19,10 @@ import com.business.cosmy.dto.ColorInactiveDTO;
 import com.business.cosmy.dto.ProductColorDTO;
 import com.business.cosmy.dto.ProductDTO;
 import com.business.cosmy.dto.ProductResponse;
-import com.business.cosmy.entity.ColorHex;
 import com.business.cosmy.entity.ColorInactive;
-import com.business.cosmy.entity.Company;
 import com.business.cosmy.entity.CupSizes;
-import com.business.cosmy.entity.Customer;
 import com.business.cosmy.entity.Product;
 import com.business.cosmy.entity.ProductGroupCode;
-import com.business.cosmy.entity.ShippingAddress;
 import com.business.cosmy.entity.Unit;
 import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.repositories.ColorInactiveRepository;
@@ -249,7 +245,7 @@ public class ProductService {
 
 		} catch (Exception e) {
 			databaseLogger.log("Save Or Update", "/product/saveOrUpdate", productInput, 500, e.getMessage(), empId);
-			throw new CustomException("Error Save Or Update Product");
+			throw new CustomException("Error Save Or Update Product >> " + e.getMessage());
 		}
 	}
 

@@ -1,6 +1,5 @@
 package com.business.cosmy.repositories.jdbc;
 
-import java.math.BigInteger;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
@@ -16,78 +15,90 @@ import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.StockItem;
-import com.business.cosmy.entity.OrderDetail;
 
 public interface OrderRepositoryJdbc {
 
 	Page<OrderDTO> findAll(Integer stepId, Pageable pageable);
-	
+
 	Page<OrderDTO> findAllCheckStock(List<String> busName, Integer stepId, Pageable pageable);
-	
+
 	OrderProfile findOrderProfileByOrderNo(String orderNo);
 
-	//OrderProfile findByOrderNo(String orderNo);
-	
 	List<Product> findProductByOrderNoAndBusName(String orderNo, List<String> busName);
-	
+
 	List<Product> findProductByOrderNo(String orderNo);
-	
-	List<ProductDetail> findProductDetailByOrderNoAndProductId(String orderNo , Integer productId);
-	
+
+	List<ProductDetail> findProductDetailByOrderNoAndProductId(String orderNo, Integer productId);
+
 	List<CartItem> findCartItemByOrderNoAndProductIdAndColor(String orderNo, Integer productId, String color);
-	
-	List<StockItem> findStockItemByProductNameAndCupAndSizeAndColor(String productName, String cup, Integer size, String color);
-	
+
+	List<StockItem> findStockItemByProductNameAndCupAndSizeAndColor(String productName, String cup, Integer size,
+			String color);
+
 	void updateStatusCheckQtyByOrderNo(String orderNo);
-	
+
 	void updateStatusCalDiscountByOrderNo(String orderNo);
-	
+
 	List<DiscountRateOrder> findTempByOrderNo(String orderNo);
-	
+
 	List<DiscountRateOrder> findByOrderNo(String orderNo);
-	
+
+	List<Product> findProductOrderDetailByOrderNo(String orderNo);
+
 	List<Product> findProductByOrderNoAndCheckQty(String orderNo);
-	
+
 	List<Product> findCalProductByOrderNoAndCheckQty(String orderNo);
-	
-	List<ProductDetail> findProductDetailByOrderNoAndDiscountRateAndProductId(String orderNo ,Integer discountRate, Integer productId);
-	
+
+	List<ProductDetail> findProductDetailByOrderNoAndDiscountRateAndProductId(
+			String orderNo, Integer discountRate, Integer productId);
+
 	List<CartItemDiscountRate> findTempCartItemByOrderNoAndDiscountRateAndProductIdAndColor(
-			String orderNo,Integer discountRate, Integer productId, String color);
-	
+			String orderNo, Integer discountRate, Integer productId, String color);
+
 	List<CartItemDiscountRate> findCartItemByOrderNoAndDiscountRateAndProductIdAndColor(
-			String orderNo,Integer discountRate, Integer productId, String color);
-	
-	List<ProductDetail> findCalProductDetailByOrderNoAndDiscountRateAndProductId(String orderNo,
-			Integer discountRate, Integer productId);
-	
+			String orderNo, Integer discountRate, Integer productId, String color);
+
 	List<CartItemDiscountRate> findCartItemNoCalByOrderNoAndProductIdAndColor(
 			String orderNo, Integer productId, String color);
-	
+
+	List<CartItemDiscountRate> findCartItemNoCalByOrderNoAndProductIdAndColor(
+			String orderNo, Integer productId, String color, Integer checkStock);
+
+	List<ProductDetail> findCalProductDetailByOrderNoAndDiscountRateAndProductId(
+			String orderNo, Integer discountRate, Integer productId);
+
 	List<OrderRateDTO> findOrderRateByOrderNo(String orderNo);
-	
+
 	int insertToTempOrderRate(String orderNo);
-	
+
 	int insertToTempTotalOrder(int contractId);
-	
+
 	int deleteByOrderNoAndContractId(String orderNo, int contractId);
-	
+
 	int deleteOrderRateByOrderNo(String orderNo);
-	
+
 	int findContractId(String orderNo);
-	
+
 	int testRunCalDiscountRate(int contractId, String orderNo, String createdBy);
-	
+
 	int updateCalDiscountRate(String orderNo);
-	
+
 	int updateCalTotalOrder();
-	
+
 	int updateOrderDetailbyOrderNoAndEmpId(String orderNo, List<String> busName, String empId);
-	
+
 	ResponseDTO processAssignStockSkuUpdate(String orderNo);
-	
+
 	ResponseDTO processUpdateStockByOrderNo(String orderNo);
-	
+
 	int insertOrderReserved(String orderNo, List<String> busName, String empId);
-	
+
+	int deleteByContractId(int contractId);
+
+	int insertToTempDiscountRate(int contractId);
+
+	int deleteTempDiscountRateByContractId(int contractId);
+
+	int updateActiveDiscountRateByContractId(int contractId);
+
 }

@@ -22,8 +22,10 @@ import javax.net.ssl.X509TrustManager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.entity.LogTokenApicenter;
 import com.business.cosmy.repositories.jdbc.LogTokenApicenterJdbc;
+import com.business.cosmy.repositories.jdbc.OrderRepositoryJdbc;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -32,138 +34,156 @@ import com.google.gson.JsonParser;
 @Service
 public class FunctionService {
 
-    @Autowired
-    LogTokenApicenterJdbc logTokenApicenterJdbc;
+	@Autowired
+	LogTokenApicenterJdbc logTokenApicenterJdbc;
 
-    public static SSLContext getAllTrustSSLContext() {
-        SSLContext sc = null;
-        try {
-            TrustManager[] trustAllCerts = new TrustManager[] { new X509TrustManager() {
-                public java.security.cert.X509Certificate[] getAcceptedIssuers() {
-                    return null;
-                }
+	@Autowired
+	OrderRepositoryJdbc orderRepositoryJdbc;
 
-                public void checkClientTrusted(X509Certificate[] certs, String authType) {
-                }
+	public static SSLContext getAllTrustSSLContext() {
+		SSLContext sc = null;
+		try {
+			TrustManager[] trustAllCerts = new TrustManager[] { new X509TrustManager() {
+				public java.security.cert.X509Certificate[] getAcceptedIssuers() {
+					return null;
+				}
 
-                public void checkServerTrusted(X509Certificate[] certs, String authType) {
-                }
+				public void checkClientTrusted(X509Certificate[] certs, String authType) {
+				}
 
-            } };
-            sc = SSLContext.getInstance("SSL");
-            sc.init(null, trustAllCerts, new java.security.SecureRandom());
+				public void checkServerTrusted(X509Certificate[] certs, String authType) {
+				}
 
-        } catch (KeyManagementException ex) {
-            System.out.println("Error In FunctionService : " + ex.getMessage());
-        } catch (NoSuchAlgorithmException ex) {
-            System.out.println("Error In FunctionService : " + ex.getMessage());
-        }
-        return sc;
-    }
+			} };
+			sc = SSLContext.getInstance("SSL");
+			sc.init(null, trustAllCerts, new java.security.SecureRandom());
 
-    public static HostnameVerifier getAllTrustingHostVerifier() {
+		} catch (KeyManagementException ex) {
+			System.out.println("Error In FunctionService : " + ex.getMessage());
+		} catch (NoSuchAlgorithmException ex) {
+			System.out.println("Error In FunctionService : " + ex.getMessage());
+		}
+		return sc;
+	}
 
-        // Create all-trusting host name verifier
-        HostnameVerifier allHostsValid = new HostnameVerifier() {
-            public boolean verify(String hostname, SSLSession session) {
-                return true;
-            }
-        };
-        // return the all-trusting host verifier
-        return allHostsValid;
+	public static HostnameVerifier getAllTrustingHostVerifier() {
 
-    }
+		// Create all-trusting host name verifier
+		HostnameVerifier allHostsValid = new HostnameVerifier() {
+			public boolean verify(String hostname, SSLSession session) {
+				return true;
+			}
+		};
+		// return the all-trusting host verifier
+		return allHostsValid;
 
-    public String getActiveToken() throws Exception {
+	}
 
-        String access_token = "";
+	public String getActiveToken() throws Exception {
 
-        LogTokenApicenter token = logTokenApicenterJdbc.findActiveAccessToken();
+		String access_token = "";
 
-        if (token != null) {
-            access_token = token.getAccessToken();
-        }
+		LogTokenApicenter token = logTokenApicenterJdbc.findActiveAccessToken();
 
-        if (access_token == null) {
-            access_token = getNewToken();
-        } else if (access_token.equals("")) {
-            access_token = getNewToken();
-        }
+		if (token != null) {
+			access_token = token.getAccessToken();
+		}
 
-        return access_token;
-    }
+		if (access_token == null) {
+			access_token = getNewToken();
+		} else if (access_token.equals("")) {
+			access_token = getNewToken();
+		}
 
-    public String getNewToken() throws Exception {
+		return access_token;
+	}
 
-        URL host = new URL("https://twcapitest.wacoal.co.th/apicenter/v1/token");
-        URL url = new URL(host, "");
+	public String getNewToken() throws Exception {
 
-        SSLContext sslContext = FunctionService.getAllTrustSSLContext();
+		URL host = new URL("https://twcapitest.wacoal.co.th/apicenter/v1/token");
+		URL url = new URL(host, "");
 
-        sslContext = SSLContext.getInstance("TLSv1.2");
-        sslContext.init(null, null, new SecureRandom());
-        if (sslContext != null) {
-            // fix ssl trust issue
-            HttpsURLConnection.setDefaultSSLSocketFactory(sslContext.getSocketFactory());
-            HttpsURLConnection.setDefaultHostnameVerifier(FunctionService.getAllTrustingHostVerifier());
-        }
+		SSLContext sslContext = FunctionService.getAllTrustSSLContext();
 
-        HttpsURLConnection con = (HttpsURLConnection) url.openConnection();
-        String urlParameters = "grant_type=password&username=cosmy&password=cosmy%401&client_id=APICENTER_V1&client_secret=QVBJQ0VOVEVSX1YxQDIwMjJfMDlfMDg%3D&=";
-        // setHeader
-        byte[] postData = urlParameters.getBytes(StandardCharsets.UTF_8);
-        int postDataLength = postData.length;
+		sslContext = SSLContext.getInstance("TLSv1.2");
+		sslContext.init(null, null, new SecureRandom());
+		if (sslContext != null) {
+			// fix ssl trust issue
+			HttpsURLConnection.setDefaultSSLSocketFactory(sslContext.getSocketFactory());
+			HttpsURLConnection.setDefaultHostnameVerifier(FunctionService.getAllTrustingHostVerifier());
+		}
 
-        con.setDoOutput(true);
-        con.setInstanceFollowRedirects(false);
-        con.setRequestMethod("POST");
-        con.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
-        con.setRequestProperty("charset", "utf-8");
-        con.setRequestProperty("Content-Length", Integer.toString(postDataLength));
-        con.setUseCaches(false);
-        // info
-        // set parameter to connection
-        try (DataOutputStream out = new DataOutputStream(con.getOutputStream())) {
-            out.write(postData);
-            out.flush();
-            out.close();
-        }
+		HttpsURLConnection con = (HttpsURLConnection) url.openConnection();
+		String urlParameters = "grant_type=password&username=cosmy&password=cosmy%401&client_id=APICENTER_V1&client_secret=QVBJQ0VOVEVSX1YxQDIwMjJfMDlfMDg%3D&=";
+		// setHeader
+		byte[] postData = urlParameters.getBytes(StandardCharsets.UTF_8);
+		int postDataLength = postData.length;
 
-        InputStream stream = con.getInputStream();
+		con.setDoOutput(true);
+		con.setInstanceFollowRedirects(false);
+		con.setRequestMethod("POST");
+		con.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+		con.setRequestProperty("charset", "utf-8");
+		con.setRequestProperty("Content-Length", Integer.toString(postDataLength));
+		con.setUseCaches(false);
+		// info
+		// set parameter to connection
+		try (DataOutputStream out = new DataOutputStream(con.getOutputStream())) {
+			out.write(postData);
+			out.flush();
+			out.close();
+		}
 
-        String responseText = "";
-        responseText = readStream(stream);
-        con.disconnect();
+		InputStream stream = con.getInputStream();
 
-        org.json.JSONObject json = new org.json.JSONObject(responseText);
+		String responseText = "";
+		responseText = readStream(stream);
+		con.disconnect();
 
-        logTokenApicenterJdbc.SaveAccessToken(json);
+		org.json.JSONObject json = new org.json.JSONObject(responseText);
 
-        String access_token = json.getString("access_token");
+		logTokenApicenterJdbc.SaveAccessToken(json);
 
-        return access_token;
-    }
+		String access_token = json.getString("access_token");
 
-    public String readStream(InputStream stream) throws IOException {
-        try (BufferedReader in = new BufferedReader(new InputStreamReader(stream, "UTF-8"));) {
-            String inputLine;
-            String responseText = "";
-            StringBuffer content = new StringBuffer();
-            while ((inputLine = in.readLine()) != null) {
-                content.append(inputLine);
-            }
-            responseText = content.toString();
-            return prettyPrintjson(responseText);
-        }
-    }
+		return access_token;
+	}
 
-    public String prettyPrintjson(String jsonString) {
-        JsonParser parser = new JsonParser();
-        Gson gson = new GsonBuilder().setPrettyPrinting().create();
+	public String readStream(InputStream stream) throws IOException {
+		try (BufferedReader in = new BufferedReader(new InputStreamReader(stream, "UTF-8"));) {
+			String inputLine;
+			String responseText = "";
+			StringBuffer content = new StringBuffer();
+			while ((inputLine = in.readLine()) != null) {
+				content.append(inputLine);
+			}
+			responseText = content.toString();
+			return prettyPrintjson(responseText);
+		}
+	}
 
-        JsonElement el = parser.parse(jsonString);
-        jsonString = gson.toJson(el); // done
-        return jsonString;
-    }
+	public String prettyPrintjson(String jsonString) {
+		JsonParser parser = new JsonParser();
+		Gson gson = new GsonBuilder().setPrettyPrinting().create();
+
+		JsonElement el = parser.parse(jsonString);
+		jsonString = gson.toJson(el); // done
+		return jsonString;
+	}
+
+	//Assign Stock SKU Update 
+	public ResponseDTO assignStockSkuUpdate(String orderNo) {
+		ResponseDTO response = new ResponseDTO();
+		try {
+			return orderRepositoryJdbc.processAssignStockSkuUpdate(orderNo);
+			
+			
+		} catch (Exception e) {
+			response.setMessage("Failed to update stock SKU for order: " + orderNo + ". Error: " + e.getMessage());
+			response.setTotalSuccess(0);
+			response.setTotalFail(1);
+			return response;
+		}
+	}
 
 }

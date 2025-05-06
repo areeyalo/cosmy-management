@@ -425,8 +425,6 @@ const ConfirmOrderForRoles = ({ roleId, orderData }) => {
             return <BusinessRole orderData={orderData} />;
         case "3":
             return <AdminOrCenterRole orderData={orderData} />;
-        default:
-            return <Typography sx={{ color: 'red', font: '600 32px NotoSansThai', textAlign: 'center', mt: 15 }}>คุณไม่มีสิทธิใช้งานในเมนูนี้!</Typography>;
     }
 };
 

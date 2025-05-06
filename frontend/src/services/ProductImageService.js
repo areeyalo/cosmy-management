@@ -32,7 +32,7 @@ const saveOrUpdateProductImage = async (body, empId) => {
     for (let i = 0; i < body.objFile[0].length; i++) {
         formData.append("file", body.objFile[0][i], body.objFile[0][i].name);
     }
-
+ 
     return axios.post(`${baseURL}/api/productimage/saveorupdate`, formData, {
         headers: {
             "Content-Type": "multipart/form-data",
@@ -52,7 +52,7 @@ const updateFlagHeadProductImage = async (body, empId) => {
     formData.append("imageHead", body.imageHead == true ? 1 : 0);
     formData.append("imageId", body.imageId);
     formData.append("imageNo", body.imageNo);
-  
+
     return axios
         .post(`${baseURL}/api/productimage/updateimagehead?empId=${empId}`, formData, { headers: headers })
         .then((response) => {

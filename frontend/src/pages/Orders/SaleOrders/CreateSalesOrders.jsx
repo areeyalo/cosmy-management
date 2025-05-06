@@ -43,6 +43,7 @@ const CreateSalesOrders = () => {
     const [pageNo, setPageNo] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(5);
     const [totalCount, setTotalCount] = useState(0);
+    const stepId = 24;
 
     const dispatch = useDispatch();
 
@@ -52,7 +53,7 @@ const CreateSalesOrders = () => {
 
     const getOrderData = async (pageNo, rowsPerPage) => {
         dispatch(showLoading());
-        let result = await OrderService.getOrderData(pageNo, rowsPerPage).catch((error) => {
+        let result = await OrderService.getOrderData(stepId, pageNo, rowsPerPage).catch((error) => {
             if (error) {
                 AlertService.showMessageError(error.message);
                 return;
