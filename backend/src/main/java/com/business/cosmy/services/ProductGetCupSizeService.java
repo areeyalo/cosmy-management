@@ -100,7 +100,7 @@ public class ProductGetCupSizeService {
 			throws Exception {
 
 		// Get Token API Center
-		String token = functionService.getActiveToken();
+		String token = functionService.getNewToken();
 
 		URL url = new URL("https://twcapitest.wacoal.co.th/apicenter/v2/api/cosmybapi/getcupsize");
 
