@@ -164,7 +164,16 @@ const DiscountRateData = (props) => {
                     }
                 );
                 if (result === "success") {
-                    AlertService.showMessageSuccess("ลบข้อมูลสำเร็จ");
+                     Swal.fire({
+                        title: "Success",
+                        text: "ลบข้อมูลสำเร็จ",
+                        icon: "success",
+                        confirmButtonText: "OK",
+                      }).then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.reload();
+                        }
+                      });
                 }
             }
             dispatch(unLoading());
