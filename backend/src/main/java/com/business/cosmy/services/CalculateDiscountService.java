@@ -7,11 +7,12 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
 import com.business.cosmy.dto.ResponseDTO;
-import com.business.cosmy.entity.DiscountRate;
 import com.business.cosmy.entity.TotalOrderDiscounted;
+import com.business.cosmy.repositories.OrderHeadRepository;
 import com.business.cosmy.repositories.TotalOrderDiscountedRepository;
 import com.business.cosmy.repositories.jdbc.CalculateDiscountRepositoryJdbc;
 import com.business.cosmy.repositories.jdbc.OrderRepositoryJdbc;
+import com.business.cosmy.utils.DatabaseLogger;
 
 @Service
 public class CalculateDiscountService {
@@ -20,10 +21,19 @@ public class CalculateDiscountService {
 	CalculateDiscountRepositoryJdbc calRepository;
 
 	@Autowired
-	OrderRepositoryJdbc orderRepository;
+	OrderRepositoryJdbc orderRepositoryJdbc;
+
+	@Autowired
+	OrderHeadRepository orderRepository;
 
 	@Autowired
 	TotalOrderDiscountedRepository totalOrderDiscountedRepository;
+
+	@Autowired
+	DatabaseLogger databaseLogger;
+	
+	@Autowired
+	StepService stepService;
 
 	public ResponseDTO testRunCalculateDiscountRate(String orderNo, String userId) {
 
@@ -34,7 +44,7 @@ public class CalculateDiscountService {
 
 			calRepository.insertDRateToTemp(orderNo, userId);
 
-			int contractId = orderRepository.findContractId(orderNo);
+			int contractId = orderRepositoryJdbc.findContractId(orderNo);
 
 			if (contractId > 0) {
 
@@ -43,7 +53,6 @@ public class CalculateDiscountService {
 					calRepository.insertTotalDiscountToTemp(contractId, userId);
 
 				}
-				calRepository.insertDiscountToTemp(contractId, userId);
 			} else {
 				response.setMessage("The contract has expired. Or No The contract");
 				response.setTotalSuccess(0);
@@ -69,7 +78,7 @@ public class CalculateDiscountService {
 		ResponseDTO response = new ResponseDTO();
 
 		try {
-			int contractId = orderRepository.findContractId(orderNo);
+			int contractId = orderRepositoryJdbc.findContractId(orderNo);
 
 			calRepository.deleteTempDRate(orderNo, userId);
 			calRepository.deleteTempTotalDiscount(contractId, userId);
@@ -90,6 +99,47 @@ public class CalculateDiscountService {
 
 		}
 
+		return response;
+	}
+
+	public ResponseDTO updateCalDiscountRate(String orderNo, String userId) {
+		ResponseDTO response = new ResponseDTO();
+		try {
+			int updateOrder = calRepository.updateCalDiscountRate(orderNo);
+			if (updateOrder > 0) {
+				int updateTotalOrder = calRepository.updateCalTotalOrder();
+				if (updateTotalOrder > 0) {
+					response.setTotalSuccess(1);
+					response.setMessage("Update DiscountRate Success : " + orderNo);
+					
+					int updateStep = orderRepository.updateStepCalDisByOrderNo(orderNo, userId);
+					if(updateStep > 0) {
+						ResponseDTO updateLogStep = stepService.updateStep(orderNo, userId);
+						return updateLogStep;
+					}
+					else {
+						response.setTotalFail(1);
+						response.setMessage("Update Step Discount Fail! : " + orderNo);
+					}
+				}else {
+					response.setTotalFail(1);
+					response.setMessage("Update Total Discount Fail! : " + orderNo);
+				}
+			} else {
+				response.setTotalFail(1);
+				response.setMessage("Update DiscountRate Fail! : " + orderNo);
+			}
+	
+		} catch (DataAccessException e) {
+
+			System.out.println("Database access error: " + e.getMessage());
+			databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), userId);
+		} catch (Exception e) {
+
+			System.out.println("An error occurred: " + e.getMessage());
+			databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), userId);
+		}
+		databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 200, response, userId);
 		return response;
 	}
 

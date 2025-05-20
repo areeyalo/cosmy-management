@@ -1,6 +1,5 @@
 package com.business.cosmy.repositories.jdbc;
 
-import java.math.BigInteger;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
@@ -16,7 +15,6 @@ import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.StockItem;
-import com.business.cosmy.entity.OrderDetail;
 
 public interface OrderRepositoryJdbc {
 
@@ -36,7 +34,7 @@ public interface OrderRepositoryJdbc {
 	
 	List<CartItem> findCartItemByOrderNoAndProductIdAndColor(String orderNo, Integer productId, String color);
 	
-	List<StockItem> findStockItemByProductNameAndCupAndSizeAndColor(String productName, String cup, Integer size, String color);
+	List<StockItem> findStockItemByProductNameAndCupAndSizeAndColor(String productName, String cup, String size, String color);
 	
 	void updateStatusCheckQtyByOrderNo(String orderNo);
 	
@@ -66,21 +64,7 @@ public interface OrderRepositoryJdbc {
 	
 	List<OrderRateDTO> findOrderRateByOrderNo(String orderNo);
 	
-	int insertToTempOrderRate(String orderNo);
-	
-	int insertToTempTotalOrder(int contractId);
-	
-	int deleteByContractId(int contractId);
-	
-	int deleteOrderRateByOrderNo(String orderNo);
-	
 	int findContractId(String orderNo);
-	
-	int testRunCalDiscountRate(int contractId, String orderNo, String createdBy);
-	
-	int updateCalDiscountRate(String orderNo);
-	
-	int updateCalTotalOrder();
 	
 	int updateOrderDetailbyOrderNoAndEmpId(String orderNo, List<String> busName, String empId);
 	
@@ -89,11 +73,5 @@ public interface OrderRepositoryJdbc {
 	ResponseDTO processUpdateStockByOrderNo(String orderNo);
 	
 	int insertOrderReserved(String orderNo, List<String> busName, String empId);
-	
-	int insertToTempDiscountRate(int contractId);
-	
-	int deleteTempDiscountRateByContractId(int contractId);
-	
-	int updateActiveDiscountRateByContractId(int contractId);
-	
+		
 }

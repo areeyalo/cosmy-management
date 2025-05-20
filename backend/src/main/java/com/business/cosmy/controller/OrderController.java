@@ -116,37 +116,7 @@ public class OrderController {
             throw new CustomException("Cannot Get Order Detail: " + e.getMessage());
         }
     }
-      
-    @PutMapping("/{orderNo}/delete/total")
-    public ResponseEntity<Integer> deleteToTemp(@PathVariable String orderNo,@RequestParam String createdBy) {
-        try {
-            int delete = orderService.cancelCalculateDiscountRate(orderNo, createdBy);
-            return ResponseEntity.ok(delete); 
-        } catch (Exception e) {
-            return ResponseEntity.status(500).build(); 
-        }
-    }
-    
-    @PutMapping("/{orderNo}/cal/discount")
-    public ResponseEntity<Integer> calculateDiscountRate(@PathVariable String orderNo, @RequestParam String createdBy) {
-        try {
-            int insertCount = orderService.calculateDiscountRate(orderNo,createdBy);
-            return ResponseEntity.ok(insertCount); 
-        } catch (Exception e) {
-            return ResponseEntity.status(500).build(); 
-        }
-    }
-    
-    @PutMapping("/{orderNo}/update/cal/discount")
-    public ResponseEntity<Integer> updateCalDiscountRate(@PathVariable String orderNo, @RequestParam String createdBy) {
-        try {
-            int insertCount = orderService.updateCalDiscountRate(orderNo,createdBy);
-            return ResponseEntity.ok(insertCount); 
-        } catch (Exception e) {
-            return ResponseEntity.status(500).build(); 
-        }
-    }
-    
+
 	@PutMapping("/check-stock")
 	public ResponseEntity<ResponseDTO> checkStock(@RequestParam String orderNo, @RequestParam List<String> busName, @RequestParam String empId) throws CustomException {
 	   try {

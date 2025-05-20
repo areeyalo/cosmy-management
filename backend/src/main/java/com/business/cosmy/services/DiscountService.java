@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import com.business.cosmy.dto.ContractDTO;
 import com.business.cosmy.dto.ContractResponse;
 import com.business.cosmy.dto.DiscountRateDTO;
+import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.entity.Company;
 import com.business.cosmy.entity.Contracts;
 import com.business.cosmy.entity.DiscountRate;
@@ -18,6 +19,8 @@ import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.repositories.CompanyRepository;
 import com.business.cosmy.repositories.ContractRepository;
 import com.business.cosmy.repositories.DiscountRepository;
+import com.business.cosmy.repositories.jdbc.CalculateDiscountRepositoryJdbc;
+import com.business.cosmy.repositories.jdbc.OrderRepositoryJdbc;
 import com.business.cosmy.utils.DatabaseLogger;
 
 import jakarta.transaction.Transactional;
@@ -36,6 +39,12 @@ public class DiscountService {
     
 	@Autowired
 	DatabaseLogger databaseLogger;
+	
+	@Autowired
+	OrderRepositoryJdbc orderRepositoryJdbc;
+	
+	@Autowired
+	CalculateDiscountRepositoryJdbc calculateDiscountRepositoryJdbc;
     
     public List<ContractResponse> findByContract() {
         List<Contracts> contracts = contractRepository.findAll();
@@ -145,5 +154,28 @@ public class DiscountService {
 		return discountRepository.findAllByContractId(contractId);
 	}
 
+	public ResponseDTO checkTotalDiscountRate(String orderNo) {
+		ResponseDTO response = new ResponseDTO();
+		boolean check;
+        try {
+    		int contractId = orderRepositoryJdbc.findContractId(orderNo);
+    		check = calculateDiscountRepositoryJdbc.checkTotalItemAndItemDiscount(contractId);
+            if (check != true) {
+                response.setMessage("Total Item is not complete.");
+                response.setTotalSuccess(1);
+                response.setTotalFail(0);
+            } else {
+                response.setMessage("Total Item is complete.");
+                response.setTotalSuccess(0);
+                response.setTotalFail(1);
+            }
+        } catch (Exception e) {
+            response.setMessage("Error occurred: " + e.getMessage());
+            response.setTotalSuccess(0);
+            response.setTotalFail(1);
+        }
+
+        return response;
+	}
 
 }

@@ -9,9 +9,9 @@ public class CartItemDiscountRate {
 
 	private Integer seqNo;
     private String cup;
-    private Integer size;
+    private String size;
     private String cupSap;
-    private Integer sizeSap;
+    private String sizeSap;
     private Integer qty;
     private Double price;
     private Double discountPrice;

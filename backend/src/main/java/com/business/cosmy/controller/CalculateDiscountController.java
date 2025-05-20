@@ -41,4 +41,13 @@ public class CalculateDiscountController {
         }
     }
     
+    @PutMapping("/{orderNo}/update/cal/discount")
+    public ResponseEntity<ResponseDTO> updateCalDiscountRate(@PathVariable String orderNo, @RequestParam String userId) {
+        try {
+        	ResponseDTO response = calDisService.updateCalDiscountRate(orderNo, userId);
+            return ResponseEntity.ok(response); 
+        } catch (Exception e) {
+            return ResponseEntity.status(500).build(); 
+        }
+    }
 }

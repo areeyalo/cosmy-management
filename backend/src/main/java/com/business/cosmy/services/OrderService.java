@@ -1,8 +1,6 @@
 package com.business.cosmy.services;
 
-import java.math.BigInteger;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,13 +20,8 @@ import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.StockItem;
-import com.business.cosmy.entity.Contracts;
-import com.business.cosmy.entity.DiscountRate;
 import com.business.cosmy.entity.OrderDetail;
-import com.business.cosmy.entity.OrderHead;
 import com.business.cosmy.entity.ProductCupSize;
-import com.business.cosmy.entity.TotalOrderDiscounted;
-import com.business.cosmy.repositories.ContractRepository;
 import com.business.cosmy.repositories.DiscountRepository;
 import com.business.cosmy.repositories.OrderDetailRepository;
 import com.business.cosmy.repositories.OrderHeadRepository;
@@ -39,7 +32,6 @@ import com.business.cosmy.utils.DatabaseLogger;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import jakarta.transaction.Transactional;
 
 @Service
 public class OrderService {
@@ -540,87 +532,6 @@ public class OrderService {
 			rateList.add(discountRate);
 		}
 		response.setDiscountData(rateList);
-		return response;
-	}
-
-	public int calculateDiscountRate(String orderNo, String createdBy) {
-		int response = 0;
-		try {
-			// Step 1: Insert Data to Temp Order D Rate
-			orderRepositoryJdbc.insertToTempOrderRate(orderNo);
-
-			// Step 2 : Find ContractId by OrderNo
-			int contractId = orderRepositoryJdbc.findContractId(orderNo);
-
-			if (contractId > 0) {
-				List<TotalOrderDiscounted> totOrderDisc = totalOrderDiscountedRepository.findByContractId(contractId);
-				if (totOrderDisc.size() > 0) {
-					orderRepositoryJdbc.insertToTempTotalOrder(contractId);
-				}
-
-				List<DiscountRate> discount = discountRepository.findAllByContractId(contractId);
-				if (discount.size() > 0) {
-					orderRepositoryJdbc.insertToTempDiscountRate(contractId);
-				}
-
-				// Step 3: Run sp_process_cal_discount_rate
-				response = orderRepositoryJdbc.testRunCalDiscountRate(contractId, orderNo, createdBy);
-			}
-		} catch (DataAccessException e) {
-
-			System.out.println("Database access error: " + e.getMessage());
-			databaseLogger.log("Calculate Discount", "/order/Caldiscount", orderNo, 500, e.getMessage(), createdBy);
-		} catch (Exception e) {
-
-			System.out.println("An error occurred: " + e.getMessage());
-			databaseLogger.log("Calculate Discount", "/order/Caldiscount", orderNo, 500, e.getMessage(), createdBy);
-		}
-		databaseLogger.log("Calculate Discount", "/order/Caldiscount", orderNo, 200, response, createdBy);
-		return response;
-	}
-
-	public int cancelCalculateDiscountRate(String orderNo, String createdBy) {
-		int response = 0;
-		try {
-			int contractId = orderRepositoryJdbc.findContractId(orderNo);
-			orderRepositoryJdbc.deleteByContractId(contractId);
-			response = orderRepositoryJdbc.deleteOrderRateByOrderNo(orderNo);
-			orderRepositoryJdbc.deleteTempDiscountRateByContractId(contractId);
-
-		} catch (DataAccessException e) {
-
-			System.out.println("Database access error: " + e.getMessage());
-			databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 500, e.getMessage(), createdBy);
-		} catch (Exception e) {
-
-			System.out.println("An error occurred: " + e.getMessage());
-			databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 500, e.getMessage(), createdBy);
-		}
-		databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 200, response, createdBy);
-		return response;
-	}
-
-	public int updateCalDiscountRate(String orderNo, String createdBy) {
-		int response = 0;
-		try {
-			int contractId = orderRepositoryJdbc.findContractId(orderNo);
-
-			response = orderRepositoryJdbc.updateCalDiscountRate(orderNo);
-
-			orderRepositoryJdbc.updateCalTotalOrder();
-			orderRepositoryJdbc.updateStatusCalDiscountByOrderNo(orderNo);
-			orderRepositoryJdbc.updateActiveDiscountRateByContractId(contractId);
-
-		} catch (DataAccessException e) {
-
-			System.out.println("Database access error: " + e.getMessage());
-			databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), createdBy);
-		} catch (Exception e) {
-
-			System.out.println("An error occurred: " + e.getMessage());
-			databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), createdBy);
-		}
-		databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 200, response, createdBy);
 		return response;
 	}
 
