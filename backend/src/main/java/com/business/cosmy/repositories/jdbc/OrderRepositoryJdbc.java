@@ -19,59 +19,61 @@ import com.business.cosmy.dto.StockItem;
 public interface OrderRepositoryJdbc {
 
 	Page<OrderDTO> findAll(Integer stepId, Pageable pageable);
-	
+
 	Page<OrderDTO> findAllCheckStock(List<String> busName, Integer stepId, Pageable pageable);
-	
+
 	OrderProfile findOrderProfileByOrderNo(String orderNo);
 
-	//OrderProfile findByOrderNo(String orderNo);
-	
 	List<Product> findProductByOrderNoAndBusName(String orderNo, List<String> busName);
-	
+
 	List<Product> findProductByOrderNo(String orderNo);
-	
-	List<ProductDetail> findProductDetailByOrderNoAndProductId(String orderNo , Integer productId);
-	
+
+	List<ProductDetail> findProductDetailByOrderNoAndProductId(String orderNo, Integer productId);
+
 	List<CartItem> findCartItemByOrderNoAndProductIdAndColor(String orderNo, Integer productId, String color);
-	
+
 	List<StockItem> findStockItemByProductNameAndCupAndSizeAndColor(String productName, String cup, String size, String color);
-	
+
 	void updateStatusCheckQtyByOrderNo(String orderNo);
-	
+
 	void updateStatusCalDiscountByOrderNo(String orderNo);
-	
+
 	List<DiscountRateOrder> findTempByOrderNo(String orderNo);
-	
+
 	List<DiscountRateOrder> findByOrderNo(String orderNo);
-	
+
 	List<Product> findProductOrderDetailByOrderNo(String orderNo);
-	
+
 	List<Product> findCalProductByOrderNoAndCheckQty(String orderNo);
-	
-	List<ProductDetail> findProductDetailByOrderNoAndDiscountRateAndProductId(String orderNo ,Integer discountRate, Integer productId);
-	
+
+	List<ProductDetail> findProductDetailByOrderNoAndDiscountRateAndProductId(
+			String orderNo, Integer discountRate, Integer productId);
+
 	List<CartItemDiscountRate> findTempCartItemByOrderNoAndDiscountRateAndProductIdAndColor(
-			String orderNo,Integer discountRate, Integer productId, String color);
-	
+			String orderNo, Integer discountRate, Integer productId, String color);
+
 	List<CartItemDiscountRate> findCartItemByOrderNoAndDiscountRateAndProductIdAndColor(
-			String orderNo,Integer discountRate, Integer productId, String color);
-	
-	List<ProductDetail> findCalProductDetailByOrderNoAndDiscountRateAndProductId(String orderNo,
-			Integer discountRate, Integer productId);
-	
+			String orderNo, Integer discountRate, Integer productId, String color);
+
+	List<CartItemDiscountRate> findCartItemNoCalByOrderNoAndProductIdAndColor(
+			String orderNo, Integer productId, String color);
+
 	List<CartItemDiscountRate> findCartItemNoCalByOrderNoAndProductIdAndColor(
 			String orderNo, Integer productId, String color, Integer checkStock);
-	
+
+	List<ProductDetail> findCalProductDetailByOrderNoAndDiscountRateAndProductId(
+			String orderNo, Integer discountRate, Integer productId);
+
 	List<OrderRateDTO> findOrderRateByOrderNo(String orderNo);
 	
 	int findContractId(String orderNo);
-	
+
 	int updateOrderDetailbyOrderNoAndEmpId(String orderNo, List<String> busName, String empId);
-	
+
 	ResponseDTO processAssignStockSkuUpdate(String orderNo);
-	
+
 	ResponseDTO processUpdateStockByOrderNo(String orderNo);
-	
+
 	int insertOrderReserved(String orderNo, List<String> busName, String empId);
-		
+
 }

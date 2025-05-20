@@ -25,20 +25,16 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.business.cosmy.dto.BusThreePos;
-import com.business.cosmy.dto.ColorInactiveDTO;
 import com.business.cosmy.dto.MinMaxPrice;
 import com.business.cosmy.dto.ProductColorDTO;
 import com.business.cosmy.dto.ProductDTO;
 import com.business.cosmy.dto.ProductImageDTO;
 import com.business.cosmy.dto.ProductResponse;
 import com.business.cosmy.entity.ColorInactive;
-import com.business.cosmy.entity.Company;
 import com.business.cosmy.entity.CupSizes;
-import com.business.cosmy.entity.Customer;
 import com.business.cosmy.entity.Product;
 import com.business.cosmy.entity.ProductGroupCode;
 import com.business.cosmy.entity.ProductType;
-import com.business.cosmy.entity.ShippingAddress;
 import com.business.cosmy.entity.Unit;
 import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.repositories.CupSizesRepository;
@@ -285,7 +281,7 @@ public class ProductController {
 			productGetCupSizeService.getnewCupsizeByProduct(productId, empId);
 			return "success";
 		} catch (Exception e) {
-			throw new CustomException("Cannot Update CupSizes : " + e.getMessage());
+			throw new CustomException("Cannot Update CupSizes >> " + e.getMessage());
 		}
 	}
 

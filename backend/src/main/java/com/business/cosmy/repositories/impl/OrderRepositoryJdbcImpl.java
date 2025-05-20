@@ -1,6 +1,5 @@
 package com.business.cosmy.repositories.impl;
 
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -25,7 +24,6 @@ import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.StockItem;
-import com.business.cosmy.entity.OrderDetail;
 import com.business.cosmy.repositories.jdbc.OrderRepositoryJdbc;
 
 import jakarta.transaction.Transactional;
@@ -199,7 +197,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				+ "           SUBSTRING(STOCK.item_code, 7, 1) AS ITEM_CUP, "
 				+ "           SUBSTRING(STOCK.item_code, 8, 1) AS ITEM_SIZE, "
 				+ "    SUBSTRING(STOCK.item_code, 9, 2) AS ITEM_COLOR,"
-				+ "    SUM(STOCK.site_BGK5) AS STOCK_QTY_BGK5, "
+				+ "    COALESCE(SUM(STOCK.site_BGK5), 0) AS STOCK_QTY_BGK5, "
 				+ "    COALESCE(SUM(REQ.ORDER_RESERVED), 0) AS ORDER_RESERVED,"
 				+ "           SUM(STOCK.site_040) AS STOCK_QTY_G " 
 				+ "    FROM dbo.CM_ITEM_SKU_ORIGINAL STOCK "
@@ -223,7 +221,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				+ "             D.[STYLE], D.CUP, D.[SIZE], D.COLOR, C.CUP_SAP, C.SIZE_SAP, D.PRICE_EXCVAT, "
 				+ "             D.PRODUCT_ID, D.SEQ_NO , TU.EMP_NAME, TU.EMP_SURNAME , D.CHECK_STOCK_BY, D.CHECK_STOCK_ON ) "
 				+ "SELECT DISTINCT D.SEQ_NO, D.CUP, D.SIZE, D.CUP_SAP, D.SIZE_SAP, D.REQ_QTY, D.PRICE, "
-				+ "       S.STOCK_QTY_BGK5, S.STOCK_QTY_G, S.ORDER_RESERVED,"
+				+ "       COALESCE(S.STOCK_QTY_BGK5, 0) AS STOCK_QTY_BGK5, COALESCE(S.STOCK_QTY_G, 0) AS STOCK_QTY_G, COALESCE(S.ORDER_RESERVED, 0) AS ORDER_RESERVED, "
 				+ "       CASE WHEN D.REQ_QTY > S.STOCK_QTY_BGK5 THEN D.REQ_QTY - S.STOCK_QTY_BGK5 ELSE 0 END AS overReqQty, "
 				+ "D.CHECK_STOCK_BY ,D.CHECK_STOCK_ON "
 				+ "FROM DemandData D " + "LEFT JOIN StockData S ON S.ITEM_STYLE = D.[STYLE] "
@@ -232,7 +230,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				+ "    AND D.COLOR = ?";
 
 		List<CartItem> itemList = new ArrayList<>();
-		try {
+		try {		
 			itemList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(CartItem.class), orderNo, productId,
 					color);
 		} catch (DataAccessException e) {
@@ -466,6 +464,31 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 		}
 		return cartList;
 	}
+
+	@Override
+    public List<CartItemDiscountRate> findCartItemNoCalByOrderNoAndProductIdAndColor(String orderNo, Integer productId, String color) {
+        String baseSql = "WITH DEMAND_ITEM_DATA AS ( "
+                + "SELECT DISTINCT R.ORDER_NO, VPM.PRODUCT_ID , R.SEQ_NO ,VPM.CUP, VPM.CUP_SAP ,VPM.[SIZE], VPM.SIZE_SAP "
+                + ",VPM.COLOR_SAP , COUNT(R.CHECK_QTY) AS QTY ,D.PRICE_EXCVAT AS PRICE ,R.CHECK_STOCK "
+                + "FROM CMY_DEMAND_ORDER_D_RATE R "
+                + "LEFT JOIN VIEW_PRODUCT_MASTER VPM ON VPM.ITEM_CODE = R.ITEM_CODE "
+                + "LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = R.ORDER_NO AND D.STYLE = LEFT(R.ITEM_CODE, 6) "
+                + "AND D.CUP = VPM.CUP AND D.SIZE = VPM.SIZE AND D.COLOR = SUBSTRING(R.ITEM_CODE ,9 ,2) "
+                + "GROUP BY R.ORDER_NO,VPM.PRODUCT_ID , R.SEQ_NO ,VPM.CUP,VPM.CUP_SAP ,VPM.[SIZE], VPM.SIZE_SAP,D.PRICE_EXCVAT , "
+                + "VPM.COLOR_SAP ,R.CHECK_STOCK ) " + "SELECT SEQ_NO ,CUP,CUP_SAP ,[SIZE], SIZE_SAP , QTY ,PRICE, CHECK_STOCK "
+                + "FROM DEMAND_ITEM_DATA "
+                + "WHERE ORDER_NO = ? AND PRODUCT_ID = ? AND COLOR_SAP = ? AND CHECK_STOCK = ?";
+
+        List<CartItemDiscountRate> cartList = new ArrayList<>();
+        try {
+            cartList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(CartItemDiscountRate.class), orderNo,
+                    productId, color);
+
+        } catch (DataAccessException e) {
+            System.out.println(e);
+        }
+        return cartList;
+    }
 
 	@Override
 	public List<CartItemDiscountRate> findCartItemNoCalByOrderNoAndProductIdAndColor(String orderNo, Integer productId,

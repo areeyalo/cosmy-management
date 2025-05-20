@@ -63,19 +63,19 @@ public class TrackStatusController {
                 System.out.println("Page No: " + pageNo + ", Page Size: " + pageSize + ", Search: " + search);
 
    try {
-	        Page<TrackStatusDTO> response = trackStatusService.findByCustomerId(pageNo, pageSize, sortBy, search, startDate, endDate, filterId_group);
-            System.out.println("Result: " + response.getContent());
-	        List<TrackStatusDTO> listTrackStatus = response.getContent();
-                System.out.println("Fetched Order History: " + listTrackStatus);
+	      TrackStatusResponse response = trackStatusService.findByCustomerId(pageNo, pageSize, sortBy, search, startDate, endDate, filterId_group);
+            //System.out.println("Result: " + response.getContent());
+	        //List<TrackStatusDTO> listTrackStatus = response.getContent();
+                //System.out.println("Fetched Order History: " + listTrackStatus);
 
-			TrackStatusResponse result = new TrackStatusResponse();
-			result.setTotal(response.getTotalElements());
-			result.setTrackStatusList(listTrackStatus);
+			// TrackStatusResponse result = new TrackStatusResponse();
+			// result.setTotal(response.getTotalElements());
+			// result.setTrackStatusList(listTrackStatus);
 
 	        //TrackStatusDTO result = new TrackStatusDTO();
 	        //result.setTotal(response.getTotalElements());
 	        //result.setOrderHistoryList(listTrackStatus);
-	        return new ResponseEntity<>(result, HttpStatus.OK);
+	        return new ResponseEntity<>(response, HttpStatus.OK);
 	    } catch (Exception e) {
 	        throw new CustomException("Cannot Get Customer Data: " + e.getMessage());
 	    }

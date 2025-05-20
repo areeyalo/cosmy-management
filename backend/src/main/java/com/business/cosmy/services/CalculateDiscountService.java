@@ -1,5 +1,6 @@
 package com.business.cosmy.services;
 
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,6 +8,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
 import com.business.cosmy.dto.ResponseDTO;
+import com.business.cosmy.entity.OrderHead;
 import com.business.cosmy.entity.TotalOrderDiscounted;
 import com.business.cosmy.repositories.OrderHeadRepository;
 import com.business.cosmy.repositories.TotalOrderDiscountedRepository;
@@ -34,6 +36,9 @@ public class CalculateDiscountService {
 	
 	@Autowired
 	StepService stepService;
+	
+	@Autowired
+	private OrderHeadRepository orderHeadRepository;
 
 	public ResponseDTO testRunCalculateDiscountRate(String orderNo, String userId) {
 
@@ -105,6 +110,14 @@ public class CalculateDiscountService {
 	public ResponseDTO updateCalDiscountRate(String orderNo, String userId) {
 		ResponseDTO response = new ResponseDTO();
 		try {
+			OrderHead checkStatus = orderHeadRepository.findByOrderNo(orderNo);
+			OrderHead orderHead = checkStatus;
+			if (checkStatus == null || checkStatus.getStepId() != 22) {
+				response.setMessage("Step is not Check Stock!");
+				response.setTotalFail(1);
+				return response;
+			}
+			
 			int updateOrder = calRepository.updateCalDiscountRate(orderNo);
 			if (updateOrder > 0) {
 				int updateTotalOrder = calRepository.updateCalTotalOrder();
@@ -114,8 +127,20 @@ public class CalculateDiscountService {
 					
 					int updateStep = orderRepository.updateStepCalDisByOrderNo(orderNo, userId);
 					if(updateStep > 0) {
-						ResponseDTO updateLogStep = stepService.updateStep(orderNo, userId);
-						return updateLogStep;
+						orderHead.setStepId(22);
+						orderHead.setUpdateDateCheckQty(new Date());
+						orderHead.setUpdateByCheckQty(userId);
+
+						OrderHead updatedOrderHead = orderHeadRepository.save(orderHead);
+						if (updatedOrderHead == null) {
+							response.setMessage("Discount Rate update failed");
+							response.setTotalFail(1);
+							return response;
+						}
+						if (response.getTotalSuccess() == 1) {
+
+							stepService.updateStep(updatedOrderHead,orderNo, userId);
+						}
 					}
 					else {
 						response.setTotalFail(1);
