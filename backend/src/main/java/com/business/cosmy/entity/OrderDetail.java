@@ -1,6 +1,5 @@
 package com.business.cosmy.entity;
 
-import java.math.BigInteger;
 import java.util.Date;
 
 import jakarta.persistence.Column;

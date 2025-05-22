@@ -11,6 +11,7 @@ public interface ShippingAddressRepository extends JpaRepository<ShippingAddress
     List<ShippingAddress> findAll();
     
     List<ShippingAddress> findByCompanyId(Integer companyId);
+    
     ShippingAddress findByShipNo(Integer shipNo);
 
     void deleteByCompanyId(Integer companyId);

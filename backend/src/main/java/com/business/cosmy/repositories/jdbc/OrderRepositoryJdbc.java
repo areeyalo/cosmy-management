@@ -15,6 +15,10 @@ import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.StockItem;
+import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderRequestDTO;
+import com.business.cosmy.dto.salesOrder.SalesOrderResponse.DetailSAPData;
+import com.business.cosmy.dto.salesOrder.SalesOrderResponse.OrderSAPInfo;
+import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderItemDTO;
 
 public interface OrderRepositoryJdbc {
 
@@ -101,4 +105,14 @@ public interface OrderRepositoryJdbc {
 
 	int updateActiveDiscountRateByContractId(int contractId);
 
+    List<OrderSAPInfo> findOrderSAPInfomationByOrderNo(String orderNo);
+
+    List<DetailSAPData> findOrderDetailSAPDataByOrderNo(String orderNo);
+
+	SalesOrderRequestDTO findOrderSalesDataHeadRequestByOrderNo(String orderNo, Double discountRate);
+
+    List<SalesOrderItemDTO> findOrderSalesDataDetailRequestByOrderNo(String orderNo, Double discountRate);
+
+    int updateStepFlow(int stepId, String orderNo, String empId);
+	
 }

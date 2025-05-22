@@ -7,7 +7,6 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
 import com.business.cosmy.dto.ResponseDTO;
-import com.business.cosmy.entity.DiscountRate;
 import com.business.cosmy.entity.TotalOrderDiscounted;
 import com.business.cosmy.repositories.TotalOrderDiscountedRepository;
 import com.business.cosmy.repositories.jdbc.CalculateDiscountRepositoryJdbc;
