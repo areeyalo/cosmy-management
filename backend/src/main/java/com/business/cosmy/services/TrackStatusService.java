@@ -316,7 +316,7 @@ public class TrackStatusService {
 		response.setStepId_group(opData.getStepId_group());
 
 		List<Product> productList = new ArrayList<>();
-		List<Product> pdData = orderRepositoryJdbc.findProductByOrderNoAndCheckQty(orderNo);
+		List<Product> pdData = orderRepositoryJdbc.findProductOrderDetailByOrderNo(orderNo);
 		for (Product prod : pdData) {
 			Product product = new Product();
 			product.setProductId(prod.getProductId());
@@ -489,7 +489,7 @@ public class TrackStatusService {
 			discountRate.setDiscountRate(rateRes.getDiscountRate());
 
 			List<Product> productList = new ArrayList<>();
-			List<Product> pdData = orderRepositoryJdbc.findProductByOrderNoAndCheckQty(orderNo);
+			List<Product> pdData = orderRepositoryJdbc.findProductOrderDetailByOrderNo(orderNo);
 			for (Product prod : pdData) {
 				Product product = new Product();
 				product.setProductId(prod.getProductId());

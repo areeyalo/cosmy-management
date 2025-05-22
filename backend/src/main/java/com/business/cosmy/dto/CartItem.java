@@ -15,7 +15,7 @@ public class CartItem {
     private String cup;
     private String size;
     private String cupSap;
-    private Integer sizeSap;
+    private String sizeSap;
     private Integer reqQty;
     private Double price;
     private Integer stockQtyBgk5;

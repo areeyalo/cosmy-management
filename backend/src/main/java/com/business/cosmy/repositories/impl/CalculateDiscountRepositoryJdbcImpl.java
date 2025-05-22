@@ -36,7 +36,7 @@ public class CalculateDiscountRepositoryJdbcImpl implements CalculateDiscountRep
 		}
 
 		String selectQuery = "SELECT ROW_ID, ORDER_NO, SEQ_NO, ITEM_CODE, CHECK_QTY, CHECK_STOCK, DISCOUNT_RATE, DISCOUNT_ON, DISCOUNT_BY, "
-				+ "GETDATE() AS CREATED_ON, ? AS CREATED_BY FROM CMY_DEMAND_ORDER_D_RATE WHERE ORDER_NO = ?";
+				+ "GETDATE() AS CREATED_ON, ? AS CREATED_BY, REF_ID FROM CMY_DEMAND_ORDER_D_RATE WHERE ORDER_NO = ?";
 
 		List<Map<String, Object>> rows = jdbcTemplate.queryForList(selectQuery, userId, orderNo);
 
@@ -45,7 +45,7 @@ public class CalculateDiscountRepositoryJdbcImpl implements CalculateDiscountRep
 		}
 
 		String insertQuery = "INSERT INTO TEMP_CMY_DEMAND_ORDER_D_RATE (ROW_ID, ORDER_NO, SEQ_NO, ITEM_CODE, CHECK_QTY, CHECK_STOCK, DISCOUNT_RATE, "
-				+ "DISCOUNT_ON, DISCOUNT_BY, CREATED_ON, CREATED_BY ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+				+ "DISCOUNT_ON, DISCOUNT_BY, CREATED_ON, CREATED_BY, REF_ID ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
 		jdbcTemplate.batchUpdate(insertQuery, rows, rows.size(), (ps, row) -> {
 			ps.setObject(1, row.get("ROW_ID"));
@@ -59,6 +59,7 @@ public class CalculateDiscountRepositoryJdbcImpl implements CalculateDiscountRep
 			ps.setObject(9, row.get("DISCOUNT_BY"));
 			ps.setObject(10, row.get("CREATED_ON"));
 			ps.setObject(11, row.get("CREATED_BY"));
+			ps.setObject(12, row.get("REF_ID"));
 		});
 
 		return rows.size();
@@ -182,6 +183,61 @@ public class CalculateDiscountRepositoryJdbcImpl implements CalculateDiscountRep
 			System.out.println(e);
 			return 0;
 		}
+	}
+	
+	@Override
+	public int updateCalDiscountRate(String orderNo) {
+		String sql = "UPDATE CMY_DEMAND_ORDER_D_RATE "
+				+ "SET CMY_DEMAND_ORDER_D_RATE.DISCOUNT_RATE = TEMP.DISCOUNT_RATE, "
+				+ "CMY_DEMAND_ORDER_D_RATE.DISCOUNT_ON = TEMP.DISCOUNT_ON, "
+				+ "CMY_DEMAND_ORDER_D_RATE.DISCOUNT_BY = TEMP.DISCOUNT_BY,"
+				+ "CMY_DEMAND_ORDER_D_RATE.REF_ID = TEMP.REF_ID  "
+				+ "FROM CMY_DEMAND_ORDER_D_RATE "
+				+ "INNER JOIN TEMP_CMY_DEMAND_ORDER_D_RATE TEMP ON CMY_DEMAND_ORDER_D_RATE.ROW_ID = TEMP.ROW_ID "
+				+ "WHERE CMY_DEMAND_ORDER_D_RATE.ORDER_NO = ?";
+
+		try {
+			return jdbcTemplate.update(sql, orderNo);
+		} catch (Exception e) {
+			System.out.println("Error updating order discount rate: " + e.getMessage());
+			return 0;
+		}
+	}
+
+	@Override
+	public int updateCalTotalOrder() {
+		String sql = "INSERT INTO CM_TOTAL_DISCOUNTED ("
+				+ "DISC_ID, LOT_NO, ORDER_NO,TOTAL_QTY,DISC_PER_RATE,CREATED_ON,CREATED_BY,CONTRACT_ID ) "
+				+ "SELECT DISC_ID,LOT_NO,ORDER_NO,TOTAL_QTY,DISC_PER_RATE,CREATED_ON,CREATED_BY,CONTRACT_ID "
+				+ "FROM TEMP_CM_TOTAL_DISCOUNTED AS temp "
+				+ "WHERE NOT EXISTS ( "
+				+ "SELECT 1 "
+				+ "FROM CM_TOTAL_DISCOUNTED AS main "
+				+ "WHERE main.ORDER_NO = temp.ORDER_NO "
+				+ "AND main.CONTRACT_ID = temp.CONTRACT_ID "
+				+ "AND main.LOT_NO = temp.LOT_NO )";
+		try {
+			return jdbcTemplate.update(sql);
+		} catch (Exception e) {
+			System.out.println("Error updating total orders: " + e.getMessage());
+			return 0;
+		}
+	}
+
+	@Override
+	public boolean checkTotalItemAndItemDiscount(Integer contractId) {
+	
+        String maxItemQuery = "SELECT MAX(DISC_MAX_ITEM_QTY) FROM CM_MAS_DISCOUNTRATES WHERE CONTRACT_ID = ? AND ACTIVE = '1'";
+        Integer maxItem = jdbcTemplate.queryForObject(maxItemQuery, Integer.class, contractId);
+        
+       
+        String totalQtyQuery = "SELECT SUM(TOTAL_QTY) FROM CM_TOTAL_DISCOUNTED WHERE CONTRACT_ID = ?";
+        Integer totalQty = jdbcTemplate.queryForObject(totalQtyQuery, Integer.class, contractId);
+        
+        int max = maxItem != null ? maxItem : 0;
+        int total = totalQty != null ? totalQty : 0;
+
+        return max == total;
 	}
 
 }

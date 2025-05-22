@@ -240,7 +240,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	}
 
 	@Override
-	public List<StockItem> findStockItemByProductNameAndCupAndSizeAndColor(String productName, String cup, Integer size,
+	public List<StockItem> findStockItemByProductNameAndCupAndSizeAndColor(String productName, String cup, String size,
 			String color) {
 
         String baseSql = "WITH stockData AS (SELECT LEFT(item_code, 10) AS ITEM_CODE, LEFT(item_code, 6) AS ITEM_STYLE, "
@@ -531,72 +531,6 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	}
 
 	@Override
-	public int insertToTempOrderRate(String orderNo) {
-		String selectQuery = "SELECT ROW_ID, ORDER_ID, D_ORDER_ID, ORDER_NO, SEQ_NO, SEQ_NO_NEW, ITEM_CODE, "
-				+ "REQ_QTY, CHECK_QTY, STOCK_QTY, ITEM_SKU, CREATED_DATE, CHECK_STOCK, "
-				+ "CHECK_STOCK_ON, CHECK_STOCK_BY, DISCOUNT_RATE, DISCOUNT_ON, DISCOUNT_BY "
-				+ "FROM CMY_DEMAND_ORDER_D_RATE WHERE ORDER_NO = ?";
-
-		String insertQuery = "INSERT INTO TEMP_CMY_DEMAND_ORDER_D_RATE (ROW_ID, ORDER_ID, D_ORDER_ID, ORDER_NO, SEQ_NO, "
-				+ "SEQ_NO_NEW, ITEM_CODE, REQ_QTY, CHECK_QTY, STOCK_QTY, ITEM_SKU, CREATED_DATE, "
-				+ "CHECK_STOCK, CHECK_STOCK_ON, CHECK_STOCK_BY, DISCOUNT_RATE, DISCOUNT_ON, "
-				+ "DISCOUNT_BY ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )";
-
-		List<Map<String, Object>> rows = jdbcTemplate.queryForList(selectQuery, orderNo);
-
-		int insertCount = 0;
-
-		for (Map<String, Object> row : rows) {
-			jdbcTemplate.update(insertQuery, row.get("ROW_ID"), row.get("ORDER_ID"), row.get("D_ORDER_ID"),
-					row.get("ORDER_NO"), row.get("SEQ_NO"), row.get("SEQ_NO_NEW"), row.get("ITEM_CODE"),
-					row.get("REQ_QTY"), row.get("CHECK_QTY"), row.get("STOCK_QTY"), row.get("ITEM_SKU"),
-					row.get("CREATED_DATE"), row.get("CHECK_STOCK"), row.get("CHECK_STOCK_ON"),
-					row.get("CHECK_STOCK_BY"), row.get("DISCOUNT_RATE"), row.get("DISCOUNT_ON"),
-					row.get("DISCOUNT_BY"));
-			insertCount++;
-		}
-
-		return insertCount;
-	}
-
-	@Override
-	public int insertToTempTotalOrder(int contractId) {
-		String selectQuery = "SELECT TD_ID, DISC_ID, LOT_NO, ORDER_NO, TOTAL_QTY, DISC_PER_RATE, CREATED_ON, "
-				+ "CREATED_BY, CONTRACT_ID " + "FROM CM_TOTAL_DISCOUNTED WHERE CONTRACT_ID = ?";
-
-		String insertQuery = "INSERT INTO TEMP_CM_TOTAL_DISCOUNTED (TD_ID, DISC_ID, LOT_NO, ORDER_NO, "
-				+ "TOTAL_QTY, DISC_PER_RATE, CREATED_ON, CREATED_BY, CONTRACT_ID) "
-				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-		List<Map<String, Object>> rows = jdbcTemplate.queryForList(selectQuery, contractId);
-
-		int insertCount = 0;
-
-		for (Map<String, Object> row : rows) {
-			insertCount += jdbcTemplate.update(insertQuery, row.get("TD_ID"), row.get("DISC_ID"), row.get("LOT_NO"),
-					row.get("ORDER_NO"), row.get("TOTAL_QTY"), row.get("DISC_PER_RATE"), row.get("CREATED_ON"),
-					row.get("CREATED_BY"), row.get("CONTRACT_ID"));
-		}
-
-		return insertCount;
-	}
-
-	@Override
-	public int deleteByContractId(int contractId) {
-		String sql = "DELETE FROM COSMY_ONLINE.dbo.TEMP_CM_TOTAL_DISCOUNTED "
-				+ "WHERE CONTRACT_ID = ?";
-
-		return jdbcTemplate.update(sql, contractId);
-	}
-
-	@Override
-	public int deleteOrderRateByOrderNo(String orderNo) {
-		String sql = "DELETE FROM COSMY_ONLINE.dbo.TEMP_CMY_DEMAND_ORDER_D_RATE " + "WHERE ORDER_NO = ? ";
-
-		return jdbcTemplate.update(sql, orderNo);
-	}
-
-	@Override
 	public int findContractId(String orderNo) {
 		String sql = "SELECT CT.CONTRACT_ID FROM CMY_DEMAND_ORDER_H H "
 				+ "LEFT JOIN CM_MAS_CUSTOMERS C ON C.CUSTOMER_ID = H.CUSTOMER_ID "
@@ -610,56 +544,6 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 			return jdbcTemplate.queryForObject(sql, Integer.class, orderNo);
 		} catch (DataAccessException e) {
 			System.out.println(e);
-			return 0;
-		}
-	}
-
-	@Override
-	public int testRunCalDiscountRate(int contractId, String orderNo, String createdBy) {
-		String sql = "EXEC sp_process_cal_discount_rate @contractId = ?, @orderNo = ?, @createdBy = ?";
-
-		try {
-			return jdbcTemplate.queryForObject(sql, Integer.class, contractId, orderNo, createdBy);
-		} catch (DataAccessException e) {
-			System.out.println(e);
-			return 0;
-		}
-	}
-
-	@Override
-	public int updateCalDiscountRate(String orderNo) {
-		String sql = "UPDATE CMY_DEMAND_ORDER_D_RATE "
-				+ "SET CMY_DEMAND_ORDER_D_RATE.DISCOUNT_RATE = TEMP.DISCOUNT_RATE, "
-				+ "CMY_DEMAND_ORDER_D_RATE.DISCOUNT_ON = TEMP.DISCOUNT_ON, "
-				+ "CMY_DEMAND_ORDER_D_RATE.DISCOUNT_BY = TEMP.DISCOUNT_BY "
-				+ "FROM CMY_DEMAND_ORDER_D_RATE "
-				+ "INNER JOIN TEMP_CMY_DEMAND_ORDER_D_RATE TEMP ON CMY_DEMAND_ORDER_D_RATE.ROW_ID = TEMP.ROW_ID "
-				+ "WHERE CMY_DEMAND_ORDER_D_RATE.ORDER_NO = ?";
-
-		try {
-			return jdbcTemplate.update(sql, orderNo);
-		} catch (Exception e) {
-			System.out.println("Error updating discount rate: " + e.getMessage());
-			return 0;
-		}
-	}
-
-	@Override
-	public int updateCalTotalOrder() {
-		String sql = "INSERT INTO CM_TOTAL_DISCOUNTED ("
-				+ "DISC_ID, LOT_NO, ORDER_NO,TOTAL_QTY,DISC_PER_RATE,CREATED_ON,CREATED_BY,CONTRACT_ID ) "
-				+ "SELECT DISC_ID,LOT_NO,ORDER_NO,TOTAL_QTY,DISC_PER_RATE,CREATED_ON,CREATED_BY,CONTRACT_ID "
-				+ "FROM TEMP_CM_TOTAL_DISCOUNTED AS temp "
-				+ "WHERE NOT EXISTS ( "
-				+ "SELECT 1 "
-				+ "FROM CM_TOTAL_DISCOUNTED AS main "
-				+ "WHERE main.ORDER_NO = temp.ORDER_NO "
-				+ "AND main.CONTRACT_ID = temp.CONTRACT_ID "
-				+ "AND main.LOT_NO = temp.LOT_NO )";
-		try {
-			return jdbcTemplate.update(sql);
-		} catch (Exception e) {
-			System.out.println("Error updating total orders: " + e.getMessage());
 			return 0;
 		}
 	}
@@ -835,68 +719,6 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	        System.out.println("Error inserting Order Reserved: " + e.getMessage());
 	        return 0;
 	    }
-	}
-
-	@Override
-	public int insertToTempDiscountRate(int contractId) {
-
-	    String selectQuery = "SELECT DISC_ID, LOT_NO, DISC_SEQ_ID, DISC_SEQ_CYCLE, CONTRACT_ID, DISC_MIN_ITEM_QTY, "
-	            + "DISC_MAX_ITEM_QTY, DISC_PER_RATE ,ACTIVE "
-	            + "FROM CM_MAS_DISCOUNTRATES WHERE CONTRACT_ID = ?";
-
-	    String insertQuery = "INSERT INTO TEMP_CM_MAS_DISCOUNTRATES (DISC_ID, LOT_NO, DISC_SEQ_ID,  "
-	            + "DISC_SEQ_CYCLE, CONTRACT_ID, DISC_MIN_ITEM_QTY, DISC_MAX_ITEM_QTY,DISC_PER_RATE,ACTIVE )  "
-	            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-	    List<Map<String, Object>> rows = jdbcTemplate.queryForList(selectQuery, contractId);
-
-	    int insertCount = 0;
-
-	    for (Map<String, Object> row : rows) {
-
-	        insertCount += jdbcTemplate.update(insertQuery, row.get("DISC_ID"), row.get("LOT_NO"), 
-	            row.get("DISC_SEQ_ID"),row.get("DISC_SEQ_CYCLE"), row.get("CONTRACT_ID"), row.get("DISC_MIN_ITEM_QTY"), 
-	            row.get("DISC_MAX_ITEM_QTY"),row.get("DISC_PER_RATE"), row.get("ACTIVE"));
-	    }
-
-	    return insertCount;
-	}
-	
-	@Override
-	public int deleteTempDiscountRateByContractId(int contractId) {
-		String sql = "DELETE FROM COSMY_ONLINE.dbo.TEMP_CM_MAS_DISCOUNTRATES " + "WHERE CONTRACT_ID = ? ";
-
-		return jdbcTemplate.update(sql, contractId);
-	}
-
-	@Override
-	public int updateActiveDiscountRateByContractId(int contractId) {
-		String sql = "UPDATE CM_MAS_DISCOUNTRATES "
-				+ "SET CM_MAS_DISCOUNTRATES.ACTIVE = TEMP_CM_MAS_DISCOUNTRATES.ACTIVE"
-				+ "FROM CM_MAS_DISCOUNTRATES"
-				+ "INNER JOIN TEMP_CM_MAS_DISCOUNTRATES "
-				+ "ON CM_MAS_DISCOUNTRATES.DISC_ID = TEMP_CM_MAS_DISCOUNTRATES.DISC_ID"
-				+ "WHERE CM_MAS_DISCOUNTRATES.CONTRACT_ID = ? ";
-		
-	    try {
-	        return jdbcTemplate.update(sql, contractId);
-	    } catch (Exception e) {
-	        System.out.println("Error update Discount rate : " + e.getMessage());
-	        return 0;
-	    }
-	}
-
-	@Override
-	public List<Product> findProductByOrderNoAndCheckQty(String orderNo) {
-		// TODO Auto-generated method stub
-		throw new UnsupportedOperationException("Unimplemented method 'findProductByOrderNoAndCheckQty'");
-	}
-
-	
-	@Override
-	public int deleteByOrderNoAndContractId(String orderNo, int contractId) {
-		// TODO Auto-generated method stub
-		throw new UnsupportedOperationException("Unimplemented method 'deleteByOrderNoAndContractId'");
 	}
 
 }

@@ -1,7 +1,5 @@
 package com.business.cosmy.repositories;
 
-import java.util.Optional;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -19,5 +17,10 @@ public interface OrderHeadRepository extends JpaRepository<OrderHead, Integer>{
 	@Transactional
 	@Query("UPDATE OrderHead o SET o.stepId = 22, o.updateDateCheckQty = CURRENT_TIMESTAMP, o.updateByCheckQty = :empId WHERE o.orderNo = :orderNo")
 	int updateStepIdByOrderNo(@Param("orderNo") String orderNo, @Param("empId") String empId);
+	
+	@Modifying
+	@Transactional
+	@Query("UPDATE OrderHead o SET o.stepId = 24, o.updateDateCalDisRate = CURRENT_TIMESTAMP, o.updateByCalDisRate = :empId WHERE o.orderNo = :orderNo")
+	int updateStepCalDisByOrderNo(@Param("orderNo") String orderNo, @Param("empId") String empId);
 	
 }

@@ -129,10 +129,25 @@ const CalculateDiscountRateDetail = () => {
                     confirmButtonText: "OK",
                   }).then((result) => {
                     if (result.isConfirmed) {
-                      window.location.href =  `/order/calculate-discount/detail/${orderNo}`;
+                      window.location.href =  `/setting/contracts`;
                     }
                   });
             }else{
+
+            let checkTotal = await DiscountService.checkItemDiscount(orderNo);    
+            if(checkTotal.totalSuccess != 1){
+                    Swal.fire({
+                    title: "แจ้งเตือน !",
+                    text: "รอบจำนวนสินค้าที่ใช้เป็นส่วนลดครบแล้วของบริษัทนี้ กรุณาเพิ่มรอบของจำนวนสินค้าเพื่อใช้ในการคำนวณส่วนลดในออเดอร์นี้",
+                    icon: "warning",
+                    confirmButtonText: "OK",
+                  }).then((result) => {
+                    if (result.isConfirmed) {
+                      window.location.href =  `/setting/discounts`;
+                    }
+                  });
+            }else{
+  
             await DiscountService.clearTempDiscountRate(orderNo, empId);
             dispatch(unLoading());
 
@@ -144,7 +159,7 @@ const CalculateDiscountRateDetail = () => {
             const discountData = await OrderService.getTempOrderDetailDiscountRateCal(orderNo);
             setDiscountData(discountData);
             setStepId(discountData.stepId);
-            console.log(discountData)
+            }
             }
             dispatch(unLoading());
         } catch (error) {
@@ -154,28 +169,28 @@ const CalculateDiscountRateDetail = () => {
 
     const handleCancel = async () => {
         dispatch(showLoading());
-        await OrderService.deleteCalculateDiscountRate(orderNo, empId);
+        await DiscountService.clearTempDiscountRate(orderNo, empId);
         setDiscountData(null);
         dispatch(unLoading());
     };
 
     const confirmDiscount = async () => {
         Swal.fire({
-            title: "Do you want to confirm?",
-            showDenyButton: true,
+            icon: "warning",
+            title: "คุณต้องการที่จะยืนยันส่วนลดหรือไม่?",
             showCancelButton: true,
-            confirmButtonText: "Confirm",
-            denyButtonText: `Don't confirm`,
+            confirmButtonText: "ยืนยัน",
+            cancelButtonText: "ยกเลิก",
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {
                     dispatch(showLoading());
-                    let result = await OrderService.updateCalculateDiscountRate(orderNo, empId).catch((error) => {
+                    let result = await DiscountService.saveDiscountRate(orderNo, empId).catch((error) => {
                         AlertService.showMessageError(error.message);
                         return;
                     });
                     if (result) {
-                        await OrderService.deleteCalculateDiscountRate(orderNo, empId);
+                        await DiscountService.clearTempDiscountRate(orderNo, empId);
                         setDiscountData(null);
                         Swal.fire({
                             title: "Success",
@@ -184,7 +199,7 @@ const CalculateDiscountRateDetail = () => {
                             confirmButtonText: "OK",
                         }).then((result) => {
                             if (result.isConfirmed) {
-                                window.location.href = `/calculate-discount-rate`;
+                                window.location.href = `/order/calculate-discount`;
                             }
                         });
                     }

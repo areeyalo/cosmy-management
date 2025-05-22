@@ -32,8 +32,7 @@ public interface OrderRepositoryJdbc {
 
 	List<CartItem> findCartItemByOrderNoAndProductIdAndColor(String orderNo, Integer productId, String color);
 
-	List<StockItem> findStockItemByProductNameAndCupAndSizeAndColor(String productName, String cup, Integer size,
-			String color);
+	List<StockItem> findStockItemByProductNameAndCupAndSizeAndColor(String productName, String cup, String size, String color);
 
 	void updateStatusCheckQtyByOrderNo(String orderNo);
 
@@ -44,8 +43,6 @@ public interface OrderRepositoryJdbc {
 	List<DiscountRateOrder> findByOrderNo(String orderNo);
 
 	List<Product> findProductOrderDetailByOrderNo(String orderNo);
-
-	List<Product> findProductByOrderNoAndCheckQty(String orderNo);
 
 	List<Product> findCalProductByOrderNoAndCheckQty(String orderNo);
 
@@ -68,22 +65,8 @@ public interface OrderRepositoryJdbc {
 			String orderNo, Integer discountRate, Integer productId);
 
 	List<OrderRateDTO> findOrderRateByOrderNo(String orderNo);
-
-	int insertToTempOrderRate(String orderNo);
-
-	int insertToTempTotalOrder(int contractId);
-
-	int deleteByOrderNoAndContractId(String orderNo, int contractId);
-
-	int deleteOrderRateByOrderNo(String orderNo);
-
+	
 	int findContractId(String orderNo);
-
-	int testRunCalDiscountRate(int contractId, String orderNo, String createdBy);
-
-	int updateCalDiscountRate(String orderNo);
-
-	int updateCalTotalOrder();
 
 	int updateOrderDetailbyOrderNoAndEmpId(String orderNo, List<String> busName, String empId);
 
@@ -92,13 +75,5 @@ public interface OrderRepositoryJdbc {
 	ResponseDTO processUpdateStockByOrderNo(String orderNo);
 
 	int insertOrderReserved(String orderNo, List<String> busName, String empId);
-
-	int deleteByContractId(int contractId);
-
-	int insertToTempDiscountRate(int contractId);
-
-	int deleteTempDiscountRateByContractId(int contractId);
-
-	int updateActiveDiscountRateByContractId(int contractId);
 
 }

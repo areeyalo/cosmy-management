@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.business.cosmy.dto.ContractResponse;
+import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.entity.Company;
 import com.business.cosmy.entity.DiscountRate;
 import com.business.cosmy.exception.CustomException;
@@ -79,6 +80,18 @@ public class DiscountController {
             ) throws CustomException {
         try {
         	List<DiscountRate> result = discountService.findByContractId(contractId);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            throw new CustomException("Cannot Get DiscountRate Data: " + e.getMessage());
+        }
+    }
+    
+    @GetMapping("/check/total/item/discount")
+    public ResponseEntity<ResponseDTO> CheckTotalDiscountRate(
+    		@RequestParam String orderNo
+            ) throws CustomException {
+        try {
+        	ResponseDTO result = discountService.checkTotalDiscountRate(orderNo);
             return ResponseEntity.ok(result);
         } catch (Exception e) {
             throw new CustomException("Cannot Get DiscountRate Data: " + e.getMessage());
