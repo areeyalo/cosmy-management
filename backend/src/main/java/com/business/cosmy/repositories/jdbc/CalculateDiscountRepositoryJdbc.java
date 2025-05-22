@@ -15,4 +15,10 @@ public interface CalculateDiscountRepositoryJdbc {
 	void deleteTempDiscount(Integer contractId, String userId);
 	
     int testRunCalDiscountRate(Integer contractId, String orderNo, String userId);
+    
+    int updateCalTotalOrder();
+    
+    int updateCalDiscountRate(String orderNo);
+    
+    boolean checkTotalItemAndItemDiscount(Integer contractId);
 }

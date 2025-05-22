@@ -117,8 +117,7 @@ public class OrderController {
             throw new CustomException("Cannot Get Order Detail: " + e.getMessage());
         }
     }
-
-	
+      	
     @GetMapping("/list/sapinfo")
     public ResponseEntity<List<OrderSAPInfo>> OrderSAPInfomation(@RequestParam String orderNo) throws CustomException {
         try {
@@ -128,8 +127,7 @@ public class OrderController {
             throw new CustomException("Cannot Get Order Detail: " + e.getMessage());
         }
     }
-      
-      
+    
     @PutMapping("/{orderNo}/delete/total")
     public ResponseEntity<Integer> deleteToTemp(@PathVariable String orderNo,@RequestParam String createdBy) {
         try {

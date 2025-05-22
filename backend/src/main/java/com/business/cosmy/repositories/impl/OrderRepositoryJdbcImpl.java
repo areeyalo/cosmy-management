@@ -241,29 +241,6 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	}
 
 	@Override
-	public List<StockItem> findStockItemByProductNameAndCupAndSizeAndColor(String productName, String cup, Integer size,
-			String color) {
-
-		String baseSql = "WITH stockData AS (SELECT LEFT(item_code, 10) AS ITEM_CODE, LEFT(item_code, 6) AS ITEM_STYLE, "
-				+ "SUBSTRING(item_code, 7, 1) AS ITEM_CUP, SUBSTRING(item_code, 8, 1) AS ITEM_SIZE, SUBSTRING(item_code, 9, 2) AS ITEM_COLOR, "
-				+ "site_BGK5 AS STOCK_QTY_BGK5, site_040 AS STOCK_QTY_G , RIGHT(item_code,3) AS LOT "
-				+ "FROM CM_ITEM_SKU_ORIGINAL " + "WHERE site_BGK5 != '0' "
-				+ "GROUP BY LEFT(item_code, 10), SUBSTRING(item_code, 7, 1), SUBSTRING(item_code, 9, 2), LEFT(item_code, 6), "
-				+ "SUBSTRING(item_code, 8, 1), RIGHT(item_code,3) ,site_BGK5 ,site_040) "
-				+ "SELECT ITEM_STYLE, ITEM_CUP, ITEM_SIZE , ITEM_COLOR,STOCK_QTY_BGK5, STOCK_QTY_G, LOT "
-				+ "FROM stockData " + "WHERE ITEM_STYLE = ? AND ITEM_CUP = ? AND ITEM_SIZE = ? AND ITEM_COLOR = ? ";
-
-		List<StockItem> stockList = new ArrayList<>();
-		try {
-			stockList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(StockItem.class), productName, cup,
-					size, color);
-		} catch (DataAccessException e) {
-			System.out.println(e);
-		}
-		return stockList;
-	}
-
-	@Override
 	public void updateStatusCheckQtyByOrderNo(String orderNo) {
 		String sql = "UPDATE COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H SET STEP_ID = 22 WHERE ORDER_NO = ?";
 		jdbcTemplate.update(sql, orderNo);
@@ -1020,6 +997,28 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 			System.out.println("Error update Step Create-Bill : " + e.getMessage());
 			return 0;
 		}
+	}
+
+	@Override
+	public List<StockItem> findStockItemByProductNameAndCupAndSizeAndColor(String productName, String cup, String size,
+			String color) {
+		String baseSql = "WITH stockData AS (SELECT LEFT(item_code, 10) AS ITEM_CODE, LEFT(item_code, 6) AS ITEM_STYLE, "
+				+ "SUBSTRING(item_code, 7, 1) AS ITEM_CUP, SUBSTRING(item_code, 8, 1) AS ITEM_SIZE, SUBSTRING(item_code, 9, 2) AS ITEM_COLOR, "
+				+ "site_BGK5 AS STOCK_QTY_BGK5, site_040 AS STOCK_QTY_G , RIGHT(item_code,3) AS LOT "
+				+ "FROM CM_ITEM_SKU_ORIGINAL " + "WHERE site_BGK5 != '0' "
+				+ "GROUP BY LEFT(item_code, 10), SUBSTRING(item_code, 7, 1), SUBSTRING(item_code, 9, 2), LEFT(item_code, 6), "
+				+ "SUBSTRING(item_code, 8, 1), RIGHT(item_code,3) ,site_BGK5 ,site_040) "
+				+ "SELECT ITEM_STYLE, ITEM_CUP, ITEM_SIZE , ITEM_COLOR,STOCK_QTY_BGK5, STOCK_QTY_G, LOT "
+				+ "FROM stockData " + "WHERE ITEM_STYLE = ? AND ITEM_CUP = ? AND ITEM_SIZE = ? AND ITEM_COLOR = ? ";
+
+		List<StockItem> stockList = new ArrayList<>();
+		try {
+			stockList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(StockItem.class), productName, cup,
+					size, color);
+		} catch (DataAccessException e) {
+			System.out.println(e);
+		}
+		return stockList;
 	}
 
 }

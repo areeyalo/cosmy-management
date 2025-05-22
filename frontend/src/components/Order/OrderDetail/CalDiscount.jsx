@@ -171,24 +171,24 @@ const NoCalDiscount = ({ orderData }) => {
                                                     {detailIndex === filteredDetails.length - 1 && (
                                                         <>
                                                             <TableCell className="table-cell-line-no-stock-body" colSpan={6} />
-                                                            <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
+                                                            <TableRow className="table-row" sx={{ backgroundColor: '#ffffff', borderTop: '3px solid #68939F' }}>
                                                                 <TableCell className="table-cell-body" colSpan={6} />
                                                             </TableRow>
-                                                            <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
+                                                            <TableRow className="table-row" sx={{ backgroundColor: '#ffffff', borderTop: '3px solid #68939F' }}>
                                                                 <TableCell className="table-cell-body" colSpan={4} />
                                                                 <TableCell className="table-cell-body">
                                                                     <Typography sx={{ color: '#254151', font: '600 14px NotoSansThai' }}>Qty </Typography>
                                                                 </TableCell>
                                                                 <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: 'red' }}>{productTotalReqQty}</TableCell>
                                                             </TableRow>
-                                                            <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
+                                                            <TableRow className="table-row" sx={{ backgroundColor: '#ffffff', borderTop: '3px solid #68939F' }}>
                                                                 <TableCell className="table-cell-body" colSpan={4} />
                                                                 <TableCell className="table-cell-body">
                                                                     <Typography sx={{ color: '#254151', font: '600 14px NotoSansThai' }}>Amt Exc. Vat (฿)</Typography>
                                                                 </TableCell>
                                                                 <TableCell className="table-cell-body" align='right'>{productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                                                             </TableRow>
-                                                            <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
+                                                            <TableRow className="table-row" sx={{ backgroundColor: '#ffffff', borderTop: '3px solid #68939F' }}>
                                                                 <TableCell className="table-cell-body" colSpan={6} />
                                                             </TableRow>
                                                         </>
@@ -224,7 +224,7 @@ const TestRunCalDiscount = ({ discountData }) => {
                     <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'center' }}>Style</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'center' }}>Color</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '20%', textAlign: 'center' }}>Size</TableCell>
-                    <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'center' }}>Qty</TableCell>
+                    <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'center' }}>Qty</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'right' }}>Price / Unit</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'right' }}>Disc / Unit</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'right' }}>Net Price / Unit</TableCell>

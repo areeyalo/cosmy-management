@@ -36,8 +36,7 @@ public interface OrderRepositoryJdbc {
 
 	List<CartItem> findCartItemByOrderNoAndProductIdAndColor(String orderNo, Integer productId, String color);
 
-	List<StockItem> findStockItemByProductNameAndCupAndSizeAndColor(String productName, String cup, Integer size,
-			String color);
+	List<StockItem> findStockItemByProductNameAndCupAndSizeAndColor(String productName, String cup, String size, String color);
 
 	void updateStatusCheckQtyByOrderNo(String orderNo);
 
@@ -48,8 +47,6 @@ public interface OrderRepositoryJdbc {
 	List<DiscountRateOrder> findByOrderNo(String orderNo);
 
 	List<Product> findProductOrderDetailByOrderNo(String orderNo);
-
-	List<Product> findProductByOrderNoAndCheckQty(String orderNo);
 
 	List<Product> findCalProductByOrderNoAndCheckQty(String orderNo);
 
@@ -76,18 +73,10 @@ public interface OrderRepositoryJdbc {
 	int insertToTempOrderRate(String orderNo);
 
 	int insertToTempTotalOrder(int contractId);
-
-	int deleteByOrderNoAndContractId(String orderNo, int contractId);
-
-	int deleteOrderRateByOrderNo(String orderNo);
-
+	
 	int findContractId(String orderNo);
 
 	int testRunCalDiscountRate(int contractId, String orderNo, String createdBy);
-
-	int updateCalDiscountRate(String orderNo);
-
-	int updateCalTotalOrder();
 
 	int updateOrderDetailbyOrderNoAndEmpId(String orderNo, List<String> busName, String empId);
 
@@ -99,13 +88,15 @@ public interface OrderRepositoryJdbc {
 
 	int deleteByContractId(int contractId);
 
+	int deleteOrderRateByOrderNo(String orderNo);
+
 	int insertToTempDiscountRate(int contractId);
 
 	int deleteTempDiscountRateByContractId(int contractId);
 
 	int updateActiveDiscountRateByContractId(int contractId);
 
-    List<OrderSAPInfo> findOrderSAPInfomationByOrderNo(String orderNo);
+	  List<OrderSAPInfo> findOrderSAPInfomationByOrderNo(String orderNo);
 
     List<DetailSAPData> findOrderDetailSAPDataByOrderNo(String orderNo);
 
@@ -114,5 +105,12 @@ public interface OrderRepositoryJdbc {
     List<SalesOrderItemDTO> findOrderSalesDataDetailRequestByOrderNo(String orderNo, Double discountRate);
 
     int updateStepFlow(int stepId, String orderNo, String empId);
-	
+
+	int updateCalDiscountRate(String orderNo);
+
+	int updateCalTotalOrder();
+
+	List<Product> findProductByOrderNoAndCheckQty(String orderNo);
+
+	int deleteByOrderNoAndContractId(String orderNo, int contractId);
 }
