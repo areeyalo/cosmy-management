@@ -8,6 +8,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
 import com.business.cosmy.dto.ResponseDTO;
+import com.business.cosmy.entity.DiscountRate;
 import com.business.cosmy.entity.OrderHead;
 import com.business.cosmy.entity.TotalOrderDiscounted;
 import com.business.cosmy.repositories.OrderHeadRepository;
@@ -33,12 +34,12 @@ public class CalculateDiscountService {
 
 	@Autowired
 	DatabaseLogger databaseLogger;
-	
+
 	@Autowired
 	StepService stepService;
-	
+
 	@Autowired
-	private OrderHeadRepository orderHeadRepository;
+	OrderHeadRepository orderHeadRepository;
 
 	public ResponseDTO testRunCalculateDiscountRate(String orderNo, String userId) {
 
@@ -58,6 +59,7 @@ public class CalculateDiscountService {
 					calRepository.insertTotalDiscountToTemp(contractId, userId);
 
 				}
+				calRepository.insertDiscountToTemp(contractId, userId);
 			} else {
 				response.setMessage("The contract has expired. Or No The contract");
 				response.setTotalSuccess(0);
@@ -117,16 +119,16 @@ public class CalculateDiscountService {
 				response.setTotalFail(1);
 				return response;
 			}
-			
+
 			int updateOrder = calRepository.updateCalDiscountRate(orderNo);
 			if (updateOrder > 0) {
 				int updateTotalOrder = calRepository.updateCalTotalOrder();
 				if (updateTotalOrder > 0) {
 					response.setTotalSuccess(1);
 					response.setMessage("Update DiscountRate Success : " + orderNo);
-					
+
 					int updateStep = orderRepository.updateStepCalDisByOrderNo(orderNo, userId);
-					if(updateStep > 0) {
+					if (updateStep > 0) {
 						orderHead.setStepId(22);
 						orderHead.setUpdateDateCheckQty(new Date());
 						orderHead.setUpdateByCheckQty(userId);
@@ -139,14 +141,13 @@ public class CalculateDiscountService {
 						}
 						if (response.getTotalSuccess() == 1) {
 
-							stepService.updateStep(updatedOrderHead,orderNo, userId);
+							stepService.updateStep(updatedOrderHead, orderNo, userId);
 						}
-					}
-					else {
+					} else {
 						response.setTotalFail(1);
 						response.setMessage("Update Step Discount Fail! : " + orderNo);
 					}
-				}else {
+				} else {
 					response.setTotalFail(1);
 					response.setMessage("Update Total Discount Fail! : " + orderNo);
 				}
@@ -154,7 +155,7 @@ public class CalculateDiscountService {
 				response.setTotalFail(1);
 				response.setMessage("Update DiscountRate Fail! : " + orderNo);
 			}
-	
+
 		} catch (DataAccessException e) {
 
 			System.out.println("Database access error: " + e.getMessage());

@@ -8,5 +8,8 @@ import lombok.Data;
 public class DiscountRateOrder {
 	
 	private Integer discountRate;
+	private String salesNo;
+	private String deliveryNo;
+	private String billingNo;
 	private List<Product> products;
 }

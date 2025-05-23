@@ -1,16 +1,13 @@
 package com.business.cosmy.services;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-//import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -18,22 +15,12 @@ import org.springframework.stereotype.Service;
 import com.business.cosmy.dto.ApproveOrdersDTO;
 import com.business.cosmy.dto.CartItem;
 import com.business.cosmy.dto.CartItemDiscountRate;
-import com.business.cosmy.dto.CompanyResponse;
 import com.business.cosmy.dto.DiscountRateOrder;
 import com.business.cosmy.dto.OrderProfile;
-import com.business.cosmy.dto.OrderResponse;
 import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.StepIdGroupDTO;
 import com.business.cosmy.dto.StockItem;
-import com.business.cosmy.dto.TrackStatusDTO;
-//import com.business.cosmy.dto.TrackStatusDTO;
-import com.business.cosmy.dto.StepIdGroupDTO;
-import com.business.cosmy.entity.Company;
-import com.business.cosmy.entity.OrderDetail;
-import com.business.cosmy.entity.OrderHead;
-import com.business.cosmy.entity.ShippingAddress;
-//import com.business.cosmy.entity.Carts;
 import com.business.cosmy.repositories.CompanyRepository;
 import com.business.cosmy.repositories.OrderDetailRepository;
 import com.business.cosmy.repositories.OrderHeadRepository;
@@ -41,7 +28,6 @@ import com.business.cosmy.repositories.ShippingAddressRepository;
 import com.business.cosmy.repositories.jdbc.ApproveOrdersRepositoryJdbc;
 import com.business.cosmy.repositories.jdbc.OrderRepositoryJdbc;
 
-//import com.business.cosmy.repositories.jdbc.TrackStatusRepositoryJdbc;
 import com.business.cosmy.utils.DatabaseLogger;
 
 @Service

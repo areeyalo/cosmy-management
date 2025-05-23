@@ -15,6 +15,10 @@ import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.StockItem;
+import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderRequestDTO;
+import com.business.cosmy.dto.salesOrder.SalesOrderResponse.DetailSAPData;
+import com.business.cosmy.dto.salesOrder.SalesOrderResponse.OrderSAPInfo;
+import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderItemDTO;
 
 public interface OrderRepositoryJdbc {
 
@@ -65,8 +69,14 @@ public interface OrderRepositoryJdbc {
 			String orderNo, Integer discountRate, Integer productId);
 
 	List<OrderRateDTO> findOrderRateByOrderNo(String orderNo);
+
+	int insertToTempOrderRate(String orderNo);
+
+	int insertToTempTotalOrder(int contractId);
 	
 	int findContractId(String orderNo);
+
+	int testRunCalDiscountRate(int contractId, String orderNo, String createdBy);
 
 	int updateOrderDetailbyOrderNoAndEmpId(String orderNo, List<String> busName, String empId);
 
@@ -76,4 +86,31 @@ public interface OrderRepositoryJdbc {
 
 	int insertOrderReserved(String orderNo, List<String> busName, String empId);
 
+	int deleteByContractId(int contractId);
+
+	int deleteOrderRateByOrderNo(String orderNo);
+
+	int insertToTempDiscountRate(int contractId);
+
+	int deleteTempDiscountRateByContractId(int contractId);
+
+	int updateActiveDiscountRateByContractId(int contractId);
+
+	  List<OrderSAPInfo> findOrderSAPInfomationByOrderNo(String orderNo);
+
+    List<DetailSAPData> findOrderDetailSAPDataByOrderNo(String orderNo);
+
+	SalesOrderRequestDTO findOrderSalesDataHeadRequestByOrderNo(String orderNo, Double discountRate);
+
+    List<SalesOrderItemDTO> findOrderSalesDataDetailRequestByOrderNo(String orderNo, Double discountRate);
+
+    int updateStepFlow(int stepId, String orderNo, String empId);
+
+	int updateCalDiscountRate(String orderNo);
+
+	int updateCalTotalOrder();
+
+	List<Product> findProductByOrderNoAndCheckQty(String orderNo);
+
+	int deleteByOrderNoAndContractId(String orderNo, int contractId);
 }

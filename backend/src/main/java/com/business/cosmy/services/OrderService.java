@@ -2,7 +2,9 @@ package com.business.cosmy.services;
 
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
@@ -17,13 +19,21 @@ import com.business.cosmy.dto.CartItemDiscountRate;
 import com.business.cosmy.dto.DiscountRateOrder;
 import com.business.cosmy.dto.OrderDTO;
 import com.business.cosmy.dto.OrderProfile;
+import com.business.cosmy.dto.OrderRateDTO;
 import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.StockItem;
+import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderItemDTO;
+import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderRequestDTO;
+import com.business.cosmy.dto.salesOrder.SalesOrderResponse.DetailSAPData;
+import com.business.cosmy.dto.salesOrder.SalesOrderResponse.OrderSAPInfo;
 import com.business.cosmy.entity.OrderDetail;
 import com.business.cosmy.entity.OrderHead;
 import com.business.cosmy.entity.ProductCupSize;
+import com.business.cosmy.entity.SapSalesOrderH;
+import com.business.cosmy.entity.TotalOrderDiscounted;
+import com.business.cosmy.entity.TwcUsers;
 import com.business.cosmy.repositories.OrderDetailRepository;
 import com.business.cosmy.repositories.OrderHeadRepository;
 import com.business.cosmy.repositories.ProductCupSizeRepository;
@@ -42,6 +52,9 @@ public class OrderService {
 	private OrderRepositoryJdbc orderRepositoryJdbc;
 
 	@Autowired
+	private TotalOrderDiscountedRepository totalOrderDiscountedRepository;
+
+	@Autowired
 	private OrderHeadRepository orderHeadRepository;
 
 	@Autowired
@@ -55,6 +68,12 @@ public class OrderService {
 
 	@Autowired
 	private StepService stepService;
+
+	@Autowired
+	private SalesOrderService salesOrderService;
+
+	@Autowired
+	private TwcUserService twcUserService;
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -449,6 +468,16 @@ public class OrderService {
 			DiscountRateOrder discountRate = new DiscountRateOrder();
 			discountRate.setDiscountRate(rateRes.getDiscountRate());
 
+			if (opData.getStepId() >= 30 && opData.getStepId() != 99) {
+				SapSalesOrderH saleOrderH = new SapSalesOrderH();
+				saleOrderH = salesOrderService.findSalesDataByOrderNoAndDiscountRate(
+						orderNo,
+						rateRes.getDiscountRate());
+				discountRate.setSalesNo(saleOrderH.getSalesOrderNo());
+				discountRate.setDeliveryNo(saleOrderH.getDeliveryNo());
+				discountRate.setBillingNo(saleOrderH.getBillingNo());
+			}
+
 			List<Product> productList = new ArrayList<>();
 			List<Product> pdData = orderRepositoryJdbc.findProductOrderDetailByOrderNo(orderNo);
 			for (Product prod : pdData) {
@@ -527,6 +556,77 @@ public class OrderService {
 		return response;
 	}
 
+	public int calculateDiscountRate(String orderNo, String createdBy) {
+		int response = 0;
+		try {
+			// Step 1: Insert Data to Temp Order D Rate
+			orderRepositoryJdbc.insertToTempOrderRate(orderNo);
+
+			// Step 2: Insert Data to Temp Total Order
+
+			// Step 2.1 : Find ContractId by OrderNo
+			int contractId = orderRepositoryJdbc.findContractId(orderNo);
+
+			List<TotalOrderDiscounted> totOrderDisc = totalOrderDiscountedRepository.findByContractId(contractId);
+			if (totOrderDisc.size() > 0) {
+				orderRepositoryJdbc.insertToTempTotalOrder(contractId);
+			}
+
+			// Step 2: Run sp_process_cal_discount_rate
+			response = orderRepositoryJdbc.testRunCalDiscountRate(contractId, orderNo, createdBy);
+		} catch (DataAccessException e) {
+
+			System.out.println("Database access error: " + e.getMessage());
+			databaseLogger.log("Calculate Discount", "/order/Caldiscount", orderNo, 500, e.getMessage(), createdBy);
+		} catch (Exception e) {
+
+			System.out.println("An error occurred: " + e.getMessage());
+			databaseLogger.log("Calculate Discount", "/order/Caldiscount", orderNo, 500, e.getMessage(), createdBy);
+		}
+		databaseLogger.log("Calculate Discount", "/order/Caldiscount", orderNo, 200, response, createdBy);
+		return response;
+	}
+
+	public int cancelCalculateDiscountRate(String orderNo, String createdBy) {
+		int response = 0;
+		try {
+			int contractId = orderRepositoryJdbc.findContractId(orderNo);
+			orderRepositoryJdbc.deleteByOrderNoAndContractId(orderNo, contractId);
+			response = orderRepositoryJdbc.deleteOrderRateByOrderNo(orderNo);
+
+		} catch (DataAccessException e) {
+
+			System.out.println("Database access error: " + e.getMessage());
+			databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 500, e.getMessage(), createdBy);
+		} catch (Exception e) {
+
+			System.out.println("An error occurred: " + e.getMessage());
+			databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 500, e.getMessage(), createdBy);
+		}
+		databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 200, response, createdBy);
+		return response;
+	}
+
+	public int updateCalDiscountRate(String orderNo, String createdBy) {
+		int response = 0;
+		try {
+			response = orderRepositoryJdbc.updateCalDiscountRate(orderNo);
+
+			orderRepositoryJdbc.updateCalTotalOrder();
+			orderRepositoryJdbc.updateStatusCalDiscountByOrderNo(orderNo);
+
+		} catch (DataAccessException e) {
+
+			System.out.println("Database access error: " + e.getMessage());
+			databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), createdBy);
+		} catch (Exception e) {
+
+			System.out.println("An error occurred: " + e.getMessage());
+			databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), createdBy);
+		}
+		databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 200, response, createdBy);
+		return response;
+	}
 
 	public ResponseDTO checkStock(String orderNo, List<String> busName, String empId) {
 		ResponseDTO response = new ResponseDTO();
@@ -605,7 +705,7 @@ public class OrderService {
 			if (response.getTotalSuccess() == 1) {
 				// entityManager.flush();
 				// entityManager.clear();
-				stepService.updateStep(updatedOrderHead,orderNo, empId);
+				stepService.updateStep(updatedOrderHead, orderNo, empId);
 			}
 		} catch (DataAccessException e) {
 			response.setMessage("Database access error: " + e.getMessage());
@@ -728,4 +828,73 @@ public class OrderService {
 		return response;
 	}
 
+	/**
+	 * @param orderNo
+	 * @param empId
+	 * @return
+	 */
+	public List<SalesOrderRequestDTO> findOrderDataForCreateSales(String orderNo, String empId) {
+		List<OrderRateDTO> listOrders = orderRepositoryJdbc.findOrderRateByOrderNo(orderNo);
+
+		Set<OrderRateDTO> rateDisc = new HashSet<>();
+		for (OrderRateDTO ord : listOrders) {
+			OrderRateDTO rate = new OrderRateDTO();
+			rate.setOrderNo(ord.getOrderNo());
+			rate.setDiscountRate(ord.getDiscountRate());
+			rateDisc.add(rate);
+		}
+
+		ArrayList<OrderRateDTO> rateOrder = new ArrayList<OrderRateDTO>();
+		for (OrderRateDTO x : rateDisc) {
+			rateOrder.add(x);
+		}
+		sort(rateOrder);
+
+		List<SalesOrderRequestDTO> salesRq = new ArrayList<SalesOrderRequestDTO>();
+		for (OrderRateDTO orRate : rateOrder) {
+			SalesOrderRequestDTO rq = orderRepositoryJdbc.findOrderSalesDataHeadRequestByOrderNo(orRate.getOrderNo(),
+					orRate.getDiscountRate());
+			List<SalesOrderItemDTO> oritem = orderRepositoryJdbc
+					.findOrderSalesDataDetailRequestByOrderNo(orRate.getOrderNo(), orRate.getDiscountRate());
+
+			String refId = "";
+			for (SalesOrderItemDTO orItm : oritem) {
+				orItm.setOrd_no(orItm.getRef_id());
+				refId = orItm.getRef_id();
+				orItm.setRef_id(orRate.getOrderNo());
+			}
+
+			rq.setList_obj_cmy_oritem(oritem);
+			rq.setDiscperc(orRate.getDiscountRate().toString());
+			rq.setOrd_no(refId);
+			rq.setRef_id(orRate.getOrderNo());
+			rq.setUserid(empId);
+
+			TwcUsers useremp = twcUserService.findUserByEmpId(empId);
+			rq.setUsername(useremp.getEmpNameEn());
+			rq.setLastname(useremp.getEmpSurnameEn());
+			salesRq.add(rq);
+		}
+
+		return salesRq;
+	}
+
+	public List<OrderSAPInfo> OrderSAPInfomationByOrderNo(String orderNo) {
+		List<OrderSAPInfo> listOrders = orderRepositoryJdbc.findOrderSAPInfomationByOrderNo(orderNo);
+		for (OrderSAPInfo ord : listOrders) {
+			List<DetailSAPData> listDetail = orderRepositoryJdbc.findOrderDetailSAPDataByOrderNo(orderNo);
+			ord.setDetailData(listDetail);
+		}
+		return listOrders;
+	}
+
+	public static void sort(ArrayList<OrderRateDTO> list) {
+
+		list.sort((o1, o2) -> o1.getDiscountRate().compareTo(
+				o2.getDiscountRate()));
+	}
+
+	public int updateStepFlow(int stepId, String orderNo, String empId) {
+		return orderRepositoryJdbc.updateStepFlow(stepId, orderNo, empId);
+	}
 }

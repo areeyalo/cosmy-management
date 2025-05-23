@@ -15,7 +15,6 @@ import org.springframework.stereotype.Service;
 import com.business.cosmy.entity.Roles;
 import com.business.cosmy.entity.TwcUserBusiness;
 import com.business.cosmy.entity.TwcUsers;
-import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.repositories.TwcRoleRepository;
 import com.business.cosmy.repositories.TwcUserBusinessRepository;
 import com.business.cosmy.repositories.TwcUserRepository;
@@ -36,7 +35,7 @@ public class TwcUserService {
 
     @Autowired
     TwcUserBusinessRepository twcUserBusinessRepository;
-    
+
     @Autowired
     TwcRoleRepository twcRoleRepository;
 
@@ -59,10 +58,10 @@ public class TwcUserService {
     public Page<TwcUsers> findAll(Integer pageNo, Integer pageSize, String sortBy, String search) {
         Sort sort = Sort.by(Sort.Direction.ASC, "userId");
         Pageable paging = PageRequest.of(pageNo, pageSize, sort);
-        Page<TwcUsers> users =  twcUserRepositoryJdbc.findAll(paging, search);
-        for(TwcUsers user: users){
+        Page<TwcUsers> users = twcUserRepositoryJdbc.findAll(paging, search);
+        for (TwcUsers user : users) {
             String empId = user.getEmpId();
-            List<TwcUserBusiness> bus = twcUserBusinessRepository.findByEmpId(empId); 
+            List<TwcUserBusiness> bus = twcUserBusinessRepository.findByEmpId(empId);
             Roles role = twcRoleRepository.findRoleByRoleId(user.getRoleId());
             user.setBusinessList(bus);
             user.setRole(role);
@@ -90,6 +89,11 @@ public class TwcUserService {
 
     public void deleteTwcUsers(Integer userId) {
         twcUserRepository.deleteById(userId);
+    }
+
+    public TwcUsers findUserByEmpId(String empId) {
+        Integer flagDel = 0;
+        return twcUserRepositoryJdbc.findUserByEmpIdAndFlagDel(empId, flagDel);
     }
 
 }

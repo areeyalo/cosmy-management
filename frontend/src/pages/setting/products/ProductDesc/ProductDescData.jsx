@@ -95,6 +95,7 @@ const ProductDescData = (props) => {
   const [filePath, setFilePath] = useState("");
   const row = props.data;
 
+
   const [pageNo, setPageNo] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalCount, setTotalCount] = useState(0);

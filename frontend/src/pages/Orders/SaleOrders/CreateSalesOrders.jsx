@@ -43,15 +43,19 @@ const CreateSalesOrders = () => {
     const [pageNo, setPageNo] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(5);
     const [totalCount, setTotalCount] = useState(0);
-    const stepId = 24;
+    const [stepId, setStepId] = useState(0);
 
     const dispatch = useDispatch();
 
     useEffect(() => {
-        getOrderData(pageNo, rowsPerPage);
-    }, [pageNo, rowsPerPage]);
+        setStepId(process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE);
+    }, []);
 
-    const getOrderData = async (pageNo, rowsPerPage) => {
+    useEffect(() => {
+        getOrderData(stepId, pageNo, rowsPerPage);
+    }, [stepId, pageNo, rowsPerPage]);
+
+    const getOrderData = async (stepId, pageNo, rowsPerPage) => {
         dispatch(showLoading());
         let result = await OrderService.getOrderData(stepId, pageNo, rowsPerPage).catch((error) => {
             if (error) {
@@ -82,29 +86,43 @@ const CreateSalesOrders = () => {
     const handleFilterChange = (status) => {
         dispatch(showLoading());
         setFilter(status);
+console.log(status);
+        if (status == 'ยังไม่สร้างใบรายการขาย') {
+            setStepId(process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE);
+        } else if (status == 'สร้างใบรายการขายแล้ว') {
+            setStepId(process.env.REACT_APP_STEP_CREATE_BILL);
+        } else if (status == 'สร้างใบรายการขายไม่สำเร็จ') {
+            setStepId(process.env.REACT_APP_STEP_CREATE_SALES_ORDER);
+        }
         dispatch(unLoading());
     };
 
     const filterMap = {
-        'ยังไม่สร้างใบรายการขาย': 24,
-        'สร้างใบรายการขายแล้ว': 35,
+        'ยังไม่สร้างใบรายการขาย': parseInt(process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE, 10),
+        'สร้างใบรายการขายแล้ว': parseInt(process.env.REACT_APP_STEP_CREATE_BILL, 10),
+        'สร้างใบรายการขายไม่สำเร็จ': parseInt(process.env.REACT_APP_STEP_CREATE_SALES_ORDER, 10),
     };
 
     const filteredOrderData = filterMap[filter] instanceof Array
-    ? orderData.filter(order => filterMap[filter].includes(order.stepId)) 
-    : orderData.filter(order => order.stepId === filterMap[filter]);
+        ? orderData.filter(order => filterMap[filter].includes(order.stepId))
+        : orderData.filter(order => order.stepId === filterMap[filter]);
 
     const getStatusProps = (stepId) => {
         switch (stepId) {
-            case 24:
+            case parseInt(process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE, 10):
                 return {
                     statusText: "ยังไม่สร้างใบรายการขาย",
                     color: "#E6B100",
                 };
-            case 35:
+            case parseInt(process.env.REACT_APP_STEP_CREATE_BILL, 10):
                 return {
                     statusText: "สร้างใบรายการขายแล้ว",
                     color: "#00A548",
+                };
+            case parseInt(process.env.REACT_APP_STEP_CREATE_SALES_ORDER, 10):
+                return {
+                    statusText: "สร้างใบรายการขายไม่สำเร็จ",
+                    color: "#ff4d4d",
                 };
         }
     };
@@ -121,7 +139,7 @@ const CreateSalesOrders = () => {
         const formattedTime = date.toLocaleTimeString('th-TH', {
             hour: '2-digit',
             minute: '2-digit',
-            hour12: false,  
+            hour12: false,
         });
 
         return {
@@ -147,7 +165,7 @@ const CreateSalesOrders = () => {
                     sx={{ color: "primary.main", padding: "1rem" }}
                 >
                     <Link underline="hover" color="inherit" href="#">
-                       Manage Orders
+                        Manage Orders
                     </Link>
                     <Typography color="primary.main">สร้างใบรายการขาย</Typography>
                 </Breadcrumbs>
@@ -198,6 +216,19 @@ const CreateSalesOrders = () => {
                                 >
                                     สร้างใบรายการขายแล้ว
                                 </Button>
+                                <Button
+                                    sx={{
+                                        font: 'normal normal bold 14px NotoSansThai',
+                                        flex: 1,
+                                        backgroundColor: filter === 'สร้างใบรายการขายไม่สำเร็จ' ? '#003F51' : 'initial',
+                                        color: filter === 'สร้างใบรายการขายไม่สำเร็จ' ? '#fff' : 'initial',
+                                        borderRadius: '20px',
+                                    }}
+                                    className={`button ${filter === 'สร้างใบรายการขายไม่สำเร็จ' ? 'active' : ''}`}
+                                    onClick={() => handleFilterChange('สร้างใบรายการขายไม่สำเร็จ')}
+                                >
+                                    สร้างใบรายการขายไม่สำเร็จ
+                                </Button>
                             </Box>
                         </Box>
                     </Grid>
@@ -214,64 +245,64 @@ const CreateSalesOrders = () => {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                        {filteredOrderData.length > 0 ? (
-                            filteredOrderData.map((order, index) => {
-                                const { statusText, color } = getStatusProps(order.stepId);
-                                const { formattedDate, formattedTime } = formatDateTime(order.orderDate);
+                            {filteredOrderData.length > 0 ? (
+                                filteredOrderData.map((order, index) => {
+                                    const { statusText, color } = getStatusProps(order.stepId);
+                                    const { formattedDate, formattedTime } = formatDateTime(order.orderDate);
 
-                                return (
-                                    <TableRow
-                                        key={order.orderNo}
-                                        sx={{
-                                            backgroundColor: index % 2 === 0 ? '#F5F5F5' : '#FFFFFF',
-                                            "&:last-child td, &:last-child th": { border: 0 }
-                                        }}
-                                    >
-                                        <StyledTableCell align="left">{index + 1}</StyledTableCell>
-                                        <StyledTableCell align="left">{order.orderNo}</StyledTableCell>
-                                        <StyledTableCell align="right">{order.reqQty}</StyledTableCell>
-                                        <StyledTableCell align="right">{order.totalPrice.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
-                                        <StyledTableCell align="center">
-                                            <div>{formattedDate}</div>
-                                            <div>{formattedTime}</div>
-                                        </StyledTableCell>
-
-                                        <StyledTableCell align="center">
-                                            <Box
-                                                sx={{
-                                                    borderRadius: 50,
-                                                    bgcolor: color,
-                                                    color: 'secondary.contrastText',
-                                                    textAlign: 'center',
-                                                    width: 'auto',
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                    justifyContent: 'center',
-                                                    p: 1
-                                                }}
-                                            >
-                                                {statusText}
-                                            </Box>
-                                        </StyledTableCell>
-
-                                        <StyledTableCell align="center"><Button
+                                    return (
+                                        <TableRow
+                                            key={order.orderNo}
                                             sx={{
-                                                color: "#E6B100"
+                                                backgroundColor: index % 2 === 0 ? '#F5F5F5' : '#FFFFFF',
+                                                "&:last-child td, &:last-child th": { border: 0 }
                                             }}
-                                        href={`create-sales-order/detail/${order.orderNo}`}
                                         >
-                                            <FilePresentIcon />
-                                        </Button></StyledTableCell>
-                                    </TableRow>
-                                );
-                            })
-                        ) : (
-                            <TableRow>
-                            <StyledTableCell colSpan={7}>
-                              <Alert severity="warning">Order Not Found.</Alert>
-                            </StyledTableCell>
-                          </TableRow>
-                        )}
+                                            <StyledTableCell align="left">{index + 1}</StyledTableCell>
+                                            <StyledTableCell align="left">{order.orderNo}</StyledTableCell>
+                                            <StyledTableCell align="right">{order.reqQty}</StyledTableCell>
+                                            <StyledTableCell align="right">{order.totalPrice.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                            <StyledTableCell align="center">
+                                                <div>{formattedDate}</div>
+                                                <div>{formattedTime}</div>
+                                            </StyledTableCell>
+
+                                            <StyledTableCell align="center">
+                                                <Box
+                                                    sx={{
+                                                        borderRadius: 50,
+                                                        bgcolor: color,
+                                                        color: 'secondary.contrastText',
+                                                        textAlign: 'center',
+                                                        width: 'auto',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        p: 1
+                                                    }}
+                                                >
+                                                    {statusText}
+                                                </Box>
+                                            </StyledTableCell>
+
+                                            <StyledTableCell align="center">
+                                                <Button
+                                                    sx={{ color: "#E6B100" }}
+                                                    href={`create-sales-order/detail/${order.orderNo}`}
+                                                >
+                                                    <FilePresentIcon />
+                                                </Button>
+                                            </StyledTableCell>
+                                        </TableRow>
+                                    );
+                                })
+                            ) : (
+                                <TableRow>
+                                    <StyledTableCell colSpan={7}>
+                                        <Alert severity="warning">Order Not Found.</Alert>
+                                    </StyledTableCell>
+                                </TableRow>
+                            )}
 
                         </TableBody>
                     </Table>
