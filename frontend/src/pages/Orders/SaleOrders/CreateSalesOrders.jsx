@@ -13,7 +13,10 @@ import {
     TableContainer,
     Paper,
     Alert,
-    TablePagination
+    TablePagination,
+    Badge,
+    Chip,
+    Avatar
 } from "@mui/material";
 import FilePresentIcon from '@mui/icons-material/FilePresent';
 import { showLoading, unLoading } from "../../../redux/action/loadingAction";
@@ -45,10 +48,15 @@ const CreateSalesOrders = () => {
     const [totalCount, setTotalCount] = useState(0);
     const [stepId, setStepId] = useState(0);
 
+    const [totalWaitSales, setTotalWaitSales] = useState(0);
+    const [totalCreateSucc, setTotalCreateSucc] = useState(0);
+    const [totalCreateErr, setTotalCreateErr] = useState(0);
+
     const dispatch = useDispatch();
 
     useEffect(() => {
         setStepId(process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE);
+        getCountTotalOrder();
     }, []);
 
     useEffect(() => {
@@ -65,6 +73,20 @@ const CreateSalesOrders = () => {
         });
         setOrderData(result.orderList);
         setTotalCount(result.total);
+        dispatch(unLoading());
+    };
+
+    const getCountTotalOrder = async () => {
+        dispatch(showLoading());
+        let result = await OrderService.getCountTotalOrderData().catch((error) => {
+            if (error) {
+                AlertService.showMessageError(error.message);
+                return;
+            }
+        });
+        setTotalWaitSales(result.totalWaitSales);
+        setTotalCreateSucc(result.totalCreateSucc);
+        setTotalCreateErr(result.totalCreateErr);
         dispatch(unLoading());
     };
 
@@ -86,7 +108,6 @@ const CreateSalesOrders = () => {
     const handleFilterChange = (status) => {
         dispatch(showLoading());
         setFilter(status);
-console.log(status);
         if (status == 'ยังไม่สร้างใบรายการขาย') {
             setStepId(process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE);
         } else if (status == 'สร้างใบรายการขายแล้ว') {
@@ -190,45 +211,54 @@ console.log(status);
                     <Grid item lg={6} mb={3}>
                         <Box>
                             <Box className="button-container" sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                <Button
+                                <Chip
+                                    avatar={<Avatar> <Badge badgeContent={totalWaitSales} color="warning" showZero></Badge></Avatar>}
+                                    label="ยังไม่สร้างใบรายการขาย"
+                                    variant="outlined"
                                     sx={{
                                         font: 'normal normal bold 14px NotoSansThai',
                                         flex: 1,
                                         backgroundColor: filter === 'ยังไม่สร้างใบรายการขาย' ? '#003F51' : 'initial',
                                         color: filter === 'ยังไม่สร้างใบรายการขาย' ? '#fff' : 'initial',
                                         borderRadius: '20px',
+                                        marginRight: '10px'
                                     }}
+                                    clickable
                                     className={`button ${filter === 'ยังไม่สร้างใบรายการขาย' ? 'active' : ''}`}
                                     onClick={() => handleFilterChange('ยังไม่สร้างใบรายการขาย')}
-                                >
-                                    ยังไม่สร้างใบรายการขาย
-                                </Button>
-                                <Button
+                                />
+                                <Chip
+                                    avatar={<Avatar> <Badge badgeContent={totalCreateSucc} color="success" showZero></Badge></Avatar>}
+                                    label="สร้างใบรายการขายแล้ว"
+                                    variant="outlined"
                                     sx={{
                                         font: 'normal normal bold 14px NotoSansThai',
                                         flex: 1,
                                         backgroundColor: filter === 'สร้างใบรายการขายแล้ว' ? '#003F51' : 'initial',
                                         color: filter === 'สร้างใบรายการขายแล้ว' ? '#fff' : 'initial',
                                         borderRadius: '20px',
+                                        marginRight: '10px'
                                     }}
                                     className={`button ${filter === 'สร้างใบรายการขายแล้ว' ? 'active' : ''}`}
                                     onClick={() => handleFilterChange('สร้างใบรายการขายแล้ว')}
-                                >
-                                    สร้างใบรายการขายแล้ว
-                                </Button>
-                                <Button
+                                    clickable
+                                />
+                                <Chip
+                                    avatar={<Avatar> <Badge badgeContent={totalCreateErr} color="error" showZero></Badge></Avatar>}
+                                    label="สร้างใบรายการขายไม่สำเร็จ"
+                                    variant="outlined"
                                     sx={{
                                         font: 'normal normal bold 14px NotoSansThai',
                                         flex: 1,
                                         backgroundColor: filter === 'สร้างใบรายการขายไม่สำเร็จ' ? '#003F51' : 'initial',
                                         color: filter === 'สร้างใบรายการขายไม่สำเร็จ' ? '#fff' : 'initial',
                                         borderRadius: '20px',
+                                        marginRight: '10px;'
                                     }}
                                     className={`button ${filter === 'สร้างใบรายการขายไม่สำเร็จ' ? 'active' : ''}`}
                                     onClick={() => handleFilterChange('สร้างใบรายการขายไม่สำเร็จ')}
-                                >
-                                    สร้างใบรายการขายไม่สำเร็จ
-                                </Button>
+                                    clickable
+                                />
                             </Box>
                         </Box>
                     </Grid>

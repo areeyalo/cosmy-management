@@ -9,18 +9,18 @@ import com.business.cosmy.entity.OrderHead;
 
 import jakarta.transaction.Transactional;
 
-public interface OrderHeadRepository extends JpaRepository<OrderHead, Integer>{
+public interface OrderHeadRepository extends JpaRepository<OrderHead, Integer> {
 
 	OrderHead findByOrderNo(String orderNo);
-	
+
 	@Modifying(clearAutomatically = true)
 	@Transactional
 	@Query("UPDATE OrderHead o SET o.stepId = 22, o.updateDateCheckQty = CURRENT_TIMESTAMP, o.updateByCheckQty = :empId WHERE o.orderNo = :orderNo")
 	int updateStepIdByOrderNo(@Param("orderNo") String orderNo, @Param("empId") String empId);
-	
+
 	@Modifying
 	@Transactional
 	@Query("UPDATE OrderHead o SET o.stepId = 24, o.updateDateCalDisRate = CURRENT_TIMESTAMP, o.updateByCalDisRate = :empId WHERE o.orderNo = :orderNo")
 	int updateStepCalDisByOrderNo(@Param("orderNo") String orderNo, @Param("empId") String empId);
-	
+
 }

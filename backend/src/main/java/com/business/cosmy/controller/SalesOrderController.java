@@ -14,11 +14,15 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.business.cosmy.dto.delibill.DeliBillRequestDTO;
 import com.business.cosmy.dto.delibill.DeliBillResponseDTO;
+import com.business.cosmy.dto.delibill.ORDER_SHORTAGE_OUT;
+import com.business.cosmy.dto.delibill.return_bill;
+import com.business.cosmy.dto.delibill.return_deli;
 import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderRequestDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.OrderHeadDupDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.OrderHeadOutDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.OrderItemOutDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.ReturnErrorDTO;
+import com.business.cosmy.dto.salesOrder.SalesOrderResponse.ReturnMessageDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.SalesOrderResponseDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.SalesResponseText;
 import com.business.cosmy.entity.OrderHead;
@@ -28,6 +32,7 @@ import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.services.DeliveryBillingService;
 import com.business.cosmy.services.OrderService;
 import com.business.cosmy.services.SalesOrderService;
+import com.business.cosmy.services.StepService;
 
 import jakarta.transaction.Transactional;
 
@@ -44,6 +49,9 @@ public class SalesOrderController {
 
 	@Autowired
 	private OrderService orderService;
+
+	@Autowired
+	private StepService stepService;
 
 	@PostMapping("/create/testRun")
 	public List<SalesResponseText> testRunCreateSalesOrder(@RequestBody OrderHead orhead,
@@ -153,6 +161,8 @@ public class SalesOrderController {
 			@RequestParam String empId) throws Exception {
 		try {
 
+			orhead = orderService.findOrderHeadByOrderNo(orhead.getOrderNo());
+
 			List<SalesOrderRequestDTO> request = new ArrayList<SalesOrderRequestDTO>();
 			request = orderService.findOrderDataForCreateSales(orhead.getOrderNo(), empId);
 
@@ -236,6 +246,7 @@ public class SalesOrderController {
 				for (SalesOrderResponseDTO res : return_sales_raw) {
 
 					SalesResponseText txt = new SalesResponseText();
+					List<String> err_txt = new ArrayList<String>();
 					String salesOrder = "";
 					String refId = "";
 					int saleId = 0;
@@ -264,6 +275,7 @@ public class SalesOrderController {
 
 					// 3. update step 30 (create sales order)
 					orderService.updateStepFlow(30, refId, empId);
+					stepService.insertLogStepData(orhead.getOrderId(), orhead.getOrderNo(), 30, empId);
 
 					// 4. create delivery & billing
 					DeliBillRequestDTO deli_rq = new DeliBillRequestDTO();
@@ -282,6 +294,11 @@ public class SalesOrderController {
 							txt.setBO(deli_res.getBilling_number());
 						}
 
+						if (!deli_res.getResponse_text().trim().equals("")) {
+							create_delibill_err++;
+							err_txt.add(deli_res.getResponse_text());
+						}
+
 						if (!deli_res.getDelivery_number().equals("") && !deli_res.getBilling_number().equals("")) {
 							deliveryBillingService.updateDeliveryBilling(
 									deli_rq.getOrd_no(),
@@ -290,12 +307,45 @@ public class SalesOrderController {
 									deli_res.getBilling_number());
 						} else {
 							create_delibill_err++;
-						}
 
+							return_deli returnDeli = deli_res.getReturn_deli();
+							if (returnDeli != null) {
+								List<ReturnMessageDTO> RETURN_DELI = new ArrayList<>();
+								RETURN_DELI = returnDeli.getRETURN_DELI();
+								for (ReturnMessageDTO dl_err : RETURN_DELI) {
+									if (dl_err != null) {
+										err_txt.add(dl_err.getMessage());
+									}
+								}
+
+								List<ORDER_SHORTAGE_OUT> RETURN_SHORTAGE = new ArrayList<>();
+								RETURN_SHORTAGE = returnDeli.getORDER_SHORTAGE_OUT();
+								for (ORDER_SHORTAGE_OUT short_err : RETURN_SHORTAGE) {
+									if (short_err != null) {
+										String desc_err = short_err.getMaterial() + " in " + short_err.getStorage()
+												+ ", Unrestricted use stock " + short_err.getUnrestrictedStock();
+										err_txt.add(desc_err);
+									}
+								}
+
+							}
+
+							List<ReturnMessageDTO> RETURN_BILL = new ArrayList<>();
+							return_bill returnBill = deli_res.getReturn_bill();
+							if (returnBill != null) {
+								RETURN_BILL = returnBill.getRETURN_BILL();
+								for (ReturnMessageDTO bl_err : RETURN_BILL) {
+									if (bl_err != null) {
+										err_txt.add(bl_err.getMessage());
+									}
+								}
+							}
+						}
 					}
 
-					txt.setTotalError(0);
-					txt.setTotalSuccess(1);
+					txt.setErrorText(err_txt);
+					txt.setTotalError(err_txt.size());
+					txt.setTotalSuccess(err_txt.size() == 0 ? 1 : 0);
 					txt.setOrderNo(res.getORDER_NO());
 					Double dics_rate = Double.valueOf(res.getDISC_RATE());
 					txt.setDiscountRate(dics_rate.intValue());
@@ -304,9 +354,10 @@ public class SalesOrderController {
 			}
 
 			// 5. Update Step 35
-			if (create_delibill_err > 0) {
+			if (create_delibill_err == 0) {
 				if (return_sales.size() == request.size()) {
 					int flag_bill = orderService.updateStepFlow(35, orhead.getOrderNo(), empId);
+					stepService.insertLogStepData(orhead.getOrderId(), orhead.getOrderNo(), 35, empId);
 				}
 			}
 

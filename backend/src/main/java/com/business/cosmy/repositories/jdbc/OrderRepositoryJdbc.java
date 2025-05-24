@@ -15,6 +15,7 @@ import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.StockItem;
+import com.business.cosmy.dto.TotalOrderWaitCreateSales;
 import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderRequestDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.DetailSAPData;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.OrderSAPInfo;
@@ -36,7 +37,8 @@ public interface OrderRepositoryJdbc {
 
 	List<CartItem> findCartItemByOrderNoAndProductIdAndColor(String orderNo, Integer productId, String color);
 
-	List<StockItem> findStockItemByProductNameAndCupAndSizeAndColor(String productName, String cup, String size, String color);
+	List<StockItem> findStockItemByProductNameAndCupAndSizeAndColor(String productName, String cup, String size,
+			String color);
 
 	void updateStatusCheckQtyByOrderNo(String orderNo);
 
@@ -73,7 +75,7 @@ public interface OrderRepositoryJdbc {
 	int insertToTempOrderRate(String orderNo);
 
 	int insertToTempTotalOrder(int contractId);
-	
+
 	int findContractId(String orderNo);
 
 	int testRunCalDiscountRate(int contractId, String orderNo, String createdBy);
@@ -96,15 +98,15 @@ public interface OrderRepositoryJdbc {
 
 	int updateActiveDiscountRateByContractId(int contractId);
 
-	  List<OrderSAPInfo> findOrderSAPInfomationByOrderNo(String orderNo);
+	List<OrderSAPInfo> findOrderSAPInfomationByOrderNo(String orderNo);
 
-    List<DetailSAPData> findOrderDetailSAPDataByOrderNo(String orderNo);
+	List<DetailSAPData> findOrderDetailSAPDataByOrderNo(String orderNo);
 
 	SalesOrderRequestDTO findOrderSalesDataHeadRequestByOrderNo(String orderNo, Double discountRate);
 
-    List<SalesOrderItemDTO> findOrderSalesDataDetailRequestByOrderNo(String orderNo, Double discountRate);
+	List<SalesOrderItemDTO> findOrderSalesDataDetailRequestByOrderNo(String orderNo, Double discountRate);
 
-    int updateStepFlow(int stepId, String orderNo, String empId);
+	int updateStepFlow(int stepId, String orderNo, String empId);
 
 	int updateCalDiscountRate(String orderNo);
 
@@ -113,4 +115,6 @@ public interface OrderRepositoryJdbc {
 	List<Product> findProductByOrderNoAndCheckQty(String orderNo);
 
 	int deleteByOrderNoAndContractId(String orderNo, int contractId);
+
+	TotalOrderWaitCreateSales getCountTotalOrderDataWaitCreateSales();
 }
