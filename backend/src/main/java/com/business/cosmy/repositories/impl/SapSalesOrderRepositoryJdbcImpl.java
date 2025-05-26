@@ -9,6 +9,7 @@ import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import com.business.cosmy.dto.ColorInactiveDTO;
 import com.business.cosmy.dto.ProductImageDTO;
 import com.business.cosmy.entity.SapSalesOrderH;
 import com.business.cosmy.repositories.jdbc.SapSalesOrderRepositoryJdbc;
@@ -67,6 +68,25 @@ public class SapSalesOrderRepositoryJdbcImpl implements SapSalesOrderRepositoryJ
             System.out.println(e);
         }
         return sales;
+    }
+
+    @Override
+    public List<SapSalesOrderH> findOrderDataForGetDocFlow(String orderNo) {
+        String sSql = "SELECT * FROM [CM_SAP_SALES_ORDER_H] "
+                + "WHERE [ORDER_NO] = ? "
+                + "ORDER BY DISCOUNT_RATE ASC";
+
+        List<SapSalesOrderH> response = new ArrayList<>();
+        try {
+            response = jdbcTemplate.query(sSql, new BeanPropertyRowMapper<SapSalesOrderH>(SapSalesOrderH.class),
+                    new Object[] {
+                            orderNo
+                    });
+            System.out.println(response);
+        } catch (DataAccessException e) {
+            System.out.println(e);
+        }
+        return response;
     }
 
 }
