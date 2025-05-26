@@ -62,9 +62,6 @@ public interface OrderRepositoryJdbc {
 			String orderNo, Integer discountRate, Integer productId, String color);
 
 	List<CartItemDiscountRate> findCartItemNoCalByOrderNoAndProductIdAndColor(
-			String orderNo, Integer productId, String color);
-
-	List<CartItemDiscountRate> findCartItemNoCalByOrderNoAndProductIdAndColor(
 			String orderNo, Integer productId, String color, Integer checkStock);
 
 	List<ProductDetail> findCalProductDetailByOrderNoAndDiscountRateAndProductId(
