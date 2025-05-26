@@ -46,6 +46,7 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 		this.jdbcTemplate = jdbcTemplate;
 	}
 
+	
 	@Override
 	public TrackStatusResponse findByCustomerId(Pageable pageable, String search, String startDate, String endDate,
 			Integer filterId_group) {
@@ -57,10 +58,19 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 				"H.TOTAL_ORDER_AMT_INCVAT AS amount, " +
 				"H.STEP_ID, " + 
 				"CASE " + 
-				"    WHEN H.STEP_ID IN (22, 24) THEN H.STEP_ID " + 
+				"    WHEN H.STEP_ID IN (22, 24, 32, 35, 38) THEN H.STEP_ID " + 
 				"    ELSE SG.STEP_ID_GROUP " + 
 				"  END AS stepId_group, " + 
-				"mc.PARENT_COMPANY " +
+				"mc.PARENT_COMPANY, " +
+				// "SH.SALES_ORDER_NO, " +
+				// "SH.DELIVERY_NO, " +
+				// "SH.BILLING_NO " +
+				"(SELECT STRING_AGG(SALES_ORDER_NO, ', ') " +
+				"FROM CM_SAP_SALES_ORDER_H SH WHERE SH.ORDER_NO = H.ORDER_NO) AS SALES_NO, " +
+				"(SELECT STRING_AGG(DELIVERY_NO, ', ') " +
+				"FROM CM_SAP_SALES_ORDER_H SH WHERE SH.ORDER_NO = H.ORDER_NO) AS DELIVERY_NO, " +
+				"(SELECT STRING_AGG(BILLING_NO, ', ') " +
+				"FROM CM_SAP_SALES_ORDER_H SH WHERE SH.ORDER_NO = H.ORDER_NO) AS BILLING_NO " +
 				"FROM CMY_DEMAND_ORDER_H H " +
 				"LEFT JOIN CM_MAS_STEP S ON S.STEP_ID = H.STEP_ID " +
 				"LEFT JOIN CM_MAS_STEP_GROUP SG ON SG.STEP_ID_GROUP = S.STEP_ID_GROUP " +
@@ -69,7 +79,9 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 				"LEFT JOIN CM_MAS_COMPANY mc ON mc.COMPANY_ID = C.COMPANY_ID " +
 				"INNER JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO " +
 				"LEFT JOIN CM_MAS_PRODUCTS prod ON prod.PRODUCT_NAME = D.STYLE " +
-				"LEFT JOIN CM_MAS_CUP_SIZES cz ON cz.PRODUCT_ID = prod.PRODUCT_ID AND cz.CUP = D.CUP AND cz.SIZE = D.SIZE "
+				"LEFT JOIN CM_MAS_CUP_SIZES cz ON cz.PRODUCT_ID = prod.PRODUCT_ID AND cz.CUP = D.CUP AND cz.SIZE = D.SIZE " 
+
+				//"LEFT JOIN CM_SAP_SALES_ORDER_H SH ON SH.ORDER_NO = H.ORDER_NO " 
 				+
 				"WHERE (CONVERT(DATE, H.ORDER_DATE, 107) >= ? AND CONVERT(DATE, H.ORDER_DATE, 107) <= ? ) ";
 		List<Object> params = new ArrayList<>();
@@ -93,7 +105,7 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 			} else {
 				queryStr += "AND ";
 			}
-			queryStr += "(CASE WHEN H.STEP_ID IN (22, 24) THEN H.STEP_ID ELSE SG.STEP_ID_GROUP END = ?)";
+			queryStr += "(CASE WHEN H.STEP_ID IN (22, 24, 32, 35, 38) THEN H.STEP_ID ELSE SG.STEP_ID_GROUP END = ?)";
 			params.add(filterId_group);
 
 		}
@@ -105,7 +117,7 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 						case "orderDate":
 							return "H.ORDER_DATE " + order.getDirection().name();
 						case "stepId_group":
-							return "CASE WHEN H.STEP_ID IN (22, 24) THEN H.STEP_ID ELSE SG.STEP_ID_GROUP END " + order.getDirection().name();
+							return "CASE WHEN H.STEP_ID IN (22, 24, 32, 35, 38) THEN H.STEP_ID ELSE SG.STEP_ID_GROUP END " + order.getDirection().name();
 
 						default:
 							throw new IllegalArgumentException("Invalid sort field: " + order.getProperty());
@@ -113,7 +125,7 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 				}).collect(Collectors.joining(", "))
 				: "H.ORDER_DATE DESC, SG.STEP_ID_GROUP ASC ";
 
-		queryStr += "GROUP BY H.ORDER_NO, H.ORDER_ID, H.ORDER_DATE, C.CUST_NAME, C.CUST_SURNAME, H.TOTAL_ORDER_AMT_INCVAT, H.STEP_ID, mc.PARENT_COMPANY, CASE WHEN H.STEP_ID IN (22, 24) THEN H.STEP_ID ELSE SG.STEP_ID_GROUP END ";
+		queryStr += "GROUP BY H.ORDER_NO, H.ORDER_ID, H.ORDER_DATE, C.CUST_NAME, C.CUST_SURNAME, H.TOTAL_ORDER_AMT_INCVAT, H.STEP_ID, mc.PARENT_COMPANY, CASE WHEN H.STEP_ID IN (22, 24, 32, 35, 38) THEN H.STEP_ID ELSE SG.STEP_ID_GROUP END ";
 
 		queryStr += " ORDER BY " + sortClause + " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
 
@@ -130,10 +142,12 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 				dto.setOrderDate(rs.getDate("ORDER_DATE"));
 				dto.setCustName(rs.getString("CUST_NAME"));
 				dto.setCustSurname(rs.getString("CUST_SURNAME"));
-				dto.setAmount(rs.getInt("AMOUNT"));
+				dto.setAmount(rs.getBigDecimal("AMOUNT"));
 				dto.setStepId(rs.getInt("STEP_ID"));
 				dto.setStepId_group(rs.getInt("stepId_group"));
-
+				dto.setSales_No(rs.getString("SALES_NO"));
+				dto.setDelivery_No(rs.getString("DELIVERY_NO"));
+				dto.setBilling_No(rs.getString("BILLING_NO"));
 				// Query ย่อยหา Step ล่าสุด
 				try {
 					List<StepListDTO> stepList = jdbcTemplate.query(
@@ -204,7 +218,7 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 			} else {
 				sql += "AND ";
 			}
-			sql += "(CASE WHEN H.STEP_ID IN (22, 24) THEN H.STEP_ID ELSE SG.STEP_ID_GROUP END = ?)";
+			sql += "(CASE WHEN H.STEP_ID IN (22, 24, 32, 35, 38) THEN H.STEP_ID ELSE SG.STEP_ID_GROUP END = ?)";
 			params2.add(filterId_group);
 
 		}

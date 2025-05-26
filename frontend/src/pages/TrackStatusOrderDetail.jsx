@@ -26,7 +26,7 @@ import ErrorIcon from '@mui/icons-material/Error';
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
-        font: "600 10px NotoSansThai",
+        font: "600 14px NotoSansThai",
         backgroundColor: '#68939F',
         color: theme.palette.common.white,
         borderBottom: 'none',
@@ -34,7 +34,7 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
         paddingRight: '16px',
     },
     [`&.${tableCellClasses.body}`]: {
-        font: "600 10px NotoSansThai",
+        font: "600 14px NotoSansThai",
         borderBottom: 'none',
         padding: "6px 16px"
     }
@@ -42,7 +42,7 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
 
 const StyledTableCell2 = styled(TableCell)(() => ({
     [`&.${tableCellClasses.head}`]: {
-        font: "600 10px NotoSansThai",
+        font: "600 14px NotoSansThai",
         borderBottom: 'none',
         padding: "6px 16px"
     },
@@ -53,7 +53,7 @@ const StyledTableCell2 = styled(TableCell)(() => ({
 
 const StyledTableCellDiscount = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
-        font: "600 10px NotoSansThai",
+        font: "600 14px NotoSansThai",
         backgroundColor: '#8da8b0',
         color: theme.palette.common.white,
         borderBottom: 'none',
@@ -78,14 +78,14 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
 
 const StyledTableCellLot = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
-        font: "600 10px NotoSansThai",
+        font: "600 14px NotoSansThai",
         backgroundColor: '#8da8b0',
         color: theme.palette.common.white,
         borderBottom: 'none',
         padding: '10px',
     },
     [`&.${tableCellClasses.body}`]: {
-        font: "bold 10px NotoSansThai",
+        font: "bold 14px NotoSansThai",
         backgroundColor: '#EEEEEE',
         padding: '10px',
     }
@@ -149,6 +149,11 @@ const TrackStatusOrderDetail = (props) => {
         };
     };
 
+    const roundVatTo00 = (price, vatRate = 1.07) => {
+        const value = price * vatRate;
+        return (Math.round(value)).toFixed(2);
+      }
+
     return (
         <Grid item lg={12}>
             <TableContainer component={Card} sx={{
@@ -183,8 +188,10 @@ const TrackStatusOrderDetail = (props) => {
                                     detail.items.forEach((item) => {
                                         productTotalReqQty += item.reqQty;
                                         productTotalStockQty += item.stockQtyBgk5;
-                                        productTotalAmount += item.price * item.reqQty;
+                                        // productTotalAmount += item.price * item.reqQty; //price = price_excvat
+                                        productTotalAmount += (roundVatTo00(item.price)) * item.reqQty;
                                         productTotalReqOver += item.overReqQty;
+                                        console.log("price: ", item.price);
                                     });
                                 });
 
@@ -233,7 +240,8 @@ const TrackStatusOrderDetail = (props) => {
                                                                                 )}
                                                                             </IconButton>
                                                                         </StyledTableCell>
-                                                                        <StyledTableCell sx={{ textAlign: 'right' }}>{item.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                                        {/* <StyledTableCell sx={{ textAlign: 'right' }}>{item.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell> */}
+                                                                        <StyledTableCell sx={{ textAlign: 'right' }}>{roundVatTo00(item.price)}</StyledTableCell>
                                                                         <StyledTableCell sx={{ textAlign: 'right' }}> <span style={{ color: item.reqQty > item.stockQtyBgk5 ? 'red' : 'green' }}>
                                                                             {item.reqQty}
                                                                         </span> / {""}
@@ -281,7 +289,7 @@ const TrackStatusOrderDetail = (props) => {
                                                             <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                                 <StyledTableCell colSpan={5} />
                                                                 <StyledTableCell>
-                                                                    <Typography sx={{ color: '#254151', font: 'bold 12px NotoSansThai' }}>Qty Req / Qty Active</Typography>
+                                                                    <Typography sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>Qty Req / Qty Active</Typography>
                                                                 </StyledTableCell>
                                                                 <StyledTableCell colSpan={1} />
                                                                 <StyledTableCell sx={{ textAlign: 'right' }}> <span style={{ color: productTotalReqQty > productTotalStockQty ? 'red' : 'green' }}>
@@ -293,7 +301,7 @@ const TrackStatusOrderDetail = (props) => {
                                                             <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderBottom: '3px solid #68939F' }}>
                                                                 <StyledTableCell colSpan={5} />
                                                                 <StyledTableCell>
-                                                                    <Typography sx={{ color: '#254151', font: 'bold 12px NotoSansThai' }}>Qty Req over</Typography>
+                                                                    <Typography sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>Qty Req over</Typography>
                                                                 </StyledTableCell>
                                                                 <StyledTableCell colSpan={1} />
                                                                 <StyledTableCell align='right'>{productTotalReqOver}</StyledTableCell>
@@ -301,7 +309,7 @@ const TrackStatusOrderDetail = (props) => {
                                                             <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                                 <StyledTableCell colSpan={5} />
                                                                 <StyledTableCell>
-                                                                    <Typography sx={{ color: '#254151', font: 'bold 12px NotoSansThai' }}>Qty Amount</Typography>
+                                                                    <Typography sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>Qty Amount</Typography>
                                                                 </StyledTableCell>
                                                                 <StyledTableCell colSpan={1} />
                                                                 <StyledTableCell align='right'>{productTotalReqQty}</StyledTableCell>
@@ -309,7 +317,7 @@ const TrackStatusOrderDetail = (props) => {
                                                             <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                                 <StyledTableCell colSpan={5} />
                                                                 <StyledTableCell>
-                                                                    <Typography sx={{ color: '#254151', font: 'bold 12px NotoSansThai' }}>Amount (฿)</Typography>
+                                                                    <Typography sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>Amount (฿)</Typography>
                                                                 </StyledTableCell>
                                                                 <StyledTableCell colSpan={1} />
                                                                 <StyledTableCell align='right'>{productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
@@ -377,7 +385,7 @@ const TrackStatusOrderDetail = (props) => {
                                     detail.items.forEach((item) => {
                                         productTotalReqQty += item.reqQty;
                                         productTotalStockQty += item.stockQtyBgk5;
-                                        productTotalAmount += item.price * item.reqQty;
+                                        productTotalAmount += (roundVatTo00(item.price)) * item.reqQty;
                                         productTotalReqOver += item.overReqQty;
                                     });
                                 });
@@ -432,7 +440,7 @@ const TrackStatusOrderDetail = (props) => {
                                                                                     )}
                                                                                 </IconButton>
                                                                             </StyledTableCell>
-                                                                            <StyledTableCell sx={{ textAlign: 'right' }}>{item.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                                            <StyledTableCell sx={{ textAlign: 'right' }}>{(roundVatTo00(item.price))}</StyledTableCell>
                                                                             <StyledTableCell sx={{ textAlign: 'right' }}> <span style={{ color: item.reqQty > item.stockQtyBgk5 ? 'red' : 'green' }}>
                                                                                 {item.reqQty}
                                                                             </span> / {""}
@@ -513,7 +521,7 @@ const TrackStatusOrderDetail = (props) => {
                                                             <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                             <StyledTableCell colSpan={6} />
                                                             <StyledTableCell colSpan={2}>
-                                                                    <Typography sx={{ color: '#254151', font: 'bold 12px NotoSansThai' }}>Qty Req / Qty Active</Typography>
+                                                                    <Typography sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>Qty Req / Qty Active</Typography>
                                                                 </StyledTableCell>
                                                                 <StyledTableCell sx={{ textAlign: 'right' }}> <span style={{ color: productTotalReqQty > productTotalStockQty ? 'red' : 'green' }}>
                                                                     {productTotalReqQty}
@@ -524,21 +532,21 @@ const TrackStatusOrderDetail = (props) => {
                                                             <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderBottom: '3px solid #68939F' }}>
                                                             <StyledTableCell colSpan={6} />
                                                             <StyledTableCell colSpan={2}>
-                                                                    <Typography sx={{ color: '#254151', font: 'bold 12px NotoSansThai' }}>Qty Req over</Typography>
+                                                                    <Typography sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>Qty Req over</Typography>
                                                                 </StyledTableCell>
                                                                 <StyledTableCell align='right'>{productTotalReqOver}</StyledTableCell>
                                                             </StyledTableRow>
                                                             <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                             <StyledTableCell colSpan={6} />
                                                             <StyledTableCell colSpan={2}>
-                                                                    <Typography sx={{ color: '#254151', font: 'bold 12px NotoSansThai' }}>Qty Amount</Typography>
+                                                                    <Typography sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>Qty Amount</Typography>
                                                                 </StyledTableCell>
                                                                 <StyledTableCell align='right'>{productTotalReqQty}</StyledTableCell>
                                                             </StyledTableRow>
                                                             <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                             <StyledTableCell colSpan={6} />
                                                             <StyledTableCell colSpan={2}>
-                                                                    <Typography sx={{ color: '#254151', font: 'bold 12px NotoSansThai' }}>Amount (฿)</Typography>
+                                                                    <Typography sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>Amount (฿)</Typography>
                                                                 </StyledTableCell>
                                                                 <StyledTableCell align='right'>{productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
                                                             </StyledTableRow>
@@ -600,9 +608,10 @@ const TrackStatusOrderDetail = (props) => {
                                             product.productDetails.forEach((detail) => {
                                                 detail.itemRate.forEach((item) => {
                                                     productTotalReqQty += item.qty;
-                                                    productTotalAmount += item.price * item.qty;
+                                                    productTotalAmount += (roundVatTo00(item.price)) * item.qty;
 
-                                                    const discountAmount = (item.price * discount.discountRate / 100) * item.qty;
+                                                    // const discountAmount = (item.price * discount.discountRate / 100) * item.qty;
+                                                    const discountAmount = ((roundVatTo00(item.price)) * discount.discountRate / 100) * item.qty;
                                                     totalDiscount += discountAmount;
                                                 });
                                             });
@@ -652,11 +661,17 @@ const TrackStatusOrderDetail = (props) => {
                                                                                         </IconButton>
                                                                                     </StyledTableCell>
                                                                                     <StyledTableCell sx={{ textAlign: 'right', color: '#cb6040' }}>{item.qty}</StyledTableCell>
-                                                                                    <StyledTableCell sx={{ textAlign: 'right' }}>{item.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                                                    {/* ดั้งเดิม */}
+                                                                                    {/* <StyledTableCell sx={{ textAlign: 'right' }}>{item.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
                                                                                     <StyledTableCell sx={{ textAlign: 'right' }}> <span style={{ color: "red" }}>{((item.price * discount.discountRate) / 100).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')} </span></StyledTableCell>
                                                                                     <StyledTableCell sx={{ textAlign: 'right' }}> {(item.price - ((item.price * discount.discountRate) / 100)).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
                                                                                     <StyledTableCell sx={{ textAlign: 'right' }}> <span style={{ color: "green" }}>
-                                                                                        {(item.qty * (item.price - ((item.price * discount.discountRate) / 100))).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
+                                                                                        {(item.qty * (item.price - ((item.price * discount.discountRate) / 100))).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')} */}
+                                                                                    <StyledTableCell sx={{ textAlign: 'right' }}>{(roundVatTo00(item.price))}</StyledTableCell>
+                                                                                    <StyledTableCell sx={{ textAlign: 'right' }}> <span style={{ color: "red" }}>{(((roundVatTo00(item.price)) * discount.discountRate) / 100).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')} </span></StyledTableCell>
+                                                                                    <StyledTableCell sx={{ textAlign: 'right' }}> {((roundVatTo00(item.price)) - (((roundVatTo00(item.price)) * discount.discountRate) / 100)).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                                                    <StyledTableCell sx={{ textAlign: 'right' }}> <span style={{ color: "green" }}>
+                                                                                        {(item.qty * ((roundVatTo00(item.price)) - (((roundVatTo00(item.price)) * discount.discountRate) / 100))).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                                                                                     </span></StyledTableCell>
                                                                                 </TableRow>
 
@@ -701,7 +716,7 @@ const TrackStatusOrderDetail = (props) => {
                                                                         <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                                             <StyledTableCell colSpan={6} />
                                                                             <StyledTableCell colSpan={2}>
-                                                                                <Typography sx={{ color: '#254151', fontSize: '12px' }} fontWeight={600}>Qty</Typography>
+                                                                                <Typography sx={{ color: '#254151', fontSize: '14px' }} fontWeight={600}>Qty</Typography>
                                                                             </StyledTableCell>
 
                                                                             <StyledTableCell align='right' sx={{ color: '#cb6040' }}>{productTotalReqQty}</StyledTableCell>
@@ -709,7 +724,7 @@ const TrackStatusOrderDetail = (props) => {
                                                                         <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                                             <StyledTableCell colSpan={6} />
                                                                             <StyledTableCell colSpan={2}>
-                                                                                <Typography sx={{ color: '#254151', fontSize: '12px' }} fontWeight={600}>Amount (฿)</Typography>
+                                                                                <Typography sx={{ color: '#254151', fontSize: '14px' }} fontWeight={600}>Amount (฿)</Typography>
                                                                             </StyledTableCell>
 
                                                                             <StyledTableCell align='right'>{productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
@@ -717,7 +732,7 @@ const TrackStatusOrderDetail = (props) => {
                                                                         <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                                             <StyledTableCell colSpan={6} />
                                                                             <StyledTableCell colSpan={2}>
-                                                                                <Typography sx={{ color: 'red', fontSize: '12px' }} fontWeight={600}>Discount {discount.discountRate} %</Typography>
+                                                                                <Typography sx={{ color: 'red', fontSize: '14px' }} fontWeight={600}>Discount {discount.discountRate} %</Typography>
                                                                             </StyledTableCell>
 
                                                                             <StyledTableCell align='right' sx={{ color: 'red', fontSize: '12px' }}> - {totalDiscount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
@@ -725,7 +740,7 @@ const TrackStatusOrderDetail = (props) => {
                                                                         <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                                             <StyledTableCell colSpan={6} />
                                                                             <StyledTableCell colSpan={2}>
-                                                                                <Typography sx={{ color: '#254151', fontSize: '12px' }} fontWeight={600}>Net Amt Exc.Vat (฿)</Typography>
+                                                                                <Typography sx={{ color: '#254151', fontSize: '14px' }} fontWeight={600}>Net Amt Exc.Vat (฿)</Typography>
                                                                             </StyledTableCell>
 
                                                                             <StyledTableCell align='right'>{(productTotalAmount - totalDiscount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
@@ -733,7 +748,7 @@ const TrackStatusOrderDetail = (props) => {
                                                                         <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                                             <StyledTableCell colSpan={6} />
                                                                             <StyledTableCell colSpan={2}>
-                                                                                <Typography sx={{ color: '#254151', fontSize: '12px' }} fontWeight={600}>VAT (7%)</Typography>
+                                                                                <Typography sx={{ color: '#254151', fontSize: '14px' }} fontWeight={600}>VAT (7%)</Typography>
                                                                             </StyledTableCell>
 
                                                                             <StyledTableCell align='right'>{((productTotalAmount - totalDiscount) * 0.07).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
@@ -745,7 +760,7 @@ const TrackStatusOrderDetail = (props) => {
                                                                         <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                                             <StyledTableCell colSpan={6} />
                                                                             <StyledTableCell colSpan={2}>
-                                                                                <Typography sx={{ color: 'green', fontSize: '12px' }} fontWeight={600}>Net Amt Inc.Vat (฿)</Typography>
+                                                                                <Typography sx={{ color: 'green', fontSize: '14px' }} fontWeight={600}>Net Amt Inc.Vat (฿)</Typography>
                                                                             </StyledTableCell>
                                                                             <StyledTableCell align='right'><span style={{ color: 'green' }}>{(productTotalAmount - totalDiscount + ((productTotalAmount - totalDiscount) * 0.07)).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</span></StyledTableCell>
                                                                         </StyledTableRow>
@@ -792,7 +807,7 @@ const TrackStatusOrderDetail = (props) => {
                                     detail.items.forEach((item) => {
                                         productTotalReqQty += item.reqQty;
                                         productTotalStockQty += item.stockQtyBgk5;
-                                        productTotalAmount += item.price * item.reqQty;
+                                        productTotalAmount += (roundVatTo00(item.price)) * item.reqQty;
                                         productTotalReqOver += item.overReqQty;
                                     });
                                 });
@@ -842,7 +857,7 @@ const TrackStatusOrderDetail = (props) => {
                                                                                 )}
                                                                             </IconButton>
                                                                         </StyledTableCell>
-                                                                        <StyledTableCell sx={{ textAlign: 'right' }}>{item.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                                                        <StyledTableCell sx={{ textAlign: 'right' }}>{(roundVatTo00(item.price))}</StyledTableCell>
                                                                         <StyledTableCell sx={{ textAlign: 'right' }}> <span style={{ color: item.reqQty > item.stockQtyBgk5 ? 'red' : 'green' }}>
                                                                             {item.reqQty}
                                                                         </span> / {""}
@@ -890,7 +905,7 @@ const TrackStatusOrderDetail = (props) => {
                                                             <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                                 <StyledTableCell colSpan={5} />
                                                                 <StyledTableCell>
-                                                                    <Typography sx={{ color: '#254151', font: 'bold 12px NotoSansThai' }}>Qty Req / Qty Active</Typography>
+                                                                    <Typography sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>Qty Req / Qty Active</Typography>
                                                                 </StyledTableCell>
                                                                 <StyledTableCell colSpan={1} />
                                                                 <StyledTableCell sx={{ textAlign: 'right' }}> <span style={{ color: productTotalReqQty > productTotalStockQty ? 'red' : 'green' }}>
@@ -902,7 +917,7 @@ const TrackStatusOrderDetail = (props) => {
                                                             <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderBottom: '3px solid #68939F' }}>
                                                                 <StyledTableCell colSpan={5} />
                                                                 <StyledTableCell>
-                                                                    <Typography sx={{ color: '#254151', font: 'bold 12px NotoSansThai' }}>Qty Req over</Typography>
+                                                                    <Typography sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>Qty Req over</Typography>
                                                                 </StyledTableCell>
                                                                 <StyledTableCell colSpan={1} />
                                                                 <StyledTableCell align='right'>{productTotalReqOver}</StyledTableCell>
@@ -910,7 +925,7 @@ const TrackStatusOrderDetail = (props) => {
                                                             <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                                 <StyledTableCell colSpan={5} />
                                                                 <StyledTableCell>
-                                                                    <Typography sx={{ color: '#254151', font: 'bold 12px NotoSansThai' }}>Qty Amount</Typography>
+                                                                    <Typography sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>Qty Amount</Typography>
                                                                 </StyledTableCell>
                                                                 <StyledTableCell colSpan={1} />
                                                                 <StyledTableCell align='right'>{productTotalReqQty}</StyledTableCell>
@@ -918,7 +933,7 @@ const TrackStatusOrderDetail = (props) => {
                                                             <StyledTableRow sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                                 <StyledTableCell colSpan={5} />
                                                                 <StyledTableCell>
-                                                                    <Typography sx={{ color: '#254151', font: 'bold 12px NotoSansThai' }}>Amount (฿)</Typography>
+                                                                    <Typography sx={{ color: '#254151', font: 'bold 14px NotoSansThai' }}>Amount (฿)</Typography>
                                                                 </StyledTableCell>
                                                                 <StyledTableCell colSpan={1} />
                                                                 <StyledTableCell align='right'>{productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>

@@ -224,9 +224,13 @@ const TrackStatus = () => {
     return acc;
   }, []);
 
+  // const formatCurrency = (amount) => {
+  //   return Number(amount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+  // };
+
   const formatCurrency = (amount) => {
-    return Number(amount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
-  };
+    return Math.round(amount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+};
 
   const formatTimestamp = (timestamp) => {
     const date = new Date(timestamp);
@@ -282,7 +286,8 @@ const TrackStatus = () => {
           <Typography color="primary.main">Track Status</Typography>
         </Breadcrumbs>
 
-        <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', ml: 5 }}>
+        {/* ดั้งเดิม คือ filter อยู่คนละบรรทัดกับ Order date*/}
+        {/* <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', ml: 5 }}>
           <FormGroup>
             <InputLabel id="label-select-date" variant="subtitle1">Order Date from</InputLabel>
             <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enGB}>
@@ -320,9 +325,86 @@ const TrackStatus = () => {
               </Select>
             </FormControl>
           </Box>
+
           <Box sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
+            <FormControl variant="outlined" size="small" sx={{ width: '200px', mr: 2 }}>
+              <InputLabel id="stepId-select-label">Filter by Step</InputLabel>
+              <Select
+                labelId="stepId-select-label"
+                value={filter !== "" ? filter : "all"}
+                onChange={(e) => handleFilterChange(e.target.value === "all" ? "" : e.target.value)}
+                label="Filter by Step"
+              >
+                <MenuItem value="all">All Steps</MenuItem> */}
+                {/* แสดง stepId_group จากฐานข้อมูล */}
+                {/* {Object.entries(stepIdGroupMap).map(([stepName, stepId]) => (
+                  <MenuItem key={stepId} value={stepName}>
+                    {stepName}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            <TextField
+              label="Search Data"
+              value={search}
+              onChange={(e) => handleSearch(e.target.value)}
+              variant="outlined"
+            />
+            <Tooltip title='Export Excel File'>
+              <Button
+              >
+                <img width="48" height="48" src="https://img.icons8.com/color/48/export-excel.png" alt="export-excel" />
+
+              </Button>
+            </Tooltip>
+
+          </Box>
+        </Box>
 
 
+        <Typography sx={{
+          color: "#003F51",
+          font: "normal 18px NotoSansThai",
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'flex-end',
+          alignItems: 'center',
+          mr: 3
+        }}>
+          Total order : {total}
+          <br></br>
+          <br></br>
+
+        </Typography> */}
+
+
+        {/* filter อยู่บรรทัดเดียวกับ OrderDate และ Total order อยู่บรรทัดเดียวกับ Items per page */}
+        <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
+        <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center' }}>
+          <FormGroup>
+            <InputLabel id="label-select-date" variant="subtitle1">Order Date from</InputLabel>
+            <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enGB}>
+              <DatePicker
+                value={startDate}
+                onChange={(newDate) => setStartDate(newDate)}
+                renderInput={(params) => <TextField {...params} fullWidth />}
+                sx={{ marginRight: '16px' }}
+              />
+            </LocalizationProvider>
+          </FormGroup>
+          <FormGroup>
+            <InputLabel id="label-select-date" variant="subtitle1">To</InputLabel>
+            <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enGB}>
+              <DatePicker
+                value={endDate}
+                onChange={(newDate) => setEndDate(newDate)}
+                renderInput={(params) => <TextField {...params} fullWidth />}
+              />
+            </LocalizationProvider>
+          </FormGroup>
+        </Box>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', mt:2.75 }}>
             <FormControl variant="outlined" size="small" sx={{ width: '200px', mr: 2 }}>
               <InputLabel id="stepId-select-label">Filter by Step</InputLabel>
               <Select
@@ -356,12 +438,27 @@ const TrackStatus = () => {
             </Tooltip>
 
           </Box>
-        </Box>
+          </Box>
+        <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>
+            <FormControl variant="outlined" size="small" sx={{ width: '120px', mr: 1 }}>
+              <InputLabel>Items per page</InputLabel>
+              <Select
+                label="Items per page"
+                value={pageSize}
+                onChange={handlePageSizeChange}
+              >
+                <MenuItem value={20}>20</MenuItem>
+                <MenuItem value={50}>50</MenuItem>
+                <MenuItem value={100}>100</MenuItem>
+              </Select>
+            </FormControl>
+          </Box>
 
-
-        <Typography sx={{
+          <Box sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', mt:1.75 }}>
+            <Typography sx={{
           color: "#003F51",
-          font: "normal 14px NotoSansThai",
+          font: "normal 18px NotoSansThai",
           display: 'flex',
           flexDirection: 'row',
           justifyContent: 'flex-end',
@@ -373,7 +470,11 @@ const TrackStatus = () => {
           <br></br>
 
         </Typography>
+          </Box>
+        </Box>
 
+
+        
 
         <TableContainer
           component={Paper}
@@ -411,9 +512,9 @@ const TrackStatus = () => {
                       <TableCell align="center">{formattedDate}<br />{formattedTime}</TableCell>
                       <TableCell align="right">{formatCurrency(row.amount)}</TableCell>
                       <TableCell align="left">
-                        <div>SO : {row.so || '-'}</div>
-                        <div>DO : {row.do || '-'}</div>
-                        <div>BO : {row.bo || '-'}</div>
+                        <div>SO : {row.sales_No || '-'}</div>
+                        <div>DO : {row.delivery_No || '-'}</div>
+                        <div>BO : {row.billing_No || '-'}</div>
                       </TableCell>
 
 {/* แบบดึงจาก log step data */}

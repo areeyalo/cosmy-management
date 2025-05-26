@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import {
     Grid,
+    Typography,
     TableContainer,
     Table,
     TableHead,
@@ -16,13 +17,13 @@ import { useDispatch } from "react-redux";
 import { showLoading, unLoading } from "../redux/action/loadingAction";
 const StyledTableCellDiscount = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
-        font: "600 12px NotoSansThai",
+        font: "600 14px NotoSansThai",
         backgroundColor: '#8da8b0',
         color: theme.palette.common.white,
         borderBottom: 'none',
     },
     [`&.${tableCellClasses.body}`]: {
-        font: "600 12px NotoSansThai",
+        font: "600 14px NotoSansThai",
         borderTop: '3px solid #68939F',
         color: 'red',
         borderBottom: 'none',
@@ -34,10 +35,10 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
         backgroundColor: '#68939F',
         color: theme.palette.common.white,
         fontFamily: "NotoSansThai",
-        fontSize: "12px",
+        fontSize: "14px",
     },
     [`&.${tableCellClasses.body}`]: {
-        font: "bold 12px NotoSansThai",
+        font: "bold 14px NotoSansThai",
         color: '#003F51'
     },
 }));
@@ -71,6 +72,11 @@ const TrackStatusOrderSummary = (props) => {
         setStepId_group(props.stepId_group);
     }, [props.stepId_group]);
 
+    const roundVatTo00 = (price, vatRate = 1.07) => {
+        const value = price * vatRate;
+        return (Math.round(value)).toFixed(2);
+      }
+
 
     const totalAmount = (stepId_group == '22' || stepId_group == '24' || stepId_group == '35') && orderData?.products?.length
         ? orderData.products.reduce((total, product) => {
@@ -78,7 +84,7 @@ const TrackStatusOrderSummary = (props) => {
             let productTotalAmount = 0;
             product.productDetails.forEach((detail) => {
                 detail.itemRate.forEach((item) => {
-                    productTotalAmount += item.price * item.qty;
+                    productTotalAmount += (roundVatTo00(item.price)) * item.qty;
                 });
             });
             dispatch(unLoading());
@@ -94,7 +100,8 @@ const TrackStatusOrderSummary = (props) => {
             const totalDiscount = discount.products.reduce((sum, product) => {
                 return sum + product.productDetails.reduce((detailSum, detail) => {
                     return detailSum + detail.itemRate.reduce((itemSum, item) => {
-                        return itemSum + (item.price * discountRate / 100) * item.qty;
+                        // return itemSum + (item.price * discountRate / 100) * item.qty;
+                        return itemSum + ((roundVatTo00(item.price)) * discountRate / 100) * item.qty;
                     }, 0);
                 }, 0);
             }, 0);
@@ -114,12 +121,14 @@ const TrackStatusOrderSummary = (props) => {
             }}>
 
                 {stepId_group == '10' && (
+                    <Box>
                     <Table cellSpacing="0" cellPadding="0">
                         <TableHead>
                             <TableRow sx={{ border: 0 }}>
                                 <StyledTableCell sx={{ fontWeight: "500" }} align="left">Product ID</StyledTableCell>
                                 <StyledTableCell sx={{ fontWeight: "500" }} align="right">Qty</StyledTableCell>
                                 <StyledTableCell sx={{ fontWeight: "600" }} align="right">Amount</StyledTableCell>
+                                <StyledTableCell >Tes'10'</StyledTableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -131,7 +140,7 @@ const TrackStatusOrderSummary = (props) => {
                                     product.productDetails.forEach((detail) => {
                                         detail.items.forEach((item) => {
                                             productTotalQty += item.reqQty;
-                                            productTotalAmount += item.price * item.reqQty;
+                                            productTotalAmount += (roundVatTo00(item.price)) * item.reqQty;
                                         });
                                     });
 
@@ -153,15 +162,56 @@ const TrackStatusOrderSummary = (props) => {
                                 <Alert key="warning" variant="warning" className="text-center">Order Not Found.</Alert>
                             )}
                         </TableBody>
+                        
                     </Table>
+                    <Grid p={1} container sx={{ borderTop: '2px solid #68939F', borderBottom: '2px solid #68939F', mt: 2 }}>
+                    <Grid item lg={6}>
+                        <Box sx={{ justifyContent: 'flex-start' }}>
+                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai' }} align='left'>
+                                Total Qty
+                            </Typography>
+                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='left'>
+                                Total Amount
+                            </Typography>
+                        </Box>
+                    </Grid>
+                    <Grid item lg={6}>
+                        <Box sx={{ justifyContent: 'flex-end' }}>
+                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai' }} align='right'>
+                                {orderData?.products
+                                    ? orderData.products
+                                        .reduce((totalQty, product) => totalQty + product.productDetails.reduce((subTotalQty, detail) =>
+                                            subTotalQty + detail.items.reduce((itemQtyTotal, item) => itemQtyTotal + item.reqQty, 0)
+                                            , 0)
+                                            , 0)
+                                    : '0'}
+                            </Typography>
+                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='right'>
+                                {/* Display total amount */}
+                                {orderData?.products
+                                    ? Math.round(
+                                    orderData.products
+                                        .reduce((total, product) => total + product.productDetails.reduce((subTotal, detail) =>
+                                            subTotal + detail.items.reduce((itemTotal, item) => itemTotal + ((roundVatTo00(item.price)) * item.reqQty), 0)
+                                            , 0)
+                                            , 0)
+                                              ).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
+                                    : '0.00'}
+                            </Typography>
+                        </Box>
+                    </Grid>
+                </Grid>
+                </Box>
                 )}
                 {stepId_group == '20' && (
+                    <Box>
                     <Table cellSpacing="0" cellPadding="0">
                         <TableHead>
                             <TableRow sx={{ border: 0 }}>
                                 <StyledTableCell sx={{ fontWeight: "500" }} align="left">Product ID</StyledTableCell>
                                 <StyledTableCell sx={{ fontWeight: "500" }} align="right">Qty</StyledTableCell>
                                 <StyledTableCell sx={{ fontWeight: "600" }} align="right">Amount</StyledTableCell>
+                                <StyledTableCell >Tes'20'</StyledTableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -173,7 +223,7 @@ const TrackStatusOrderSummary = (props) => {
                                     product.productDetails.forEach((detail) => {
                                         detail.items.forEach((item) => {
                                             productTotalQty += item.reqQty;
-                                            productTotalAmount += item.price * item.reqQty;
+                                            productTotalAmount += (roundVatTo00(item.price)) * item.reqQty;
                                         });
                                     });
 
@@ -196,14 +246,54 @@ const TrackStatusOrderSummary = (props) => {
                             )}
                         </TableBody>
                     </Table>
+                    <Grid p={1} container sx={{ borderTop: '2px solid #68939F', borderBottom: '2px solid #68939F', mt: 2 }}>
+                    <Grid item lg={6}>
+                        <Box sx={{ justifyContent: 'flex-start' }}>
+                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai' }} align='left'>
+                                Total Qty
+                            </Typography>
+                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='left'>
+                                Total Amount
+                            </Typography>
+                        </Box>
+                    </Grid>
+                    <Grid item lg={6}>
+                        <Box sx={{ justifyContent: 'flex-end' }}>
+                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai' }} align='right'>
+                                {orderData?.products
+                                    ? orderData.products
+                                        .reduce((totalQty, product) => totalQty + product.productDetails.reduce((subTotalQty, detail) =>
+                                            subTotalQty + detail.items.reduce((itemQtyTotal, item) => itemQtyTotal + item.reqQty, 0)
+                                            , 0)
+                                            , 0)
+                                    : '0'}
+                            </Typography>
+                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='right'>
+                                {/* Display total amount */}
+                                {orderData?.products
+                                    ? Math.round(
+                                    orderData.products
+                                        .reduce((total, product) => total + product.productDetails.reduce((subTotal, detail) =>
+                                            subTotal + detail.items.reduce((itemTotal, item) => itemTotal + ((roundVatTo00(item.price)) * item.reqQty), 0)
+                                            , 0)
+                                            , 0)
+                                              ).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
+                                    : '0.00'}
+                            </Typography>
+                        </Box>
+                    </Grid>
+                </Grid>
+                </Box>
                 )}
                 {stepId_group == '22' && !discountData && (
+                    <Box>
                     <Table cellSpacing="0" cellPadding="0">
                         <TableHead>
                             <TableRow sx={{ border: 0 }}>
                                 <StyledTableCell sx={{ fontWeight: "500" }} align="left">Product ID</StyledTableCell>
                                 <StyledTableCell sx={{ fontWeight: "500" }} align="right">Qty</StyledTableCell>
                                 <StyledTableCell sx={{ fontWeight: "600" }} align="right">Amount (฿)</StyledTableCell>
+                                <StyledTableCell >Tes'22'</StyledTableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -215,7 +305,7 @@ const TrackStatusOrderSummary = (props) => {
                                     product.productDetails.forEach((detail) => {
                                         detail.itemRate.forEach((item) => {
                                             productTotalQty += item.qty;
-                                            productTotalAmount += item.price * item.qty;
+                                            productTotalAmount += (roundVatTo00(item.price)) * item.qty;
                                         });
                                     });
 
@@ -259,6 +349,44 @@ const TrackStatusOrderSummary = (props) => {
                             </StyledTableRow>
                         </TableBody>
                     </Table>
+                    <Grid p={1} container sx={{ borderTop: '2px solid #68939F', borderBottom: '2px solid #68939F', mt: 2 }}>
+                    <Grid item lg={6}>
+                        <Box sx={{ justifyContent: 'flex-start' }}>
+                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai' }} align='left'>
+                                Total Qty
+                            </Typography>
+                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='left'>
+                                Total Amount
+                            </Typography>
+                        </Box>
+                    </Grid>
+                    <Grid item lg={6}>
+                        <Box sx={{ justifyContent: 'flex-end' }}>
+                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai' }} align='right'>
+                                {orderData?.products
+                                    ? orderData.products
+                                        .reduce((totalQty, product) => totalQty + product.productDetails.reduce((subTotalQty, detail) =>
+                                            subTotalQty + detail.items.reduce((itemQtyTotal, item) => itemQtyTotal + item.reqQty, 0)
+                                            , 0)
+                                            , 0)
+                                    : '0'}
+                            </Typography>
+                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='right'>
+                                {/* Display total amount */}
+                                {orderData?.products
+                                    ? Math.round(
+                                    orderData.products
+                                        .reduce((total, product) => total + product.productDetails.reduce((subTotal, detail) =>
+                                            subTotal + detail.items.reduce((itemTotal, item) => itemTotal + ((roundVatTo00(item.price)) * item.reqQty), 0)
+                                            , 0)
+                                            , 0)
+                                              ).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
+                                    : '0.00'}
+                            </Typography>
+                        </Box>
+                    </Grid>
+                </Grid>
+                </Box>
                 )}
                 {(stepId_group == '24') && discountData && (
                     <Table cellSpacing="0" cellPadding="0">
@@ -267,6 +395,7 @@ const TrackStatusOrderSummary = (props) => {
                                 <StyledTableCell sx={{ fontWeight: "500" }} align="left">Product ID</StyledTableCell>
                                 <StyledTableCell sx={{ fontWeight: "500" }} align="right">Qty</StyledTableCell>
                                 <StyledTableCell sx={{ fontWeight: "600" }} align="right">Amount (฿)</StyledTableCell>
+                                <StyledTableCell >Tes'24'</StyledTableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -297,7 +426,7 @@ const TrackStatusOrderSummary = (props) => {
                                             product.productDetails.forEach((detail) => {
                                                 detail.itemRate.forEach((item) => {
                                                     productTotalQty += item.qty;
-                                                    productTotalAmount += item.price * item.qty;
+                                                    productTotalAmount += (roundVatTo00(item.price)) * item.qty;
                                                 });
                                             });
 
@@ -390,7 +519,7 @@ const TrackStatusOrderSummary = (props) => {
                                             product.productDetails.forEach((detail) => {
                                                 detail.itemRate.forEach((item) => {
                                                     productTotalQty += item.qty;
-                                                    productTotalAmount += item.price * item.qty;
+                                                    productTotalAmount += (roundVatTo00(item.price)) * item.qty;
                                                 });
                                             });
 
@@ -485,7 +614,7 @@ const TrackStatusOrderSummary = (props) => {
                                             product.productDetails.forEach((detail) => {
                                                 detail.itemRate.forEach((item) => {
                                                     productTotalQty += item.qty;
-                                                    productTotalAmount += item.price * item.qty;
+                                                    productTotalAmount += (roundVatTo00(item.price)) * item.qty;
                                                 });
                                             });
 
@@ -544,12 +673,14 @@ const TrackStatusOrderSummary = (props) => {
 
 
                 {stepId_group == '99' && (
+                    <Box>
                     <Table cellSpacing="0" cellPadding="0">
                         <TableHead>
                             <TableRow sx={{ border: 0 }}>
                                 <StyledTableCell sx={{ fontWeight: "500" }} align="left">Product ID</StyledTableCell>
                                 <StyledTableCell sx={{ fontWeight: "500" }} align="right">Qty</StyledTableCell>
                                 <StyledTableCell sx={{ fontWeight: "600" }} align="right">Amount</StyledTableCell>
+                                <StyledTableCell >Tes'99'</StyledTableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -561,7 +692,7 @@ const TrackStatusOrderSummary = (props) => {
                                     product.productDetails.forEach((detail) => {
                                         detail.items.forEach((item) => {
                                             productTotalQty += item.reqQty;
-                                            productTotalAmount += item.price * item.reqQty;
+                                            productTotalAmount += (roundVatTo00(item.price)) * item.reqQty;
                                         });
                                     });
 
@@ -584,6 +715,44 @@ const TrackStatusOrderSummary = (props) => {
                             )}
                         </TableBody>
                     </Table>
+                    <Grid p={1} container sx={{ borderTop: '2px solid #68939F', borderBottom: '2px solid #68939F', mt: 2 }}>
+                    <Grid item lg={6}>
+                        <Box sx={{ justifyContent: 'flex-start' }}>
+                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai' }} align='left'>
+                                Total Qty
+                            </Typography>
+                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='left'>
+                                Total Amount
+                            </Typography>
+                        </Box>
+                    </Grid>
+                    <Grid item lg={6}>
+                        <Box sx={{ justifyContent: 'flex-end' }}>
+                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai' }} align='right'>
+                                {orderData?.products
+                                    ? orderData.products
+                                        .reduce((totalQty, product) => totalQty + product.productDetails.reduce((subTotalQty, detail) =>
+                                            subTotalQty + detail.items.reduce((itemQtyTotal, item) => itemQtyTotal + item.reqQty, 0)
+                                            , 0)
+                                            , 0)
+                                    : '0'}
+                            </Typography>
+                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='right'>
+                                {/* Display total amount */}
+                                {orderData?.products
+                                    ? Math.round(
+                                    orderData.products
+                                        .reduce((total, product) => total + product.productDetails.reduce((subTotal, detail) =>
+                                            subTotal + detail.items.reduce((itemTotal, item) => itemTotal + ((roundVatTo00(item.price)) * item.reqQty), 0)
+                                            , 0)
+                                            , 0)
+                                              ).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
+                                    : '0.00'}
+                            </Typography>
+                        </Box>
+                    </Grid>
+                </Grid>
+                </Box>
                 )}
 
             </TableContainer>
