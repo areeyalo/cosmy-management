@@ -294,7 +294,6 @@ const CreateSalesOrdersDetail = () => {
             AlertService.showMessageError(error.message);
             return;
         });
-        console.clear();
         setSalesOrderReturn(result);
         result.map((rtn) => {
             if (rtn.totalError > 0) {
@@ -325,7 +324,6 @@ const CreateSalesOrdersDetail = () => {
             AlertService.showMessageError(error.message);
             return;
         });
-        console.clear();
         setSalesOrderReturn(result);
         result.map((rtn) => {
             if (rtn.totalError > 0) {
@@ -501,7 +499,6 @@ const CreateSalesOrdersDetail = () => {
                             </TableHead>
                             <TableBody>
                                 {salesOrderReturn.map((sales, salesIndex) => {
-                                    console.log(sales);
                                     return (
                                         <React.Fragment key={salesIndex}>
                                             <TableRow>

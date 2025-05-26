@@ -24,6 +24,7 @@ import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.StockItem;
+import com.business.cosmy.dto.TotalOrderWaitCreateSales;
 import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderItemDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderRequestDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.DetailSAPData;
@@ -881,10 +882,6 @@ public class OrderService {
 
 	public List<OrderSAPInfo> OrderSAPInfomationByOrderNo(String orderNo) {
 		List<OrderSAPInfo> listOrders = orderRepositoryJdbc.findOrderSAPInfomationByOrderNo(orderNo);
-		for (OrderSAPInfo ord : listOrders) {
-			List<DetailSAPData> listDetail = orderRepositoryJdbc.findOrderDetailSAPDataByOrderNo(orderNo);
-			ord.setDetailData(listDetail);
-		}
 		return listOrders;
 	}
 
@@ -897,4 +894,12 @@ public class OrderService {
 	public int updateStepFlow(int stepId, String orderNo, String empId) {
 		return orderRepositoryJdbc.updateStepFlow(stepId, orderNo, empId);
 	}
+
+	public OrderHead findOrderHeadByOrderNo(String orderNo) {
+		return orderHeadRepository.findByOrderNo(orderNo);
+	}
+
+    public TotalOrderWaitCreateSales getCountTotalOrderDataWaitCreateSales() {
+       return orderRepositoryJdbc.getCountTotalOrderDataWaitCreateSales();
+    }
 }

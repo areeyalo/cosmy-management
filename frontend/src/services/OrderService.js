@@ -197,27 +197,40 @@ const getOrderSAPInfo = (orderNo) => {
 
 const testRunSalesOrder = async (body, empId) => {
   return await axios
-      .post(`${baseURL}/api/salesorder/create/testRun?empId=${empId}`, body, { headers: headers })
-      .then((response) => {
-          return response.data;
-      })
-      .catch((error) => {
-          console.log(error.response);
-          return Promise.reject(error.response.data);
-      });
+    .post(`${baseURL}/api/salesorder/create/testRun?empId=${empId}`, body, { headers: headers })
+    .then((response) => {
+      return response.data;
+    })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
 };
 
 const createSalesOrder = async (body, empId) => {
   return await axios
-      .post(`${baseURL}/api/salesorder/create/actualRun?empId=${empId}`, body, { headers: headers })
-      .then((response) => {
-          return response.data;
-      })
-      .catch((error) => {
-          console.log(error.response);
-          return Promise.reject(error.response.data);
-      });
+    .post(`${baseURL}/api/salesorder/create/actualRun?empId=${empId}`, body, { headers: headers })
+    .then((response) => {
+      return response.data;
+    })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
 };
+
+const getCountTotalOrderData = async () => {
+
+  return await axios.get(`${baseURL}/api/order/countwaitcreate`)
+    .then((response) => {
+      return response.data;
+    })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+};
+
 
 const OrderService = {
   getOrderData,
@@ -236,7 +249,8 @@ const OrderService = {
   updateStockByOrder,
   getOrderSAPInfo,
   testRunSalesOrder,
-  createSalesOrder
+  createSalesOrder,
+  getCountTotalOrderData
 };
 
 export default OrderService;

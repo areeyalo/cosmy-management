@@ -24,6 +24,7 @@ import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.StockItem;
+import com.business.cosmy.dto.TotalOrderWaitCreateSales;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.OrderSAPInfo;
 import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderRequestDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.DetailSAPData;
@@ -1019,6 +1020,27 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 			System.out.println(e);
 		}
 		return stockList;
+	}
+
+	@Override
+	public TotalOrderWaitCreateSales getCountTotalOrderDataWaitCreateSales() {
+		String baseSql = "SELECT  "
+				+ "( SELECT COUNT(ORDER_ID) FROM [dbo].[CMY_DEMAND_ORDER_H] WHERE STEP_ID = 24 ) AS totalWaitSales, "
+				+ "( SELECT  COUNT(ORDER_ID) FROM [dbo].[CMY_DEMAND_ORDER_H] WHERE STEP_ID = 35 ) AS totalCreateSucc, "
+				+ "( SELECT  COUNT(ORDER_ID) FROM [dbo].[CMY_DEMAND_ORDER_H] WHERE STEP_ID > 24 AND STEP_ID < 35 ) AS totalCreateErr ";
+
+		TotalOrderWaitCreateSales countord = new TotalOrderWaitCreateSales();
+
+		try {
+			countord = jdbcTemplate.queryForObject(baseSql,
+					new BeanPropertyRowMapper<>(TotalOrderWaitCreateSales.class),
+					new Object[] {
+					});
+
+		} catch (DataAccessException e) {
+			System.out.println(e);
+		}
+		return countord;
 	}
 
 }

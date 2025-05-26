@@ -27,12 +27,5 @@ public class OrderSAPInfo {
 	@JsonProperty("STATUS_ID")
 	private String status;
 	
-	private List<DetailSAPData> detailData; 
-
-    public void setDetailData(List<DetailSAPData> detail) {
-        detailData = detail;
-    }
-
-
 
 }
