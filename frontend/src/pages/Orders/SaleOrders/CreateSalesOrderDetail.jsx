@@ -111,7 +111,7 @@ const CreateSalesOrdersDetail = () => {
     const [empId, setEmpId] = useState("");
     const [orderData, setOrderData] = useState("");
     const [open, setOpen] = useState(false);
-    const handleClose = () => setOpen(false);
+    const handleClose = () => setClose();
     const handleOpen = () => setOpen(true);
     const [collapseState, setCollapseState] = useState({});
     const [salesOrderData, setSalesOrderData] = useState([]);
@@ -235,48 +235,10 @@ const CreateSalesOrdersDetail = () => {
         dispatch(unLoading());
     };
 
-    const confirmDiscount = async () => {
-        Swal.fire({
-            title: "Do you want to confirm?",
-            showDenyButton: true,
-            showCancelButton: true,
-            confirmButtonText: "Confirm",
-            denyButtonText: `Don't confirm`,
-        }).then(async (result) => {
-            if (result.isConfirmed) {
-                try {
-                    dispatch(showLoading());
-
-                    let result = await await OrderService.updateCalculateDiscountRate(orderNo, empId).catch((error) => {
-                        AlertService.showMessageError(error.message);
-                        return;
-                    });
-                    if (result) {
-                        await OrderService.deleteCalculateDiscountRate(orderNo, empId);
-                        setDiscountData(null);
-                        Swal.fire({
-                            title: "Success",
-                            text: "คำนวณส่วนลดสำเร็จแล้ว",
-                            icon: "success",
-                            confirmButtonText: "OK",
-                        }).then((result) => {
-                            if (result.isConfirmed) {
-                                window.location.href = `/calculate-discount-rate`;
-                            }
-                        });
-                    }
-                    dispatch(unLoading());
-                } catch (err) {
-                    console.error("Error fetching confirm discount rate:", err);
-                    Swal.fire("Failed to fetch confirm discount rate", "", "error");
-                    dispatch(unLoading());
-                    return;
-                }
-            } else if (result.isDenied) {
-                Swal.fire("Order was not confirm", "", "info");
-            }
-        });
-    }
+    const setClose = () => {
+        setOpen(false);
+        window.location.reload();
+    };
 
     const [filter, setFilter] = useState('');
 
@@ -368,7 +330,7 @@ const CreateSalesOrdersDetail = () => {
                 </Breadcrumbs>
                 <Box p={2} >
                     <Typography color="primary.main" fontSize={18} fontWeight={600}>
-                        ตรวจสอบสินค้า ออเดอร์ : {orderNo}
+                        ตรวจสอบรายการ ออเดอร์ : {orderNo}
                     </Typography>
                 </Box>
             </Grid>
@@ -434,7 +396,7 @@ const CreateSalesOrdersDetail = () => {
             </Grid>
             <Modal
                 open={open}
-                onClose={handleClose}
+                onClose={setClose}
                 aria-labelledby="modal-modal-title"
                 aria-describedby="modal-modal-description"
             >
@@ -556,7 +518,7 @@ const CreateSalesOrdersDetail = () => {
                                                 <StyledErrorTableBodyCell>
                                                     {sales.errorText.map((detail, detailIndex) => {
                                                         return (
-                                                            <div>{detailIndex + 1}) {detail}</div>
+                                                            <div>{detailIndex + 1} {detail}</div>
                                                         );
                                                     })}
                                                 </StyledErrorTableBodyCell>

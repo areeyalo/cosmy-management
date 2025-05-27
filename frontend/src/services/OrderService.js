@@ -231,6 +231,17 @@ const getCountTotalOrderData = async () => {
     });
 };
 
+const getDocFlow = async (body, empId) => {
+  return await axios
+    .post(`${baseURL}/api/docflow/updatebill?empId=${empId}`, body, { headers: headers })
+    .then((response) => {
+      return response.data;
+    })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+};
 
 const OrderService = {
   getOrderData,
@@ -250,7 +261,8 @@ const OrderService = {
   getOrderSAPInfo,
   testRunSalesOrder,
   createSalesOrder,
-  getCountTotalOrderData
+  getCountTotalOrderData,
+  getDocFlow
 };
 
 export default OrderService;
