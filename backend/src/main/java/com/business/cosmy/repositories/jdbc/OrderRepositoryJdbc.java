@@ -14,6 +14,7 @@ import com.business.cosmy.dto.OrderRateDTO;
 import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.ResponseDTO;
+import com.business.cosmy.dto.StatusOrderDetailDTO;
 import com.business.cosmy.dto.StockItem;
 import com.business.cosmy.dto.TotalOrderWaitCreateSales;
 import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderRequestDTO;
@@ -81,12 +82,15 @@ public interface OrderRepositoryJdbc {
 	int testRunCalDiscountRate(int contractId, String orderNo, String createdBy);
 
 	int updateOrderDetailbyOrderNoAndEmpId(String orderNo, List<String> busName, String empId);
+	int updateEachOrderDetailbyOrderNoAndEmpId(String orderNo, String productName, String color, List<String> busName, String empId);
 
 	ResponseDTO processAssignStockSkuUpdate(String orderNo);
 
 	ResponseDTO processUpdateStockByOrderNo(String orderNo);
 
+	//ดั้งเดิม
 	int insertOrderReserved(String orderNo, List<String> busName, String empId);
+	int insertEachOrderReserved(String orderNo, String productName, String color, List<String> busName, String empId);
 
 	int deleteByContractId(int contractId);
 
@@ -117,4 +121,5 @@ public interface OrderRepositoryJdbc {
 	int deleteByOrderNoAndContractId(String orderNo, int contractId);
 
 	TotalOrderWaitCreateSales getCountTotalOrderDataWaitCreateSales();
+	List<StatusOrderDetailDTO> getStatusOrderDetail (String orderNo, List<String> busName);
 }

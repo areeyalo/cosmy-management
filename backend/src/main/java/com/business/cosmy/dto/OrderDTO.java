@@ -13,5 +13,8 @@ public class OrderDTO {
 	private Integer overReqQty;
 	private Integer stepId;
 	private Integer totalPrice;
+	private String sales_No;
+    private String delivery_No;
+    private String billing_No;
 	
 }
