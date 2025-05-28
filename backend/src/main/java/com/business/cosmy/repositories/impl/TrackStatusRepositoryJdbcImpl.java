@@ -79,9 +79,9 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 				"LEFT JOIN CM_MAS_COMPANY mc ON mc.COMPANY_ID = C.COMPANY_ID " +
 				"INNER JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO " +
 				"LEFT JOIN CM_MAS_PRODUCTS prod ON prod.PRODUCT_NAME = D.STYLE " +
-				"LEFT JOIN CM_MAS_CUP_SIZES cz ON cz.PRODUCT_ID = prod.PRODUCT_ID AND cz.CUP = D.CUP AND cz.SIZE = D.SIZE " 
+				"LEFT JOIN CM_MAS_CUP_SIZES cz ON cz.PRODUCT_ID = prod.PRODUCT_ID AND cz.CUP = D.CUP AND cz.SIZE = D.SIZE " +
 
-				//"LEFT JOIN CM_SAP_SALES_ORDER_H SH ON SH.ORDER_NO = H.ORDER_NO " 
+				"LEFT JOIN CM_SAP_SALES_ORDER_H SH ON SH.ORDER_NO = H.ORDER_NO " 
 				+
 				"WHERE (CONVERT(DATE, H.ORDER_DATE, 107) >= ? AND CONVERT(DATE, H.ORDER_DATE, 107) <= ? ) ";
 		List<Object> params = new ArrayList<>();
@@ -91,9 +91,13 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 
 		if (search != null && !search.trim().isEmpty()) {
 
-			queryStr += "AND (H.ORDER_NO LIKE ? ) ";
-
+			// queryStr += "AND (H.ORDER_NO LIKE ? ) ";
+			queryStr += "AND (H.ORDER_NO LIKE ? OR SH.SALES_ORDER_NO LIKE ? OR SH.DELIVERY_NO LIKE ? OR SH.BILLING_NO LIKE ?) ";
+			
 			String searchPattern = "%" + search + "%";
+			params.add(searchPattern);
+			params.add(searchPattern);
+			params.add(searchPattern);
 			params.add(searchPattern);
 
 			System.out.println("Params search: " + params);
@@ -186,7 +190,8 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 				+ "LEFT JOIN CM_MAS_STEP S ON S.STEP_ID = H.STEP_ID "
 				+ "LEFT JOIN CM_MAS_STEP_GROUP SG ON SG.STEP_ID_GROUP = S.STEP_ID_GROUP "
 				+ "LEFT JOIN CM_MAS_CUSTOMERS C ON C.CUSTOMER_ID = H.CUSTOMER_ID "
-				+ "LEFT JOIN CM_MAS_COMPANY mc ON mc.COMPANY_ID = C.COMPANY_ID ";
+				+ "LEFT JOIN CM_MAS_COMPANY mc ON mc.COMPANY_ID = C.COMPANY_ID "
+				+ "LEFT JOIN CM_SAP_SALES_ORDER_H SH ON SH.ORDER_NO = H.ORDER_NO " ;
 
 		List<Object> params2 = new ArrayList<>();
 
@@ -205,9 +210,13 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 			} else {
 				sql += "AND ";
 			}
-			sql += "(H.ORDER_NO LIKE ? ) ";
+			// sql += "(H.ORDER_NO LIKE ? ) ";
+			sql += "(H.ORDER_NO LIKE ? OR SH.SALES_ORDER_NO LIKE ? OR SH.DELIVERY_NO LIKE ? OR SH.BILLING_NO LIKE ?) ";
 
 			String searchPattern = "%" + search + "%";
+			params2.add(searchPattern);
+			params2.add(searchPattern);
+			params2.add(searchPattern);
 			params2.add(searchPattern);
 
 		}

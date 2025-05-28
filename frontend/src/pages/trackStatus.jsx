@@ -200,9 +200,9 @@ const TrackStatus = () => {
 
     const matchesSearchData = search.trim() === '' ||
       row.orderNo?.toLowerCase().includes(search.trim().toLowerCase()) ||
-      row.so?.toLowerCase().includes(search.trim().toLowerCase()) ||
-      row.do?.toLowerCase().includes(search.trim().toLowerCase()) ||
-      row.bo?.toLowerCase().includes(search.trim().toLowerCase());
+      row.sales_No?.toLowerCase().includes(search.trim().toLowerCase()) ||
+      row.delivery_No?.toLowerCase().includes(search.trim().toLowerCase()) ||
+      row.billing_No?.toLowerCase().includes(search.trim().toLowerCase());
 
     return matchesStartDate && matchesEndDate && matchesSearchData && matchesFilter;
   });
