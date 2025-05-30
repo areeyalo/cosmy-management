@@ -128,7 +128,6 @@ const TrackStatusOrderSummary = (props) => {
                                 <StyledTableCell sx={{ fontWeight: "500" }} align="left">Product ID</StyledTableCell>
                                 <StyledTableCell sx={{ fontWeight: "500" }} align="right">Qty</StyledTableCell>
                                 <StyledTableCell sx={{ fontWeight: "600" }} align="right">Amount</StyledTableCell>
-                                <StyledTableCell >Tes'10'</StyledTableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
