@@ -91,8 +91,10 @@ const StyledTableCellLot = styled(TableCell)(({ theme }) => ({
     }
 }));
 const TrackStatusOrderDetail = (props) => {
-    const [orderData, setOrderData] = useState(props.orderData);
-    const [discountData, setDiscountData] = useState(props.discountData);
+    // const [orderData, setOrderData] = useState(props.orderData);
+    // const [discountData, setDiscountData] = useState(props.discountData);
+    const [orderData, setOrderData] = useState([]);
+    const [discountData, setDiscountData] = useState([]);
     //const [stepId, setStepId] = useState(props.stepId);
     const [stepId_group, setStepId_group] = useState('');
     const [collapseState, setCollapseState] = useState({});
@@ -100,13 +102,13 @@ const TrackStatusOrderDetail = (props) => {
     console.log("props: ", props);
 
     console.log(orderData)
-    // useEffect(() => {
-    //     setOrderData(props.orderData);
-    // }, [props.orderData]);
+    useEffect(() => {
+        setOrderData(props.orderData);
+    }, [props.orderData]);
 
-    // useEffect(() => {
-    //     setDiscountData(props.discountData);
-    // }, [props.discountData]);
+    useEffect(() => {
+        setDiscountData(props.discountData);
+    }, [props.discountData]);
 
     // useEffect(() => {
     //     setStepId(props.stepId);
@@ -154,6 +156,7 @@ const TrackStatusOrderDetail = (props) => {
         return (Math.round(value)).toFixed(2);
       }
 
+      console.log("orderData.products: ", orderData.products);
     return (
         <Grid item lg={12}>
             <TableContainer component={Card} sx={{
