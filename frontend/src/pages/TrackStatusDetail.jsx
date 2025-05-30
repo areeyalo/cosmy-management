@@ -141,8 +141,8 @@ const TrackStatusDetail = () => {
     }, []);
 
     useEffect(() => {
-        getOrderDetailDiscountRateCal(orderNo);
-    }, [orderNo]);
+      getOrderDetailDiscountRateCal(orderNo);
+    }, []);
 
     const getOrderDetailDiscountRateCal = async (orderNo) => {
         dispatch(showLoading());
@@ -152,10 +152,14 @@ const TrackStatusDetail = () => {
             setStepId_group(result.stepId_group);
             console.log("result of getOrderDetailDiscountRateNoCal: ", result);
 
-            if (result.stepId_group == '24' || result.stepId_group == '30' || result.stepId_group == '50') {
+            // if (result.stepId_group == '24' || result.stepId_group == '30' || result.stepId_group == '50') {
+
+            if (result.stepId_group == '24' || result.stepId_group == '30') {
                 let res = await TrackStatusService.getOrderDetailDiscountRateCal(orderNo);
                 setDiscountData(res);
-                setOrderDate(res.orderDate);
+               setOrderDate(res.orderDate);
+
+                setOrderData(result);
                 console.log("res of DiscountRateCall ", res);
                 let cust = {
                     custName: res.custName,

@@ -424,12 +424,17 @@ const TrackStatus = () => {
                         <div>BO : {row.billing_No || '-'}</div>
                       </TableCell>
 
-{/* แบบดึงจาก log step data */}
-                        {/*color: step.id_group === 99 ? 'red' : 'green',*/}
-        {stepOptions.map(step => {
+        {/* แบบ map 32,35,38 เป็น 30 */}
+        {/* {stepOptions.map(step => {
           const mappedStepIds = row.stepIds.map(data => ({
             ...data,
             step_id: [32, 35, 38].includes(Number(data.step_id)) ? 30 : Number(data.step_id),
+          })); */}
+
+        {stepOptions.map(step => {
+          const mappedStepIds = row.stepIds.map(data => ({
+            ...data,
+            step_id: Number(data.step_id),
           }));
 
           const stepInfo = mappedStepIds.filter(data => Number(data.step_id) === Number(step.id_group));

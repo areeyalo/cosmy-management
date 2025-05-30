@@ -12,7 +12,7 @@ public class TrackStatusDTO {
     private Integer orderId;
     private String orderNo;
     private Date createdDate;
-    private Date orderDate;
+    private LocalDateTime orderDate;
     private BigDecimal amount;
     private Integer salesOrderNO;
 

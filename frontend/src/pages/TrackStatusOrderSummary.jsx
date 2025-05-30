@@ -60,13 +60,13 @@ const TrackStatusOrderSummary = (props) => {
     // const [stepId, setStepId] = useState(props.stepId);
     const [stepId_group, setStepId_group] = useState('');
     const dispatch = useDispatch();
-    useEffect(() => {
-        setOrderData(props.orderData);
-    }, [props.orderData]);
+    // useEffect(() => {
+    //     setOrderData(props.orderData);
+    // }, [props.orderData]);
 
-    useEffect(() => {
-        setDiscountData(props.discountData);
-    }, [props.discountData]);
+    // useEffect(() => {
+    //     setDiscountData(props.discountData);
+    // }, [props.discountData]);
 
     useEffect(() => {
         setStepId_group(props.stepId_group);
@@ -78,7 +78,7 @@ const TrackStatusOrderSummary = (props) => {
       }
 
 
-    const totalAmount = (stepId_group == '22' || stepId_group == '24' || stepId_group == '35') && orderData?.products?.length
+    const totalAmount = (stepId_group == '24' || stepId_group == '35') && orderData?.products?.length
         ? orderData.products.reduce((total, product) => {
             dispatch(showLoading());
             let productTotalAmount = 0;
@@ -120,7 +120,7 @@ const TrackStatusOrderSummary = (props) => {
                 boxSizing: "border-box", marginTop: "1rem"
             }}>
 
-                {stepId_group == '10' && (
+                {(stepId_group >= '10' && stepId_group <= '22' || stepId_group == '99') && (
                     <Box>
                     <Table cellSpacing="0" cellPadding="0">
                         <TableHead>
@@ -203,192 +203,8 @@ const TrackStatusOrderSummary = (props) => {
                 </Grid>
                 </Box>
                 )}
-                {stepId_group == '20' && (
-                    <Box>
-                    <Table cellSpacing="0" cellPadding="0">
-                        <TableHead>
-                            <TableRow sx={{ border: 0 }}>
-                                <StyledTableCell sx={{ fontWeight: "500" }} align="left">Product ID</StyledTableCell>
-                                <StyledTableCell sx={{ fontWeight: "500" }} align="right">Qty</StyledTableCell>
-                                <StyledTableCell sx={{ fontWeight: "600" }} align="right">Amount</StyledTableCell>
-                                <StyledTableCell >Tes'20'</StyledTableCell>
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {orderData?.products && orderData.products.length > 0 ? (
-                                orderData.products.map((product, productIdx) => {
-                                    let productTotalQty = 0;
-                                    let productTotalAmount = 0;
-
-                                    product.productDetails.forEach((detail) => {
-                                        detail.items.forEach((item) => {
-                                            productTotalQty += item.reqQty;
-                                            productTotalAmount += (roundVatTo00(item.price)) * item.reqQty;
-                                        });
-                                    });
-
-                                    return product.productDetails.map((details, detailsIdx) => (
-                                        <StyledTableRow key={`${productIdx}-${detailsIdx}`} sx={{ borderBottom: 'none' }}>
-                                            {detailsIdx === product.productDetails.length - 1 && (
-                                                <>
-                                                    <StyledTableCell align="left">{product.productName}</StyledTableCell>
-                                                    <StyledTableCell align="right">{productTotalQty}</StyledTableCell>
-                                                    <StyledTableCell align="right">
-                                                        {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
-                                                    </StyledTableCell>
-                                                </>
-                                            )}
-                                        </StyledTableRow>
-                                    ));
-                                })
-                            ) : (
-                                <Alert key="warning" variant="warning" className="text-center">Order Not Found.</Alert>
-                            )}
-                        </TableBody>
-                    </Table>
-                    <Grid p={1} container sx={{ borderTop: '2px solid #68939F', borderBottom: '2px solid #68939F', mt: 2 }}>
-                    <Grid item lg={6}>
-                        <Box sx={{ justifyContent: 'flex-start' }}>
-                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai' }} align='left'>
-                                Total Qty
-                            </Typography>
-                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='left'>
-                                Total Amount
-                            </Typography>
-                        </Box>
-                    </Grid>
-                    <Grid item lg={6}>
-                        <Box sx={{ justifyContent: 'flex-end' }}>
-                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai' }} align='right'>
-                                {orderData?.products
-                                    ? orderData.products
-                                        .reduce((totalQty, product) => totalQty + product.productDetails.reduce((subTotalQty, detail) =>
-                                            subTotalQty + detail.items.reduce((itemQtyTotal, item) => itemQtyTotal + item.reqQty, 0)
-                                            , 0)
-                                            , 0)
-                                    : '0'}
-                            </Typography>
-                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='right'>
-                                {/* Display total amount */}
-                                {orderData?.products
-                                    ? Math.round(
-                                    orderData.products
-                                        .reduce((total, product) => total + product.productDetails.reduce((subTotal, detail) =>
-                                            subTotal + detail.items.reduce((itemTotal, item) => itemTotal + ((roundVatTo00(item.price)) * item.reqQty), 0)
-                                            , 0)
-                                            , 0)
-                                              ).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
-                                    : '0.00'}
-                            </Typography>
-                        </Box>
-                    </Grid>
-                </Grid>
-                </Box>
-                )}
-                {stepId_group == '22' && !discountData && (
-                    <Box>
-                    <Table cellSpacing="0" cellPadding="0">
-                        <TableHead>
-                            <TableRow sx={{ border: 0 }}>
-                                <StyledTableCell sx={{ fontWeight: "500" }} align="left">Product ID</StyledTableCell>
-                                <StyledTableCell sx={{ fontWeight: "500" }} align="right">Qty</StyledTableCell>
-                                <StyledTableCell sx={{ fontWeight: "600" }} align="right">Amount (฿)</StyledTableCell>
-                                <StyledTableCell >Tes'22'</StyledTableCell>
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {orderData?.products && orderData.products.length > 0 ? (
-                                orderData.products.map((product, productIdx) => {
-                                    let productTotalQty = 0;
-                                    let productTotalAmount = 0;
-
-                                    product.productDetails.forEach((detail) => {
-                                        detail.itemRate.forEach((item) => {
-                                            productTotalQty += item.qty;
-                                            productTotalAmount += (roundVatTo00(item.price)) * item.qty;
-                                        });
-                                    });
-
-                                    return product.productDetails.map((details, detailsIdx) => (
-                                        <StyledTableRow key={`${productIdx}-${detailsIdx}`} sx={{ borderBottom: 'none' }}>
-                                            {detailsIdx === product.productDetails.length - 1 && (
-                                                <>
-                                                    <StyledTableCell align="left">{product.productName}</StyledTableCell>
-                                                    <StyledTableCell align="right">{productTotalQty}</StyledTableCell>
-                                                    <StyledTableCell align="right">
-                                                        {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
-                                                    </StyledTableCell>
-                                                </>
-                                            )}
-                                        </StyledTableRow>
-                                    ));
-                                })
-                            ) : (
-                                <Alert key="warning" variant="warning" className="text-center">Order Not Found.</Alert>
-                            )}
-                            <StyledTableRow sx={{ borderTop: '3px solid #68939F' }}>
-                                <StyledTableCell colSpan={2} sx={{ fontWeight: "600" }}>Amount</StyledTableCell>
-                                <StyledTableCell align="right">
-                                    {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
-                                </StyledTableCell>
-                            </StyledTableRow><StyledTableRow>
-                                <StyledTableCell colSpan={2} sx={{ fontWeight: "600" }}>Discount</StyledTableCell>
-                                <StyledTableCell align='right'> - </StyledTableCell>
-                            </StyledTableRow><StyledTableRow>
-                                <StyledTableCell colSpan={2} sx={{ fontWeight: "600" }}>Net Amt Exc. Vat</StyledTableCell>
-
-                                <StyledTableCell align='right'> {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
-                            </StyledTableRow>
-                            <StyledTableRow>
-                                <StyledTableCell colSpan={2} sx={{ fontWeight: "600" }}>Vat (7%)</StyledTableCell>
-
-                                <StyledTableCell align='right'>{(totalAmount * 0.07).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
-                            </StyledTableRow><StyledTableRow sx={{ borderTop: '3px solid #68939F' }}>
-                                <StyledTableCell colSpan={2} sx={{ fontWeight: "600" }}>Net Ant Inc.Vat</StyledTableCell>
-                                <StyledTableCell align='right'> {(totalAmount + (totalAmount * 0.07)).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
-                            </StyledTableRow>
-                        </TableBody>
-                    </Table>
-                    <Grid p={1} container sx={{ borderTop: '2px solid #68939F', borderBottom: '2px solid #68939F', mt: 2 }}>
-                    <Grid item lg={6}>
-                        <Box sx={{ justifyContent: 'flex-start' }}>
-                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai' }} align='left'>
-                                Total Qty
-                            </Typography>
-                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='left'>
-                                Total Amount
-                            </Typography>
-                        </Box>
-                    </Grid>
-                    <Grid item lg={6}>
-                        <Box sx={{ justifyContent: 'flex-end' }}>
-                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai' }} align='right'>
-                                {orderData?.products
-                                    ? orderData.products
-                                        .reduce((totalQty, product) => totalQty + product.productDetails.reduce((subTotalQty, detail) =>
-                                            subTotalQty + detail.items.reduce((itemQtyTotal, item) => itemQtyTotal + item.reqQty, 0)
-                                            , 0)
-                                            , 0)
-                                    : '0'}
-                            </Typography>
-                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='right'>
-                                {/* Display total amount */}
-                                {orderData?.products
-                                    ? Math.round(
-                                    orderData.products
-                                        .reduce((total, product) => total + product.productDetails.reduce((subTotal, detail) =>
-                                            subTotal + detail.items.reduce((itemTotal, item) => itemTotal + ((roundVatTo00(item.price)) * item.reqQty), 0)
-                                            , 0)
-                                            , 0)
-                                              ).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
-                                    : '0.00'}
-                            </Typography>
-                        </Box>
-                    </Grid>
-                </Grid>
-                </Box>
-                )}
-                {(stepId_group == '24') && discountData && (
+                
+                {/* {(stepId_group == '24') && discountData && (
                     <Table cellSpacing="0" cellPadding="0">
                         <TableHead>
                             <TableRow sx={{ border: 0 }}>
@@ -481,8 +297,8 @@ const TrackStatusOrderSummary = (props) => {
                             </StyledTableRow>
                         </TableBody>
                     </Table>
-                )}
-                {(stepId_group == '35') && discountData && (
+                )} */}
+                {/* {(stepId_group == '35') && discountData && (
                     <Table cellSpacing="0" cellPadding="0">
                         <TableHead>
                             <TableRow sx={{ border: 0 }}>
@@ -574,7 +390,7 @@ const TrackStatusOrderSummary = (props) => {
                             </StyledTableRow>
                         </TableBody>
                     </Table>
-                )}
+                )} */}
 
 
                 {(stepId_group == '50') && discountData && (
@@ -672,88 +488,7 @@ const TrackStatusOrderSummary = (props) => {
                 )}
 
 
-                {stepId_group == '99' && (
-                    <Box>
-                    <Table cellSpacing="0" cellPadding="0">
-                        <TableHead>
-                            <TableRow sx={{ border: 0 }}>
-                                <StyledTableCell sx={{ fontWeight: "500" }} align="left">Product ID</StyledTableCell>
-                                <StyledTableCell sx={{ fontWeight: "500" }} align="right">Qty</StyledTableCell>
-                                <StyledTableCell sx={{ fontWeight: "600" }} align="right">Amount</StyledTableCell>
-                                <StyledTableCell >Tes'99'</StyledTableCell>
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {orderData?.products && orderData.products.length > 0 ? (
-                                orderData.products.map((product, productIdx) => {
-                                    let productTotalQty = 0;
-                                    let productTotalAmount = 0;
-
-                                    product.productDetails.forEach((detail) => {
-                                        detail.items.forEach((item) => {
-                                            productTotalQty += item.reqQty;
-                                            productTotalAmount += (roundVatTo00(item.price)) * item.reqQty;
-                                        });
-                                    });
-
-                                    return product.productDetails.map((details, detailsIdx) => (
-                                        <StyledTableRow key={`${productIdx}-${detailsIdx}`} sx={{ borderBottom: 'none' }}>
-                                            {detailsIdx === product.productDetails.length - 1 && (
-                                                <>
-                                                    <StyledTableCell align="left">{product.productName}</StyledTableCell>
-                                                    <StyledTableCell align="right">{productTotalQty}</StyledTableCell>
-                                                    <StyledTableCell align="right">
-                                                        {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
-                                                    </StyledTableCell>
-                                                </>
-                                            )}
-                                        </StyledTableRow>
-                                    ));
-                                })
-                            ) : (
-                                <Alert key="warning" variant="warning" className="text-center">Order Not Found.</Alert>
-                            )}
-                        </TableBody>
-                    </Table>
-                    <Grid p={1} container sx={{ borderTop: '2px solid #68939F', borderBottom: '2px solid #68939F', mt: 2 }}>
-                    <Grid item lg={6}>
-                        <Box sx={{ justifyContent: 'flex-start' }}>
-                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai' }} align='left'>
-                                Total Qty
-                            </Typography>
-                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='left'>
-                                Total Amount
-                            </Typography>
-                        </Box>
-                    </Grid>
-                    <Grid item lg={6}>
-                        <Box sx={{ justifyContent: 'flex-end' }}>
-                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai' }} align='right'>
-                                {orderData?.products
-                                    ? orderData.products
-                                        .reduce((totalQty, product) => totalQty + product.productDetails.reduce((subTotalQty, detail) =>
-                                            subTotalQty + detail.items.reduce((itemQtyTotal, item) => itemQtyTotal + item.reqQty, 0)
-                                            , 0)
-                                            , 0)
-                                    : '0'}
-                            </Typography>
-                            <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='right'>
-                                {/* Display total amount */}
-                                {orderData?.products
-                                    ? Math.round(
-                                    orderData.products
-                                        .reduce((total, product) => total + product.productDetails.reduce((subTotal, detail) =>
-                                            subTotal + detail.items.reduce((itemTotal, item) => itemTotal + ((roundVatTo00(item.price)) * item.reqQty), 0)
-                                            , 0)
-                                            , 0)
-                                              ).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
-                                    : '0.00'}
-                            </Typography>
-                        </Box>
-                    </Grid>
-                </Grid>
-                </Box>
-                )}
+                
 
             </TableContainer>
 
