@@ -27,9 +27,6 @@ public class CalculateDiscountService {
 	OrderRepositoryJdbc orderRepositoryJdbc;
 
 	@Autowired
-	OrderHeadRepository orderRepository;
-
-	@Autowired
 	TotalOrderDiscountedRepository totalOrderDiscountedRepository;
 
 	@Autowired
@@ -127,11 +124,11 @@ public class CalculateDiscountService {
 					response.setTotalSuccess(1);
 					response.setMessage("Update DiscountRate Success : " + orderNo);
 
-					int updateStep = orderRepository.updateStepCalDisByOrderNo(orderNo, userId);
+					int updateStep = orderHeadRepository.updateStepCalDisByOrderNo(orderNo, userId);
 					if (updateStep > 0) {
-						orderHead.setStepId(22);
-						orderHead.setUpdateDateCheckQty(new Date());
-						orderHead.setUpdateByCheckQty(userId);
+						orderHead.setStepId(24);
+						orderHead.setUpdateDateCalDisRate(new Date());
+						orderHead.setUpdateByCalDisRate(userId);
 
 						OrderHead updatedOrderHead = orderHeadRepository.save(orderHead);
 						if (updatedOrderHead == null) {
@@ -165,7 +162,7 @@ public class CalculateDiscountService {
 			System.out.println("An error occurred: " + e.getMessage());
 			databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), userId);
 		}
-		databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 200, response, userId);
+		databaseLogger.log("Update Discount", "/order/Canceldiscount", orderNo, 200, response, userId);
 		return response;
 	}
 

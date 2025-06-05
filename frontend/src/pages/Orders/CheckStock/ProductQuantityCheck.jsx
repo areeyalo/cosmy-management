@@ -13,34 +13,15 @@ import {
     TableContainer,
     Paper,
     Alert,
-    TablePagination
+    TablePagination,
+    TableCell
 } from "@mui/material";
 import FilePresentIcon from '@mui/icons-material/FilePresent';
 import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
 import AlertService from "../../../services/AlertService";
-import Swal from "sweetalert2";
-import { styled } from "@mui/material/styles";
-import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import OrderService from "../../../services/OrderService";
-
-const StyledTableCell = styled(TableCell)(({ theme }) => ({
-    [`&.${tableCellClasses.head}`]: {
-        fontWeight: "bold",
-        backgroundColor: '#68939F',
-        color: theme.palette.common.white,
-        fontSize: "14px",
-        padding: "14px 16px"
-    },
-    [`&.${tableCellClasses.body}`]: {
-        fontWeight: "bold",
-        backgroundColor: '#f7f7f7',
-        fontSize: "14px",
-        borderBottom: '0.2px solid rgba(0, 0, 0, 0.2)',
-        padding: "7px 16px"
-    },
-}));
-
+import '../../Orders/TableStyles.css';
 
 const ProductQuantityCheck = () => {
     const [empId, setEmpId] = useState("");
@@ -63,7 +44,6 @@ const ProductQuantityCheck = () => {
         setRole(localStorage.getItem("role"));
     }, []);
 
-    console.log(role)
     useEffect(() => {
         if (listBusName.length > 0 && role == 'Business') {
         getOrderByBusNameData();
@@ -80,7 +60,6 @@ const ProductQuantityCheck = () => {
                 return;
             }
         });
-        console.log(result)
         setOrderData(result.orderList);
         setTotalCount(result.total);
         dispatch(unLoading());
@@ -176,13 +155,13 @@ const ProductQuantityCheck = () => {
                     <Table aria-label="simple table" >
                         <TableHead>
                             <TableRow>
-                                <StyledTableCell align="left">#</StyledTableCell>
-                                <StyledTableCell align="left">รหัสออเดอร์</StyledTableCell>
-                                <StyledTableCell align="right">ปริมาณสินค้าที่ต้องการ</StyledTableCell>
-                                <StyledTableCell align="right">ปริมาณสินค้าที่ต้องการเพิ่ม</StyledTableCell>
-                                <StyledTableCell align="center">วันที่สร้างรายการ</StyledTableCell>
-                                <StyledTableCell align="center">สถานะออเดอร์</StyledTableCell>
-                                <StyledTableCell align="center">รายละเอียด</StyledTableCell>
+                                <TableCell className="table-cell-head-check-stock" align="left">#</TableCell>
+                                <TableCell className="table-cell-head-check-stock" align="left">รหัสออเดอร์</TableCell>
+                                <TableCell className="table-cell-head-check-stock" align="right">ปริมาณสินค้าที่ต้องการ</TableCell>
+                                <TableCell className="table-cell-head-check-stock" align="right">ปริมาณสินค้าที่ต้องการเพิ่ม</TableCell>
+                                <TableCell className="table-cell-head-check-stock" align="center">วันที่สร้างรายการ</TableCell>
+                                <TableCell className="table-cell-head-check-stock" align="center">สถานะออเดอร์</TableCell>
+                                <TableCell className="table-cell-head-check-stock" align="center">รายละเอียด</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -198,16 +177,16 @@ const ProductQuantityCheck = () => {
                                             "&:last-child td, &:last-child th": { border: 0 }
                                         }}
                                     >
-                                        <StyledTableCell align="left">{index + 1}</StyledTableCell>
-                                        <StyledTableCell align="left">{order.orderNo}</StyledTableCell>
-                                        <StyledTableCell align="right">{order.reqQty}</StyledTableCell>
-                                        <StyledTableCell align="right" sx={{ color: order.overReqQty > 0 ? 'red' : 'inherit' }}>{order.overReqQty}</StyledTableCell>
-                                        <StyledTableCell align="center">
+                                        <TableCell className="table-cell-body-check-stock" align="left">{index + 1}</TableCell>
+                                        <TableCell className="table-cell-body-check-stock" align="left">{order.orderNo}</TableCell>
+                                        <TableCell className="table-cell-body-check-stock" align="right">{order.reqQty}</TableCell>
+                                        <TableCell className="table-cell-body-check-stock" align="right" sx={{ color: order.overReqQty > 0 ? 'red' : 'inherit' }}>{order.overReqQty}</TableCell>
+                                        <TableCell className="table-cell-body-check-stock" align="center">
                                             <div>{formattedDate}</div>
                                             <div>{formattedTime}</div>
-                                        </StyledTableCell>
+                                        </TableCell>
 
-                                        <StyledTableCell align="center">
+                                        <TableCell className="table-cell-body-check-stock" align="center">
                                             <Box
                                                 sx={{
                                                     borderRadius: 50,
@@ -223,24 +202,24 @@ const ProductQuantityCheck = () => {
                                             >
                                             รอตรวจสอบปริมาณสินค้า
                                             </Box>
-                                        </StyledTableCell>
+                                        </TableCell>
 
-                                        <StyledTableCell align="center"><Button
+                                        <TableCell className="table-cell-body-check-stock" align="center"><Button
                                             sx={{
                                                 color: "#E6B100"
                                             }}
                                         href={`quantity-check/detail/${order.orderNo}`}
                                         >
                                             <FilePresentIcon />
-                                        </Button></StyledTableCell>
+                                        </Button></TableCell>
                                     </TableRow>
                                 );
                             })
                         ) : (
                             <TableRow>
-                            <StyledTableCell colSpan={7}>
+                            <TableCell className="table-cell-body-check-stock" colSpan={7}>
                               <Alert severity="warning">Order Not Found.</Alert>
-                            </StyledTableCell>
+                            </TableCell>
                           </TableRow>
                         )}
 

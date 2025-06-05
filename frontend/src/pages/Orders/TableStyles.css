@@ -1,0 +1,74 @@
+.table-cell-head-check-stock {
+    font: 600 14px NotoSansThai !important;
+    background-color: #68939F !important;
+    color: white !important;
+    border-bottom: none !important;
+    padding: 14px 16px !important;
+}
+
+.table-cell-body-check-stock {
+    font: 600 12px NotoSansThai !important;
+    background-color: #f5f5f5 !important; 
+    border-bottom: 0.2px solid #000000 !important;
+    padding: 7px 16px !important;
+}
+
+.table-cell-head-cal {
+    font: 600 14px NotoSansThai !important;
+    background-color: #68939F !important;
+    color: white !important;
+    border-bottom: none !important;
+    padding: 14px 16px !important;
+}
+
+.table-cell-body-cal {
+    font: 600 12px NotoSansThai !important;
+    background-color: #f5f5f5 !important; 
+    border-bottom: 0.2px solid #000000 !important;
+    padding: 7px 16px !important;
+}
+
+.table-cell-head-sales {
+    font: 600 14px NotoSansThai !important;
+    background-color: #68939F !important;
+    color: white !important;
+    border-bottom: none !important;
+    padding: 14px 16px !important;
+}
+
+.table-cell-body-sales {
+    font: 600 12px NotoSansThai !important;
+    background-color: #f5f5f5 !important; 
+    border-bottom: 0.2px solid #000000 !important;
+    padding: 7px 16px !important;
+}
+
+.table-cell-head-doc-flow {
+    font: 600 14px NotoSansThai !important;
+    background-color: #68939F !important;
+    color: white !important;
+    border-bottom: none !important;
+    padding: 14px 16px !important;
+}
+
+.table-cell-body-doc-flow {
+    font: 600 12px NotoSansThai !important;
+    background-color: #f5f5f5 !important; 
+    border-bottom: 0.2px solid #000000 !important;
+    padding: 7px 16px !important;
+}
+
+.table-cell-head-approve {
+    font: 600 14px NotoSansThai !important;
+    background-color: #68939F !important;
+    color: white !important;
+    border-bottom: none !important;
+    padding: 14px 16px !important;
+}
+
+.table-cell-body-approve {
+    font: 600 12px NotoSansThai !important;
+    background-color: #f5f5f5 !important; 
+    border-bottom: 0.2px solid #000000 !important;
+    padding: 7px 16px !important;
+}

@@ -144,13 +144,13 @@ const DocFlowUpdateOrders = () => {
                     <Table aria-label="simple table" >
                         <TableHead>
                             <TableRow>
-                                <StyledTableCell align="left">#</StyledTableCell>
-                                <StyledTableCell align="left">รหัสออเดอร์</StyledTableCell>
-                                <StyledTableCell align="right">Req Qty</StyledTableCell>
-                                <StyledTableCell align="right">Total Price (฿)</StyledTableCell>
-                                <StyledTableCell align="center">วันที่สร้างรายการ</StyledTableCell>
-                                <StyledTableCell align="center">สถานะออเดอร์</StyledTableCell>
-                                <StyledTableCell align="center">รายละเอียด</StyledTableCell>
+                                <TableCell className="table-cell-head-doc-flow" align="left">#</TableCell>
+                                <TableCell className="table-cell-head-doc-flow" align="left">รหัสออเดอร์</TableCell>
+                                <TableCell className="table-cell-head-doc-flow" align="right">Req Qty</TableCell>
+                                <TableCell className="table-cell-head-doc-flow" align="right">Total Price (฿)</TableCell>
+                                <TableCell className="table-cell-head-doc-flow" align="center">วันที่สร้างรายการ</TableCell>
+                                <TableCell className="table-cell-head-doc-flow" align="center">สถานะออเดอร์</TableCell>
+                                <TableCell className="table-cell-head-doc-flow" align="center">รายละเอียด</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -167,16 +167,16 @@ const DocFlowUpdateOrders = () => {
                                                 "&:last-child td, &:last-child th": { border: 0 }
                                             }}
                                         >
-                                            <StyledTableCell align="left">{index + 1}</StyledTableCell>
-                                            <StyledTableCell align="left">{order.orderNo}</StyledTableCell>
-                                            <StyledTableCell align="right">{order.reqQty}</StyledTableCell>
-                                            <StyledTableCell align="right">{order.totalPrice.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
-                                            <StyledTableCell align="center">
+                                            <TableCell className="table-cell-body-doc-flow" align="left">{index + 1}</TableCell>
+                                            <TableCell className="table-cell-body-doc-flow" align="left">{order.orderNo}</TableCell>
+                                            <TableCell className="table-cell-body-doc-flow" align="right">{order.reqQty}</TableCell>
+                                            <TableCell className="table-cell-body-doc-flow" align="right">{order.totalPrice.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
+                                            <TableCell className="table-cell-body-doc-flow" align="center">
                                                 <div>{formattedDate}</div>
                                                 <div>{formattedTime}</div>
-                                            </StyledTableCell>
+                                            </TableCell>
 
-                                            <StyledTableCell align="center">
+                                            <TableCell className="table-cell-body-doc-flow" align="center">
                                                 <Box
                                                     sx={{
                                                         borderRadius: 50,
@@ -195,24 +195,24 @@ const DocFlowUpdateOrders = () => {
                                                     {order.stepId == process.env.REACT_APP_STEP_CREATE_DELIVERY ?
                                                         'รอสร้าง Billing' : ''}
                                                 </Box>
-                                            </StyledTableCell>
+                                            </TableCell>
 
-                                            <StyledTableCell align="center"><Button
+                                            <TableCell className="table-cell-body-doc-flow" align="center"><Button
                                                 sx={{
                                                     color: "#E6B100"
                                                 }}
                                                 href={`docflow/detail/${order.orderNo}`}
                                             >
                                                 <FilePresentIcon />
-                                            </Button></StyledTableCell>
+                                            </Button></TableCell>
                                         </TableRow>
                                     );
                                 })
                             ) : (
                                 <TableRow>
-                                    <StyledTableCell colSpan={7}>
+                                    <TableCell className="table-cell-body-doc-flow" colSpan={7}>
                                         <Alert severity="warning">Order Not Found.</Alert>
-                                    </StyledTableCell>
+                                    </TableCell>
                                 </TableRow>
                             )}
 

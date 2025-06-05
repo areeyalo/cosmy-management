@@ -25,21 +25,7 @@ import AlertService from "../../../services/AlertService";
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import OrderService from "../../../services/OrderService";
-
-const StyledTableCell = styled(TableCell)(({ theme }) => ({
-    [`&.${tableCellClasses.head}`]: {
-        fontWeight: "bold",
-        backgroundColor: '#68939F',
-        color: theme.palette.common.white,
-        fontSize: "14px",
-    },
-    [`&.${tableCellClasses.body}`]: {
-        fontWeight: "bold",
-        backgroundColor: '#f7f7f7',
-        fontSize: "12px",
-        borderBottom: '0.2px solid rgba(0, 0, 0, 0.2)',
-    },
-}));
+import '../../Orders/TableStyles.css';
 
 const CreateSalesOrders = () => {
     const [orderData, setOrderData] = useState([]);
@@ -244,7 +230,7 @@ const CreateSalesOrders = () => {
                                     clickable
                                 />
                                 <Chip
-                                    avatar={<Avatar> <Badge badgeContent={totalCreateErr} color="error" showZero></Badge></Avatar>}
+                                    avatar={<Avatar> <Badge badgeContent={totalCreateErr} color="error"></Badge></Avatar>}
                                     label="สร้างใบรายการขายไม่สำเร็จ"
                                     variant="outlined"
                                     sx={{
@@ -265,13 +251,13 @@ const CreateSalesOrders = () => {
                     <Table aria-label="simple table" >
                         <TableHead>
                             <TableRow>
-                                <StyledTableCell align="left">#</StyledTableCell>
-                                <StyledTableCell align="left">รหัสออเดอร์</StyledTableCell>
-                                <StyledTableCell align="right">Req Qty</StyledTableCell>
-                                <StyledTableCell align="right">Total Price (฿)</StyledTableCell>
-                                <StyledTableCell align="center">วันที่สร้างรายการ</StyledTableCell>
-                                <StyledTableCell align="center">สถานะออเดอร์</StyledTableCell>
-                                <StyledTableCell align="center">รายละเอียด</StyledTableCell>
+                                <TableCell className="table-cell-head-sales" align="left">#</TableCell>
+                                <TableCell className="table-cell-head-sales" align="left">รหัสออเดอร์</TableCell>
+                                <TableCell className="table-cell-head-sales" align="right">Req Qty</TableCell>
+                                <TableCell className="table-cell-head-sales" align="right">Total Price (฿)</TableCell>
+                                <TableCell className="table-cell-head-sales" align="center">วันที่สร้างรายการ</TableCell>
+                                <TableCell className="table-cell-head-sales" align="center">สถานะออเดอร์</TableCell>
+                                <TableCell className="table-cell-head-sales" align="center">รายละเอียด</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -288,16 +274,16 @@ const CreateSalesOrders = () => {
                                                 "&:last-child td, &:last-child th": { border: 0 }
                                             }}
                                         >
-                                            <StyledTableCell align="left">{index + 1}</StyledTableCell>
-                                            <StyledTableCell align="left">{order.orderNo}</StyledTableCell>
-                                            <StyledTableCell align="right">{order.reqQty}</StyledTableCell>
-                                            <StyledTableCell align="right">{order.totalPrice.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
-                                            <StyledTableCell align="center">
+                                            <TableCell className="table-cell-body-sales" align="left">{index + 1}</TableCell>
+                                            <TableCell className="table-cell-body-sales" align="left">{order.orderNo}</TableCell>
+                                            <TableCell className="table-cell-body-sales" align="right">{order.reqQty}</TableCell>
+                                            <TableCell className="table-cell-body-sales" align="right">{order.totalPrice.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
+                                            <TableCell className="table-cell-body-sales" align="center">
                                                 <div>{formattedDate}</div>
                                                 <div>{formattedTime}</div>
-                                            </StyledTableCell>
+                                            </TableCell>
 
-                                            <StyledTableCell align="center">
+                                            <TableCell className="table-cell-body-sales" align="center">
                                                 <Box
                                                     sx={{
                                                         borderRadius: 50,
@@ -313,24 +299,24 @@ const CreateSalesOrders = () => {
                                                 >
                                                     {statusText}
                                                 </Box>
-                                            </StyledTableCell>
+                                            </TableCell>
 
-                                            <StyledTableCell align="center">
+                                            <TableCell className="table-cell-body-sales" align="center">
                                                 <Button
                                                     sx={{ color: "#E6B100" }}
                                                     href={`create-sales-order/detail/${order.orderNo}`}
                                                 >
                                                     <FilePresentIcon />
                                                 </Button>
-                                            </StyledTableCell>
+                                            </TableCell>
                                         </TableRow>
                                     );
                                 })
                             ) : (
                                 <TableRow>
-                                    <StyledTableCell colSpan={7}>
+                                    <TableCell className="table-cell-body-sales" colSpan={7}>
                                         <Alert severity="warning">Order Not Found.</Alert>
-                                    </StyledTableCell>
+                                    </TableCell>
                                 </TableRow>
                             )}
 

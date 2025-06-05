@@ -2,6 +2,7 @@ package com.business.cosmy.services;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpEntity;
@@ -142,5 +143,9 @@ public class SalesOrderService {
 	public SapSalesOrderH findSalesDataByOrderNoAndDiscountRate(String orderNo, Integer discountRate) {
 		return sapSalesOrderRepositoryJdbc.findSalesDataByOrderNoAndDiscountRate(orderNo, discountRate);
 	}
+	
+    public List<SapSalesOrderH> findOrderDataForGetDocFlow(String orderNo) {
+        return sapSalesOrderRepositoryJdbc.findOrderDataForGetDocFlow(orderNo);
+     }
 
 }

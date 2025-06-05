@@ -13,33 +13,15 @@ import {
     TableContainer,
     Paper,
     Alert,
-    TablePagination
+    TablePagination,
+    TableCell
 } from "@mui/material";
 import FilePresentIcon from '@mui/icons-material/FilePresent';
 import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
 import AlertService from "../../../services/AlertService";
-import { styled } from "@mui/material/styles";
-import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import OrderService from "../../../services/OrderService";
-
-const StyledTableCell = styled(TableCell)(({ theme }) => ({
-    [`&.${tableCellClasses.head}`]: {
-        fontWeight: "bold",
-        backgroundColor: '#68939F',
-        color: theme.palette.common.white,
-        fontSize: "14px",
-        padding: "14px 16px"
-    },
-    [`&.${tableCellClasses.body}`]: {
-        fontWeight: "bold",
-        backgroundColor: '#f7f7f7',
-        fontSize: "14px",
-        borderBottom: '0.2px solid rgba(0, 0, 0, 0.2)',
-        padding: "7px 16px"
-    },
-}));
-
+import '../../Orders/TableStyles.css';
 
 const CalculateDiscountRate = () => {
     const [orderData, setOrderData] = useState([]);
@@ -144,13 +126,13 @@ const CalculateDiscountRate = () => {
                     <Table aria-label="simple table" >
                         <TableHead>
                             <TableRow>
-                                <StyledTableCell align="left">#</StyledTableCell>
-                                <StyledTableCell align="left">รหัสออเดอร์</StyledTableCell>
-                                <StyledTableCell align="right">Req Qty</StyledTableCell>
-                                <StyledTableCell align="right">Total Price (฿)</StyledTableCell>
-                                <StyledTableCell align="center">วันที่สร้างรายการ</StyledTableCell>
-                                <StyledTableCell align="center">สถานะออเดอร์</StyledTableCell>
-                                <StyledTableCell align="center">รายละเอียด</StyledTableCell>
+                                <TableCell className="table-cell-head-cal" align="left">#</TableCell>
+                                <TableCell className="table-cell-head-cal" align="left">รหัสออเดอร์</TableCell>
+                                <TableCell className="table-cell-head-cal" align="right">Req Qty</TableCell>
+                                <TableCell className="table-cell-head-cal" align="right">Total Price (฿)</TableCell>
+                                <TableCell className="table-cell-head-cal" align="center">วันที่สร้างรายการ</TableCell>
+                                <TableCell className="table-cell-head-cal" align="center">สถานะออเดอร์</TableCell>
+                                <TableCell className="table-cell-head-cal" align="center">รายละเอียด</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -166,16 +148,16 @@ const CalculateDiscountRate = () => {
                                             "&:last-child td, &:last-child th": { border: 0 }
                                         }}
                                     >
-                                        <StyledTableCell align="left">{index + 1}</StyledTableCell>
-                                        <StyledTableCell align="left">{order.orderNo}</StyledTableCell>
-                                        <StyledTableCell align="right">{order.reqQty}</StyledTableCell>
-                                        <StyledTableCell align="right">{order.totalPrice.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
-                                        <StyledTableCell align="center">
+                                        <TableCell className="table-cell-body-cal" align="left">{index + 1}</TableCell>
+                                        <TableCell className="table-cell-body-cal" align="left">{order.orderNo}</TableCell>
+                                        <TableCell className="table-cell-body-cal" align="right">{order.reqQty}</TableCell>
+                                        <TableCell className="table-cell-body-cal" align="right">{order.totalPrice.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
+                                        <TableCell className="table-cell-body-cal" align="center">
                                             <div>{formattedDate}</div>
                                             <div>{formattedTime}</div>
-                                        </StyledTableCell>
+                                        </TableCell>
 
-                                        <StyledTableCell align="center">
+                                        <TableCell className="table-cell-body-cal" align="center">
                                             <Box
                                                 sx={{
                                                     borderRadius: 50,
@@ -191,24 +173,24 @@ const CalculateDiscountRate = () => {
                                             >
                                                 รอคำนวณส่วนลด
                                             </Box>
-                                        </StyledTableCell>
+                                        </TableCell>
 
-                                        <StyledTableCell align="center"><Button
+                                        <TableCell className="table-cell-body-cal" align="center"><Button
                                             sx={{
                                                 color: "#E6B100"
                                             }}
                                         href={`calculate-discount/detail/${order.orderNo}`}
                                         >
                                             <FilePresentIcon />
-                                        </Button></StyledTableCell>
+                                        </Button></TableCell>
                                     </TableRow>
                                 );
                             })
                         ) : (
                             <TableRow>
-                            <StyledTableCell colSpan={7}>
+                            <TableCell className="table-cell-body-cal" colSpan={7}>
                               <Alert severity="warning">Order Not Found.</Alert>
-                            </StyledTableCell>
+                            </TableCell>
                           </TableRow>
                         )}
 

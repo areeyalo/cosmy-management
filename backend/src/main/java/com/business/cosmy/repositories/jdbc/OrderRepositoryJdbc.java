@@ -121,5 +121,6 @@ public interface OrderRepositoryJdbc {
 	int deleteByOrderNoAndContractId(String orderNo, int contractId);
 
 	TotalOrderWaitCreateSales getCountTotalOrderDataWaitCreateSales();
+
 	List<StatusOrderDetailDTO> getStatusOrderDetail (String orderNo, List<String> busName);
 }
