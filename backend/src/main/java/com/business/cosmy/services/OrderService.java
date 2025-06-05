@@ -96,8 +96,8 @@ public class OrderService {
 	// public OrderProfile findByOrderNo(String orderNo) {
 	// return orderRepositoryJdbc.findByOrderNo(orderNo);
 	// }
-	//Role Business
-	public OrderProfile findByOrderNoAndBusName(String orderNo, List<String> busName) {
+	// Role Business
+	public OrderProfile findByOrderNoAndBusName(String orderNo, List<String> busName, int flagExcludeCheckQty) {
 		OrderProfile response = new OrderProfile();
 		OrderProfile opData = orderRepositoryJdbc.findOrderProfileByOrderNo(orderNo);
 
@@ -125,8 +125,15 @@ public class OrderService {
 			// product.setCheckStockOn(prod.getCheckStockOn());
 
 			List<ProductDetail> productDetailList = new ArrayList<>();
-			List<ProductDetail> pdDetailData = orderRepositoryJdbc.findProductDetailByOrderNoAndProductId(orderNo,
-					prod.getProductId());
+			
+			List<ProductDetail> pdDetailData = new ArrayList<>();
+			if (flagExcludeCheckQty == 1) {
+				pdDetailData = orderRepositoryJdbc.findProductDetailNotConfirmQtyByOrderNoAndProductId(orderNo,
+						prod.getProductId());
+			} else {
+				pdDetailData = orderRepositoryJdbc.findProductDetailByOrderNoAndProductId(orderNo,
+						prod.getProductId());
+			}
 
 			for (ProductDetail pdDetail : pdDetailData) {
 				ProductDetail productDetail = new ProductDetail();
@@ -146,6 +153,7 @@ public class OrderService {
 				if (itemData != null) {
 					for (CartItem imDetail : itemData) {
 						CartItem item = new CartItem();
+						item.setDOrderId(imDetail.getDOrderId());
 						item.setSeqNo(imDetail.getSeqNo());
 						item.setCup(imDetail.getCup());
 						item.setSize(imDetail.getSize());
@@ -195,7 +203,7 @@ public class OrderService {
 		return response;
 	}
 
-	//Role Administrator
+	// Role Administrator
 	public OrderProfile findByOrderNo(String orderNo) {
 		OrderProfile response = new OrderProfile();
 		OrderProfile opData = orderRepositoryJdbc.findOrderProfileByOrderNo(orderNo);
@@ -641,7 +649,7 @@ public class OrderService {
 		return response;
 	}
 
-	//ดั้งเดิม
+	// ดั้งเดิม
 	public ResponseDTO checkStock(String orderNo, List<String> busName, String empId) {
 		ResponseDTO response = new ResponseDTO();
 		int total = 0;
@@ -676,13 +684,15 @@ public class OrderService {
 		return response;
 	}
 
-	public ResponseDTO checkEachStock(String orderNo, String productName, String color, List<String> busName, String empId) {
+	public ResponseDTO checkEachStock(String orderNo, String productName, String color, List<String> busName,
+			String empId) {
 		ResponseDTO response = new ResponseDTO();
 		int total = 0;
 
 		try {
 
-			total = orderRepositoryJdbc.updateEachOrderDetailbyOrderNoAndEmpId(orderNo, productName, color, busName, empId);
+			total = orderRepositoryJdbc.updateEachOrderDetailbyOrderNoAndEmpId(orderNo, productName, color, busName,
+					empId);
 
 			if (total > 0) {
 				orderRepositoryJdbc.insertEachOrderReserved(orderNo, productName, color, busName, empId);
@@ -939,9 +949,10 @@ public class OrderService {
 		return orderHeadRepository.findByOrderNo(orderNo);
 	}
 
-    public TotalOrderWaitCreateSales getCountTotalOrderDataWaitCreateSales() {
-       return orderRepositoryJdbc.getCountTotalOrderDataWaitCreateSales();
-    }
+	public TotalOrderWaitCreateSales getCountTotalOrderDataWaitCreateSales() {
+		return orderRepositoryJdbc.getCountTotalOrderDataWaitCreateSales();
+	}
+
 	public List<StatusOrderDetailDTO> getStatusOrderDetail(String orderNo, List<String> busName) {
 		List<StatusOrderDetailDTO> response = new ArrayList<>();
 		try {
@@ -953,6 +964,5 @@ public class OrderService {
 		}
 		return response;
 	}
-	
-}
 
+}
