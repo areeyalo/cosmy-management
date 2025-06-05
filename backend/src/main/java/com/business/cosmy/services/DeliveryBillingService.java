@@ -22,6 +22,8 @@ import com.business.cosmy.utils.DatabaseLogger;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import jakarta.transaction.Transactional;
+
 @Service
 public class DeliveryBillingService {
 

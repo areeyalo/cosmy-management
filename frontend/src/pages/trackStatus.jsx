@@ -200,9 +200,9 @@ const TrackStatus = () => {
 
     const matchesSearchData = search.trim() === '' ||
       row.orderNo?.toLowerCase().includes(search.trim().toLowerCase()) ||
-      row.so?.toLowerCase().includes(search.trim().toLowerCase()) ||
-      row.do?.toLowerCase().includes(search.trim().toLowerCase()) ||
-      row.bo?.toLowerCase().includes(search.trim().toLowerCase());
+      row.sales_No?.toLowerCase().includes(search.trim().toLowerCase()) ||
+      row.delivery_No?.toLowerCase().includes(search.trim().toLowerCase()) ||
+      row.billing_No?.toLowerCase().includes(search.trim().toLowerCase());
 
     return matchesStartDate && matchesEndDate && matchesSearchData && matchesFilter;
   });
@@ -224,9 +224,13 @@ const TrackStatus = () => {
     return acc;
   }, []);
 
+  // const formatCurrency = (amount) => {
+  //   return Number(amount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+  // };
+
   const formatCurrency = (amount) => {
-    return Number(amount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
-  };
+    return Math.round(amount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+};
 
   const formatTimestamp = (timestamp) => {
     const date = new Date(timestamp);
@@ -282,7 +286,9 @@ const TrackStatus = () => {
           <Typography color="primary.main">Track Status</Typography>
         </Breadcrumbs>
 
-        <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', ml: 5 }}>
+        {/* filter อยู่บรรทัดเดียวกับ OrderDate และ Total order อยู่บรรทัดเดียวกับ Items per page */}
+        <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
+        <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center' }}>
           <FormGroup>
             <InputLabel id="label-select-date" variant="subtitle1">Order Date from</InputLabel>
             <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enGB}>
@@ -305,24 +311,7 @@ const TrackStatus = () => {
             </LocalizationProvider>
           </FormGroup>
         </Box>
-        <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
-          <Box sx={{ display: 'flex', justifyContent: 'flex-start', mt: 3 }}>
-            <FormControl variant="outlined" size="small" sx={{ width: '120px', mr: 1 }}>
-              <InputLabel>Items per page</InputLabel>
-              <Select
-                label="Items per page"
-                value={pageSize}
-                onChange={handlePageSizeChange}
-              >
-                <MenuItem value={20}>20</MenuItem>
-                <MenuItem value={50}>50</MenuItem>
-                <MenuItem value={100}>100</MenuItem>
-              </Select>
-            </FormControl>
-          </Box>
-          <Box sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
-
-
+        <Box sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', mt:2.75 }}>
             <FormControl variant="outlined" size="small" sx={{ width: '200px', mr: 2 }}>
               <InputLabel id="stepId-select-label">Filter by Step</InputLabel>
               <Select
@@ -356,12 +345,27 @@ const TrackStatus = () => {
             </Tooltip>
 
           </Box>
-        </Box>
+          </Box>
+        <Box p={1} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 5 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>
+            <FormControl variant="outlined" size="small" sx={{ width: '120px', mr: 1 }}>
+              <InputLabel>Items per page</InputLabel>
+              <Select
+                label="Items per page"
+                value={pageSize}
+                onChange={handlePageSizeChange}
+              >
+                <MenuItem value={20}>20</MenuItem>
+                <MenuItem value={50}>50</MenuItem>
+                <MenuItem value={100}>100</MenuItem>
+              </Select>
+            </FormControl>
+          </Box>
 
-
-        <Typography sx={{
+          <Box sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', mt:1.75 }}>
+            <Typography sx={{
           color: "#003F51",
-          font: "normal 14px NotoSansThai",
+          font: "normal 18px NotoSansThai",
           display: 'flex',
           flexDirection: 'row',
           justifyContent: 'flex-end',
@@ -373,7 +377,11 @@ const TrackStatus = () => {
           <br></br>
 
         </Typography>
+          </Box>
+        </Box>
 
+
+        
 
         <TableContainer
           component={Paper}
@@ -411,17 +419,22 @@ const TrackStatus = () => {
                       <TableCell align="center">{formattedDate}<br />{formattedTime}</TableCell>
                       <TableCell align="right">{formatCurrency(row.amount)}</TableCell>
                       <TableCell align="left">
-                        <div>SO : {row.so || '-'}</div>
-                        <div>DO : {row.do || '-'}</div>
-                        <div>BO : {row.bo || '-'}</div>
+                        <div>SO : {row.sales_No || '-'}</div>
+                        <div>DO : {row.delivery_No || '-'}</div>
+                        <div>BO : {row.billing_No || '-'}</div>
                       </TableCell>
 
-{/* แบบดึงจาก log step data */}
-                        {/*color: step.id_group === 99 ? 'red' : 'green',*/}
-        {stepOptions.map(step => {
+        {/* แบบ map 32,35,38 เป็น 30 */}
+        {/* {stepOptions.map(step => {
           const mappedStepIds = row.stepIds.map(data => ({
             ...data,
             step_id: [32, 35, 38].includes(Number(data.step_id)) ? 30 : Number(data.step_id),
+          })); */}
+
+        {stepOptions.map(step => {
+          const mappedStepIds = row.stepIds.map(data => ({
+            ...data,
+            step_id: Number(data.step_id),
           }));
 
           const stepInfo = mappedStepIds.filter(data => Number(data.step_id) === Number(step.id_group));

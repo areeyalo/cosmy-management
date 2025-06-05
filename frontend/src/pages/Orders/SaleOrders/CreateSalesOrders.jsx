@@ -244,7 +244,7 @@ const CreateSalesOrders = () => {
                                     clickable
                                 />
                                 <Chip
-                                    avatar={<Avatar> <Badge badgeContent={totalCreateErr} color="error"></Badge></Avatar>}
+                                    avatar={<Avatar> <Badge badgeContent={totalCreateErr} color="error" showZero></Badge></Avatar>}
                                     label="สร้างใบรายการขายไม่สำเร็จ"
                                     variant="outlined"
                                     sx={{
