@@ -69,4 +69,23 @@ public class SapSalesOrderRepositoryJdbcImpl implements SapSalesOrderRepositoryJ
         return sales;
     }
 
+    @Override
+    public List<SapSalesOrderH> findOrderDataForGetDocFlow(String orderNo) {
+        String sSql = "SELECT * FROM [CM_SAP_SALES_ORDER_H] "
+                + "WHERE [ORDER_NO] = ? "
+                + "ORDER BY DISCOUNT_RATE ASC";
+
+        List<SapSalesOrderH> response = new ArrayList<>();
+        try {
+            response = jdbcTemplate.query(sSql, new BeanPropertyRowMapper<SapSalesOrderH>(SapSalesOrderH.class),
+                    new Object[] {
+                            orderNo
+                    });
+            System.out.println(response);
+        } catch (DataAccessException e) {
+            System.out.println(e);
+        }
+        return response;
+    }
+
 }

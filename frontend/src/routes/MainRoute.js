@@ -25,7 +25,8 @@ import TrackStatusDetail from "../pages/TrackStatusDetail";
 import TrackStatusOrderDetail from "../pages/TrackStatusOrderDetail";
 import TrackStatusOrderSummary from "../pages/TrackStatusOrderSummary";
 import ColorUsage from "../pages/ColorUsage";
-
+import DocFlowUpdateOrders from "../pages/Orders/DocFlow/DocFlowUpdateOrders";
+import DocFlowUpdateOrdersDetail from "../pages/Orders/DocFlow/DocFlowUpdateOrderDetail";
 
 const MainPageDefault = Loadable(lazy(() => import("../pages/Main")));
 
@@ -108,6 +109,14 @@ const MainRoutes = {
     {
       path: "order/create-sales-order/detail/:orderNo",
       element: <CreateSalesOrdersDetail />
+    },
+    {
+      path: "order/docflow",
+      element: <DocFlowUpdateOrders />
+    },
+    {
+      path: "order/docflow/detail/:orderNo",
+      element: <DocFlowUpdateOrdersDetail />
     },
     {
       path: "/order/approve-order",
