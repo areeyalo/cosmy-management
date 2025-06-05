@@ -114,4 +114,5 @@ public interface OrderRepositoryJdbc {
 	int deleteByOrderNoAndContractId(String orderNo, int contractId);
 
 	TotalOrderWaitCreateSales getCountTotalOrderDataWaitCreateSales();
+	
 }

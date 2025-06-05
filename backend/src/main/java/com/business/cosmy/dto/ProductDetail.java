@@ -2,6 +2,7 @@ package com.business.cosmy.dto;
 
 import java.util.List;
 
+import com.business.cosmy.dto.salesOrder.SalesOrderResponse.SalesItemDTO;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import lombok.Data;
@@ -15,6 +16,7 @@ public class ProductDetail {
     private Integer checkStock;
     private List<CartItemDiscountRate> itemRate;
     private List<CartItem> items;
+    private List<SalesItemDTO> itemSales;
   
     
 }
