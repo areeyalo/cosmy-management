@@ -12,6 +12,8 @@ import lombok.Data;
 public class ProductDetail {
     
     private String color;
+    private String checkStockBy;
+    private String checkStockOn;
     private String filePath;
     private Integer checkStock;
     private List<CartItemDiscountRate> itemRate;

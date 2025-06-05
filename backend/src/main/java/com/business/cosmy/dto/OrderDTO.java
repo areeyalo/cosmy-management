@@ -13,8 +13,12 @@ public class OrderDTO {
 	private Integer reqQty;
 	private Integer overReqQty;
 	private Integer stepId;
+	
 	private double totalPrice;
 	private String refId;
 	List<SaleDataDTO> saleData;
+	private String sales_No;
+    private String delivery_No;
+    private String billing_No;
 	
 }

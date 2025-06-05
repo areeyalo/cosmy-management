@@ -16,51 +16,68 @@ import { useDispatch } from "react-redux";
 import AlertService from "../../../services/AlertService";
 import Swal from "sweetalert2";
 import { useNavigate } from 'react-router-dom';
+import { useLocation } from "react-router-dom";
 import ConfirmOrder from "../../../components/Order/OrderDetail/ConfirmOrder";
 import ConfirmOrderSummary from "../../../components/Order/OrderSummary/ConfirmOrderSummary";
 
 const ProductQuantityCheckDetail = () => {
+    const location = useLocation();
     const { orderNo } = useParams();
     const [orderData, setOrderData] = useState("");
-    const [listBusName, setListBusName] = useState([]);
+    const [productName, setProductName] = useState('');
+    const [color, setColor] = useState('');
+    const [listBusName, setListBusName] = useState(JSON.parse(localStorage.getItem("listBusName")));
     const [stepId, setStepId] = useState("");
-    const [roleId, setRoleId] = useState("");
-    const [empId, setEmpId] = useState("");
-    const [role, setRole] = useState("");
+    const [roleId, setRoleId] = useState(localStorage.getItem("roleId"));
+    const [empId, setEmpId] = useState(localStorage.getItem("empId"));
+    const [role, setRole] = useState(localStorage.getItem("role"));
+    const [selectedRows, setSelectedRows] = useState(location.state?.selectedRows || []);
+    const [orders, setOrders] = useState([]);
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
-    useEffect(() => {
-        setEmpId(localStorage.getItem("empId"));
-        const storedListBusName = localStorage.getItem("listBusName");
-        if (storedListBusName) {
-            setListBusName(JSON.parse(storedListBusName)); 
-        }
-        setRole(localStorage.getItem("role"));
-        setRoleId(localStorage.getItem("roleId"));
-    }, []);
+
+    // useEffect(() => {
+    //     // setEmpId(localStorage.getItem("empId"));
+    //     let storedListBusName = localStorage.getItem("listBusName");
+    //     if (storedListBusName) {
+    //         setListBusName(JSON.parse(storedListBusName)); 
+    //     }
+    //     // setRole(localStorage.getItem("role"));
+    //     // setRoleId(localStorage.getItem("roleId"));
+    // }, []);
 
     useEffect(() => {
         if (role) {
             if (role === "Business") {
                 getOrderDataDetailByBusName(orderNo, listBusName);
-            }else if (role !== "Business") {
+            } else if (role !== "Business") {
                 getOrderDataDetail(orderNo);
             }
         }
     }, [orderNo, listBusName, role]);
 
+
+    // useEffect(() => {
+    //     const location = useLocation();
+    //     const selectedRows = location.state?.selectedRows || [];
+    //     console.log("รายการที่เลือกมา: ", selectedRows);
+    // }, [selectedRows]);
+
     const getOrderDataDetailByBusName = async (orderNo, listBusName) => {
         dispatch(showLoading());
         const busNamesArray = listBusName.map(item => item.busName);
-        let result = await OrderService.getOrderDataDetailByBusName(orderNo,busNamesArray).catch((error) => {
+        let result = await OrderService.getOrderDataDetailByBusName(orderNo, busNamesArray).catch((error) => {
             if (error) {
                 AlertService.showMessageError(error.message);
                 return;
             }
         });
-        setOrderData(result);
-        setStepId(result.stepId);
+        if (result) {
+            setOrderData(result);
+            setStepId(result.stepId);
+        }
+
         dispatch(unLoading());
     };
 
@@ -91,7 +108,7 @@ const ProductQuantityCheckDetail = () => {
             hour: '2-digit',
             minute: '2-digit',
             second: '2-digit',
-            hour12: false,  
+            hour12: false,
         });
 
         return {
@@ -111,10 +128,10 @@ const ProductQuantityCheckDetail = () => {
         return phoneNumber;
     }
 
-    const updateStockByOrder = async (orderNo) => { 
+    const updateStockByOrder = async (orderNo) => {
         Swal.fire({
             icon: "warning",
-            title: "คุณต้องที่จะอัพเดทคลังสินค้า หรือไม่?",
+            title: "คุณต้องการที่จะอัพเดทคลังสินค้า หรือไม่?",
             showCancelButton: true,
             confirmButtonText: "ยืนยัน",
             cancelButtonText: "ยกเลิก",
@@ -123,7 +140,7 @@ const ProductQuantityCheckDetail = () => {
                 try {
                     dispatch(showLoading());
                     const res = await OrderService.updateStockByOrder(orderNo);
-                    
+
                     dispatch(unLoading());
                     if (res) {
                         Swal.fire({
@@ -131,11 +148,11 @@ const ProductQuantityCheckDetail = () => {
                             text: "อัพเดทคลังสินค้าเรียบร้อย",
                             icon: "success",
                             confirmButtonText: "OK",
-                          }).then((result) => {
+                        }).then((result) => {
                             if (result.isConfirmed) {
                                 navigate(`/order/quantity-check/detail/${orderNo}`, { state: { refresh: true } });
                             }
-                          }); 
+                        });
                     }
                 } catch (err) {
                     console.error("Error update stock: ", err);
@@ -143,14 +160,64 @@ const ProductQuantityCheckDetail = () => {
                     dispatch(unLoading());
                     return;
                 }
-            } 
+            }
         });
     }
 
+    //ดั้งเดิม
+    // const updateStatusCheckQty = async () => {
+    //     Swal.fire({
+    //         icon: "warning",
+    //         title: "คุณต้องการที่จะยืนยันจำนวนสินค้า หรือไม่?",
+    //         showCancelButton: true,
+    //         confirmButtonText: "ยืนยัน",
+    //         cancelButtonText: "ยกเลิก",
+    //     }).then(async (result) => {
+    //         if (result.isConfirmed) {
+    //             try {
+    //                 dispatch(showLoading());
+    //                 const busNamesArray = listBusName.map(item => item.busName);
+    //                 const res = await OrderService.updateStatusCheckQty(orderNo, busNamesArray, empId);
+
+    //                 dispatch(unLoading());
+    //                 if (res) {
+    //                     Swal.fire({
+    //                         title: "Success",
+    //                         text: "ยืนยันจำนวนเรียบร้อย",
+    //                         icon: "success",
+    //                         confirmButtonText: "OK",
+    //                     }).then((result) => {
+    //                         if (result.isConfirmed) {
+    //                             navigate('/order/quantity-check', { state: { refresh: true } });
+    //                         }
+    //                     });
+    //                 }
+    //             } catch (err) {
+    //                 console.error("Error confirm check stock: ", err);
+    //                 Swal.fire("Failed to confirm check stock ", "", "error");
+    //                 dispatch(unLoading());
+    //                 return;
+    //             }
+    //         }
+    //     });
+    // };
+
+    //แก้ไข
     const updateStatusCheckQty = async () => {
+        const invalidSelections = selectedRows.filter(item => !item.productName || !item.color);
+
+    if (selectedRows.length === 0 || invalidSelections.length > 0) {
         Swal.fire({
             icon: "warning",
-            title: "คุณต้องที่จะยืนยันจำนวนสินค้า หรือไม่?",
+            title: "กรุณาเลือกสินค้าที่ต้องการยืนยัน",
+            confirmButtonText: "ตกลง",
+        });
+        return;
+    }
+
+        Swal.fire({
+            icon: "warning",
+            title: "คุณต้องการที่จะยืนยันจำนวนสินค้า หรือไม่?",
             showCancelButton: true,
             confirmButtonText: "ยืนยัน",
             cancelButtonText: "ยกเลิก",
@@ -159,39 +226,74 @@ const ProductQuantityCheckDetail = () => {
                 try {
                     dispatch(showLoading());
                     const busNamesArray = listBusName.map(item => item.busName);
-                    const res = await OrderService.updateStatusCheckQty(orderNo,busNamesArray, empId);
-                    
-                    dispatch(unLoading());
-                    if (res) {
-                        Swal.fire({
-                            title: "Success",
-                            text: "ยืนยันจำนวนเรียบร้อย",
-                            icon: "success",
-                            confirmButtonText: "OK",
-                          }).then((result) => {
-                            if (result.isConfirmed) {
-                                navigate('/order/quantity-check', { state: { refresh: true } });
-                            }
-                          }); 
+    
+                    // เรียก API สำหรับแต่ละสินค้า
+                    for (const item of selectedRows) {
+                        const { orderNo, productName, color } = item;
+                        await OrderService.updateEachStatusCheckQty(
+                            orderNo,
+                            productName,
+                            color,
+                            busNamesArray,
+                            empId
+                        );
                     }
+
+    
+                    // // ✅ กรองออกสินค้าที่ถูกยืนยันแล้ว
+                    // const confirmedKeys = selectedRows.map(item =>
+                    //     `${item.orderNo}-${item.productName.trim().toLowerCase()}-${item.color.trim().toLowerCase()}`
+                    // );
+    
+                    // const updatedOrders = orders
+                    //     .map(order => ({
+                    //         ...order,
+                    //         products: order.products.map(product => ({
+                    //             ...product,
+                    //             productDetails: product.productDetails.filter(detail =>
+                    //                 !confirmedKeys.includes(
+                    //                     `${order.orderNo}-${product.productName.trim().toLowerCase()}-${detail.color.trim().toLowerCase()}`
+                    //                 )
+                    //             )
+                    //         }))
+                    //     }))
+                    //     //ลบ order ที่ไม่มีสินค้าเหลือ
+                    //     .filter(order =>
+                    //         order.products.some(product => product.productDetails.length > 0)
+                    //     );
+    
+                    // // ✅ อัปเดต state
+                    // setOrders(updatedOrders);
+                    // setOrderData(updatedOrders); // ถ้าคุณยังใช้ orderData อยู่
+    
+                    dispatch(unLoading());
+                    Swal.fire({
+                        title: "Success",
+                        text: "ยืนยันจำนวนเรียบร้อย",
+                        icon: "success",
+                        confirmButtonText: "OK",
+                    }).then(result => {
+                        if (result.isConfirmed) {
+                            navigate('/order/quantity-check', { state: { refresh: true } });
+                        }
+                    });
                 } catch (err) {
                     console.error("Error confirm check stock: ", err);
                     Swal.fire("Failed to confirm check stock ", "", "error");
                     dispatch(unLoading());
-                    return;
                 }
-            } 
+            }
         });
     };
 
     const checkStockOrder = async (orderNo) => {
-        dispatch(showLoading()); 
-    
+        dispatch(showLoading());
+
         try {
             let result = await OrderService.checkStockOrder(orderNo);
-    
+
             if (result.message === "Success") {
-                dispatch(unLoading()); 
+                dispatch(unLoading());
                 Swal.fire({
                     icon: "warning",
                     title: "คุณต้องที่จะยืนยันจำนวนสินค้า หรือไม่?",
@@ -200,11 +302,11 @@ const ProductQuantityCheckDetail = () => {
                     cancelButtonText: "ยกเลิก",
                 }).then(async (swalResult) => {
                     if (swalResult.isConfirmed) {
-                        dispatch(showLoading()); 
+                        dispatch(showLoading());
                         try {
                             const res = await OrderService.updateStatusCheckStockByCenter(orderNo, empId);
-                            dispatch(unLoading()); 
-    
+                            dispatch(unLoading());
+
                             if (res) {
                                 Swal.fire({
                                     title: "Success",
@@ -218,22 +320,48 @@ const ProductQuantityCheckDetail = () => {
                                 });
                             }
                         } catch (err) {
-                            dispatch(unLoading()); 
+                            dispatch(unLoading());
                             console.error("Error confirm check stock: ", err);
                             Swal.fire("Failed to confirm check stock ", "", "error");
                         }
                     }
                 });
             } else {
-                dispatch(unLoading()); 
+                dispatch(unLoading());
                 AlertService.showMessageErrorAndRedirect(
                     "กรุณาให้ Buiness ยืนยันปริมาณสินค้าให้เรียบร้อยก่อน",
                     `/order/quantity-check/detail/${orderNo}`
                 );
             }
         } catch (error) {
-            dispatch(unLoading()); 
+            dispatch(unLoading());
             AlertService.showMessageError(error.message);
+        }
+    };
+
+    // const handleConfirmOrder = (data) => {
+    //     console.log("From Child: ", data);
+    // }
+
+    const handleConfirmOrder = (data) => {
+        if (Array.isArray(data) && data.length > 0) {
+            // ดึงทุก order เป็น list ของ object
+            const productName = data.map(item => item.productName);
+            const color = data.map(item => item.color);
+            const orderNo = data.map(item => item.orderNo);
+    
+            // ตั้งค่าหลายค่า ถ้าอยากเก็บเป็น array
+            setProductName(productName);
+            setColor(color);
+            setSelectedRows(data);
+    
+            console.log("From Child: ", data);
+            console.log("OrderNo: ", orderNo);
+            console.log("ProductName: ", productName);
+            console.log("Color: ", color);
+            
+        } else {
+            console.log("No data received or empty array");
         }
     };
     
@@ -263,7 +391,7 @@ const ProductQuantityCheckDetail = () => {
             <Grid item lg={1} >
             </Grid>
             <Grid item lg={8} md={12} sm={12} xs={12} mb={2}>
-                <ConfirmOrder orderData={orderData} roleId={roleId}/>
+                <ConfirmOrder orderData={orderData} roleId={roleId} listBusName={listBusName} selectedRows={selectedRows} onSendData={handleConfirmOrder} />
             </Grid>
             <Grid item lg={3} md={12} sm={12} xs={12}>
                 <TableContainer
@@ -276,27 +404,27 @@ const ProductQuantityCheckDetail = () => {
 
                         {orderData.shipNo != null && (
                             <>
-                        <Typography fontSize={14} color="primary.main" mt={2}>{orderData.shipAddress} {orderData.shipDistrict}</Typography>
-                        <Typography fontSize={14} color="primary.main" mt={1}>{orderData.shipProvince} {orderData.shipPostcode}</Typography>
-                        <Typography fontSize={14} color="primary.main" fontWeight={600} mt={2} mb={1}>{formatPhoneNumber(orderData.shipPhone)}</Typography>
+                                <Typography fontSize={14} color="primary.main" mt={2}>{orderData.shipAddress} {orderData.shipDistrict}</Typography>
+                                <Typography fontSize={14} color="primary.main" mt={1}>{orderData.shipProvince} {orderData.shipPostcode}</Typography>
+                                <Typography fontSize={14} color="primary.main" fontWeight={600} mt={2} mb={1}>{formatPhoneNumber(orderData.shipPhone)}</Typography>
                             </>
                         )}
                         {orderData.shipNo == null && (
                             <>
                                 <Box sx={{ display: 'flex', justifyContent: 'center' }}>
                                     <Typography fontSize={14} fontWeight={600} mt={3} mb={3} color="primary.main" component="h2">
-                                         - Not specified - 
+                                        - Not specified -
                                     </Typography>
                                 </Box>
                             </>
-                        )} 
+                        )}
                     </Box>
                     <Typography fontSize={16} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography>
                     <Typography fontSize={14} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>
                 </TableContainer>
-                    <ConfirmOrderSummary orderData={orderData}/>
-                    {roleId =="2" &&(
-                         <><Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={3}>
+                <ConfirmOrderSummary orderData={orderData} />
+                {roleId == "2" && (
+                    <><Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={3}>
                         <Button
                             variant="contained"
                             color="primary"
@@ -317,9 +445,9 @@ const ProductQuantityCheckDetail = () => {
                                 ยืนยัน
                             </Button>
                         </Box></>
-                    )}
-                    {roleId !="2" && (
-                         <><Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
+                )}
+                {roleId != "2" && (
+                    <><Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
                         <Button
                             variant="contained"
                             color="primary"
@@ -329,7 +457,7 @@ const ProductQuantityCheckDetail = () => {
                         >
                             Back
                         </Button>
-                         </Box>
+                    </Box>
                         <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={1}>
                             <Button
                                 variant="contained"
@@ -341,8 +469,8 @@ const ProductQuantityCheckDetail = () => {
                                 ยืนยัน
                             </Button>
                         </Box>
-                        </>
-                    )}
+                    </>
+                )}
             </Grid>
         </Grid>
     )

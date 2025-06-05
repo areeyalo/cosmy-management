@@ -51,7 +51,7 @@ import ColorLensIcon from '@mui/icons-material/ColorLens';
 import SummarizeIcon from '@mui/icons-material/Summarize';
 import AddPhotoAlternateIcon from '@mui/icons-material/AddPhotoAlternate';
 import LoyaltyIcon from '@mui/icons-material/Loyalty';
-import PublishedWithChangesIcon from '@mui/icons-material/PublishedWithChanges';
+
 import TimelineIcon from '@mui/icons-material/Timeline';
 
 const NavbarContent = (props) => {
@@ -126,8 +126,7 @@ const NavbarContent = (props) => {
     ColorLensIcon: <ColorLensIcon />,
     SummarizeIcon: <SummarizeIcon />,
     AddPhotoAlternateIcon: <AddPhotoAlternateIcon />,
-    TimelineIcon: <TimelineIcon />,
-    PublishedWithChangesIcon: <PublishedWithChangesIcon />
+    TimelineIcon: <TimelineIcon />
   };
 
   const menuList = [
@@ -205,11 +204,6 @@ const NavbarContent = (props) => {
       name: "Track Status",
       link: "/trackstatus",
       icon: <TimelineIcon />
-    },
-    {
-      name: "Update Bill",
-      link: "/docflow",
-      icon: <PublishedWithChangesIcon />
     }
   ]
 

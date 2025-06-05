@@ -20,6 +20,7 @@ import com.business.cosmy.dto.OrderResponse;
 import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.TotalOrderWaitCreateSales;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.OrderSAPInfo;
+import com.business.cosmy.dto.StatusOrderDetailDTO;
 import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.services.OrderService;
 
@@ -214,4 +215,29 @@ public class OrderController {
         }
     }
 
+    
+	
+
+	@PutMapping("/check-each-stock")
+	public ResponseEntity<ResponseDTO> checkEachStock(@RequestParam String orderNo, @RequestParam String productName, @RequestParam String color ,@RequestParam List<String> busName, @RequestParam String empId) throws CustomException {
+	   try {
+		   ResponseDTO result = orderService.checkEachStock(orderNo, productName, color, busName, empId);
+	       return ResponseEntity.ok(result);
+	   } catch (Exception e) {
+	       throw new CustomException("Cannot check stock : " + e.getMessage());
+	   }
+	}
+	
+	
+
+	@GetMapping("/statusOrder/detail")
+	public ResponseEntity<List<StatusOrderDetailDTO>> getStatusOrderDetail(@RequestParam String orderNo, @RequestParam List<String> busName) throws CustomException {
+	   try {
+		   List<StatusOrderDetailDTO> result = orderService.getStatusOrderDetail(orderNo, busName);
+	       return ResponseEntity.ok(result);
+	   } catch (Exception e) {
+	       throw new CustomException("Cannot get status order detail : " + e.getMessage());
+	   }
+	}
+	
 }

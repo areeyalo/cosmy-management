@@ -23,6 +23,7 @@ import com.business.cosmy.dto.OrderRateDTO;
 import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.ResponseDTO;
+import com.business.cosmy.dto.StatusOrderDetailDTO;
 import com.business.cosmy.dto.StockItem;
 import com.business.cosmy.dto.TotalOrderWaitCreateSales;
 import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderItemDTO;
@@ -95,6 +96,7 @@ public class OrderService {
 	// public OrderProfile findByOrderNo(String orderNo) {
 	// return orderRepositoryJdbc.findByOrderNo(orderNo);
 	// }
+	//Role Business
 	public OrderProfile findByOrderNoAndBusName(String orderNo, List<String> busName) {
 		OrderProfile response = new OrderProfile();
 		OrderProfile opData = orderRepositoryJdbc.findOrderProfileByOrderNo(orderNo);
@@ -119,13 +121,18 @@ public class OrderService {
 			product.setProductName(prod.getProductName());
 			product.setProductTypeId(prod.getProductTypeId());
 			product.setProductTypeName(prod.getProductTypeName());
+			// product.setCheckStockBy(prod.getCheckStockBy());
+			// product.setCheckStockOn(prod.getCheckStockOn());
 
 			List<ProductDetail> productDetailList = new ArrayList<>();
 			List<ProductDetail> pdDetailData = orderRepositoryJdbc.findProductDetailByOrderNoAndProductId(orderNo,
 					prod.getProductId());
+
 			for (ProductDetail pdDetail : pdDetailData) {
 				ProductDetail productDetail = new ProductDetail();
 				productDetail.setColor(pdDetail.getColor());
+				productDetail.setCheckStockBy(pdDetail.getCheckStockBy());
+				productDetail.setCheckStockOn(pdDetail.getCheckStockOn());
 
 				if (pdDetail.getFilePath() != null && !pdDetail.getFilePath().isEmpty()) {
 					productDetail.setFilePath(pdDetail.getFilePath());
@@ -150,8 +157,8 @@ public class OrderService {
 						item.setOrderReserved(imDetail.getOrderReserved());
 						item.setStockQtyG(imDetail.getStockQtyG() != null ? imDetail.getStockQtyG() : 0);
 						item.setOverReqQty(imDetail.getOverReqQty());
-						item.setCheckStockBy(imDetail.getCheckStockBy());
-						item.setCheckStockOn(imDetail.getCheckStockOn());
+						// item.setCheckStockBy(imDetail.getCheckStockBy());
+						// item.setCheckStockOn(imDetail.getCheckStockOn());
 						List<StockItem> stockList = new ArrayList<>();
 						List<StockItem> stockData = orderRepositoryJdbc.findStockItemByProductNameAndCupAndSizeAndColor(
 								prod.getProductName(), imDetail.getCupSap(), imDetail.getSizeSap(),
@@ -188,6 +195,7 @@ public class OrderService {
 		return response;
 	}
 
+	//Role Administrator
 	public OrderProfile findByOrderNo(String orderNo) {
 		OrderProfile response = new OrderProfile();
 		OrderProfile opData = orderRepositoryJdbc.findOrderProfileByOrderNo(orderNo);
@@ -212,6 +220,8 @@ public class OrderService {
 			product.setProductName(prod.getProductName());
 			product.setProductTypeId(prod.getProductTypeId());
 			product.setProductTypeName(prod.getProductTypeName());
+			// product.setCheckStockBy(prod.getCheckStockBy());
+			// product.setCheckStockOn(prod.getCheckStockOn());
 
 			List<ProductDetail> productDetailList = new ArrayList<>();
 			List<ProductDetail> pdDetailData = orderRepositoryJdbc.findProductDetailByOrderNoAndProductId(orderNo,
@@ -219,6 +229,8 @@ public class OrderService {
 			for (ProductDetail pdDetail : pdDetailData) {
 				ProductDetail productDetail = new ProductDetail();
 				productDetail.setColor(pdDetail.getColor());
+				// productDetail.setCheckStockBy(pdDetail.getCheckStockBy());
+				// productDetail.setCheckStockOn(pdDetail.getCheckStockOn());
 
 				if (pdDetail.getFilePath() != null && !pdDetail.getFilePath().isEmpty()) {
 					productDetail.setFilePath(pdDetail.getFilePath());
@@ -318,11 +330,11 @@ public class OrderService {
 				} else {
 					productDetail.setFilePath("");
 				}
-				productDetail.setCheckStock(pdDetail.getCheckStock());
+
 				List<CartItemDiscountRate> itemList = new ArrayList<>();
 				List<CartItemDiscountRate> itemData = orderRepositoryJdbc
 						.findCartItemNoCalByOrderNoAndProductIdAndColor(orderNo, prod.getProductId(),
-								pdDetail.getColor(), pdDetail.getCheckStock());
+								pdDetail.getColor());
 				if (itemData != null) {
 					for (CartItemDiscountRate imDetail : itemData) {
 						CartItemDiscountRate item = new CartItemDiscountRate();
@@ -333,7 +345,6 @@ public class OrderService {
 						item.setSizeSap(imDetail.getSizeSap());
 						item.setQty(imDetail.getQty());
 						item.setPrice(imDetail.getPrice());
-						item.setCheckStock(imDetail.getCheckStock());
 						itemList.add(item);
 					}
 				}
@@ -630,6 +641,7 @@ public class OrderService {
 		return response;
 	}
 
+	//ดั้งเดิม
 	public ResponseDTO checkStock(String orderNo, List<String> busName, String empId) {
 		ResponseDTO response = new ResponseDTO();
 		int total = 0;
@@ -661,6 +673,33 @@ public class OrderService {
 		// Final logging regardless of update status
 		// databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 200,
 		// response, empId);
+		return response;
+	}
+
+	public ResponseDTO checkEachStock(String orderNo, String productName, String color, List<String> busName, String empId) {
+		ResponseDTO response = new ResponseDTO();
+		int total = 0;
+
+		try {
+
+			total = orderRepositoryJdbc.updateEachOrderDetailbyOrderNoAndEmpId(orderNo, productName, color, busName, empId);
+
+			if (total > 0) {
+				orderRepositoryJdbc.insertEachOrderReserved(orderNo, productName, color, busName, empId);
+				response.setMessage("Update each stock is success for order: " + orderNo);
+				response.setTotalSuccess(total);
+
+			} else {
+				response.setMessage("Update each stock is fail for order: " + orderNo);
+				response.setTotalSuccess(0);
+			}
+
+		} catch (DataAccessException e) {
+			System.out.println("Database access error: " + e.getMessage());
+		} catch (Exception e) {
+			System.out.println("An error occurred: " + e.getMessage());
+		}
+
 		return response;
 	}
 
@@ -903,4 +942,17 @@ public class OrderService {
     public TotalOrderWaitCreateSales getCountTotalOrderDataWaitCreateSales() {
        return orderRepositoryJdbc.getCountTotalOrderDataWaitCreateSales();
     }
+	public List<StatusOrderDetailDTO> getStatusOrderDetail(String orderNo, List<String> busName) {
+		List<StatusOrderDetailDTO> response = new ArrayList<>();
+		try {
+			response = orderRepositoryJdbc.getStatusOrderDetail(orderNo, busName);
+		} catch (DataAccessException e) {
+			System.out.println("Database access error: " + e.getMessage());
+		} catch (Exception e) {
+			System.out.println("An error occurred: " + e.getMessage());
+		}
+		return response;
+	}
+	
 }
+
