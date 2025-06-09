@@ -28,11 +28,12 @@ import { useNavigate } from 'react-router-dom';
 import { useSelector } from "react-redux";
 import { showLoading, unLoading } from "../../redux/action/loadingAction";
 import ShippingAddressService from "../../services/ShippingAddressService";
-
+import TrackStatus from "../../components/Order/OrderDetail/TrackStatus";
 import AlertService from "../../services/AlertService";
 
 import TrackStatusOrderDetail from "./TrackStatusOrderDetail";
 import TrackStatusOrderSummary from "./TrackStatusOrderSummary";
+import OrderService from "../../services/OrderService";
 
 const TrackStatusDetail = () => {
     //const { orderId } = useParams();
@@ -141,26 +142,23 @@ const TrackStatusDetail = () => {
     }, []);
 
     useEffect(() => {
-      getOrderDetailDiscountRateCal(orderNo);
-    }, []);
+        getOrderDetailDiscountRateNoCal(orderNo);
+    }, [orderNo]);
 
-    const getOrderDetailDiscountRateCal = async (orderNo) => {
+    const getOrderDetailDiscountRateNoCal = async (orderNo) => {
         dispatch(showLoading());
-        try {
-            let result = await TrackStatusService.getOrderDetailDiscountRateNoCal(orderNo);
-            setStepId(result.stepId);
-            setStepId_group(result.stepId_group);
-            console.log("result of getOrderDetailDiscountRateNoCal: ", result);
-
-            // if (result.stepId_group == '24' || result.stepId_group == '30' || result.stepId_group == '50') {
-
-            if (result.stepId_group == '24' || result.stepId_group == '30') {
-                let res = await TrackStatusService.getOrderDetailDiscountRateCal(orderNo);
+        let result = await OrderService.getOrderDetailDiscountRateNoCal(orderNo).catch((error) => {
+            if (error) {
+                AlertService.showMessageError(error.message);
+                return;
+            }
+        });
+        setStepId(result.stepId);
+        if (result.stepId == process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE) {
+            await OrderService.getOrderDetailDiscountRateCal(orderNo).then((res => {
                 setDiscountData(res);
-               setOrderDate(res.orderDate);
+                setOrderDate(res.orderDate);
 
-                setOrderData(result);
-                console.log("res of DiscountRateCall ", res);
                 let cust = {
                     custName: res.custName,
                     custSurname: res.custSurname,
@@ -168,39 +166,25 @@ const TrackStatusDetail = () => {
                     shipDistrict: res.shipDistrict,
                     shipProvince: res.shipProvince,
                     shipPostcode: res.shipPostcode,
-                    shipPhone: res.shipPhone,
-                };
+                    shipPhone: res.shipPhone
+                }
                 setCustData(cust);
-                //AssignAddressData(cust);
-                setIsProfileLoaded(true);
-            } else {
-                let result = await TrackStatusService.getOrderDataDetail(orderNo);
-                console.log("result of OrderDataDetail ", result);
-                setOrderData(result);
-                setOrderDate(result.orderDate);
-
-                let cust = {
-                    custName: result.custName,
-                    custSurname: result.custSurname,
-                    shipAddress: result.shipAddress,
-                    shipDistrict: result.shipDistrict,
-                    shipProvince: result.shipProvince,
-                    shipPostcode: result.shipPostcode,
-                    shipPhone: result.shipPhone,
-                };
-                setCustData(cust);
-                //AssignAddressData(cust);
-                setIsProfileLoaded(true);
+            }))
+        } else {
+            setOrderData(result);
+            setOrderDate(result.orderDate);
+            let cust = {
+                custName: result.custName,
+                custSurname: result.custSurname,
+                shipAddress: result.shipAddress,
+                shipDistrict: result.shipDistrict,
+                shipProvince: result.shipProvince,
+                shipPostcode: result.shipPostcode,
+                shipPhone: result.shipPhone
             }
-            setIsDiscountLoaded(true);
-        } catch (error) {
-            AlertService.showMessageError(error.message);
+            setCustData(cust);
         }
-        finally {
-            setTimeout(() => {
-                dispatch(unLoading());
-            }, 10000);
-        }
+        dispatch(unLoading());
     };
 
     const AssignAddressData = (custData) => {
@@ -278,7 +262,7 @@ const TrackStatusDetail = () => {
         return phoneNumber;
     }
 
-
+ console.log(orderData)
     return (
         <Grid container lg={12} spacing={3} sx={{ marginTop: "2rem", backgroundColor: "#F5F5F5" }}>
             <Grid item lg={1} md={12} sm={12} xs={12}>
@@ -304,7 +288,7 @@ const TrackStatusDetail = () => {
 
             </Grid>
             <Grid item lg={8} md={12} sm={12} xs={12} mb={2}>
-                <TrackStatusOrderDetail orderData={orderData} discountData={discountData} stepId_group={stepId_group} />
+                <TrackStatus orderData={orderData} discountData={discountData} stepId_group={stepId_group} />
             </Grid>
             <Grid item lg={3} md={12} sm={12} xs={12}>
                 <TableContainer
