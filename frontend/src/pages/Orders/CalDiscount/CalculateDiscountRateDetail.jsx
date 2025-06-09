@@ -35,6 +35,7 @@ const CalculateDiscountRateDetail = () => {
         setEmpId(localStorage.getItem("empId"));
     }, []);
 
+    console.log(orderData)
     useEffect(() => {
         getOrderDetailDiscountRateNoCal(orderNo);
     }, [orderNo]);

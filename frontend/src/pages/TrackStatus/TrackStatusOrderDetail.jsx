@@ -18,7 +18,7 @@ import {
 
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
-import { showLoading, unLoading } from "../redux/action/loadingAction";
+import { showLoading, unLoading } from "../../redux/action/loadingAction";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';

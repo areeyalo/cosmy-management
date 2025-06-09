@@ -508,7 +508,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				+ "VPM.COLOR_SAP ,R.CHECK_STOCK ) "
 				+ "SELECT SEQ_NO ,CUP,CUP_SAP ,[SIZE], SIZE_SAP , QTY ,PRICE, CHECK_STOCK "
 				+ "FROM DEMAND_ITEM_DATA "
-				+ "WHERE ORDER_NO = ? AND PRODUCT_ID = ? AND COLOR_SAP = ? AND CHECK_STOCK = ?";
+				+ "WHERE ORDER_NO = ? AND PRODUCT_ID = ? AND COLOR_SAP = ? ";
 
 		List<CartItemDiscountRate> cartList = new ArrayList<>();
 		try {

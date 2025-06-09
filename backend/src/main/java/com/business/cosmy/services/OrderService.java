@@ -330,7 +330,7 @@ public class OrderService {
 				} else {
 					productDetail.setFilePath("");
 				}
-
+                productDetail.setCheckStock(pdDetail.getCheckStock());
 				List<CartItemDiscountRate> itemList = new ArrayList<>();
 				List<CartItemDiscountRate> itemData = orderRepositoryJdbc
 						.findCartItemNoCalByOrderNoAndProductIdAndColor(orderNo, prod.getProductId(),
@@ -345,6 +345,7 @@ public class OrderService {
 						item.setSizeSap(imDetail.getSizeSap());
 						item.setQty(imDetail.getQty());
 						item.setPrice(imDetail.getPrice());
+						item.setCheckStock(imDetail.getCheckStock());
 						itemList.add(item);
 					}
 				}

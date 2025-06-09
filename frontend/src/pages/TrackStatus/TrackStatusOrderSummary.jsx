@@ -14,7 +14,7 @@ import {
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import { useDispatch } from "react-redux";
-import { showLoading, unLoading } from "../redux/action/loadingAction";
+import { showLoading, unLoading } from "../../redux/action/loadingAction";
 const StyledTableCellDiscount = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
         font: "600 14px NotoSansThai",

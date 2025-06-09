@@ -58,7 +58,7 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 				"H.TOTAL_ORDER_AMT_INCVAT AS amount, " +
 				"H.STEP_ID, " + 
 				"CASE " + 
-				"    WHEN H.STEP_ID IN (22, 24, 30, 32, 35, 38) THEN H.STEP_ID " + 
+				"    WHEN H.STEP_ID IN (22, 24, 30, 32, 35, 50) THEN H.STEP_ID " + 
 				"    ELSE SG.STEP_ID_GROUP " + 
 				"  END AS stepId_group, " + 
 				"mc.PARENT_COMPANY, " +
@@ -109,7 +109,7 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 			} else {
 				queryStr += "AND ";
 			}
-			queryStr += "(CASE WHEN H.STEP_ID IN (22, 24, 30, 32, 35, 38) THEN H.STEP_ID ELSE SG.STEP_ID_GROUP END = ?)";
+			queryStr += "(CASE WHEN H.STEP_ID IN (22, 24, 30, 32, 35, 50) THEN H.STEP_ID ELSE SG.STEP_ID_GROUP END = ?)";
 			params.add(filterId_group);
 
 		}
@@ -121,7 +121,7 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 						case "orderDate":
 							return "H.ORDER_DATE " + order.getDirection().name();
 						case "stepId_group":
-							return "CASE WHEN H.STEP_ID IN (22, 24, 30, 32, 35, 38) THEN H.STEP_ID ELSE SG.STEP_ID_GROUP END " + order.getDirection().name();
+							return "CASE WHEN H.STEP_ID IN (22, 24, 30, 32, 35, 50) THEN H.STEP_ID ELSE SG.STEP_ID_GROUP END " + order.getDirection().name();
 
 						default:
 							throw new IllegalArgumentException("Invalid sort field: " + order.getProperty());
@@ -129,7 +129,7 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 				}).collect(Collectors.joining(", "))
 				: "H.ORDER_DATE DESC, SG.STEP_ID_GROUP ASC ";
 
-		queryStr += "GROUP BY H.ORDER_NO, H.ORDER_ID, H.ORDER_DATE, C.CUST_NAME, C.CUST_SURNAME, H.TOTAL_ORDER_AMT_INCVAT, H.STEP_ID, mc.PARENT_COMPANY, CASE WHEN H.STEP_ID IN (22, 24, 30, 32, 35, 38) THEN H.STEP_ID ELSE SG.STEP_ID_GROUP END ";
+		queryStr += "GROUP BY H.ORDER_NO, H.ORDER_ID, H.ORDER_DATE, C.CUST_NAME, C.CUST_SURNAME, H.TOTAL_ORDER_AMT_INCVAT, H.STEP_ID, mc.PARENT_COMPANY, CASE WHEN H.STEP_ID IN (22, 24, 30, 32, 35, 50) THEN H.STEP_ID ELSE SG.STEP_ID_GROUP END ";
 
 		queryStr += " ORDER BY " + sortClause + " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
 
@@ -227,7 +227,7 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 			} else {
 				sql += "AND ";
 			}
-			sql += "(CASE WHEN H.STEP_ID IN (22, 24, 30, 32, 35, 38) THEN H.STEP_ID ELSE SG.STEP_ID_GROUP END = ?)";
+			sql += "(CASE WHEN H.STEP_ID IN (22, 24, 30, 32, 35, 50) THEN H.STEP_ID ELSE SG.STEP_ID_GROUP END = ?)";
 			params2.add(filterId_group);
 
 		}
