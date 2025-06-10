@@ -36,6 +36,8 @@ public interface OrderRepositoryJdbc {
 
 	List<ProductDetail> findProductDetailByOrderNoAndProductId(String orderNo, Integer productId);
 
+	List<ProductDetail> findProductDetailNotConfirmQtyByOrderNoAndProductId(String orderNo, Integer productId);
+
 	List<CartItem> findCartItemByOrderNoAndProductIdAndColor(String orderNo, Integer productId, String color);
 
 	List<StockItem> findStockItemByProductNameAndCupAndSizeAndColor(String productName, String cup, String size,
@@ -79,14 +81,17 @@ public interface OrderRepositoryJdbc {
 	int testRunCalDiscountRate(int contractId, String orderNo, String createdBy);
 
 	int updateOrderDetailbyOrderNoAndEmpId(String orderNo, List<String> busName, String empId);
-	int updateEachOrderDetailbyOrderNoAndEmpId(String orderNo, String productName, String color, List<String> busName, String empId);
+
+	int updateEachOrderDetailbyOrderNoAndEmpId(String orderNo, String productName, String color, List<String> busName,
+			String empId);
 
 	ResponseDTO processAssignStockSkuUpdate(String orderNo);
 
 	ResponseDTO processUpdateStockByOrderNo(String orderNo);
 
-	//ดั้งเดิม
+	// ดั้งเดิม
 	int insertOrderReserved(String orderNo, List<String> busName, String empId);
+
 	int insertEachOrderReserved(String orderNo, String productName, String color, List<String> busName, String empId);
 
 	int deleteByContractId(int contractId);
@@ -119,5 +124,5 @@ public interface OrderRepositoryJdbc {
 
 	TotalOrderWaitCreateSales getCountTotalOrderDataWaitCreateSales();
 
-	List<StatusOrderDetailDTO> getStatusOrderDetail (String orderNo, List<String> busName);
+	List<StatusOrderDetailDTO> getStatusOrderDetail(String orderNo, List<String> busName);
 }

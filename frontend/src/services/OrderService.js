@@ -39,6 +39,26 @@ const getOrderDataDetailByBusName = async (orderNo, busNames) => {
   }
 };
 
+const getOrderDataDetailNotConfirmByBusName = async (orderNo, busNames) => {
+  console.log("busNames array before API call:", busNames);
+
+  if (Array.isArray(busNames) && busNames.length > 0) {
+    const busNameParam = busNames.map(busName => `busName=${encodeURIComponent(busName)}`).join('&');
+
+    try {
+      const response = await axios.get(`${baseURL}/api/order/list/detail/busName-not-cf?orderNo=${orderNo}&${busNameParam}`);
+      return response.data;
+    } catch (error) {
+      console.error("API Error:", error.response);
+      return Promise.reject(error.response.data);
+    }
+  } else {
+    console.error("Invalid busNames array or empty busNames.");
+    throw new Error("Invalid busNames array or empty busNames.");
+  }
+};
+
+
 const getOrderDataDetail = async (orderNo) => {
   try {
     const response = await axios.get(`${baseURL}/api/order/list/detail?orderNo=${orderNo}`);
@@ -277,6 +297,7 @@ const getDocFlow = async (body, empId) => {
 const OrderService = {
   getOrderData,
   getOrderDataDetailByBusName,
+  getOrderDataDetailNotConfirmByBusName,
   updateStatusCheckQty,
   getOrderDetailDiscountRateNoCal,
   getTempOrderDetailDiscountRateCal,

@@ -11,6 +11,7 @@ import lombok.Data;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class CartItem {
 
+    private Integer dOrderId;
 	private Integer seqNo;
     private String cup;
     private String size;
