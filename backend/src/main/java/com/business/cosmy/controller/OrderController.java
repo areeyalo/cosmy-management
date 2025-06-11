@@ -184,7 +184,7 @@ public class OrderController {
     }
 
     @GetMapping("/printpacking/orderno/{orderno}")
-    public void exportGenOrderNo(
+    public void exportGenOrderNoEtc(
             HttpServletResponse response,
             @PathVariable String orderno) {
         try {
