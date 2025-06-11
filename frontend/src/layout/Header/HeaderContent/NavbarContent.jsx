@@ -23,6 +23,7 @@ import {
 import MenuIcon from "@mui/icons-material/Menu";
 import PersonIcon from "@mui/icons-material/Person";
 import PaletteIcon from "@mui/icons-material/Palette";
+import PrintIcon from '@mui/icons-material/Print';
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import React, { useEffect, useState } from "react";
@@ -125,6 +126,7 @@ const NavbarContent = (props) => {
     TaskIcon: <TaskIcon />,
     ColorLensIcon: <ColorLensIcon />,
     SummarizeIcon: <SummarizeIcon />,
+    PrintIcon: <PrintIcon />,
     AddPhotoAlternateIcon: <AddPhotoAlternateIcon />,
     TimelineIcon: <TimelineIcon />,
     PublishedWithChangesIcon: <PublishedWithChangesIcon />
@@ -205,6 +207,11 @@ const NavbarContent = (props) => {
       name: "Track Status",
       link: "/trackstatus",
       icon: <TimelineIcon />
+    },
+      {
+      name: "Print PackingList",
+      link: "/printpackinglist",
+      icon: <PrintIcon />
     },
     {
       name: "Update Bill",

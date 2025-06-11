@@ -1,11 +1,14 @@
 package com.business.cosmy.services;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
+import java.io.File;
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.domain.Page;
@@ -13,7 +16,9 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ResourceUtils;
 
+import java.io.ByteArrayOutputStream;
 import com.business.cosmy.dto.CartItem;
 import com.business.cosmy.dto.CartItemDiscountRate;
 import com.business.cosmy.dto.DiscountRateOrder;
@@ -25,6 +30,7 @@ import com.business.cosmy.dto.ProductDetail;
 import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.StockItem;
 import com.business.cosmy.dto.TotalOrderWaitCreateSales;
+import com.business.cosmy.dto.salesOrder.SaleOrderPrintPacking.SaleOrderPrintPackingDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderItemDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderRequestDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.DetailSAPData;
@@ -44,7 +50,17 @@ import com.business.cosmy.utils.DatabaseLogger;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.transaction.Transactional;
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JasperCompileManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
+import net.sf.jasperreports.engine.export.JRPdfExporter;
+import net.sf.jasperreports.export.SimpleExporterInput;
+import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
 
 @Service
 public class OrderService {
@@ -881,6 +897,66 @@ public class OrderService {
 		return salesRq;
 	}
 
+	public List<SaleOrderPrintPackingDTO> getOrderPackingList(String startDate, String endDate, String search) {
+		List<SaleOrderPrintPackingDTO> itemData = orderRepositoryJdbc
+				.findPackingItemsByOrderNoAndSalesOrderNo(startDate, endDate, search);
+
+		List<SaleOrderPrintPackingDTO> items = new ArrayList<>();
+
+		for (SaleOrderPrintPackingDTO item : itemData) {
+			SaleOrderPrintPackingDTO data = new SaleOrderPrintPackingDTO();
+
+			data.setOrderno(item.getOrderno());
+			data.setSalesorderno(item.getSalesorderno());
+			data.setProductcode(item.getProductcode());
+			data.setSizecolors(item.getSizecolors());
+			data.setQty(item.getQty());
+			data.setBillingdate(item.getBillingdate());
+			data.setBuilding(item.getBuilding());
+			data.setFloor(item.getFloor());
+
+			items.add(data);
+		}
+
+		return items;
+	}
+
+	public void generateReport(HttpServletResponse response, String orderno) {
+		try {
+			List<SaleOrderPrintPackingDTO> data = orderRepositoryJdbc.findByOrderNoAndBillingDate(orderno);
+
+			if (data.isEmpty()) {
+				response.sendError(HttpServletResponse.SC_NOT_FOUND,
+						"No data found for orderNos: " + orderno );
+				return;
+			}
+
+			File reportFile = ResourceUtils.getFile("classpath:PrintPackingReport.jrxml");
+			JasperReport jasperReport = JasperCompileManager.compileReport(reportFile.getAbsolutePath());
+
+			JRBeanCollectionDataSource dataSource = new JRBeanCollectionDataSource(data);
+
+			Map<String, Object> parameters = new HashMap<>();
+			parameters.put("ReportTitle", "Barcode39");
+			parameters.put("net.sf.jasperreports.awt.ignore.missing.font", "true");
+			parameters.put("net.sf.jasperreports.default.font.name", "TH SarabunPSK");
+
+			JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters, dataSource);
+
+			JRPdfExporter exporter = new JRPdfExporter();
+			exporter.setExporterInput(new SimpleExporterInput(jasperPrint));
+			exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(response.getOutputStream()));
+			exporter.exportReport();
+		} catch (IOException | JRException e) {
+			try {
+				response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Failed to generate report.");
+			} catch (IOException ioException) {
+				ioException.printStackTrace();
+			}
+		}
+	}
+
+	
 	public List<OrderSAPInfo> OrderSAPInfomationByOrderNo(String orderNo) {
 		List<OrderSAPInfo> listOrders = orderRepositoryJdbc.findOrderSAPInfomationByOrderNo(orderNo);
 		return listOrders;
@@ -900,7 +976,8 @@ public class OrderService {
 		return orderHeadRepository.findByOrderNo(orderNo);
 	}
 
-    public TotalOrderWaitCreateSales getCountTotalOrderDataWaitCreateSales() {
-       return orderRepositoryJdbc.getCountTotalOrderDataWaitCreateSales();
-    }
+	public TotalOrderWaitCreateSales getCountTotalOrderDataWaitCreateSales() {
+		return orderRepositoryJdbc.getCountTotalOrderDataWaitCreateSales();
+	}
+
 }

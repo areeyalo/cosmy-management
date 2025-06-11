@@ -115,6 +115,43 @@ const calculateDiscountRate = (orderNo, createdBy) => {
     });
 }
 
+
+
+const PrintPackingList = async (startDate,endDate,search) => {
+   
+    return await axios
+        .get(`${baseURL}/api/order/printpacking?`, { params: {  search, startDate, endDate}, 
+            headers: headers })
+        .then((response) => {
+            return response.data;
+        })
+        .catch((error) => {
+            console.log(error.response);
+            return Promise.reject(error.response.data);
+        });
+
+}
+
+const downloadPackingReport = async (orderno) => {
+    try {
+        const response = await axios.get(`${baseURL}/api/order/printpacking/orderno/${orderno}`, {
+            headers,
+            responseType: "blob",
+        });
+
+        const url = window.URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.setAttribute("download", `PackingReport_${orderno}.pdf`);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+    } catch (error) {
+        console.error("Download report failed:", error);
+        throw error;
+    }
+};
+
 const deleteCalculateDiscountRate = (orderNo, createdBy) => {
   return axios.put(`${baseURL}/api/order/${orderNo}/delete/total?createdBy=${createdBy}`).then((response) => {
     return response.data;
@@ -262,7 +299,9 @@ const OrderService = {
   testRunSalesOrder,
   createSalesOrder,
   getCountTotalOrderData,
-  getDocFlow
+  getDocFlow,
+  PrintPackingList,
+   downloadPackingReport
 };
 
 export default OrderService;
