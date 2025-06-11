@@ -48,7 +48,7 @@ const CalculateDiscountRateDetail = () => {
             }
         });
         setStepId(result.stepId);
-        if (result.stepId == '24') {
+        if (result.stepId == process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE) {
             await OrderService.getOrderDetailDiscountRateCal(orderNo).then((res => {
                 setDiscountData(res);
                 setOrderDate(res.orderDate);
@@ -300,7 +300,7 @@ const CalculateDiscountRateDetail = () => {
                         </Box>
                     </>
                 )}
-                {discountData && stepId != '24' && (
+                {discountData && stepId != process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE && (
                     <><Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
                         <Button
                             variant="contained"
@@ -324,7 +324,7 @@ const CalculateDiscountRateDetail = () => {
                             </Button>
                         </Box></>
                 )}
-                {stepId == '24' && (
+                {stepId == process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE && (
                     <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
                         <Button
                             variant="contained"

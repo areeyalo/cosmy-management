@@ -207,6 +207,7 @@ const NavbarContent = (props) => {
       name: "Track Status",
       link: "/trackstatus",
       icon: <TimelineIcon />
+<<<<<<< HEAD
     },
       {
       name: "Print PackingList",
@@ -217,6 +218,8 @@ const NavbarContent = (props) => {
       name: "Update Bill",
       link: "/docflow",
       icon: <PublishedWithChangesIcon />
+=======
+>>>>>>> c07ae1025cbd138337858b9bf1dbf74f644a225e
     }
   ]
 

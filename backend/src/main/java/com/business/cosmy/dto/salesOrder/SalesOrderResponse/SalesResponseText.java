@@ -8,7 +8,7 @@ import lombok.Data;
 public class SalesResponseText {
 
 	private String orderNo;
-	private String refId;
+    private String refId;
 	private Integer discountRate;
 	private String SO;
 	private String DO;

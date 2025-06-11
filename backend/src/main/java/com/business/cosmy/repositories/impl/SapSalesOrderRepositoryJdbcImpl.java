@@ -9,7 +9,6 @@ import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import com.business.cosmy.dto.ColorInactiveDTO;
 import com.business.cosmy.dto.ProductImageDTO;
 import com.business.cosmy.entity.SapSalesOrderH;
 import com.business.cosmy.repositories.jdbc.SapSalesOrderRepositoryJdbc;

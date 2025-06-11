@@ -235,7 +235,7 @@ const CreateSalesOrdersDetail = () => {
         dispatch(unLoading());
     };
 
-    const setClose = () => {
+       const setClose = () => {
         setOpen(false);
         window.location.reload();
     };
@@ -518,7 +518,7 @@ const CreateSalesOrdersDetail = () => {
                                                 <StyledErrorTableBodyCell>
                                                     {sales.errorText.map((detail, detailIndex) => {
                                                         return (
-                                                            <div>{detailIndex + 1} {detail}</div>
+                                                           <div>{detailIndex + 1} {detail}</div>
                                                         );
                                                     })}
                                                 </StyledErrorTableBodyCell>

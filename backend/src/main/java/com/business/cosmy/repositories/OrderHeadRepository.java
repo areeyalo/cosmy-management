@@ -22,5 +22,10 @@ public interface OrderHeadRepository extends JpaRepository<OrderHead, Integer> {
 	@Transactional
 	@Query("UPDATE OrderHead o SET o.stepId = 24, o.updateDateCalDisRate = CURRENT_TIMESTAMP, o.updateByCalDisRate = :empId WHERE o.orderNo = :orderNo")
 	int updateStepCalDisByOrderNo(@Param("orderNo") String orderNo, @Param("empId") String empId);
+	
+	@Modifying
+	@Transactional
+	@Query("UPDATE OrderHead o SET o.stepId = 50, o.updateDateCalDisRate = CURRENT_TIMESTAMP, o.updateByCalDisRate = :empId WHERE o.orderNo = :orderNo")
+	int updateStepApproveByOrderNo(@Param("orderNo") String orderNo, @Param("empId") String empId);
 
 }

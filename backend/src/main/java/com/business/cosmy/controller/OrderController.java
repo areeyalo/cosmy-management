@@ -26,6 +26,7 @@ import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.TotalOrderWaitCreateSales;
 import com.business.cosmy.dto.salesOrder.SaleOrderPrintPacking.SaleOrderPrintPackingDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.OrderSAPInfo;
+import com.business.cosmy.dto.StatusOrderDetailDTO;
 import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.services.OrderService;
 
@@ -80,7 +81,18 @@ public class OrderController {
     public ResponseEntity<OrderProfile> getByOrderNoAndBusName(@RequestParam String orderNo,
             @RequestParam List<String> busName) throws CustomException {
         try {
-            OrderProfile result = orderService.findByOrderNoAndBusName(orderNo, busName);
+            OrderProfile result = orderService.findByOrderNoAndBusName(orderNo, busName, 0);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            throw new CustomException("Cannot Get Order Detail: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/list/detail/busName-not-cf")
+    public ResponseEntity<OrderProfile> getNotConfirmQtyByOrderNoAndBusName(@RequestParam String orderNo,
+            @RequestParam List<String> busName) throws CustomException {
+        try {
+            OrderProfile result = orderService.findByOrderNoAndBusName(orderNo, busName, 1);
             return ResponseEntity.ok(result);
         } catch (Exception e) {
             throw new CustomException("Cannot Get Order Detail: " + e.getMessage());
@@ -140,7 +152,9 @@ public class OrderController {
     }
 
     @PutMapping("/{orderNo}/delete/total")
-    public ResponseEntity<Integer> deleteToTemp(@PathVariable String orderNo, @RequestParam String createdBy) {
+    public ResponseEntity<Integer> deleteToTemp(
+            @PathVariable String orderNo,
+            @RequestParam String createdBy) {
         try {
             int delete = orderService.cancelCalculateDiscountRate(orderNo, createdBy);
             return ResponseEntity.ok(delete);
@@ -150,7 +164,9 @@ public class OrderController {
     }
 
     @PutMapping("/{orderNo}/cal/discount")
-    public ResponseEntity<Integer> calculateDiscountRate(@PathVariable String orderNo, @RequestParam String createdBy) {
+    public ResponseEntity<Integer> calculateDiscountRate(
+            @PathVariable String orderNo,
+            @RequestParam String createdBy) {
         try {
             int insertCount = orderService.calculateDiscountRate(orderNo, createdBy);
             return ResponseEntity.ok(insertCount);
@@ -160,7 +176,9 @@ public class OrderController {
     }
 
     @PutMapping("/{orderNo}/update/cal/discount")
-    public ResponseEntity<Integer> updateCalDiscountRate(@PathVariable String orderNo, @RequestParam String createdBy) {
+    public ResponseEntity<Integer> updateCalDiscountRate(
+            @PathVariable String orderNo,
+            @RequestParam String createdBy) {
         try {
             int insertCount = orderService.updateCalDiscountRate(orderNo, createdBy);
             return ResponseEntity.ok(insertCount);
@@ -202,7 +220,9 @@ public class OrderController {
     }
 
     @PutMapping("/check-stock")
-    public ResponseEntity<ResponseDTO> checkStock(@RequestParam String orderNo, @RequestParam List<String> busName,
+    public ResponseEntity<ResponseDTO> checkStock(
+            @RequestParam String orderNo,
+            @RequestParam List<String> busName,
             @RequestParam String empId) throws CustomException {
         try {
             ResponseDTO result = orderService.checkStock(orderNo, busName, empId);
@@ -233,7 +253,8 @@ public class OrderController {
     }
 
     @PutMapping("/update-status-check-stock")
-    public ResponseEntity<ResponseDTO> checkStockUpdateByCenter(@RequestParam String orderNo,
+    public ResponseEntity<ResponseDTO> checkStockUpdateByCenter(
+            @RequestParam String orderNo,
             @RequestParam String empId) throws CustomException {
         try {
             ResponseDTO result = orderService.checkStockUpdateByCenter(orderNo, empId);
@@ -253,4 +274,33 @@ public class OrderController {
             throw new CustomException("Cannot Get Total Order Data: " + e.getMessage());
         }
     }
+
+    @PutMapping("/check-each-stock")
+    public ResponseEntity<ResponseDTO> checkEachStock(
+            @RequestParam String orderNo,
+            @RequestParam String productName,
+            @RequestParam String color,
+            @RequestParam List<String> busName,
+            @RequestParam String empId)
+            throws CustomException {
+        try {
+            ResponseDTO result = orderService.checkEachStock(orderNo, productName, color, busName, empId);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            throw new CustomException("Cannot check stock : " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/statusOrder/detail")
+    public ResponseEntity<List<StatusOrderDetailDTO>> getStatusOrderDetail(
+            @RequestParam String orderNo,
+            @RequestParam List<String> busName) throws CustomException {
+        try {
+            List<StatusOrderDetailDTO> result = orderService.getStatusOrderDetail(orderNo, busName);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            throw new CustomException("Cannot get status order detail : " + e.getMessage());
+        }
+    }
+
 }

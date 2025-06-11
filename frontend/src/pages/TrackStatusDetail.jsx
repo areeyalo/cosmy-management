@@ -141,8 +141,8 @@ const TrackStatusDetail = () => {
     }, []);
 
     useEffect(() => {
-        getOrderDetailDiscountRateCal(orderNo);
-    }, [orderNo]);
+      getOrderDetailDiscountRateCal(orderNo);
+    }, []);
 
     const getOrderDetailDiscountRateCal = async (orderNo) => {
         dispatch(showLoading());
@@ -150,12 +150,17 @@ const TrackStatusDetail = () => {
             let result = await TrackStatusService.getOrderDetailDiscountRateNoCal(orderNo);
             setStepId(result.stepId);
             setStepId_group(result.stepId_group);
+            console.log("result of getOrderDetailDiscountRateNoCal: ", result);
 
-            if (result.stepId_group == '24' || result.stepId_group == '30' || result.stepId_group == '50') {
+            // if (result.stepId_group == '24' || result.stepId_group == '30' || result.stepId_group == '50') {
+
+            if (result.stepId_group == '24' || result.stepId_group == '30') {
                 let res = await TrackStatusService.getOrderDetailDiscountRateCal(orderNo);
                 setDiscountData(res);
-                setOrderDate(res.orderDate);
+               setOrderDate(res.orderDate);
 
+                setOrderData(result);
+                console.log("res of DiscountRateCall ", res);
                 let cust = {
                     custName: res.custName,
                     custSurname: res.custSurname,
@@ -166,10 +171,11 @@ const TrackStatusDetail = () => {
                     shipPhone: res.shipPhone,
                 };
                 setCustData(cust);
-                AssignAddressData(cust);
+                //AssignAddressData(cust);
                 setIsProfileLoaded(true);
             } else {
                 let result = await TrackStatusService.getOrderDataDetail(orderNo);
+                console.log("result of OrderDataDetail ", result);
                 setOrderData(result);
                 setOrderDate(result.orderDate);
 
@@ -183,7 +189,7 @@ const TrackStatusDetail = () => {
                     shipPhone: result.shipPhone,
                 };
                 setCustData(cust);
-                AssignAddressData(cust);
+                //AssignAddressData(cust);
                 setIsProfileLoaded(true);
             }
             setIsDiscountLoaded(true);
@@ -275,9 +281,9 @@ const TrackStatusDetail = () => {
 
     return (
         <Grid container lg={12} spacing={3} sx={{ marginTop: "2rem", backgroundColor: "#F5F5F5" }}>
-            <Grid item lg={2} md={12} sm={12} xs={12}>
+            <Grid item lg={1} md={12} sm={12} xs={12}>
             </Grid>
-            <Grid item lg={10} md={12} sm={12} xs={12}>
+            <Grid item lg={11} md={12} sm={12} xs={12}>
                 <Breadcrumbs
                     aria-label="breadcrumb"
                     sx={{ color: "primary.main", padding: "1rem" }}
@@ -294,10 +300,10 @@ const TrackStatusDetail = () => {
                     </Typography>
                 </Box>
             </Grid>
-            <Grid item lg={2} >
+            <Grid item lg={1} >
 
             </Grid>
-            <Grid item lg={7} md={12} sm={12} xs={12} mb={2}>
+            <Grid item lg={8} md={12} sm={12} xs={12} mb={2}>
                 <TrackStatusOrderDetail orderData={orderData} discountData={discountData} stepId_group={stepId_group} />
             </Grid>
             <Grid item lg={3} md={12} sm={12} xs={12}>
@@ -309,7 +315,7 @@ const TrackStatusDetail = () => {
 
                     <Box sx={{ borderBottom: '2px solid #68939F' }}>
                         <Grid item lg={12} sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                            <Typography fontSize={14} color="primary.main" fontWeight={600} mt={3}>{custData.custName} {custData.custSurname}</Typography>
+                            <Typography fontSize={16} color="primary.main" fontWeight={600} mt={3}>{custData.custName} {custData.custSurname}</Typography>
 
                             <Box
                                 sx={{
@@ -328,11 +334,11 @@ const TrackStatusDetail = () => {
                                 {stepIdGroupMap[stepId_group]?.name || "Unknown"}
                             </Box>
                         </Grid>
-                        <Typography fontSize={12} color="primary.main" mt={2}>{custData.shipAddress} {custData.shipDistrict}</Typography>
-                        <Typography fontSize={12} color="primary.main" mt={1}>{custData.shipProvince} {custData.shipPostcode}</Typography>
-                        <Typography fontSize={12} color="primary.main" fontWeight={600} mt={2} mb={1}>{formatPhoneNumber(custData.shipPhone)}</Typography>
+                        <Typography fontSize={14} color="primary.main" mt={2}>{custData.shipAddress} {custData.shipDistrict}</Typography>
+                        <Typography fontSize={14} color="primary.main" mt={1}>{custData.shipProvince} {custData.shipPostcode}</Typography>
+                        <Typography fontSize={14} color="primary.main" fontWeight={600} mt={2} mb={1}>{formatPhoneNumber(custData.shipPhone)}</Typography>
                     </Box>
-                    <Typography fontSize={12} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography><Typography fontSize={12} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>
+                    <Typography fontSize={16} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography><Typography fontSize={14} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>
                 </TableContainer>
                 <TrackStatusOrderSummary orderData={orderData} discountData={discountData} stepId_group={stepId_group} />
                 <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>

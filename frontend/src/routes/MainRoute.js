@@ -29,8 +29,12 @@ import ColorUsage from "../pages/ColorUsage";
 import DocFlowUpdateOrders from "../pages/Orders/DocFlow/DocFlowUpdateOrders";
 import DocFlowUpdateOrdersDetail from "../pages/Orders/DocFlow/DocFlowUpdateOrderDetail";
 
+<<<<<<< HEAD
 
 const MainPageDefault = Loadable(lazy(() => import("../pages/main")));
+=======
+const MainPageDefault = Loadable(lazy(() => import("../pages/Main")));
+>>>>>>> c07ae1025cbd138337858b9bf1dbf74f644a225e
 
 const MainRoutes = {
   path: "/",

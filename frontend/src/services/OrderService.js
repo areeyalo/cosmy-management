@@ -39,6 +39,26 @@ const getOrderDataDetailByBusName = async (orderNo, busNames) => {
   }
 };
 
+const getOrderDataDetailNotConfirmByBusName = async (orderNo, busNames) => {
+  console.log("busNames array before API call:", busNames);
+
+  if (Array.isArray(busNames) && busNames.length > 0) {
+    const busNameParam = busNames.map(busName => `busName=${encodeURIComponent(busName)}`).join('&');
+
+    try {
+      const response = await axios.get(`${baseURL}/api/order/list/detail/busName-not-cf?orderNo=${orderNo}&${busNameParam}`);
+      return response.data;
+    } catch (error) {
+      console.error("API Error:", error.response);
+      return Promise.reject(error.response.data);
+    }
+  } else {
+    console.error("Invalid busNames array or empty busNames.");
+    throw new Error("Invalid busNames array or empty busNames.");
+  }
+};
+
+
 const getOrderDataDetail = async (orderNo) => {
   try {
     const response = await axios.get(`${baseURL}/api/order/list/detail?orderNo=${orderNo}`);
@@ -46,6 +66,21 @@ const getOrderDataDetail = async (orderNo) => {
   } catch (error) {
     console.error("API Error:", error.response);
     return Promise.reject(error.response.data);
+  }
+};
+
+const getStatusOrderDetail = async (orderNo, listBusname) => {
+  if (Array.isArray(listBusname) && listBusname.length > 0) {
+    const busNameParams = listBusname.map((obj) => `busName=${encodeURIComponent(obj.busName)}`).join('&');
+  try {
+    const response = await axios.get(`${baseURL}/api/order/statusOrder/detail?orderNo=${orderNo}&${busNameParams}`);
+    return response.data;
+  } catch (error) {
+    console.error("API Error:", error.response);
+    return Promise.reject(error.response.data);
+  } } else {
+    console.error("Invalid busNames array or empty busNames.");
+    throw new Error("Invalid busNames array or empty busNames.");
   }
 };
 
@@ -59,11 +94,27 @@ const getOrderDataDetail = async (orderNo) => {
 //     });
 // };
 
+//ดั้งเดิม
 const updateStatusCheckQty = (orderNo, listBusname, empId) => {
   if (Array.isArray(listBusname) && listBusname.length > 0) {
     const busNameParams = listBusname.map((busName) => `busName=${encodeURIComponent(busName)}`).join('&');
     try {
       return axios.put(`${baseURL}/api/order/check-stock?orderNo=${orderNo}&${busNameParams}&empId=${empId}`);
+    } catch (error) {
+      console.error("API Error:", error.response);
+      return Promise.reject(error.response.data);
+    }
+  } else {
+    console.error("Invalid busNames array or empty busNames.");
+    throw new Error("Invalid busNames array or empty busNames.");
+  }
+};
+
+const updateEachStatusCheckQty = (orderNo, productName, color, listBusname, empId) => {
+  if (Array.isArray(listBusname) && listBusname.length > 0) {
+    const busNameParams = listBusname.map((busName) => `busName=${encodeURIComponent(busName)}`).join('&');
+    try {
+      return axios.put(`${baseURL}/api/order/check-each-stock?orderNo=${orderNo}&productName=${productName}&color=${color}&${busNameParams}&empId=${empId}`);
     } catch (error) {
       console.error("API Error:", error.response);
       return Promise.reject(error.response.data);
@@ -283,6 +334,7 @@ const getDocFlow = async (body, empId) => {
 const OrderService = {
   getOrderData,
   getOrderDataDetailByBusName,
+  getOrderDataDetailNotConfirmByBusName,
   updateStatusCheckQty,
   getOrderDetailDiscountRateNoCal,
   getTempOrderDetailDiscountRateCal,
@@ -301,7 +353,10 @@ const OrderService = {
   getCountTotalOrderData,
   getDocFlow,
   PrintPackingList,
-   downloadPackingReport
+   downloadPackingReport,
+  updateEachStatusCheckQty,
+  getStatusOrderDetail
+  
 };
 
 export default OrderService;
