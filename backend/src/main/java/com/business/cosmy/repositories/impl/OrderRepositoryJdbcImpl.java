@@ -1,6 +1,7 @@
 package com.business.cosmy.repositories.impl;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +29,7 @@ import com.business.cosmy.dto.StockItem;
 import com.business.cosmy.dto.TotalOrderWaitCreateSales;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.OrderSAPInfo;
 import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderRequestDTO;
+import com.business.cosmy.dto.salesOrder.SaleOrderPrintPacking.SaleOrderPrintPackingDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.DetailSAPData;
 import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderItemDTO;
 import com.business.cosmy.repositories.jdbc.OrderRepositoryJdbc;
@@ -1181,6 +1183,219 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	}
 
 	@Override
+	public List<SaleOrderPrintPackingDTO> findPackingItemsByOrderNoAndSalesOrderNo(String startDate, String endDate,
+			String search) {
+		List<SaleOrderPrintPackingDTO> orderList = new ArrayList<>();
+
+		String checkSalesOrderSql = """
+				    SELECT COUNT(1)
+				    FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H
+				    WHERE SALES_ORDER_NO LIKE ?
+				""";
+
+		try {
+			String sql;
+			Object[] params;
+
+			boolean isSearchSalesOrderNo = false;
+
+			if (search != null && !search.trim().isEmpty()) {
+				Integer count = jdbcTemplate.queryForObject(
+						checkSalesOrderSql,
+						new Object[] { "%" + search.trim() + "%" },
+						Integer.class);
+				isSearchSalesOrderNo = count != null && count > 0;
+			}
+
+			if (isSearchSalesOrderNo) {
+				sql = """
+						    SELECT
+						        H.ORDER_NO AS orderno,
+						        H.SALES_ORDER_NO AS salesorderno,
+						        LEFT(MIN(D.MATERIAL), 7) AS productcode,
+						        (
+						            SELECT STRING_AGG(CONCAT(sc.sizecolors, '/', sc.qty), ', ')
+						            FROM (
+						                SELECT SUBSTRING(D2.MATERIAL, 8, 3) AS sizecolors, SUM(D2.REQ_QTY) AS qty
+						                FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_D D2
+						                WHERE D2.ORDER_NO = H.ORDER_NO AND D2.SALES_ID = H.SALES_ID
+						                GROUP BY SUBSTRING(D2.MATERIAL, 8, 3)
+						            ) sc
+						        ) AS sizecolors,
+						        SUM(D.REQ_QTY) AS qty,
+						        MIN(H.BILLING_DATE) AS billingdate,
+						        MIN(P.BUILDING) AS building,
+						        MIN(P.FLOOR) AS floor
+						    FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H H
+						    JOIN COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_D D ON H.ORDER_NO = D.ORDER_NO AND H.SALES_ID = D.SALES_ID
+						    JOIN COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO AND DH.STEP_ID >= 10 AND DH.STEP_ID != 99
+						    JOIN COSMY_ONLINE.dbo.CM_MAS_PRODUCTS P ON LEFT(D.MATERIAL, 6) = P.PRODUCT_NAME
+						    WHERE CONVERT(DATE, H.BILLING_DATE) BETWEEN ? AND ?
+						      AND H.SALES_ORDER_NO LIKE ?
+						    GROUP BY H.ORDER_NO, H.SALES_ORDER_NO, H.SALES_ID
+						""";
+
+				params = new Object[] { startDate, endDate, "%" + search.trim() + "%" };
+			} else {
+				sql = """
+						    SELECT
+						        H.ORDER_NO AS orderno,
+						        (
+						            SELECT STRING_AGG(so.SALES_ORDER_NO, ', ')
+						            FROM (
+						                SELECT DISTINCT SALES_ORDER_NO
+						                FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H
+						                WHERE ORDER_NO = H.ORDER_NO
+						            ) so
+						        ) AS salesorderno,
+						        LEFT(MIN(D.MATERIAL), 7) AS productcode,
+						        (
+						            SELECT STRING_AGG(CONCAT(sc.sizecolors, '/', sc.qty), ', ')
+						            FROM (
+						                SELECT SUBSTRING(D2.MATERIAL, 8, 3) AS sizecolors, SUM(D2.REQ_QTY) AS qty
+						                FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_D D2
+						                WHERE D2.ORDER_NO = H.ORDER_NO
+						                GROUP BY SUBSTRING(D2.MATERIAL, 8, 3)
+						            ) sc
+						        ) AS sizecolors,
+						        SUM(D.REQ_QTY) AS qty,
+						        MIN(H.BILLING_DATE) AS billingdate,
+						        MIN(P.BUILDING) AS building,
+						        MIN(P.FLOOR) AS floor
+						    FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H H
+						    JOIN COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_D D ON H.ORDER_NO = D.ORDER_NO AND H.SALES_ID = D.SALES_ID
+						    JOIN COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO AND DH.STEP_ID >= 10 AND DH.STEP_ID != 99
+						    JOIN COSMY_ONLINE.dbo.CM_MAS_PRODUCTS P ON LEFT(D.MATERIAL, 6) = P.PRODUCT_NAME
+						    WHERE CONVERT(DATE, H.BILLING_DATE) BETWEEN ? AND ?
+						      AND H.ORDER_NO LIKE ?
+						    GROUP BY H.ORDER_NO
+						""";
+
+				params = new Object[] {
+						startDate,
+						endDate,
+						"%" + (search != null ? search.trim() : "") + "%"
+				};
+			}
+
+			orderList = jdbcTemplate.query(
+					sql,
+					params,
+					new BeanPropertyRowMapper<>(SaleOrderPrintPackingDTO.class));
+
+		} catch (DataAccessException e) {
+			System.out.println("Error querying packing list: " + e.getMessage());
+		}
+
+		return orderList;
+	}
+
+	@Override
+	public List<SaleOrderPrintPackingDTO> findByOrderNoAndBillingDate(String orderno) {
+
+		String sSql = "WITH numberedrows AS ( " +
+				"    SELECT  " +
+				"        order_no AS orderno, " +
+				"        sales_order_no AS salesorderno, " +
+				"        productcode, " +
+				"        sizecolors, " +
+				"        qty, " +
+				"        billingdate, " +
+				"        building, " +
+				"        floor, " +
+				"        FLOOR((ROW_NUMBER() OVER ( " +
+				"            PARTITION BY order_no, sales_order_no, productcode  " +
+				"            ORDER BY sizecolors " +
+				"        ) - 1) / 4) AS row_num, " +
+				"        ROW_NUMBER() OVER ( " +
+				"            PARTITION BY order_no, sales_order_no, productcode  " +
+				"            ORDER BY sizecolors " +
+				"        ) AS sort_num " +
+				"    FROM ( " +
+				"        SELECT   " +
+				"            h.order_no, " +
+				"            h.sales_order_no, " +
+				"            LEFT(d.material, 7) AS productcode, " +
+				"            SUBSTRING(d.material, 8, 3) AS sizecolors, " +
+				"            SUM(d.req_qty) AS qty, " +
+				"            MIN(h.billing_date) AS billingdate, " +
+				"            MIN(p.building) AS building, " +
+				"            MIN(p.floor) AS floor " +
+				"        FROM cosmy_online.dbo.cm_sap_sales_order_h h  " +
+				"        JOIN cosmy_online.dbo.cm_sap_sales_order_d d  " +
+				"            ON h.order_no = d.order_no AND h.sales_id = d.sales_id  " +
+				"        JOIN cosmy_online.dbo.cmy_demand_order_h dh  " +
+				"            ON h.order_no = dh.order_no AND dh.step_id >= 10 AND dh.step_id != 99  " +
+				"        JOIN cosmy_online.dbo.cm_mas_products p  " +
+				"            ON LEFT(d.material, 6) = p.product_name  " +
+				"        WHERE h.order_no = ? " +  
+				"        GROUP BY h.order_no, h.sales_order_no, LEFT(d.material, 7), SUBSTRING(d.material, 8, 3) " +
+				"    ) AS subquery1 " +
+				"), " +
+				"groupeddata AS ( " +
+				"    SELECT  " +
+				"        orderno, " +
+				"        salesorderno, " +
+				"        productcode, " +
+				"        building, " +
+				"        floor, " +
+				"        MIN(billingdate) AS billingdate,   " +
+				"        (sort_num - 1) / 4 AS sortrow, " +
+				"        MAX(CASE WHEN (sort_num - 1) % 4 = 0 THEN CONCAT(sizecolors, ' / ', qty) END) AS col1,  " +
+				"        MAX(CASE WHEN (sort_num - 1) % 4 = 1 THEN CONCAT(sizecolors, ' / ', qty) END) AS col2,  " +
+				"        MAX(CASE WHEN (sort_num - 1) % 4 = 2 THEN CONCAT(sizecolors, ' / ', qty) END) AS col3,  " +
+				"        MAX(CASE WHEN (sort_num - 1) % 4 = 3 THEN CONCAT(sizecolors, ' / ', qty) END) AS col4,  " +
+				"        SUM(qty) AS total_qty, " +
+				"        FORMAT(GETDATE(), 'dd/MM/yyyy HH:mm:ss', 'th-TH') AS timestamp " +
+				"    FROM numberedrows " +
+				"    GROUP BY  " +
+				"        orderno, " +
+				"        salesorderno, " +
+				"        productcode, " +
+				"        building, " +
+				"        floor, " +
+				"        (sort_num - 1) / 4 " +
+				") " +
+				"SELECT  " +
+				"    orderno, " +
+				"    salesorderno, " +
+				"    productcode, " +
+				"    ISNULL(col1, '') AS col1, " +
+				"    ISNULL(col2, '') AS col2, " +
+				"    ISNULL(col3, '') AS col3, " +
+				"    ISNULL(col4, '') AS col4, " +
+				"    sortrow, " +
+				"    CASE  " +
+				"        WHEN sortrow = 0 THEN SUM(total_qty) OVER (PARTITION BY orderno, salesorderno, productcode) " +
+				"        ELSE NULL " +
+				"    END AS qty, " +
+				"    building, " +
+				"    floor, " +
+				"    FORMAT(CONVERT(DATE, billingdate, 103), 'dd/MM/yyyy', 'th-TH') AS billingdate, " +
+				"    FORMAT(GETDATE(), 'dd/MM/yyyy HH:mm:ss', 'th-TH') AS timestamp " +
+				"FROM groupeddata " +
+				"ORDER BY  " +
+				"    orderno ASC, " +
+				"    salesorderno ASC, " +
+				"    productcode ASC, " +
+				"    sortrow ASC;";
+
+		List<Object> params = new ArrayList<>();
+		params.add(orderno);
+		List<SaleOrderPrintPackingDTO> response = new ArrayList<>();
+
+		try {
+			response = jdbcTemplate.query(sSql, new BeanPropertyRowMapper<>(SaleOrderPrintPackingDTO.class),
+					params.toArray());
+			System.out.println(" executing query: " + response);
+		} catch (DataAccessException e) {
+			System.out.println("Error executing query: " + e.getMessage());
+		}
+
+		return response;
+	}
+
+	@Override
 	public List<StatusOrderDetailDTO> getStatusOrderDetail(String orderNo, List<String> busName) {
 
 		String inSql = String.join(",", Collections.nCopies(busName.size(), "?"));
@@ -1205,4 +1420,6 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 		}
 		return statusOrderDetailList;
 	}
+
+
 }

@@ -1,7 +1,7 @@
 import { lazy } from "react";
 import Loadable from "../components/third-party/Loadable";
 import NavbarContent from "../layout/Header/HeaderContent/NavbarContent";
-import ProfilePage from "../pages/Profile";
+import ProfilePage from "../pages/profile";
 import UsersSetting from "../pages/setting/users/twcusers/UsersSetting";
 import DiscountRate from "../pages/setting/products/discount/DiscountRate";
 import Company from "../pages/Company/Company";
@@ -21,6 +21,7 @@ import CreateSalesOrdersDetail from "../pages/Orders/SaleOrders/CreateSalesOrder
 import ApproveOrders from "../pages/Orders/ApproveOrders/ApproveOrders";
 import ApproveOrderDetail from "../pages/Orders/ApproveOrders/ApproveOrderDetail"
 import Report from "../pages/Orders/Reports/Report";
+import PrintPackingList from "../pages/Orders/PrintPackingList/PrintPackingList";
 import TrackStatusDetail from "../pages/TrackStatusDetail";
 import TrackStatusOrderDetail from "../pages/TrackStatusOrderDetail";
 import TrackStatusOrderSummary from "../pages/TrackStatusOrderSummary";
@@ -28,7 +29,12 @@ import ColorUsage from "../pages/ColorUsage";
 import DocFlowUpdateOrders from "../pages/Orders/DocFlow/DocFlowUpdateOrders";
 import DocFlowUpdateOrdersDetail from "../pages/Orders/DocFlow/DocFlowUpdateOrderDetail";
 
+<<<<<<< HEAD
+
+const MainPageDefault = Loadable(lazy(() => import("../pages/main")));
+=======
 const MainPageDefault = Loadable(lazy(() => import("../pages/Main")));
+>>>>>>> c07ae1025cbd138337858b9bf1dbf74f644a225e
 
 const MainRoutes = {
   path: "/",
@@ -122,6 +128,11 @@ const MainRoutes = {
       path: "/order/approve-order",
       element: <ApproveOrders />
     },
+       {
+      path: "/order/printpackinglist",
+      element: <PrintPackingList />
+    },
+    
     {
       path: "/order/approve-order/detail/:orderNo",
       element: <ApproveOrderDetail />
