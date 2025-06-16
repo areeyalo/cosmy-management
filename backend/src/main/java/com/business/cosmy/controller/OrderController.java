@@ -1,7 +1,12 @@
 package com.business.cosmy.controller;
 
+import java.sql.Date;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -19,10 +24,13 @@ import com.business.cosmy.dto.OrderProfile;
 import com.business.cosmy.dto.OrderResponse;
 import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.dto.TotalOrderWaitCreateSales;
+import com.business.cosmy.dto.salesOrder.SaleOrderPrintPacking.SaleOrderPrintPackingDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.OrderSAPInfo;
 import com.business.cosmy.dto.StatusOrderDetailDTO;
 import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.services.OrderService;
+
+import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
 @CrossOrigin(origins = "*", allowedHeaders = "*")
@@ -73,7 +81,18 @@ public class OrderController {
     public ResponseEntity<OrderProfile> getByOrderNoAndBusName(@RequestParam String orderNo,
             @RequestParam List<String> busName) throws CustomException {
         try {
-            OrderProfile result = orderService.findByOrderNoAndBusName(orderNo, busName);
+            OrderProfile result = orderService.findByOrderNoAndBusName(orderNo, busName, 0);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            throw new CustomException("Cannot Get Order Detail: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/list/detail/busName-not-cf")
+    public ResponseEntity<OrderProfile> getNotConfirmQtyByOrderNoAndBusName(@RequestParam String orderNo,
+            @RequestParam List<String> busName) throws CustomException {
+        try {
+            OrderProfile result = orderService.findByOrderNoAndBusName(orderNo, busName, 1);
             return ResponseEntity.ok(result);
         } catch (Exception e) {
             throw new CustomException("Cannot Get Order Detail: " + e.getMessage());
@@ -133,7 +152,9 @@ public class OrderController {
     }
 
     @PutMapping("/{orderNo}/delete/total")
-    public ResponseEntity<Integer> deleteToTemp(@PathVariable String orderNo, @RequestParam String createdBy) {
+    public ResponseEntity<Integer> deleteToTemp(
+            @PathVariable String orderNo,
+            @RequestParam String createdBy) {
         try {
             int delete = orderService.cancelCalculateDiscountRate(orderNo, createdBy);
             return ResponseEntity.ok(delete);
@@ -143,7 +164,9 @@ public class OrderController {
     }
 
     @PutMapping("/{orderNo}/cal/discount")
-    public ResponseEntity<Integer> calculateDiscountRate(@PathVariable String orderNo, @RequestParam String createdBy) {
+    public ResponseEntity<Integer> calculateDiscountRate(
+            @PathVariable String orderNo,
+            @RequestParam String createdBy) {
         try {
             int insertCount = orderService.calculateDiscountRate(orderNo, createdBy);
             return ResponseEntity.ok(insertCount);
@@ -153,7 +176,9 @@ public class OrderController {
     }
 
     @PutMapping("/{orderNo}/update/cal/discount")
-    public ResponseEntity<Integer> updateCalDiscountRate(@PathVariable String orderNo, @RequestParam String createdBy) {
+    public ResponseEntity<Integer> updateCalDiscountRate(
+            @PathVariable String orderNo,
+            @RequestParam String createdBy) {
         try {
             int insertCount = orderService.updateCalDiscountRate(orderNo, createdBy);
             return ResponseEntity.ok(insertCount);
@@ -162,8 +187,42 @@ public class OrderController {
         }
     }
 
+    @GetMapping("/printpacking")
+    public ResponseEntity<List<SaleOrderPrintPackingDTO>> printPackingList(
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") String startDate,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") String endDate,
+            @RequestParam(required = false, defaultValue = "") String search) {
+        try {
+
+            List<SaleOrderPrintPackingDTO> result = orderService.getOrderPackingList(startDate, endDate, search);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).build();
+        }
+    }
+
+    @GetMapping("/printpacking/orderno/{orderno}")
+    public void exportGenOrderNoEtc(
+            HttpServletResponse response,
+            @PathVariable String orderno) {
+        try {
+            
+           
+            response.setContentType("application/pdf");
+            String headerKey = "Content-Disposition";
+            String headerValue = "attachment; filename=PackingReport_" + orderno + ".pdf";
+            response.setHeader(headerKey, headerValue);
+
+            orderService.generateReport(response, orderno);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
     @PutMapping("/check-stock")
-    public ResponseEntity<ResponseDTO> checkStock(@RequestParam String orderNo, @RequestParam List<String> busName,
+    public ResponseEntity<ResponseDTO> checkStock(
+            @RequestParam String orderNo,
+            @RequestParam List<String> busName,
             @RequestParam String empId) throws CustomException {
         try {
             ResponseDTO result = orderService.checkStock(orderNo, busName, empId);
@@ -194,7 +253,8 @@ public class OrderController {
     }
 
     @PutMapping("/update-status-check-stock")
-    public ResponseEntity<ResponseDTO> checkStockUpdateByCenter(@RequestParam String orderNo,
+    public ResponseEntity<ResponseDTO> checkStockUpdateByCenter(
+            @RequestParam String orderNo,
             @RequestParam String empId) throws CustomException {
         try {
             ResponseDTO result = orderService.checkStockUpdateByCenter(orderNo, empId);
@@ -215,29 +275,32 @@ public class OrderController {
         }
     }
 
-    
-	
+    @PutMapping("/check-each-stock")
+    public ResponseEntity<ResponseDTO> checkEachStock(
+            @RequestParam String orderNo,
+            @RequestParam String productName,
+            @RequestParam String color,
+            @RequestParam List<String> busName,
+            @RequestParam String empId)
+            throws CustomException {
+        try {
+            ResponseDTO result = orderService.checkEachStock(orderNo, productName, color, busName, empId);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            throw new CustomException("Cannot check stock : " + e.getMessage());
+        }
+    }
 
-	@PutMapping("/check-each-stock")
-	public ResponseEntity<ResponseDTO> checkEachStock(@RequestParam String orderNo, @RequestParam String productName, @RequestParam String color ,@RequestParam List<String> busName, @RequestParam String empId) throws CustomException {
-	   try {
-		   ResponseDTO result = orderService.checkEachStock(orderNo, productName, color, busName, empId);
-	       return ResponseEntity.ok(result);
-	   } catch (Exception e) {
-	       throw new CustomException("Cannot check stock : " + e.getMessage());
-	   }
-	}
-	
-	
+    @GetMapping("/statusOrder/detail")
+    public ResponseEntity<List<StatusOrderDetailDTO>> getStatusOrderDetail(
+            @RequestParam String orderNo,
+            @RequestParam List<String> busName) throws CustomException {
+        try {
+            List<StatusOrderDetailDTO> result = orderService.getStatusOrderDetail(orderNo, busName);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            throw new CustomException("Cannot get status order detail : " + e.getMessage());
+        }
+    }
 
-	@GetMapping("/statusOrder/detail")
-	public ResponseEntity<List<StatusOrderDetailDTO>> getStatusOrderDetail(@RequestParam String orderNo, @RequestParam List<String> busName) throws CustomException {
-	   try {
-		   List<StatusOrderDetailDTO> result = orderService.getStatusOrderDetail(orderNo, busName);
-	       return ResponseEntity.ok(result);
-	   } catch (Exception e) {
-	       throw new CustomException("Cannot get status order detail : " + e.getMessage());
-	   }
-	}
-	
 }

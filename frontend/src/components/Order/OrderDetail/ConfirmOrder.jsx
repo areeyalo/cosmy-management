@@ -26,7 +26,8 @@ import ErrorIcon from '@mui/icons-material/Error';
 
 import OrderService from "../../../services/OrderService";
 
-const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, unchecked}) => {
+const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, unchecked }) => {
+   
     const [collapseState, setCollapseState] = useState({});
     const handleToggleCollapse = (rowKey) => {
         setCollapseState((prevState) => ({
@@ -35,52 +36,53 @@ const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, un
         }));
     };
 
-    
+
     const handleSelectAll = (event) => {
         if (event.target.checked) {
-          const allKeys = orderData.products.flatMap(product =>
-            product.productDetails.map(detail => ({
-              orderNo: orderData.orderNo,
-              productName: product.productName,
-              color: detail.color,
-            }))
-          );
-          setSelectedRows(allKeys);
-          onSendData(allKeys);
+            const allKeys = orderData.products.flatMap(product =>
+                product.productDetails.map(detail => ({
+                    orderNo: orderData.orderNo,
+                    productName: product.productName,
+                    color: detail.color,
+                }))
+            );
+            
+            setSelectedRows(allKeys);
+            onSendData(allKeys);
 
-          //console.log("selectedRows1 ", selectedRows);
+            //console.log("selectedRows1 ", selectedRows);
         } else {
-          setSelectedRows([]);
-          onSendData([]);
+            setSelectedRows([]);
+            onSendData([]);
         }
     };
-      
+
 
     const handleSelectRow = (productName, color) => {
-    const key = {
-        orderNo: orderData.orderNo, 
-        productName,
-        color
-    };
-    
-    setSelectedRows(prev => {
-        const updated =
-            prev.some(row => isSameRow(row, key))
-                ? prev.filter(row => !isSameRow(row, key))
-                : [...prev, key];
+        const key = {
+            orderNo: orderData.orderNo,
+            productName,
+            color
+        };
 
-        onSendData(updated); // ✅ ส่งทั้งหมดที่เลือกไปให้ parent
-        return updated;
-    });
-    
-    console.log("selectedRows2", key);
+        setSelectedRows(prev => {
+            const updated =
+                prev.some(row => isSameRow(row, key))
+                    ? prev.filter(row => !isSameRow(row, key))
+                    : [...prev, key];
+
+            onSendData(updated); // ✅ ส่งทั้งหมดที่เลือกไปให้ parent
+            return updated;
+        });
+
+        // console.log("selectedRows2", key);
     };
 
     const isSameRow = (a, b) =>
         a.orderNo === b.orderNo &&
         a.productName === b.productName &&
         a.color === b.color;
-    
+
     const isRowSelected = useCallback((key) => {
         return selectedRows.some(row => isSameRow(row, key));
     }, [selectedRows]);
@@ -100,28 +102,28 @@ const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, un
                 <TableRow>
                     <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'center' }}>#</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '5%', textAlign: 'center' }}>
-                    <Checkbox
-                        checked={
-                        orderData?.products?.length > 0 &&
-                        selectedRows.length === orderData.products.reduce(
-                            (sum, product) => sum + product.productDetails.length,
-                            0
-                        )
-                        }
-                        onChange={handleSelectAll}
-                        sx={{
-                            p: 0, 
-                            color: 'white',
-                            '&.Mui-checked': {
-                              color: 'white',
-                            },
-                            '&:hover': {
-                              backgroundColor: 'transparent',
-                            },
-                            backgroundColor: 'transparent',
-                            borderBottom: 'none', 
-                          }}
-                    />
+                        <Checkbox
+                            checked={
+                                orderData?.products?.length > 0 &&
+                                selectedRows.length === orderData.products.reduce(
+                                    (sum, product) => sum + product.productDetails.length,
+                                    0
+                                )
+                            }
+                            onChange={handleSelectAll}
+                            sx={{
+                                p: 0,
+                                color: 'white',
+                                '&.Mui-checked': {
+                                    color: 'white',
+                                },
+                                '&:hover': {
+                                    backgroundColor: 'transparent',
+                                },
+                                backgroundColor: 'transparent',
+                                borderBottom: 'none',
+                            }}
+                        />
                     </TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'center' }}>Style</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'center' }}>Color</TableCell>
@@ -151,12 +153,12 @@ const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, un
                     //     });
                     // });
 
-                     
+
                     const filteredDetails = product.productDetails?.filter(detail =>
                         detail.checkStockBy == null || detail.checkStockBy.length <= 0
                     );
 
-                    
+
                     filteredDetails?.forEach(detail => {
                         detail.items.forEach(item => {
                             productTotalReqQty += item.reqQty;
@@ -165,7 +167,7 @@ const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, un
                         });
                     });
 
-                    
+
                     if (!filteredDetails || filteredDetails.length === 0) return null;
 
                     return (
@@ -175,7 +177,7 @@ const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, un
                                 const totalStockItemsLength = detail.items.reduce((sum, item) => sum + item.stockItem.length, 0);
                                 const itemCount = detail.items.length;
                                 const adjustedStockItemsLength = (itemCount + totalStockItemsLength) / 2;
-                                console.log("what have in product ", product);
+                                //console.log("what have in product ", product);
 
                                 return (
                                     <React.Fragment key={`${productsIndex}-${detailIndex}`}>
@@ -196,27 +198,27 @@ const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, un
                                                             )}
 
                                                             {itemIndex === 0 && (
-                                                            <TableCell className="table-cell-body" rowSpan={itemCount + adjustedStockItemsLength} sx={{ textAlign: 'center' }}>
-                                                                <Checkbox
-                                                                //  checked={selectedRows.some(row => isSameRow(row, {
-                                                                checked={isRowSelected ({
-                                                                    orderNo: orderData.orderNo,
-                                                                    productName: product.productName,
-                                                                    color: detail.color
-                                                                })}
-                                                                onChange={() => handleSelectRow(product.productName, detail.color)}
-                                                                sx={{
-                                                                    p: 0, 
-                                                                    '&:hover': {
-                                                                      backgroundColor: 'transparent',
-                                                                    },
-                                                                    backgroundColor: 'transparent',
-                                                                    borderBottom: 'none', 
-                                                                  }}
-                                                                />
-                                                            </TableCell>
+                                                                <TableCell className="table-cell-body" rowSpan={itemCount + adjustedStockItemsLength} sx={{ textAlign: 'center' }}>
+                                                                    <Checkbox
+                                                                        //  checked={selectedRows.some(row => isSameRow(row, {
+                                                                        checked={isRowSelected({
+                                                                            orderNo: orderData.orderNo,
+                                                                            productName: product.productName,
+                                                                            color: detail.color
+                                                                        })}
+                                                                        onChange={() => handleSelectRow(product.productName, detail.color)}
+                                                                        sx={{
+                                                                            p: 0,
+                                                                            '&:hover': {
+                                                                                backgroundColor: 'transparent',
+                                                                            },
+                                                                            backgroundColor: 'transparent',
+                                                                            borderBottom: 'none',
+                                                                        }}
+                                                                    />
+                                                                </TableCell>
                                                             )}
-                                                            
+
                                                             {itemIndex === 0 && (
                                                                 <>
                                                                     <TableCell className="table-cell-body" rowSpan={itemCount + adjustedStockItemsLength} sx={{ textAlign: 'center' }}>
@@ -317,9 +319,9 @@ const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, un
                             }
                             )}
                         </React.Fragment>
-                    ); 
+                    );
                     // } 
-                   
+
                 })
                 }
             </TableBody>
@@ -560,7 +562,7 @@ const ConfirmOrderForRoles = ({ roleId, orderData, selectedRows, setSelectedRows
             return <AdminOrCenterRole orderData={orderData} />;
         case "2":
             return <BusinessRole orderData={orderData} selectedRows={selectedRows}
-            setSelectedRows={setSelectedRows} onSendData={onSendData} unchecked={unchecked} />;
+                setSelectedRows={setSelectedRows} onSendData={onSendData} unchecked={unchecked} />;
         case "3":
             return <AdminOrCenterRole orderData={orderData} />;
     }
@@ -572,9 +574,9 @@ const ConfirmOrder = (props) => {
     const [selectedRows, setSelectedRows] = useState([]); // << เพิ่มตรงนี้
     const [listBusName, setListBusName] = useState(props.listBusName);
     const [unchecked, setUnchecked] = useState([]); // ✅ เพิ่ม state
-    
 
-    console.log(":orderData", orderData);
+
+    //console.log(":orderData", orderData);
     useEffect(() => {
         setOrderData(props.orderData);
     }, [props.orderData]);
@@ -587,19 +589,19 @@ const ConfirmOrder = (props) => {
         setListBusName(props.listBusName);
     }, [props.listBusName]);
 
-    
-    const filterStatusOrder = async () => {
-        const orderNo = orderData?.orderNo; 
-    if (!orderNo) return;
-        const res = await OrderService.getStatusOrderDetail(orderNo, listBusName);
-    console.log("Get status order detail ", res);
 
-    const uncheckedItems = res.filter(item => item.checkStockBy == null);
-    console.log("response of orderNo have checkStockBy = null: ", uncheckedItems);
-    setUnchecked(uncheckedItems);
+    const filterStatusOrder = async () => {
+        const orderNo = orderData?.orderNo;
+        if (!orderNo) return;
+        const res = await OrderService.getStatusOrderDetail(orderNo, listBusName);
+        //console.log("Get status order detail ", res);
+
+        const uncheckedItems = res.filter(item => item.checkStockBy == null);
+        //console.log("response of orderNo have checkStockBy = null: ", uncheckedItems);
+        setUnchecked(uncheckedItems);
     }
 
-    useEffect( () => {
+    useEffect(() => {
         filterStatusOrder();
     }, [orderData, listBusName]);
 
@@ -611,16 +613,16 @@ const ConfirmOrder = (props) => {
                 border: "1rem solid transparent", height: 'calc(100vh)', overflowY: 'auto', position: "relative",
                 boxSizing: "border-box"
             }}>
-                <ConfirmOrderForRoles 
-                    roleId={roleId} 
-                    orderData={orderData} 
+                <ConfirmOrderForRoles
+                    roleId={roleId}
+                    orderData={orderData}
                     selectedRows={selectedRows}
                     setSelectedRows={setSelectedRows}
                     onSendData={props.onSendData}
                     unchecked={unchecked}
-                    />
+                />
 
-                
+
             </TableContainer>
         </Grid>
     );

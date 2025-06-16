@@ -11,7 +11,7 @@ import Dashboard from "../pages/Dashboard/Dashboard";
 import ColorHex from "../pages/setting/products/ColorHex/ColorHex";
 import ProductDesc from "../pages/setting/products/ProductDesc/ProductDesc";
 import ProductImage from "../pages/setting/products/ProductImage/ProductImage";
-import TrackStatus from "../pages/TrackStatus/TrackStatus";
+import TrackStatus from "../pages/TrackStatus/trackStatus";
 import ProductQuantityCheck from "../pages/Orders/CheckStock/ProductQuantityCheck";
 import ProductQuantityCheckDetail from "../pages/Orders/CheckStock/ProductQuantityCheckDetail";
 import CalculateDiscountRate from "../pages/Orders/CalDiscount/CalculateDiscountRate";
@@ -25,6 +25,7 @@ import TrackStatusDetail from "../pages/TrackStatus/TrackStatusDetail";
 import ColorUsage from "../pages/ColorUsage";
 import DocFlowUpdateOrders from "../pages/Orders/DocFlow/DocFlowUpdateOrders";
 import DocFlowUpdateOrdersDetail from "../pages/Orders/DocFlow/DocFlowUpdateOrderDetail";
+import PrintPackingList from "../pages/Orders/PrintPackingList/PrintPackingList";
 
 const MainPageDefault = Loadable(lazy(() => import("../pages/Main")));
 
@@ -120,6 +121,11 @@ const MainRoutes = {
       path: "/order/approve-order",
       element: <ApproveOrders />
     },
+       {
+      path: "/order/printpackinglist",
+      element: <PrintPackingList />
+    },
+    
     {
       path: "/order/approve-order/detail/:orderNo",
       element: <ApproveOrderDetail />

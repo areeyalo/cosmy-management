@@ -39,6 +39,26 @@ const getOrderDataDetailByBusName = async (orderNo, busNames) => {
   }
 };
 
+const getOrderDataDetailNotConfirmByBusName = async (orderNo, busNames) => {
+  console.log("busNames array before API call:", busNames);
+
+  if (Array.isArray(busNames) && busNames.length > 0) {
+    const busNameParam = busNames.map(busName => `busName=${encodeURIComponent(busName)}`).join('&');
+
+    try {
+      const response = await axios.get(`${baseURL}/api/order/list/detail/busName-not-cf?orderNo=${orderNo}&${busNameParam}`);
+      return response.data;
+    } catch (error) {
+      console.error("API Error:", error.response);
+      return Promise.reject(error.response.data);
+    }
+  } else {
+    console.error("Invalid busNames array or empty busNames.");
+    throw new Error("Invalid busNames array or empty busNames.");
+  }
+};
+
+
 const getOrderDataDetail = async (orderNo) => {
   try {
     const response = await axios.get(`${baseURL}/api/order/list/detail?orderNo=${orderNo}`);
@@ -145,6 +165,43 @@ const calculateDiscountRate = (orderNo, createdBy) => {
       return Promise.reject(error.response.data);
     });
 }
+
+
+
+const PrintPackingList = async (startDate,endDate,search) => {
+   
+    return await axios
+        .get(`${baseURL}/api/order/printpacking?`, { params: {  search, startDate, endDate}, 
+            headers: headers })
+        .then((response) => {
+            return response.data;
+        })
+        .catch((error) => {
+            console.log(error.response);
+            return Promise.reject(error.response.data);
+        });
+
+}
+
+const downloadPackingReport = async (orderno) => {
+    try {
+        const response = await axios.get(`${baseURL}/api/order/printpacking/orderno/${orderno}`, {
+            headers,
+            responseType: "blob",
+        });
+
+        const url = window.URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.setAttribute("download", `PackingReport_${orderno}.pdf`);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+    } catch (error) {
+        console.error("Download report failed:", error);
+        throw error;
+    }
+};
 
 const deleteCalculateDiscountRate = (orderNo, createdBy) => {
   return axios.put(`${baseURL}/api/order/${orderNo}/delete/total?createdBy=${createdBy}`).then((response) => {
@@ -277,6 +334,7 @@ const getDocFlow = async (body, empId) => {
 const OrderService = {
   getOrderData,
   getOrderDataDetailByBusName,
+  getOrderDataDetailNotConfirmByBusName,
   updateStatusCheckQty,
   getOrderDetailDiscountRateNoCal,
   getTempOrderDetailDiscountRateCal,
@@ -293,9 +351,12 @@ const OrderService = {
   testRunSalesOrder,
   createSalesOrder,
   getCountTotalOrderData,
+  getDocFlow,
+  PrintPackingList,
+   downloadPackingReport,
   updateEachStatusCheckQty,
-  getStatusOrderDetail,
-  getDocFlow
+  getStatusOrderDetail
+  
 };
 
 export default OrderService;

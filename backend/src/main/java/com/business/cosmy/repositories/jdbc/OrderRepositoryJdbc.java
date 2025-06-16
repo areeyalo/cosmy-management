@@ -1,5 +1,6 @@
 package com.business.cosmy.repositories.jdbc;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
@@ -19,6 +20,7 @@ import com.business.cosmy.dto.StockItem;
 import com.business.cosmy.dto.TotalOrderWaitCreateSales;
 import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderRequestDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.DetailSAPData;
+import com.business.cosmy.dto.salesOrder.SaleOrderPrintPacking.SaleOrderPrintPackingDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.OrderSAPInfo;
 import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderItemDTO;
 
@@ -35,6 +37,8 @@ public interface OrderRepositoryJdbc {
 	List<Product> findProductByOrderNo(String orderNo);
 
 	List<ProductDetail> findProductDetailByOrderNoAndProductId(String orderNo, Integer productId);
+
+	List<ProductDetail> findProductDetailNotConfirmQtyByOrderNoAndProductId(String orderNo, Integer productId);
 
 	List<CartItem> findCartItemByOrderNoAndProductIdAndColor(String orderNo, Integer productId, String color);
 
@@ -82,14 +86,17 @@ public interface OrderRepositoryJdbc {
 	int testRunCalDiscountRate(int contractId, String orderNo, String createdBy);
 
 	int updateOrderDetailbyOrderNoAndEmpId(String orderNo, List<String> busName, String empId);
-	int updateEachOrderDetailbyOrderNoAndEmpId(String orderNo, String productName, String color, List<String> busName, String empId);
+
+	int updateEachOrderDetailbyOrderNoAndEmpId(String orderNo, String productName, String color, List<String> busName,
+			String empId);
 
 	ResponseDTO processAssignStockSkuUpdate(String orderNo);
 
 	ResponseDTO processUpdateStockByOrderNo(String orderNo);
 
-	//ดั้งเดิม
+	// ดั้งเดิม
 	int insertOrderReserved(String orderNo, List<String> busName, String empId);
+
 	int insertEachOrderReserved(String orderNo, String productName, String color, List<String> busName, String empId);
 
 	int deleteByContractId(int contractId);
@@ -109,6 +116,9 @@ public interface OrderRepositoryJdbc {
 	SalesOrderRequestDTO findOrderSalesDataHeadRequestByOrderNo(String orderNo, Double discountRate);
 
 	List<SalesOrderItemDTO> findOrderSalesDataDetailRequestByOrderNo(String orderNo, Double discountRate);
+	
+	List<SaleOrderPrintPackingDTO> findPackingItemsByOrderNoAndSalesOrderNo(String startDate, String endDate,String search);
+	List<SaleOrderPrintPackingDTO> findByOrderNoAndBillingDate(String  orderno);
 
 	int updateStepFlow(int stepId, String orderNo, String empId);
 
@@ -122,5 +132,5 @@ public interface OrderRepositoryJdbc {
 
 	TotalOrderWaitCreateSales getCountTotalOrderDataWaitCreateSales();
 
-	List<StatusOrderDetailDTO> getStatusOrderDetail (String orderNo, List<String> busName);
+	List<StatusOrderDetailDTO> getStatusOrderDetail(String orderNo, List<String> busName);
 }
