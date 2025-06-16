@@ -406,7 +406,7 @@ public class OrderService {
 			discountRate.setDiscountRate(rateRes.getDiscountRate());
 
 			List<Product> productList = new ArrayList<>();
-			List<Product> pdData = orderRepositoryJdbc.findCalProductByOrderNoAndCheckQty(orderNo);
+			List<Product> pdData = orderRepositoryJdbc.findTempCalProductByOrderNoAndCheckQty(orderNo);
 			for (Product prod : pdData) {
 				Product product = new Product();
 				product.setProductId(prod.getProductId());

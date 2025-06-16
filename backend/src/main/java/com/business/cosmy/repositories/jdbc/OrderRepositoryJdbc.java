@@ -54,6 +54,8 @@ public interface OrderRepositoryJdbc {
 	List<DiscountRateOrder> findByOrderNo(String orderNo);
 
 	List<Product> findProductOrderDetailByOrderNo(String orderNo);
+	
+	List<Product> findTempCalProductByOrderNoAndCheckQty(String orderNo);
 
 	List<Product> findCalProductByOrderNoAndCheckQty(String orderNo);
 

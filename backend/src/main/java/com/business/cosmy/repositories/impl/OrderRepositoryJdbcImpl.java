@@ -382,7 +382,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	}
 
 	@Override
-	public List<Product> findCalProductByOrderNoAndCheckQty(String orderNo) {
+	public List<Product> findTempCalProductByOrderNoAndCheckQty(String orderNo) {
 
 		String baseSql = "SELECT DISTINCT PD.PRODUCT_ID ,PD.PRODUCT_NAME AS PRODUCT_NAME, PY.PRODUCT_TYPE_ID, PY.PRODUCT_TYPE_NAME   "
 				+ "FROM TEMP_CMY_DEMAND_ORDER_D_RATE R "
@@ -1446,6 +1446,24 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 			System.out.println("Error Get Status Order Detail: " + e.getMessage());
 		}
 		return statusOrderDetailList;
+	}
+
+	@Override
+	public List<Product> findCalProductByOrderNoAndCheckQty(String orderNo) {
+		String baseSql = "SELECT DISTINCT PD.PRODUCT_ID ,PD.PRODUCT_NAME AS PRODUCT_NAME, PY.PRODUCT_TYPE_ID, PY.PRODUCT_TYPE_NAME   "
+				+ "FROM CMY_DEMAND_ORDER_D_RATE R "
+				+ "LEFT JOIN CM_MAS_PRODUCTS PD ON PD.PRODUCT_NAME  = LEFT(R.ITEM_CODE, 6) "
+				+ "LEFT JOIN CM_MAS_PRODUCT_TYPE PY ON PY.PRODUCT_TYPE_ID = PD.PRODUCT_TYPE_ID  "
+				+ "WHERE R.ORDER_NO = ? AND CHECK_STOCK = '1' ";
+
+		List<Product> productList = new ArrayList<>();
+		try {
+			productList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(Product.class), orderNo);
+
+		} catch (DataAccessException e) {
+			System.out.println(e);
+		}
+		return productList;
 	}
 
 
