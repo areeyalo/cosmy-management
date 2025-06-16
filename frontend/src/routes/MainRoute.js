@@ -11,7 +11,7 @@ import Dashboard from "../pages/Dashboard/Dashboard";
 import ColorHex from "../pages/setting/products/ColorHex/ColorHex";
 import ProductDesc from "../pages/setting/products/ProductDesc/ProductDesc";
 import ProductImage from "../pages/setting/products/ProductImage/ProductImage";
-import TrackStatus from "../pages/TrackStatus/trackStatus";
+import TrackStatus from "../pages/TrackStatus/TrackStatus";
 import ProductQuantityCheck from "../pages/Orders/CheckStock/ProductQuantityCheck";
 import ProductQuantityCheckDetail from "../pages/Orders/CheckStock/ProductQuantityCheckDetail";
 import CalculateDiscountRate from "../pages/Orders/CalDiscount/CalculateDiscountRate";
@@ -22,8 +22,6 @@ import ApproveOrders from "../pages/Orders/ApproveOrders/ApproveOrders";
 import ApproveOrderDetail from "../pages/Orders/ApproveOrders/ApproveOrderDetail"
 import Report from "../pages/Orders/Reports/Report";
 import TrackStatusDetail from "../pages/TrackStatus/TrackStatusDetail";
-import TrackStatusOrderDetail from "../pages/TrackStatus/TrackStatusOrderDetail";
-import TrackStatusOrderSummary from "../pages/TrackStatus/TrackStatusOrderSummary";
 import ColorUsage from "../pages/ColorUsage";
 import DocFlowUpdateOrders from "../pages/Orders/DocFlow/DocFlowUpdateOrders";
 import DocFlowUpdateOrdersDetail from "../pages/Orders/DocFlow/DocFlowUpdateOrderDetail";
@@ -83,7 +81,7 @@ const MainRoutes = {
       element: <TrackStatus />
     },
     {
-      path: "order/trackstatus/detail/:orderNo",
+      path: "order/trackstatus/detail/:orderNo/step/:stepId",
       element: <TrackStatusDetail />,
     },
     {

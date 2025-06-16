@@ -59,14 +59,12 @@ const NavbarContent = (props) => {
   const [role, setRole] = useState("");
   const [open, setOpen] = React.useState(false);
   const [linkname, setLinkname] = useState("");
-  const roleNeme = "Administrator"
   const [menuData, setMenuData] = useState("");
   const dispatch = useDispatch();
 
   const drawerWidth = 240;
   useEffect(() => {
     setLinkname(window.location.pathname);
-    console.log(window.location.pathname);
     setUsername(localStorage.getItem("nameTh"));
     setRole(localStorage.getItem("role"));
   })
@@ -86,7 +84,6 @@ const NavbarContent = (props) => {
       const result = await PageService.getPageByRoleName(role);
       if (result) {
         setMenuData(result);
-        console.log(result);
       }
     } catch (error) {
       AlertService.showMessageError(error.message);

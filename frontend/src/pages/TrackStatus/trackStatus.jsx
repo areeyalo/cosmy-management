@@ -29,41 +29,19 @@ import {
 import FilePresentIcon from '@mui/icons-material/FilePresent';
 import { tableCellClasses } from "@mui/material/TableCell";
 import TrackStatusService from "../../services/TrackStatusService";
-import AlertService from "../../services/AlertService";
-import OrderService from "../../services/OrderService";
 import { showLoading, unLoading } from "../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
 import moment from 'moment';
 import Swal from "sweetalert2";
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { enGB } from 'date-fns/locale';
-
-const StyledTableCell = styled(TableCell)(({ theme }) => ({
-  [`&.${tableCellClasses.head}`]: {
-    fontWeight: "bold",
-    backgroundColor: "#68939F",
-    color: theme.palette.common.white,
-    fontSize: "14px",
-    borderBottom: "none",
-    padding: "7px 16px"
-  },
-}));
-
-
-const StyledTableRow = styled(TableRow)(({ theme }) => ({
-  '&:nth-of-type(odd)': {
-    backgroundColor: theme.palette.action.hover, // สีเทาอ่อนสำหรับแถวคี่
-  },
-  '&:nth-of-type(even)': {
-    backgroundColor: theme.palette.common.white, // สีขาวสำหรับแถวคู่
-  },
-  '&:last-child td, &:last-child th': {
-    border: 0,
-  },
-}));
-
+import '../../components/Order/TableStyles.css';
+import ApproveOrdersService from "../../services/ApproveOrdersService";
+import { useTheme } from '@mui/material/styles';
+import ErrorIcon from '@mui/icons-material/Error';
+import DisabledByDefaultIcon from '@mui/icons-material/DisabledByDefault';
 
 const TrackStatus = () => {
   const [rows, setRows] = useState([]);
@@ -75,7 +53,7 @@ const TrackStatus = () => {
   const [pageSize, setPageSize] = useState(20);
 
   const [stepList, setStepList] = useState([]);
-
+  const theme = useTheme();
   const dispatch = useDispatch();
 
   let today = new Date();
@@ -84,9 +62,8 @@ const TrackStatus = () => {
   const [startDate, setStartDate] = useState(oneMonthAgo);
   const [endDate, setEndDate] = useState(today);
   const [stepOptions, setStepOptions] = useState([]);
-  const [selectedStepId_group, setSelectedStepId_group] = useState('');
   const [filterId_group, setFilterId_group] = useState("");
-
+  const [saleOrderMap, setSaleOrderMap] = useState([]);
   const [stepIdGroupMap, setStepIdGroupMap] = useState({});
   const [filter, setFilter] = useState('all'); //คำว่า all ต้องตรงกับปุ่ม Filter by Step
   useEffect(() => {
@@ -109,8 +86,6 @@ const TrackStatus = () => {
           };
         });
         setStepOptions(stepList);
-        console.log("Step ID Group Map:", newStepIdGroupMap);
-        console.log("Step List: ", stepList);
       } catch (error) {
         console.error("Failed to fetch step ID groups", error);
       }
@@ -209,7 +184,7 @@ const TrackStatus = () => {
   });
 
   const groupedFilteredRows = filteredRows.reduce((acc, row) => {
-    // หา stepList ที่ match กับ order นี้
+
     const relatedSteps = stepList.filter(step => step.orderId === row.orderId);
 
     acc.push({
@@ -225,10 +200,6 @@ const TrackStatus = () => {
     return acc;
   }, []);
 
-  // const formatCurrency = (amount) => {
-  //   return Number(amount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
-  // };
-
   const formatCurrency = (amount) => {
     return Math.round(amount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
   };
@@ -236,7 +207,7 @@ const TrackStatus = () => {
   const formatTimestamp = (timestamp) => {
     const date = new Date(timestamp);
     const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0'); // เดือนเริ่มจาก 0
+    const month = String(date.getMonth() + 1).padStart(2, '0');
     const year = date.getFullYear();
     const hours = String(date.getHours()).padStart(2, '0');
     const minutes = String(date.getMinutes()).padStart(2, '0');
@@ -271,6 +242,30 @@ const TrackStatus = () => {
       formattedTime: `${formattedTime}`,
     };
   };
+
+  useEffect(() => {
+    const fetchSaleOrders = async () => {
+      const map = {};
+      await Promise.all(
+        rows.map(async (order) => {
+          try {
+            const sale = await ApproveOrdersService.getSaleOrder(order.orderNo);
+            map[order.orderNo] = sale;
+            console.log(sale)
+          } catch (error) {
+            console.error(`Error fetching sale order for ${order.orderNo}`, error);
+            map[order.orderNo] = null;
+          }
+        })
+      );
+      setSaleOrderMap(map);
+    };
+
+    if (rows.length > 0) {
+      fetchSaleOrders();
+    }
+
+  }, [rows]);
 
   return (
     <Grid
@@ -324,7 +319,7 @@ const TrackStatus = () => {
             เมนูติดตามสถานะ
           </Typography>
           <br></br> <br></br>
-          <Box  sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 2 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 2 }}>
             <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center' }}>
               <FormGroup>
                 <InputLabel id="label-select-date" variant="subtitle1">Order Date from</InputLabel>
@@ -367,7 +362,7 @@ const TrackStatus = () => {
 
               <TextField
                 size="medium" sx={{ width: '200px', mr: 2 }}
-                label="Search Data"
+                label="Search Order No"
                 value={search}
                 onChange={(e) => handleSearch(e.target.value)}
                 variant="outlined" />
@@ -382,7 +377,7 @@ const TrackStatus = () => {
             </Box>
           </Box>
 
-          <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 2 , mt: 2}}>
+          <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ml: 2, mt: 2 }}>
             <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>
               <FormControl variant="outlined" size="medium" sx={{ width: '150px', mr: 1 }}>
                 <InputLabel>Items per page</InputLabel>
@@ -398,10 +393,10 @@ const TrackStatus = () => {
               </FormControl>
             </Box>
 
-            <Box sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', mt: 1.75 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', mt: 2 }}>
               <Typography sx={{
                 color: "#003F51",
-                font: "normal 18px NotoSansThai",
+                font: "600 18px NotoSansThai",
                 display: 'flex',
                 flexDirection: 'row',
                 justifyContent: 'flex-end',
@@ -409,145 +404,195 @@ const TrackStatus = () => {
                 mr: 3
               }}>
                 Total order : {total}
-                <br></br>
-                <br></br>
-
               </Typography>
             </Box>
           </Box>
-          <Table aria-label="track status table" sx={{mt:2}}>
-              <TableHead>
-                <TableRow>
-                  <StyledTableCell align="center">#</StyledTableCell>
-                  <StyledTableCell align="left">Order No</StyledTableCell>
-                  <StyledTableCell align="center">Order Date</StyledTableCell>
-                  <StyledTableCell align="center">Total (฿)</StyledTableCell>
-                  <StyledTableCell align="center">SAP DOC</StyledTableCell>
+          <br></br>
+          <Table aria-label="simple table">
+            <TableHead>
+              <TableRow>
+                <TableCell className="table-cell-head-approve" sx={{ width: '5%', textAlign: 'center' }} align="center">#</TableCell>
+                <TableCell className="table-cell-head-approve" sx={{ width: '5%', textAlign: 'center' }} align="left"> Order No</TableCell>
+                <TableCell className="table-cell-head-approve" sx={{ width: '10%', textAlign: 'center' }} align="center"> Order Date</TableCell>
+                <TableCell className="table-cell-head-approve" sx={{ width: '5%', textAlign: 'center' }} align="center"> Total (฿)</TableCell>
+                <TableCell className="table-cell-head-approve" sx={{ width: '20%', textAlign: 'center' }} align="center">Sales Order</TableCell>
 
-                  {Object.entries(stepIdGroupMap).map(([stepName, stepId]) => (
-                    <StyledTableCell key={stepId} align="center">
-                      {stepName}
-                    </StyledTableCell>
-                  ))}
-                  <StyledTableCell align="center">Detail</StyledTableCell>
-                  <StyledTableCell align="center">Quotation</StyledTableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
+                {Object.entries(stepIdGroupMap).map(([stepName, stepId]) => (
+                  <TableCell className="table-cell-head-approve" sx={{ width: '5%', textAlign: 'center' }} key={stepId} align="center">
+                    {stepName}
+                  </TableCell>
+                ))}
+                <TableCell className="table-cell-head-approve" sx={{ width: '5%', textAlign: 'center' }}>Detail</TableCell>
+                <TableCell className="table-cell-head-approve" sx={{ width: '5%', textAlign: 'center' }}>Quotation</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
 
-                {groupedFilteredRows.length > 0 ? (
-                  groupedFilteredRows.map((row, index) => {
-                    const { formattedDate, formattedTime } = formatDateTime(row.orderDate);
+              {groupedFilteredRows.length > 0 ? (
+                groupedFilteredRows.map((row, index) => {
+                  const { formattedDate, formattedTime } = formatDateTime(row.orderDate);
+                  const sale = saleOrderMap[row.orderNo];
+                  return (
+                    <TableRow key={index}>
+                      <TableCell className="table-cell-body-approve" align="center">{(pageNo * pageSize) + (index + 1)}</TableCell>
+                      <TableCell className="table-cell-body-approve" align="left">{row.orderNo}</TableCell>
+                      <TableCell className="table-cell-body-approve" align="center">{formattedDate}<br />{formattedTime}</TableCell>
+                      <TableCell className="table-cell-body-approve" align="right">{formatCurrency(row.amount)}</TableCell>
+                      <TableCell className="table-cell-body-approve" align="center">
+                        {Array.isArray(sale) && sale.length > 0 ? (
+                          sale.map((s, idx) => (
+                            <div key={idx} style={{ paddingBottom: 4 }}>
+                              <div>SO : {s.salesOrderNo}</div>
+                              <div>DO : {s.deliveryNo}</div>
+                              <div>BO : {s.billingNo}</div>
+                              {idx < sale.length - 1 && (
+                                <div
+                                  style={{
+                                    height: "1px",
+                                    backgroundColor: "#ccc",
+                                    margin: "4px 0"
+                                  }}
+                                />
+                              )}
+                            </div>
+                          ))
+                        ) : (
+                          '-'
+                        )}
+                      </TableCell>
+                      {stepOptions.map(step => {
+                        const mappedStepIds = row.stepIds.map(data => ({
+                          ...data,
+                          step_id: Number(data.step_id),
+                        }));
 
-                    return (
-                      <StyledTableRow key={index}>
-                        <TableCell align="center">{(pageNo * pageSize) + (index + 1)}</TableCell>
-                        <TableCell align="left">{row.orderNo}</TableCell>
-                        <TableCell align="center">{formattedDate}<br />{formattedTime}</TableCell>
-                        <TableCell align="right">{formatCurrency(row.amount)}</TableCell>
-                        <TableCell align="left">
-                          <div>SO : {row.sales_No || '-'}</div>
-                          <div>DO : {row.delivery_No || '-'}</div>
-                          <div>BO : {row.billing_No || '-'}</div>
-                        </TableCell>
-
-                        {/* แบบ map 32,35,38 เป็น 30 */}
-                        {/* {stepOptions.map(step => {
-                      const mappedStepIds = row.stepIds.map(data => ({
-                        ...data,
-                        step_id: [32, 35, 38].includes(Number(data.step_id)) ? 30 : Number(data.step_id),
-                      })); */}
-
-                        {stepOptions.map(step => {
-                          const mappedStepIds = row.stepIds.map(data => ({
-                            ...data,
-                            step_id: Number(data.step_id),
-                          }));
-
-                          const stepInfo = mappedStepIds.filter(data => Number(data.step_id) === Number(step.id_group));
-                          const hasStep = stepInfo.length > 0;
-                          const hasCancelledStep = row.stepIds.some(data => Number(data.step_id) === 99);
-
-                          return (
-                            <TableCell key={step.id_group} align="center">
-                              <Tooltip
-                                title={hasStep ? (
-                                  <Box>
-                                    {stepInfo.map((data, idx) => (
-                                      <Typography key={idx} align="center">
-                                        {data.name} {data.surname} <br /> {formatTimestamp(data.time_stamp)}
-                                      </Typography>
-                                    ))}
-                                  </Box>
-                                ) : ''}
-                                followCursor
-                              >
-                                <span>
+                        const stepInfo = mappedStepIds.filter(data => Number(data.step_id) === Number(step.id_group));
+                        const hasStep = stepInfo.length > 0;
+                        const hasCancelledStep = row.stepIds.some(data => Number(data.step_id) === 99);
+                        const hasStep30 = row.stepIds.some(data => Number(data.step_id) === 30);
+                        const hasStep35 = row.stepIds.some(data => Number(data.step_id) === 35);
+                        return (
+                          <TableCell className="table-cell-body-approve" key={step.id_group} align="center">
+                            <Tooltip
+                              title={
+                                step.id_group === 30 && hasStep30 && !hasStep35
+                                  ? <Typography align="center">รอสร้าง Delivery</Typography>
+                                  : stepInfo.length > 0
+                                    ? (
+                                      <Box>
+                                        {stepInfo.map((data, idx) => (
+                                          <Typography key={idx} align="center">
+                                            {data.name} {data.surname} <br /> {formatTimestamp(data.time_stamp)}
+                                          </Typography>
+                                        ))}
+                                      </Box>
+                                    )
+                                    : ''
+                              }
+                              followCursor
+                            >
+                              <span>
+                                {step.id_group === 30 ? (
+                                  <Checkbox
+                                    checked={hasStep30 && hasStep35}
+                                    icon={
+                                      hasStep30 && !hasStep35
+                                        ? <ErrorIcon sx={{ color: theme.palette.warning.main, fontSize: 24 }} />
+                                        : undefined
+                                    }
+                                    checkedIcon={
+                                      hasStep30 && !hasStep35
+                                        ? <ErrorIcon sx={{ color: theme.palette.warning.main, fontSize: 24 }} />
+                                        : undefined
+                                    }
+                                    sx={{
+                                      '&.Mui-checked': {
+                                        color:
+                                          hasStep30 && !hasStep35
+                                            ? theme.palette.warning.main
+                                            : theme.palette.success.main,
+                                      },
+                                    }}
+                                    disabled
+                                  />
+                                ) : step.id_group === 99 && hasCancelledStep ? (
+                                  <Checkbox
+                                    checked={hasStep}
+                                    icon={<DisabledByDefaultIcon sx={{ color: theme.palette.error.main, fontSize: 24 }} />}
+                                    checkedIcon={<DisabledByDefaultIcon sx={{ color: theme.palette.error.main, fontSize: 24 }} />}
+                                    sx={{
+                                      '&.Mui-checked': {
+                                        color: theme.palette.error.main,
+                                      },
+                                    }}
+                                    disabled
+                                  />
+                                ) : (
                                   <Checkbox
                                     checked={hasStep}
                                     sx={{
                                       '&.Mui-checked': {
-                                        color: step.id_group === 99
-                                          ? 'red'
-                                          : hasCancelledStep
-                                            ? 'gray' // เปลี่ยนเป็นเทา ถ้าใน order มี cancelled
-                                            : 'green',
+                                        color: hasCancelledStep
+                                          ? theme.palette.grey[500]
+                                          : theme.palette.success.main,
                                       },
                                     }}
-                                    disabled />
-                                </span>
-                              </Tooltip>
-                            </TableCell>
-                          );
-                        })}
+                                    disabled
+                                  />
+                                )}
+                              </span>
+                            </Tooltip>
+                          </TableCell>
+                        );
+                      })}
 
-                        <TableCell align="center">
-                          <Button
-                            sx={{
-                              width: '10px',
-                              height: '35px',
-                              color: "white",
-                              backgroundColor: "#E6B100",
-                              padding: "2px"
-                            }}
-                            href={`trackstatus/detail/${row.orderNo}`}
-                          >
-                            <FilePresentIcon />
-                          </Button>
-                        </TableCell>
-                        <TableCell align="center">
-                          <Button
-                            sx={{
-                              width: '10px',
-                              height: '35px',
-                              color: "white",
-                              backgroundColor: "#A1A1A1",
-                              padding: "2px"
-                            }}
-                          >
-                            <FilePresentIcon />
-                          </Button>
-                        </TableCell>
-                      </StyledTableRow>
-                    );
-                  })
-                ) : (
-                  <Alert key="warning" variant="warning" className="text-center">
-                    Order Not Found.
-                  </Alert>
-                )}
+                      <TableCell className="table-cell-body-approve" align="center">
+                        <Button
+                          sx={{
+                            width: '10px',
+                            height: '30px',
+                            color: "white",
+                            backgroundColor: "#E6B100",
+                            padding: "2px"
+                          }}
+                          href={`trackstatus/detail/${row.orderNo}/step/${row.stepId_group}`}
+                        >
+                          <FilePresentIcon />
+                        </Button>
+                      </TableCell>
+                      <TableCell className="table-cell-body-approve" align="center">
+                        <Button
+                          sx={{
+                            width: '10px',
+                            height: '30px',
+                            color: "white",
+                            backgroundColor: "#A1A1A1",
+                            padding: "2px"
+                          }}
+                        >
+                          <FilePresentIcon />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              ) : (
+                <Alert key="warning" variant="warning" className="text-center">
+                  Order Not Found.
+                </Alert>
+              )}
 
-              </TableBody>
-            </Table>
-        </TableContainer>
-         <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1, ml: 5 }}>
+            </TableBody>
+          </Table>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
             <Pagination
               count={totalPages}
               page={pageNo + 1}
               onChange={handlePageChange}
               color="primary"
-              sx={{ mr: 3 }} />
+            />
           </Box>
+        </TableContainer>
       </Grid>
     </Grid>
   );

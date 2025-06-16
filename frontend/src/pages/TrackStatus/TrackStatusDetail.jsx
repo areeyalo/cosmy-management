@@ -8,116 +8,42 @@ import {
     Typography,
     Button,
     TableContainer,
-    Table,
-    TableHead,
-    TableRow,
-    TableBody,
-    Card,
-    CardMedia,
     Paper,
     Breadcrumbs,
     Link,
 } from "@mui/material";
-import { styled } from "@mui/material/styles";
-import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import TrackStatusService from "../../services/TrackStatusService";
-
-import Swal from "sweetalert2";
 import { useDispatch } from "react-redux";
-import { useNavigate } from 'react-router-dom';
-import { useSelector } from "react-redux";
 import { showLoading, unLoading } from "../../redux/action/loadingAction";
-import ShippingAddressService from "../../services/ShippingAddressService";
-import TrackStatus from "../../components/Order/OrderDetail/TrackStatus";
+import TrackStatusOrderDetail from "../../components/Order/OrderDetail/TrackStatusOrderDetail";
 import AlertService from "../../services/AlertService";
-
-import TrackStatusOrderDetail from "./TrackStatusOrderDetail";
-import TrackStatusOrderSummary from "./TrackStatusOrderSummary";
+import TrackStatusSummary from "../../components/Order/OrderSummary/TrackStatusSummary";
 import OrderService from "../../services/OrderService";
+import ApproveOrdersService from "../../services/ApproveOrdersService";
 
 const TrackStatusDetail = () => {
-    //const { orderId } = useParams();
-    const [carts, setCarts] = useState('');
-    const [stepId, setStepId] = useState('');
-    const [stepId_group, setStepId_group] = useState('');
-    const [orderDate, setOrderDate] = useState("");
-    const [customerId, setCustomerId] = useState("");
-    const [companyData, setCompanyData] = useState([]);
-    const [addressData, setAddressData] = useState("");
 
-    const { orderNo } = useParams();
-    //const [orderNo, setOrderNo] = useState("");
+    const { orderNo, stepId } = useParams();
     const [orderData, setOrderData] = useState("");
-    const [orderDataSummary, setOrderDataSummary] = useState("");
-    const [listBusName, setListBusName] = useState([]);
     const [discountData, setDiscountData] = useState(null);
-    const [empId, setEmpId] = useState("");
-    const [role, setRole] = useState("");
-    const [custData, setCustData] = useState("");
-    const loading = useSelector((state) => state.loading);
     const dispatch = useDispatch();
-    const navigate = useNavigate();
-
     const [stepIdGroupMap, setStepIdGroupMap] = useState({});
-
-    const [isOrderLoaded, setIsOrderLoaded] = useState(false);
-    const [isDiscountLoaded, setIsDiscountLoaded] = useState(false);
-    const [isStepGroupLoaded, setIsStepGroupLoaded] = useState(false);
-    const [isProfileLoaded, setIsProfileLoaded] = useState(false);
-
-    useEffect(() => {
-        setEmpId(localStorage.getItem("empId"));
-        const storedListBusName = localStorage.getItem("listBusName");
-        if (storedListBusName) {
-            setListBusName(JSON.parse(storedListBusName));
-        }
-        setRole(localStorage.getItem("role"));
-    }, []);
-
-    // useEffect(() => {
-    //     if (orderNo) {
-    //         if (role === "Business" && listBusName.length > 0) {
-
-    //         } else if (role !== "Business") {
-    //             getOrderDataDetail(orderNo);
-    //         }
-    //     }
-    // }, [orderNo, role]);
-
-
-    // const getOrderDataDetail = async (orderNo) => {
-    //     //dispatch(showLoading());
-    //     try {
-    //         let result = await TrackStatusService.getOrderDataDetail(orderNo);
-    //         setOrderData(result);
-    //         setStepId(result.stepId);
-    //         setStepId_group(result.stepId_group);
-    //         setIsOrderLoaded(true);
-    //     } catch (error) {
-    //         AlertService.showMessageError(error.message);
-    //     }
-    //     // finally {
-    //     //     setTimeout(() => {
-    //     //         dispatch(unLoading());
-    //     //     }, 5000);
-    //     // }
-    // };
-
 
     useEffect(() => {
         const fetchStepIdGroups = async () => {
-            //dispatch(showLoading());
+            dispatch(showLoading());
             try {
                 const data = await TrackStatusService.getStepIdGroup();
 
                 const statusColors = {
-                    10: "#A4A4A4",
-                    20: "#E6B100",
-                    22: "#E6B100",
-                    24: "#E6B100",
-                    30: "#E6B100",
-                    50: "success.main",
-                    99: "error.main",
+                    [process.env.REACT_APP_STEP_PENDING]: "#A4A4A4",
+                    [process.env.REACT_APP_STEP_RECEIVED]: "#E6B100",
+                    [process.env.REACT_APP_STEP_CONFIRM_ORDER]: "#E6B100",
+                    [process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE]: "#E6B100",
+                    [process.env.REACT_APP_STEP_CREATE_SALES_ORDER]: "#E6B100",
+                    [process.env.REACT_APP_STEP_CREATE_BILL]: "#E6B100",
+                    [process.env.REACT_APP_STEP_APPROVE_ORDER]: "success.main",
+                    [process.env.REACT_APP_STEP_CANCEL]: "error.main",
                 };
 
                 const map = data.reduce((acc, item) => {
@@ -129,111 +55,66 @@ const TrackStatusDetail = () => {
                 }, {});
 
                 setStepIdGroupMap(map);
-                setIsStepGroupLoaded(true);
-                console.log("Mapped Step Group Data:", map);
-                //console.log("Step List: ", stepList);
             } catch (error) {
                 console.error("Failed to fetch step ID groups", error);
             }
-            //dispatch(unLoading());
+            dispatch(unLoading());
         };
 
         fetchStepIdGroups();
     }, []);
 
     useEffect(() => {
-        getOrderDetailDiscountRateNoCal(orderNo);
-    }, [orderNo]);
+        checkStep(stepId);
+    }, [stepId]);
 
-    const getOrderDetailDiscountRateNoCal = async (orderNo) => {
+    const checkStep = async (stepId) => {
         dispatch(showLoading());
-        let result = await OrderService.getOrderDetailDiscountRateNoCal(orderNo).catch((error) => {
-            if (error) {
-                AlertService.showMessageError(error.message);
-                return;
-            }
-        });
-        setStepId(result.stepId);
-        if (result.stepId == process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE) {
-            await OrderService.getOrderDetailDiscountRateCal(orderNo).then((res => {
-                setDiscountData(res);
-                setOrderDate(res.orderDate);
-
-                let cust = {
-                    custName: res.custName,
-                    custSurname: res.custSurname,
-                    shipAddress: res.shipAddress,
-                    shipDistrict: res.shipDistrict,
-                    shipProvince: res.shipProvince,
-                    shipPostcode: res.shipPostcode,
-                    shipPhone: res.shipPhone
+        if (stepId == process.env.REACT_APP_STEP_PENDING || stepId == process.env.REACT_APP_STEP_RECEIVED || stepId == process.env.REACT_APP_STEP_CANCEL) {
+            let result = await OrderService.getOrderDataDetail(orderNo).catch((error) => {
+                if (error) {
+                    AlertService.showMessageError(error.message);
+                    return;
                 }
-                setCustData(cust);
-            }))
-        } else {
+            });
             setOrderData(result);
-            setOrderDate(result.orderDate);
-            let cust = {
-                custName: result.custName,
-                custSurname: result.custSurname,
-                shipAddress: result.shipAddress,
-                shipDistrict: result.shipDistrict,
-                shipProvince: result.shipProvince,
-                shipPostcode: result.shipPostcode,
-                shipPhone: result.shipPhone
-            }
-            setCustData(cust);
+        }
+        else if (stepId == process.env.REACT_APP_STEP_CONFIRM_ORDER) {
+            let result = await OrderService.getOrderDetailDiscountRateNoCal(orderNo).catch((error) => {
+                if (error) {
+                    AlertService.showMessageError(error.message);
+                    return;
+                }
+            });
+            setOrderData(result);
+        }
+        else if (stepId == process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE) {
+            let result = await OrderService.getOrderDetailDiscountRateCal(orderNo).catch((error) => {
+                if (error) {
+                    AlertService.showMessageError(error.message);
+                    return;
+                }
+            });
+            setDiscountData(result);
+            setOrderData(result);
+        }
+        else if (stepId == process.env.REACT_APP_STEP_CREATE_SALES_ORDER || stepId == process.env.REACT_APP_STEP_CREATE_BILL || stepId == process.env.REACT_APP_STEP_APPROVE_ORDER) {
+            let result = await ApproveOrdersService.getSaleOrderDetail(orderNo).catch((error) => {
+                if (error) {
+                    AlertService.showMessageError(error.message);
+                    return;
+                }
+            });
+            setOrderData(result);
+            setDiscountData(result.discountData);
         }
         dispatch(unLoading());
     };
 
-    const AssignAddressData = (custData) => {
-        console.log("CUST DATA:", custData);
-        return <TableContainer
-            component={Paper}
-            elevation={1}
-            sx={{ border: "1rem solid transparent", boxSizing: "border-box", minHeight: "30vh" }}
-        >
-
-            <Box sx={{ borderBottom: '2px solid #68939F' }}>
-                <Grid item lg={12} sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <Typography fontSize={14} color="primary.main" fontWeight={600} mt={3}>{custData.custName} {custData.custSurname}</Typography>
-
-                    <Box
-                        sx={{
-                            borderRadius: 1,
-                            bgcolor: stepIdGroupMap[stepId_group]?.color || "#68939F",
-                            color: 'secondary.contrastText',
-                            px: 2,
-                            py: 1,
-                            display: 'flex',
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            width: 'auto',
-                            borderRadius: 50,
-                        }}
-                    >
-                        {stepIdGroupMap[stepId_group]?.name || "Unknown"}
-                    </Box>
-                </Grid>
-                <Typography fontSize={12} color="primary.main" mt={2}>{custData.shipAddress} {custData.shipDistrict}</Typography>
-                <Typography fontSize={12} color="primary.main" mt={1}>{custData.shipProvince} {custData.shipPostcode}</Typography>
-                <Typography fontSize={12} color="primary.main" fontWeight={600} mt={2} mb={1}>{formatPhoneNumber(custData.shipPhone)}</Typography>
-            </Box>
-            <Typography fontSize={12} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography><Typography fontSize={12} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>
-        </TableContainer>
-            ;
-    }
-    useEffect(() => {
-        if (isOrderLoaded && isDiscountLoaded && isStepGroupLoaded && isProfileLoaded) {
-            setTimeout(() => dispatch(unLoading()), 3000);
-        }
-    }, [isOrderLoaded, isDiscountLoaded, isStepGroupLoaded, isProfileLoaded]);
-
     const formatDateTime = (dateString) => {
         const date = new Date(dateString);
 
-        const formattedDate = date.toLocaleDateString('th-TH', {
+        const formattedDate = date.toLocaleDateString('en-GB', {
             day: '2-digit',
             month: '2-digit',
             year: 'numeric',
@@ -242,12 +123,13 @@ const TrackStatusDetail = () => {
         const formattedTime = date.toLocaleTimeString('th-TH', {
             hour: '2-digit',
             minute: '2-digit',
+            second: '2-digit',
             hour12: false,
         });
 
         return {
             formattedDate,
-            formattedTime: `${formattedTime} น.`
+            formattedTime: `${formattedTime} `
         };
     };
 
@@ -262,7 +144,6 @@ const TrackStatusDetail = () => {
         return phoneNumber;
     }
 
- console.log(orderData)
     return (
         <Grid container lg={12} spacing={3} sx={{ marginTop: "2rem", backgroundColor: "#F5F5F5" }}>
             <Grid item lg={1} md={12} sm={12} xs={12}>
@@ -288,7 +169,7 @@ const TrackStatusDetail = () => {
 
             </Grid>
             <Grid item lg={8} md={12} sm={12} xs={12} mb={2}>
-                <TrackStatus orderData={orderData} discountData={discountData} stepId_group={stepId_group} />
+                <TrackStatusOrderDetail orderData={orderData} discountData={discountData} stepId={stepId} />
             </Grid>
             <Grid item lg={3} md={12} sm={12} xs={12}>
                 <TableContainer
@@ -299,12 +180,12 @@ const TrackStatusDetail = () => {
 
                     <Box sx={{ borderBottom: '2px solid #68939F' }}>
                         <Grid item lg={12} sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                            <Typography fontSize={16} color="primary.main" fontWeight={600} mt={3}>{custData.custName} {custData.custSurname}</Typography>
+                            <Typography fontSize={16} color="primary.main" fontWeight={600} mt={3}>{orderData.custName} {orderData.custSurname}</Typography>
 
                             <Box
                                 sx={{
                                     borderRadius: 1,
-                                    bgcolor: stepIdGroupMap[stepId_group]?.color || "#68939F",
+                                    bgcolor: stepIdGroupMap[stepId]?.color,
                                     color: 'secondary.contrastText',
                                     px: 2,
                                     py: 1,
@@ -315,16 +196,16 @@ const TrackStatusDetail = () => {
                                     borderRadius: 50,
                                 }}
                             >
-                                {stepIdGroupMap[stepId_group]?.name || "Unknown"}
+                                {stepIdGroupMap[stepId]?.name || "Unknown"}
                             </Box>
                         </Grid>
-                        <Typography fontSize={14} color="primary.main" mt={2}>{custData.shipAddress} {custData.shipDistrict}</Typography>
-                        <Typography fontSize={14} color="primary.main" mt={1}>{custData.shipProvince} {custData.shipPostcode}</Typography>
-                        <Typography fontSize={14} color="primary.main" fontWeight={600} mt={2} mb={1}>{formatPhoneNumber(custData.shipPhone)}</Typography>
+                        <Typography fontSize={14} color="primary.main" mt={2}>{orderData.shipAddress} {orderData.shipDistrict}</Typography>
+                        <Typography fontSize={14} color="primary.main" mt={1}>{orderData.shipProvince} {orderData.shipPostcode}</Typography>
+                        <Typography fontSize={14} color="primary.main" fontWeight={600} mt={2} mb={1}>{formatPhoneNumber(orderData.shipPhone)}</Typography>
                     </Box>
                     <Typography fontSize={16} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography><Typography fontSize={14} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>
                 </TableContainer>
-                <TrackStatusOrderSummary orderData={orderData} discountData={discountData} stepId_group={stepId_group} />
+                <TrackStatusSummary orderData={orderData} discountData={discountData} stepId={stepId} />
                 <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
                     <Button
                         variant="contained"
