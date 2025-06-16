@@ -20,7 +20,7 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 
 const NoCalDiscount = ({ orderData }) => {
-
+console.log(orderData)
     return (
         <><Table stickyHeader aria-label="sticky table" sx={{ width: '100%', tableLayout: 'fixed' }}>
             <TableHead>
@@ -38,6 +38,7 @@ const NoCalDiscount = ({ orderData }) => {
                     let productTotalReqQty = 0;
                     let productTotalAmount = 0;
 
+                   
                     const filteredDetails = product.productDetails.filter((detail) => detail.checkStock === 1);
 
                     filteredDetails.forEach((detail) => {
@@ -46,6 +47,8 @@ const NoCalDiscount = ({ orderData }) => {
                             productTotalAmount += item.price * item.qty;
                         });
                     });
+
+                     console.log(filteredDetails)
 
                     return (
                         <React.Fragment key={productsIndex}>

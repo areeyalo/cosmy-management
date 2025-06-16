@@ -358,7 +358,7 @@ public class OrderService {
 				List<CartItemDiscountRate> itemList = new ArrayList<>();
 				List<CartItemDiscountRate> itemData = orderRepositoryJdbc
 						.findCartItemNoCalByOrderNoAndProductIdAndColor(orderNo, prod.getProductId(),
-                                pdDetail.getColor(), pdDetail.getCheckStock());
+								pdDetail.getColor());
 				if (itemData != null) {
 					for (CartItemDiscountRate imDetail : itemData) {
 						CartItemDiscountRate item = new CartItemDiscountRate();
@@ -369,7 +369,7 @@ public class OrderService {
 						item.setSizeSap(imDetail.getSizeSap());
 						item.setQty(imDetail.getQty());
 						item.setPrice(imDetail.getPrice());
-                        item.setCheckStock(imDetail.getCheckStock());
+						item.setCheckStock(imDetail.getCheckStock());
 						itemList.add(item);
 					}
 				}

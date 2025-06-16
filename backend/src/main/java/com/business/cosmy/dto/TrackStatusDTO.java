@@ -5,6 +5,8 @@ import java.sql.Date;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.business.cosmy.entity.SapSalesOrderH;
+
 import lombok.Data;
 
 @Data
@@ -25,6 +27,8 @@ public class TrackStatusDTO {
 
     private Integer stepId;
     private Integer stepId_group;
-    private List<StepListDTO> stepList;
+    
+    List<SapSalesOrderH> salesOrder;
+    List<StepListDTO> stepList;
 
 }

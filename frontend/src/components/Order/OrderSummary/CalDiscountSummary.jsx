@@ -56,9 +56,9 @@ const NoCalDiscount = ({ orderData }) => {
                             });
                         });
 
-                        return product.productDetails.map((details, detailsIdx) => (
+                        return filteredDetails.map((details, detailsIdx) => (
                             <TableRow className="table-row" key={`${productIdx}-${detailsIdx}`} sx={{ borderBottom: 'none' }}>
-                                {detailsIdx === product.productDetails.length - 1 && (
+                                {detailsIdx === filteredDetails.length - 1 && (
                                     <>
                                         <TableCell className="table-cell-body" align="left">{product.productName}</TableCell>
                                         <TableCell className="table-cell-body" align="right">{productTotalQty}</TableCell>
