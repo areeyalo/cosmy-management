@@ -1496,8 +1496,6 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 		return statusOrderDetailList;
 	}
 
-<<<<<<< HEAD
-=======
 	@Override
 	public List<Product> findCalProductByOrderNoAndCheckQty(String orderNo) {
 		String baseSql = "SELECT DISTINCT PD.PRODUCT_ID ,PD.PRODUCT_NAME AS PRODUCT_NAME, PY.PRODUCT_TYPE_ID, PY.PRODUCT_TYPE_NAME   "
@@ -1516,6 +1514,4 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 		return productList;
 	}
 
-
->>>>>>> main
 }
