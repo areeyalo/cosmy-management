@@ -358,7 +358,7 @@ public class OrderService {
 				List<CartItemDiscountRate> itemList = new ArrayList<>();
 				List<CartItemDiscountRate> itemData = orderRepositoryJdbc
 						.findCartItemNoCalByOrderNoAndProductIdAndColor(orderNo, prod.getProductId(),
-                                pdDetail.getColor(), pdDetail.getCheckStock());
+								pdDetail.getColor());
 				if (itemData != null) {
 					for (CartItemDiscountRate imDetail : itemData) {
 						CartItemDiscountRate item = new CartItemDiscountRate();
@@ -369,7 +369,7 @@ public class OrderService {
 						item.setSizeSap(imDetail.getSizeSap());
 						item.setQty(imDetail.getQty());
 						item.setPrice(imDetail.getPrice());
-                        item.setCheckStock(imDetail.getCheckStock());
+						item.setCheckStock(imDetail.getCheckStock());
 						itemList.add(item);
 					}
 				}
@@ -406,7 +406,7 @@ public class OrderService {
 			discountRate.setDiscountRate(rateRes.getDiscountRate());
 
 			List<Product> productList = new ArrayList<>();
-			List<Product> pdData = orderRepositoryJdbc.findCalProductByOrderNoAndCheckQty(orderNo);
+			List<Product> pdData = orderRepositoryJdbc.findTempCalProductByOrderNoAndCheckQty(orderNo);
 			for (Product prod : pdData) {
 				Product product = new Product();
 				product.setProductId(prod.getProductId());
@@ -517,7 +517,7 @@ public class OrderService {
 			}
 
 			List<Product> productList = new ArrayList<>();
-			List<Product> pdData = orderRepositoryJdbc.findProductOrderDetailByOrderNo(orderNo);
+			List<Product> pdData = orderRepositoryJdbc.findCalProductByOrderNoAndCheckQty(orderNo);
 			for (Product prod : pdData) {
 				Product product = new Product();
 				product.setProductId(prod.getProductId());
