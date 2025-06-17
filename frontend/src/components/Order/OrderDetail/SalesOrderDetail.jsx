@@ -99,15 +99,13 @@ const SalesOrderDetail = (props) => {
                                             <React.Fragment key={`${productIndex}`}>
                                                 {product.productDetails.map((detail, detailIndex) => (
                                                     detail.itemSales.map((item, itemIndex) => {
-                                                        const totalStockItemsLength = detail.itemSales.reduce((sum, item) => sum + item.stockItem.length, 0);
                                                         const itemCount = detail.itemSales.length;
-                                                        const adjustedStockItemsLength = (itemCount + totalStockItemsLength) / 2;
                                                         return (
                                                             <React.Fragment key={`${productIndex}-${detailIndex}`}>
                                                                 <React.Fragment key={`${productIndex}-${detailIndex}-${itemIndex}`}>
                                                                     <TableRow key={`${productIndex}-${detailIndex}-${itemIndex}`}>
                                                                         {itemIndex === 0 && (
-                                                                            <TableCell className="table-cell-body" rowSpan={itemCount + adjustedStockItemsLength} sx={{ textAlign: 'center' }}>
+                                                                            <TableCell className="table-cell-body" rowSpan={itemCount * 2} sx={{ textAlign: 'center' }}>
                                                                                 <CardMedia
                                                                                     sx={{ width: 60, height: 60, margin: 'auto' }}
                                                                                     component="img"
@@ -117,10 +115,10 @@ const SalesOrderDetail = (props) => {
                                                                         )}
                                                                         {itemIndex === 0 && (
                                                                             <>
-                                                                                <TableCell className="table-cell-body" rowSpan={itemCount + adjustedStockItemsLength} sx={{ textAlign: 'center' }}>
+                                                                                <TableCell className="table-cell-body" rowSpan={itemCount * 2} sx={{ textAlign: 'center' }}>
                                                                                     {product.productName}
                                                                                 </TableCell>
-                                                                                <TableCell className="table-cell-body" rowSpan={itemCount + adjustedStockItemsLength} sx={{ textAlign: 'center' }}>
+                                                                                <TableCell className="table-cell-body" rowSpan={itemCount * 2} sx={{ textAlign: 'center' }}>
                                                                                     {detail.color}
                                                                                 </TableCell>
                                                                             </>
