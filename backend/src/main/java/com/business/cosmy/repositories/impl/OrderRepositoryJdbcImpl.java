@@ -28,6 +28,8 @@ import com.business.cosmy.dto.StatusOrderDetailDTO;
 import com.business.cosmy.dto.StockItem;
 import com.business.cosmy.dto.TotalOrderWaitCreateSales;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.OrderSAPInfo;
+import com.business.cosmy.entity.OrderDetail;
+import com.business.cosmy.entity.SapSalesOrderH;
 import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderRequestDTO;
 import com.business.cosmy.dto.salesOrder.SaleOrderPrintPacking.SaleOrderPrintPackingDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.DetailSAPData;
@@ -1355,7 +1357,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				"            ON h.order_no = dh.order_no AND dh.step_id >= 10 AND dh.step_id != 99  " +
 				"        JOIN cosmy_online.dbo.cm_mas_products p  " +
 				"            ON LEFT(d.material, 6) = p.product_name  " +
-				"        WHERE h.order_no = ? " +  
+				"        WHERE h.order_no = ? " +
 				"        GROUP BY h.order_no, h.sales_order_no, LEFT(d.material, 7), SUBSTRING(d.material, 8, 3) " +
 				"    ) AS subquery1 " +
 				"), " +
@@ -1466,5 +1468,21 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 		return productList;
 	}
 
+	@Override
+	public String findRefIdByOrderNoAndDiscountRate(String orderNo, Integer discountRate) {
+		String sSql = "SELECT TOP(1) * FROM [CMY_DEMAND_ORDER_D_RATE] "
+				+ "WHERE [ORDER_NO] = ? AND [DISCOUNT_RATE] = ? ";
+
+		OrderDetail detail = new OrderDetail();
+		try {
+			detail = jdbcTemplate.queryForObject(sSql, new BeanPropertyRowMapper<>(OrderDetail.class),
+					new Object[] {
+							orderNo, discountRate
+					});
+		} catch (DataAccessException e) {
+			System.out.println(e);
+		}
+		return detail.getRefId();
+	}
 
 }

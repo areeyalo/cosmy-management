@@ -141,7 +141,7 @@ public class OrderService {
 			// product.setCheckStockOn(prod.getCheckStockOn());
 
 			List<ProductDetail> productDetailList = new ArrayList<>();
-			
+
 			List<ProductDetail> pdDetailData = new ArrayList<>();
 			if (flagExcludeCheckQty == 1) {
 				pdDetailData = orderRepositoryJdbc.findProductDetailNotConfirmQtyByOrderNoAndProductId(orderNo,
@@ -354,7 +354,7 @@ public class OrderService {
 				} else {
 					productDetail.setFilePath("");
 				}
-                productDetail.setCheckStock(pdDetail.getCheckStock());
+				productDetail.setCheckStock(pdDetail.getCheckStock());
 				List<CartItemDiscountRate> itemList = new ArrayList<>();
 				List<CartItemDiscountRate> itemData = orderRepositoryJdbc
 						.findCartItemNoCalByOrderNoAndProductIdAndColor(orderNo, prod.getProductId(),
@@ -506,11 +506,17 @@ public class OrderService {
 			DiscountRateOrder discountRate = new DiscountRateOrder();
 			discountRate.setDiscountRate(rateRes.getDiscountRate());
 
+			String refId = orderRepositoryJdbc.findRefIdByOrderNoAndDiscountRate(
+						orderNo,
+						rateRes.getDiscountRate());
+			discountRate.setRefId(refId);
+			
 			if (opData.getStepId() >= 30 && opData.getStepId() != 99) {
 				SapSalesOrderH saleOrderH = new SapSalesOrderH();
 				saleOrderH = salesOrderService.findSalesDataByOrderNoAndDiscountRate(
 						orderNo,
 						rateRes.getDiscountRate());
+
 				discountRate.setSalesNo(saleOrderH.getSalesOrderNo());
 				discountRate.setDeliveryNo(saleOrderH.getDeliveryNo());
 				discountRate.setBillingNo(saleOrderH.getBillingNo());
@@ -977,7 +983,7 @@ public class OrderService {
 
 			if (data.isEmpty()) {
 				response.sendError(HttpServletResponse.SC_NOT_FOUND,
-						"No data found for orderNos: " + orderno );
+						"No data found for orderNos: " + orderno);
 				return;
 			}
 
@@ -1006,7 +1012,6 @@ public class OrderService {
 		}
 	}
 
-	
 	public List<OrderSAPInfo> OrderSAPInfomationByOrderNo(String orderNo) {
 		List<OrderSAPInfo> listOrders = orderRepositoryJdbc.findOrderSAPInfomationByOrderNo(orderNo);
 		return listOrders;

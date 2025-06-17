@@ -135,4 +135,6 @@ public interface OrderRepositoryJdbc {
 	TotalOrderWaitCreateSales getCountTotalOrderDataWaitCreateSales();
 
 	List<StatusOrderDetailDTO> getStatusOrderDetail(String orderNo, List<String> busName);
+
+    String findRefIdByOrderNoAndDiscountRate(String orderNo, Integer discountRate);
 }

@@ -235,7 +235,7 @@ const CreateSalesOrdersDetail = () => {
         dispatch(unLoading());
     };
 
-       const setClose = () => {
+    const setClose = () => {
         setOpen(false);
         window.location.reload();
     };
@@ -369,17 +369,6 @@ const CreateSalesOrdersDetail = () => {
                 )}
                 {stepId == process.env.REACT_APP_STEP_CREATE_BILL && (
                     <>
-                        <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
-                            <Button
-                                variant="contained"
-                                color="primary"
-                                fontSize={12}
-                                sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
-                                onClick={handleCancel}
-                            >
-                                พิมพ์ PDF
-                            </Button>
-                        </Box>
                         <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2} mb={2}>
                             <Button
                                 variant="contained"
@@ -518,7 +507,7 @@ const CreateSalesOrdersDetail = () => {
                                                 <StyledErrorTableBodyCell>
                                                     {sales.errorText.map((detail, detailIndex) => {
                                                         return (
-                                                           <div>{detailIndex + 1} {detail}</div>
+                                                            <div>{detailIndex + 1} {detail}</div>
                                                         );
                                                     })}
                                                 </StyledErrorTableBodyCell>
