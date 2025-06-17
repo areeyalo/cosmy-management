@@ -523,7 +523,7 @@ public class OrderService {
 			}
 
 			List<Product> productList = new ArrayList<>();
-			List<Product> pdData = orderRepositoryJdbc.findProductOrderDetailByOrderNo(orderNo);
+			List<Product> pdData = orderRepositoryJdbc.findCalProductByOrderNoAndCheckQty(orderNo);
 			for (Product prod : pdData) {
 				Product product = new Product();
 				product.setProductId(prod.getProductId());

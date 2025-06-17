@@ -394,10 +394,7 @@ const AdminOrCenterRole = ({ orderData }) => {
                     return (
                         <React.Fragment key={`${productsIndex}`}>
                             {product.productDetails.map((detail, detailIndex) => {
-                                const totalStockItemsLength = detail.items.reduce((sum, item) => sum + item.stockItem.length, 0);
-                                const itemCount = detail.items.length;
-                                const adjustedStockItemsLength = (itemCount + totalStockItemsLength) / 2;
-
+                                     const itemCount = detail.items.length;
                                 return (
                                     <React.Fragment key={`${productsIndex}-${detailIndex}`}>
                                         {detail.items.map((item, itemIndex) => {
@@ -409,7 +406,7 @@ const AdminOrCenterRole = ({ orderData }) => {
                                                     <React.Fragment key={`${productsIndex}-${detailIndex}-${itemIndex}}`}>
                                                         <TableRow key={`${productsIndex}-${detailIndex}-${itemIndex}`}>
                                                             {itemIndex === 0 && (
-                                                                <TableCell className="table-cell-body" rowSpan={itemCount + adjustedStockItemsLength} sx={{ textAlign: 'center' }}>
+                                                                <TableCell className="table-cell-body" rowSpan={itemCount * 2} sx={{ textAlign: 'center' }}>
                                                                     <CardMedia
                                                                         sx={{ width: 60, height: 60, margin: 'auto' }}
                                                                         component="img"
@@ -420,10 +417,10 @@ const AdminOrCenterRole = ({ orderData }) => {
 
                                                             {itemIndex === 0 && (
                                                                 <>
-                                                                    <TableCell className="table-cell-body" rowSpan={itemCount + adjustedStockItemsLength} sx={{ textAlign: 'center' }}>
+                                                                    <TableCell className="table-cell-body" rowSpan={itemCount * 2} sx={{ textAlign: 'center' }}>
                                                                         {product.productName}
                                                                     </TableCell>
-                                                                    <TableCell className="table-cell-body" rowSpan={itemCount + adjustedStockItemsLength} sx={{ textAlign: 'center' }}>
+                                                                    <TableCell className="table-cell-body" rowSpan={itemCount * 2} sx={{ textAlign: 'center' }}>
                                                                         {detail.color}
                                                                     </TableCell>
                                                                 </>
@@ -518,7 +515,7 @@ const AdminOrCenterRole = ({ orderData }) => {
                                             );
                                         })}
                                         <TableCell className="table-cell-line-body" colSpan={11} />
-                                        {detailIndex === product.productDetails.length - 1 && (
+                                        {/* {detailIndex === product.productDetails.length - 1 && (
                                             <>
                                                 <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                     <TableCell className="table-cell-body" colSpan={6} />
@@ -542,7 +539,7 @@ const AdminOrCenterRole = ({ orderData }) => {
                                                     <TableCell className="table-cell-body" align='right'> <span style={{ color: 'green' }}>{productTotalReqQty - productTotalReqOver}</span></TableCell>
                                                 </TableRow>
                                             </>
-                                        )}
+                                        )} */}
                                     </React.Fragment>
                                 )
                             }
