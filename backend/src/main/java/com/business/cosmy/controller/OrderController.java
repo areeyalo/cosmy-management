@@ -218,7 +218,23 @@ public class OrderController {
             e.printStackTrace();
         }
     }
+     @GetMapping("/printSummaryReport/orderno/{orderno}")
+    public void printSummaryReport(
+            HttpServletResponse response,
+            @PathVariable String orderno) {
+        try {
+            
+           
+            response.setContentType("application/pdf");
+            String headerKey = "Content-Disposition";
+            String headerValue = "attachment; filename=SummaryReport_" + orderno + ".pdf";
+            response.setHeader(headerKey, headerValue);
 
+            orderService.generateSummaryReport(response, orderno);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
     @PutMapping("/check-stock")
     public ResponseEntity<ResponseDTO> checkStock(
             @RequestParam String orderNo,

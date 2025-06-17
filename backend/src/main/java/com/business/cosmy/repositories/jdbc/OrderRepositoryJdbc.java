@@ -116,7 +116,7 @@ public interface OrderRepositoryJdbc {
 	
 	List<SaleOrderPrintPackingDTO> findPackingItemsByOrderNoAndSalesOrderNo(String startDate, String endDate,String search);
 	List<SaleOrderPrintPackingDTO> findByOrderNoAndBillingDate(String  orderno);
-
+	List<SaleOrderPrintPackingDTO> findSummaryReportOrderNo(String  orderno);
 	int updateStepFlow(int stepId, String orderNo, String empId);
 
 	int updateCalDiscountRate(String orderNo);
