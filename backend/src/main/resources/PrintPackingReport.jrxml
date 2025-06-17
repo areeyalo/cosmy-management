@@ -65,18 +65,18 @@
 		<variableExpression><![CDATA[$F{qty}]]></variableExpression>
 	</variable>
 	<group name="Group1" isResetPageNumber="true">
-		<groupExpression><![CDATA[$F{salesorderno}]]></groupExpression>
+		<groupExpression><![CDATA[$F{building} + $F{floor} + $F{salesorderno}]]></groupExpression>
 		<groupHeader>
 			<band height="115">
 				<textField>
-					<reportElement x="68" y="82" width="28" height="23" uuid="cda7bf24-4c72-4091-8792-3ce887a36479"/>
+					<reportElement x="63" y="81" width="28" height="22" uuid="cda7bf24-4c72-4091-8792-3ce887a36479"/>
 					<textElement>
 						<font fontName="TH SarabunPSK" size="18"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{building}]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement x="152" y="83" width="28" height="23" uuid="638412c1-b357-478c-a287-63059921c1bd"/>
+					<reportElement x="150" y="81" width="28" height="21" uuid="638412c1-b357-478c-a287-63059921c1bd"/>
 					<textElement>
 						<font fontName="TH SarabunPSK" size="18"/>
 					</textElement>
@@ -104,21 +104,21 @@
 					<text><![CDATA[Order No :]]></text>
 				</staticText>
 				<textField>
-					<reportElement x="88" y="50" width="100" height="30" uuid="7fb7117f-1dab-4b29-b660-6e796ce54379"/>
+					<reportElement x="88" y="51" width="100" height="30" uuid="7fb7117f-1dab-4b29-b660-6e796ce54379"/>
 					<textElement>
 						<font fontName="TH SarabunPSK" size="18"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{orderno}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement x="8" y="80" width="60" height="24" uuid="e37efee3-9709-4637-a09d-483834081051"/>
+					<reportElement x="8" y="80" width="52" height="23" uuid="e37efee3-9709-4637-a09d-483834081051"/>
 					<textElement>
 						<font fontName="TH SarabunPSK" size="18" isBold="true"/>
 					</textElement>
 					<text><![CDATA[อาคาร   : ]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="110" y="82" width="37" height="23" uuid="34317ecd-c2be-45c0-84e4-1bcf6ed14823"/>
+					<reportElement x="110" y="81" width="37" height="22" uuid="34317ecd-c2be-45c0-84e4-1bcf6ed14823"/>
 					<textElement>
 						<font fontName="TH SarabunPSK" size="18" isBold="true"/>
 					</textElement>
@@ -182,8 +182,8 @@
 			</band>
 		</groupFooter>
 	</group>
-	<group name="Group2" isReprintHeaderOnEachPage="true">
-		<groupExpression><![CDATA[$F{floor}]]></groupExpression>
+	<group name="Group2" isStartNewPage="true">
+		<groupExpression><![CDATA[$F{orderno} + "|" + $F{salesorderno} + "|" + $F{building} + "|" + $F{floor}]]></groupExpression>
 		<groupHeader>
 			<band height="39">
 				<line>
@@ -216,7 +216,7 @@
 					<text><![CDATA[QTY]]></text>
 				</staticText>
 				<line>
-					<reportElement x="0" y="38" width="555" height="1" uuid="357eb347-b3cc-49cc-9166-c6f719782a70">
+					<reportElement stretchType="RelativeToTallestObject" x="0" y="38" width="555" height="1" uuid="357eb347-b3cc-49cc-9166-c6f719782a70">
 						<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
 					</reportElement>
 					<graphicElement>
@@ -251,7 +251,7 @@
 		<groupHeader>
 			<band height="45">
 				<textField>
-					<reportElement x="20" y="10" width="100" height="30" uuid="de44340c-69c4-4cec-8e68-f4c21f6b9919"/>
+					<reportElement x="20" y="10" width="100" height="30" printWhenGroupChanges="Group1" uuid="de44340c-69c4-4cec-8e68-f4c21f6b9919"/>
 					<textElement>
 						<font fontName="TH SarabunPSK" size="18"/>
 					</textElement>
@@ -286,7 +286,7 @@
 					<textFieldExpression><![CDATA[$F{col4}]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="520" y="11" width="35" height="30" uuid="6f057d3f-e7b2-42ea-adf3-2679631d0c0f">
+					<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="518" y="11" width="35" height="30" uuid="6f057d3f-e7b2-42ea-adf3-2679631d0c0f">
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					</reportElement>
 					<textElement>
@@ -312,11 +312,11 @@
 	<pageHeader>
 		<band height="37" splitType="Stretch">
 			<textField>
-				<reportElement x="425" y="0" width="138" height="30" uuid="a9e87b4a-760d-4de0-ba6d-ee24ee08268d"/>
+				<reportElement x="399" y="0" width="158" height="30" uuid="a9e87b4a-760d-4de0-ba6d-ee24ee08268d"/>
 				<textElement>
 					<font fontName="TH SarabunPSK" size="18"/>
 				</textElement>
-				<textFieldExpression><![CDATA["ประจำวันที่" + " " +$F{billingdate}]]></textFieldExpression>
+				<textFieldExpression><![CDATA["Billing Date :" + " " +$F{billingdate}]]></textFieldExpression>
 			</textField>
 		</band>
 	</pageHeader>

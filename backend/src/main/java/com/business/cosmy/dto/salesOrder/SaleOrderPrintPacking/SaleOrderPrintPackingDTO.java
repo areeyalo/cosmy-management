@@ -1,5 +1,6 @@
 package com.business.cosmy.dto.salesOrder.SaleOrderPrintPacking;
 
+import java.math.BigDecimal;
 import java.sql.Date;
 import java.util.List;
 import java.time.LocalDateTime;
@@ -19,6 +20,28 @@ public class SaleOrderPrintPackingDTO {
 
     @JsonProperty("salesorderno")
     private String salesorderno;
+    @JsonProperty("deliveryno")
+    private String deliveryno;
+
+    @JsonProperty("billingno")
+    private String billingno;
+
+    @JsonProperty("totamount")
+    private BigDecimal totamount;
+
+    @JsonProperty("vat_amount")
+    private BigDecimal vat_amount;
+
+    @JsonProperty("total_inc_vat")
+    private BigDecimal total_inc_vat;
+    @JsonProperty("custsurename")
+    private String custsurename;
+    @JsonProperty("custname")
+    private String custname;
+    @JsonProperty("companyname")
+    private String companyname;
+    @JsonProperty("shipaddress")
+    private String shipaddress;
 
     @JsonProperty("productcode")
     private String productcode;

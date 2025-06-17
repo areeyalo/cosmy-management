@@ -1255,7 +1255,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 						        MIN(P.FLOOR) AS floor
 						    FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H H
 						    JOIN COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_D D ON H.ORDER_NO = D.ORDER_NO AND H.SALES_ID = D.SALES_ID
-						    JOIN COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO AND DH.STEP_ID >= 10 AND DH.STEP_ID != 99
+						    JOIN COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO AND DH.STEP_ID >= 50 AND DH.STEP_ID != 99
 						    JOIN COSMY_ONLINE.dbo.CM_MAS_PRODUCTS P ON LEFT(D.MATERIAL, 6) = P.PRODUCT_NAME
 						    WHERE CONVERT(DATE, H.BILLING_DATE) BETWEEN ? AND ?
 						      AND H.SALES_ORDER_NO LIKE ?
@@ -1291,7 +1291,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 						        MIN(P.FLOOR) AS floor
 						    FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H H
 						    JOIN COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_D D ON H.ORDER_NO = D.ORDER_NO AND H.SALES_ID = D.SALES_ID
-						    JOIN COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO AND DH.STEP_ID >= 10 AND DH.STEP_ID != 99
+						    JOIN COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO AND DH.STEP_ID >= 50 AND DH.STEP_ID != 99
 						    JOIN COSMY_ONLINE.dbo.CM_MAS_PRODUCTS P ON LEFT(D.MATERIAL, 6) = P.PRODUCT_NAME
 						    WHERE CONVERT(DATE, H.BILLING_DATE) BETWEEN ? AND ?
 						      AND H.ORDER_NO LIKE ?
@@ -1352,10 +1352,10 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				"        JOIN cosmy_online.dbo.cm_sap_sales_order_d d  " +
 				"            ON h.order_no = d.order_no AND h.sales_id = d.sales_id  " +
 				"        JOIN cosmy_online.dbo.cmy_demand_order_h dh  " +
-				"            ON h.order_no = dh.order_no AND dh.step_id >= 10 AND dh.step_id != 99  " +
+				"            ON h.order_no = dh.order_no AND dh.step_id >= 50 AND dh.step_id != 99  " +
 				"        JOIN cosmy_online.dbo.cm_mas_products p  " +
 				"            ON LEFT(d.material, 6) = p.product_name  " +
-				"        WHERE h.order_no = ? " +  
+				"        WHERE h.order_no = ? " +
 				"        GROUP BY h.order_no, h.sales_order_no, LEFT(d.material, 7), SUBSTRING(d.material, 8, 3) " +
 				"    ) AS subquery1 " +
 				"), " +
@@ -1396,8 +1396,8 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				"        WHEN sortrow = 0 THEN SUM(total_qty) OVER (PARTITION BY orderno, salesorderno, productcode) " +
 				"        ELSE NULL " +
 				"    END AS qty, " +
-				"    building, " +
-				"    floor, " +
+				"    ISNULL(building, '-') AS building, " +
+				"    ISNULL(floor, '-') AS floor, " +
 				"    FORMAT(CONVERT(DATE, billingdate, 103), 'dd/MM/yyyy', 'th-TH') AS billingdate, " +
 				"    FORMAT(GETDATE(), 'dd/MM/yyyy HH:mm:ss', 'th-TH') AS timestamp " +
 				"FROM groupeddata " +
@@ -1406,6 +1406,54 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				"    salesorderno ASC, " +
 				"    productcode ASC, " +
 				"    sortrow ASC;";
+
+		List<Object> params = new ArrayList<>();
+		params.add(orderno);
+		List<SaleOrderPrintPackingDTO> response = new ArrayList<>();
+
+		try {
+			response = jdbcTemplate.query(sSql, new BeanPropertyRowMapper<>(SaleOrderPrintPackingDTO.class),
+					params.toArray());
+			System.out.println(" executing query: " + response);
+		} catch (DataAccessException e) {
+			System.out.println("Error executing query: " + e.getMessage());
+		}
+
+		return response;
+	}
+
+	@Override
+	public List<SaleOrderPrintPackingDTO> findSummaryReportOrderNo(String orderno) {
+
+		String sSql = "SELECT " +
+				"  h.order_no AS orderno, " +
+				"  h.sales_order_no AS salesorderno, " +
+				"  h.delivery_no AS deliveryno, " +
+				"  h.billing_no AS billingno, " +
+				"  h.tot_amount AS totamount, " +
+				"  CAST(ROUND(h.tot_amount * 1.07, 2) AS DECIMAL(10,2)) AS total_inc_vat, " +
+				"  CAST(ROUND(h.tot_amount * 0.07, 2) AS DECIMAL(10,2)) AS vat_amount, " +
+				"  SUM(d.req_qty) AS qty, " +
+				"  FORMAT(CONVERT(DATE, h.billing_date, 103), 'dd/MM/yyyy', 'th-TH') AS billingdate, " +
+				"  c.cust_name AS custname, " +
+				"  c.cust_surname AS custsurename, " +
+				"  cp.company_name AS companyname, " +
+				"  ad.ship_address AS shipaddress " +
+				"FROM cosmy_online.dbo.cm_sap_sales_order_h h " +
+				"JOIN cosmy_online.dbo.cm_sap_sales_order_d d " +
+				"  ON h.order_no = d.order_no AND h.sales_id = d.sales_id " +
+				"JOIN cosmy_online.dbo.cmy_demand_order_h dh " +
+				"  ON h.order_no = dh.order_no AND dh.step_id >= 50 AND dh.step_id != 99 " +
+				"JOIN cosmy_online.dbo.cm_mas_customers c " +
+				"  ON dh.customer_id = c.customer_id " +
+				"JOIN cosmy_online.dbo.cm_mas_company cp " +
+				"  ON cp.company_id = c.company_id " +
+				"JOIN cosmy_online.dbo.cm_shipping_address ad " +
+				"  ON ad.company_id = cp.company_id " +
+				"WHERE h.order_no = ? " +
+				"GROUP BY " +
+				"  h.order_no, h.sales_order_no, h.delivery_no, h.billing_no, h.tot_amount, " +
+				"  h.billing_date, c.cust_name, c.cust_surname, cp.company_name, ad.ship_address";
 
 		List<Object> params = new ArrayList<>();
 		params.add(orderno);
@@ -1448,6 +1496,8 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 		return statusOrderDetailList;
 	}
 
+<<<<<<< HEAD
+=======
 	@Override
 	public List<Product> findCalProductByOrderNoAndCheckQty(String orderNo) {
 		String baseSql = "SELECT DISTINCT PD.PRODUCT_ID ,PD.PRODUCT_NAME AS PRODUCT_NAME, PY.PRODUCT_TYPE_ID, PY.PRODUCT_TYPE_NAME   "
@@ -1467,4 +1517,5 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	}
 
 
+>>>>>>> main
 }

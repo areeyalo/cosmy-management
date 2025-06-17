@@ -114,7 +114,7 @@ const PrintPackingList = () => {
 
         dispatch(unLoading());
     };
-    const handleDownload = async (orderno) => {
+    const handleDownloadPrintPacking = async (orderno) => {
         try {
             const response = await axios.get(
                 `${baseURL}/api/order/printpacking/orderno/${orderno}`,
@@ -136,6 +136,7 @@ const PrintPackingList = () => {
         }
     };
 
+
     const handlePreview = async (orderno) => {
         try {
             const response = await axios.get(
@@ -153,7 +154,27 @@ const PrintPackingList = () => {
             console.error("Error fetching PDF preview:", error);
         }
     };
+     const handleDownloadSummaryReport = async (orderno) => {
+        try {
+            const response = await axios.get(
+                `${baseURL}/api/order/printSummaryReport/orderno/${orderno}`,
+                {
+                    responseType: "blob",
+                }
+            );
 
+            const url = window.URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
+            const link = document.createElement("a");
+            link.href = url;
+            link.setAttribute("download", `SummaryReport_${orderno}.pdf`);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        } catch (error) {
+            console.error("Download failed:", error);
+            alert("ไม่สามารถดาวน์โหลดเอกสารได้");
+        }
+    };
     const handleChangePage = (event, newPage) => {
         dispatch(showLoading());
         setPageNo(newPage);
@@ -342,6 +363,10 @@ const PrintPackingList = () => {
                                                     <Button
                                                         variant="outlined"
                                                         size="small"
+                                                        onClick={() => {
+
+                                                            handleDownloadSummaryReport(order.orderno);
+                                                        }}
                                                         sx={{
                                                             border: '2px solid #003F51', 
                                                             color: '#003F51',
@@ -364,7 +389,7 @@ const PrintPackingList = () => {
                                                         size="small"
                                                         onClick={() => {
 
-                                                            handleDownload(order.orderno);
+                                                            handleDownloadPrintPacking(order.orderno);
                                                         }}
 
                                                         sx={{
