@@ -224,7 +224,7 @@ const SalesOrderDetail = (props) => {
 
                                             product.productDetails.forEach((detail) => {
                                                 detail.itemRate.forEach((item) => {
-                                                    console.log(item);
+                                                   
                                                     productTotalReqQty += item.qty;
                                                     productTotalAmount += item.totalSap;
                                                     totalAmount += item.priceSap;
@@ -241,7 +241,7 @@ const SalesOrderDetail = (props) => {
                                                     {product.productDetails.map((detail, detailIndex) => {
 
                                                         const itemCount = detail.itemRate.length;
-                                                        console.log(itemCount);
+                                              
                                                         return (
                                                             <React.Fragment key={`${productIndex}-${detailIndex}`}>
                                                                 {detail.itemRate.map((item, itemIndex) => (

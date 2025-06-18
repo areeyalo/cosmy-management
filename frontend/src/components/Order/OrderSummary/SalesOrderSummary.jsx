@@ -113,6 +113,7 @@ const SalesOrderSummarry = (props) => {
     const netAmountEx = netAmount - totalTax;
     const netAmountIn = netAmount + totalTax;
 
+
     return (
         <Grid item xs={12} md={12} lg={12} xl={12}>
             <TableContainer component={Card} sx={{

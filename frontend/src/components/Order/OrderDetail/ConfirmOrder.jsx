@@ -515,7 +515,7 @@ const AdminOrCenterRole = ({ orderData }) => {
                                             );
                                         })}
                                         <TableCell className="table-cell-line-body" colSpan={11} />
-                                        {/* {detailIndex === product.productDetails.length - 1 && (
+                                        {detailIndex === product.productDetails.length - 1 && (
                                             <>
                                                 <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                     <TableCell className="table-cell-body" colSpan={6} />
@@ -539,7 +539,7 @@ const AdminOrCenterRole = ({ orderData }) => {
                                                     <TableCell className="table-cell-body" align='right'> <span style={{ color: 'green' }}>{productTotalReqQty - productTotalReqOver}</span></TableCell>
                                                 </TableRow>
                                             </>
-                                        )} */}
+                                        )}
                                     </React.Fragment>
                                 )
                             }

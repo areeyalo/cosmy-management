@@ -14,4 +14,6 @@ public interface ApproveOrdersRepositoryJdbc {
 	
 	List<SalesItemDTO> findSalesItemByOrderNoAndDiscountRateAndProductIdAndColor(String orderNo,
 			Integer discountRate, Integer productId, String color);
+	
+	void updateTotalRequired(String orderNo);
 }

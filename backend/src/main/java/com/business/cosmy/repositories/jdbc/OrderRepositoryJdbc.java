@@ -96,6 +96,10 @@ public interface OrderRepositoryJdbc {
 
 	ResponseDTO processUpdateStockByOrderNo(String orderNo);
 
+	ResponseDTO processAssignStockSkuUpdateAll();
+
+	ResponseDTO processUpdateStockAll();
+
 	// ดั้งเดิม
 	int insertOrderReserved(String orderNo, List<String> busName, String empId);
 
@@ -121,7 +125,7 @@ public interface OrderRepositoryJdbc {
 	
 	List<SaleOrderPrintPackingDTO> findPackingItemsByOrderNoAndSalesOrderNo(String startDate, String endDate,String search);
 	List<SaleOrderPrintPackingDTO> findByOrderNoAndBillingDate(String  orderno);
-
+	List<SaleOrderPrintPackingDTO> findSummaryReportOrderNo(String  orderno);
 	int updateStepFlow(int stepId, String orderNo, String empId);
 
 	int updateCalDiscountRate(String orderNo);

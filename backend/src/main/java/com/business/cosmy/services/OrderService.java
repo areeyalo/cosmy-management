@@ -18,7 +18,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ResourceUtils;
 
-import java.io.ByteArrayOutputStream;
 import com.business.cosmy.dto.CartItem;
 import com.business.cosmy.dto.CartItemDiscountRate;
 import com.business.cosmy.dto.DiscountRateOrder;
@@ -34,7 +33,6 @@ import com.business.cosmy.dto.TotalOrderWaitCreateSales;
 import com.business.cosmy.dto.salesOrder.SaleOrderPrintPacking.SaleOrderPrintPackingDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderItemDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderRequestDTO;
-import com.business.cosmy.dto.salesOrder.SalesOrderResponse.DetailSAPData;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.OrderSAPInfo;
 import com.business.cosmy.entity.OrderDetail;
 import com.business.cosmy.entity.OrderHead;
@@ -509,10 +507,10 @@ public class OrderService {
 			discountRate.setDiscountRate(rateRes.getDiscountRate());
 
 			String refId = orderRepositoryJdbc.findRefIdByOrderNoAndDiscountRate(
-						orderNo,
-						rateRes.getDiscountRate());
+					orderNo,
+					rateRes.getDiscountRate());
 			discountRate.setRefId(refId);
-			
+
 			if (opData.getStepId() >= 30 && opData.getStepId() != 99) {
 				SapSalesOrderH saleOrderH = new SapSalesOrderH();
 				saleOrderH = salesOrderService.findSalesDataByOrderNoAndDiscountRate(
@@ -1016,6 +1014,40 @@ public class OrderService {
 		}
 	}
 
+	public void generateSummaryReport(HttpServletResponse response, String orderno) {
+		try {
+			List<SaleOrderPrintPackingDTO> data = orderRepositoryJdbc.findSummaryReportOrderNo(orderno);
+
+			if (data.isEmpty()) {
+				response.sendError(HttpServletResponse.SC_NOT_FOUND,
+						"No data found for orderNos: " + orderno);
+				return;
+			}
+
+			File reportFile = ResourceUtils.getFile("classpath:OrderSummaryReport.jrxml");
+			JasperReport jasperReport = JasperCompileManager.compileReport(reportFile.getAbsolutePath());
+
+			JRBeanCollectionDataSource dataSource = new JRBeanCollectionDataSource(data);
+
+			Map<String, Object> parameters = new HashMap<>();
+			parameters.put("net.sf.jasperreports.awt.ignore.missing.font", "true");
+			parameters.put("net.sf.jasperreports.default.font.name", "TH SarabunPSK");
+
+			JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters, dataSource);
+
+			JRPdfExporter exporter = new JRPdfExporter();
+			exporter.setExporterInput(new SimpleExporterInput(jasperPrint));
+			exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(response.getOutputStream()));
+			exporter.exportReport();
+		} catch (IOException | JRException e) {
+			try {
+				response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Failed to generate report.");
+			} catch (IOException ioException) {
+				ioException.printStackTrace();
+			}
+		}
+	}
+
 	public List<OrderSAPInfo> OrderSAPInfomationByOrderNo(String orderNo) {
 		List<OrderSAPInfo> listOrders = orderRepositoryJdbc.findOrderSAPInfomationByOrderNo(orderNo);
 		return listOrders;
@@ -1049,6 +1081,19 @@ public class OrderService {
 			System.out.println("An error occurred: " + e.getMessage());
 		}
 		return response;
+	}
+
+	public void updateStockQty() {
+		try {
+			ResponseDTO response = orderRepositoryJdbc.processUpdateStockAll();
+			if (response.getMessage().equals("Success")) {
+				orderRepositoryJdbc.processAssignStockSkuUpdateAll();
+			}
+		} catch (DataAccessException e) {
+			System.out.println("Database access error: " + e.getMessage());
+		} catch (Exception e) {
+			System.out.println("An error occurred: " + e.getMessage());
+		}
 	}
 
 }

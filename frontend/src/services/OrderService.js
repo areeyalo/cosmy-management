@@ -167,7 +167,6 @@ const calculateDiscountRate = (orderNo, createdBy) => {
 }
 
 
-
 const PrintPackingList = async (startDate,endDate,search) => {
    
     return await axios

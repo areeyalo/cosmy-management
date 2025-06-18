@@ -15,7 +15,7 @@ import AlertService from "../../../services/AlertService";
 import Swal from "sweetalert2";
 import { useNavigate } from 'react-router-dom';
 import { useParams } from "react-router-dom";
-
+import OrderService from "../../../services/OrderService";
 import ApproveOrdersService from "../../../services/ApproveOrdersService";
 import SalesOrderDetail from "../../../components/Order/OrderDetail/SalesOrderDetail";
 import SalesOrderSummary from "../../../components/Order/OrderSummary/SalesOrderSummary";
@@ -24,6 +24,8 @@ const ApproveOrderDetail = () => {
   const { orderNo } = useParams();
   const dispatch = useDispatch();
   const [discountData, setDiscountData] = useState(null);
+  const [orderDate, setOrderDate] = useState("");
+  const [custData, setCustData] = useState("");
   const [stepId, setStepId] = useState("");
   const [empId, setEmpId] = useState("");
   const [orderData, setOrderData] = useState("");
@@ -46,8 +48,21 @@ const ApproveOrderDetail = () => {
     });
 
     setStepId(result.stepId);
-    setOrderData(result);
-    setDiscountData(result.discountData);
+    await OrderService.getOrderDetailDiscountRateCal(orderNo).then((res => {
+      setDiscountData(res);
+      setOrderDate(res.orderDate);
+      setOrderData(result);
+      let cust = {
+        custName: res.custName,
+        custSurname: res.custSurname,
+        shipAddress: res.shipAddress,
+        shipDistrict: res.shipDistrict,
+        shipProvince: res.shipProvince,
+        shipPostcode: res.shipPostcode,
+        shipPhone: res.shipPhone
+      }
+      setCustData(cust);
+    }))
     dispatch(unLoading());
   };
 
@@ -144,7 +159,7 @@ const ApproveOrderDetail = () => {
       <Grid item lg={2} >
       </Grid>
       <Grid item lg={7} md={12} sm={12} xs={12} mb={2}>
-        {/* <SalesOrderDetail orderData={orderData} discountData={discountData} stepId={stepId} /> */}
+        <SalesOrderDetail orderData={orderData} discountData={discountData} stepId={stepId} />
       </Grid>
       <Grid item lg={3} md={12} sm={12} xs={12}>
         <TableContainer
