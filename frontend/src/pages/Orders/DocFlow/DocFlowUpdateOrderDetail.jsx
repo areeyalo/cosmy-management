@@ -16,8 +16,8 @@ import {
     Collapse,
     IconButton,
 } from "@mui/material";
-import OrderDetail from "../../../components/Order/OrderDetail";
-import OrderSummary from "../../../components/Order/OrderSummary";
+import SalesOrderDetail from "../../../components/Order/OrderDetail/SalesOrderDetail";
+import SalesOrderSummary from "../../../components/Order/OrderSummary/SalesOrderSummary";
 import OrderService from "../../../services/OrderService";
 import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
@@ -278,7 +278,7 @@ const DocFlowUpdateOrderDetail = () => {
             <Grid item lg={2} >
             </Grid>
             <Grid item lg={7} md={12} sm={12} xs={12} mb={2}>
-                <OrderDetail orderData={orderData} discountData={discountData} stepId={stepId} />
+                <SalesOrderDetail orderData={orderData} discountData={discountData} stepId={stepId} />
             </Grid>
             <Grid item lg={3} md={12} sm={12} xs={12}>
                 <TableContainer
@@ -292,9 +292,11 @@ const DocFlowUpdateOrderDetail = () => {
                         <Typography fontSize={12} color="primary.main" mt={1}>{custData.shipProvince} {custData.shipPostcode}</Typography>
                         <Typography fontSize={12} color="primary.main" fontWeight={600} mt={2} mb={1}>{formatPhoneNumber(custData.shipPhone)}</Typography>
                     </Box>
-                    <Typography fontSize={12} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography><Typography fontSize={12} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>
+                    <Typography fontSize={12} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง {formattedDate} {formattedTime}</Typography>
                 </TableContainer>
-                <OrderSummary orderData={orderData} discountData={discountData} stepId={stepId} />
+
+                <SalesOrderSummary orderData={orderData} discountData={discountData} stepId={stepId} />
+
                 {(stepId == process.env.REACT_APP_STEP_CREATE_SALES_ORDER || stepId == process.env.REACT_APP_STEP_CREATE_DELIVERY) && (
                     <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
                         <Button
@@ -320,13 +322,6 @@ const DocFlowUpdateOrderDetail = () => {
                         <Typography id="modal-modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold', fontSize: '14px' }}>
                             สถานะซ่อม Delivery & Billing
                         </Typography>
-                        {/* <Button variant="contained" sx={{ backgroundColor: '#003F51', color: '#fff', width: { xs: '20%', sm: '20%', md: '20%', lg: '20%' }, fontSize: '14px'}} >
-                        <SmartDisplayIcon/> TEST RUN
-                        </Button>
-                        <Button variant="contained" sx={{ backgroundColor: '#003F51', color: '#fff', width: { xs: '20%', sm: '20%', md: '20%', lg: '20%' }, fontSize: '14px'}}>
-                        <SmartDisplayIcon/> ACTUAL RUN
-                        </Button> */}
-
                         <Button
                             sx={{
                                 font: 'normal bold 14px NotoSansThai',

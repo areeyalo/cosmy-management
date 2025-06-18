@@ -1,7 +1,6 @@
 package com.business.cosmy.repositories.impl;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +27,7 @@ import com.business.cosmy.dto.StatusOrderDetailDTO;
 import com.business.cosmy.dto.StockItem;
 import com.business.cosmy.dto.TotalOrderWaitCreateSales;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.OrderSAPInfo;
+import com.business.cosmy.entity.OrderDetail;
 import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderRequestDTO;
 import com.business.cosmy.dto.salesOrder.SaleOrderPrintPacking.SaleOrderPrintPackingDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.DetailSAPData;
@@ -496,21 +496,23 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 			Integer discountRate, Integer productId, String color) {
 		String baseSql = "WITH DEMAND_ITEM_DATA AS ( "
 				+ "SELECT DISTINCT R.ORDER_NO,VPM.PRODUCT_ID , R.SEQ_NO ,VPM.CUP,VPM.CUP_SAP ,VPM.[SIZE], VPM.SIZE_SAP "
-				+ ",VPM.COLOR_SAP , COUNT(R.CHECK_QTY) AS QTY ,D.PRICE_INCVAT AS PRICE , R.DISCOUNT_RATE, "
+				+ ",VPM.COLOR_SAP ,SOD.NET_VALUE AS PRICE_SAP, SOD.SUB_TOTAL AS TOTAL_SAP, COUNT(R.CHECK_QTY) AS QTY ,D.PRICE_INCVAT AS PRICE , R.DISCOUNT_RATE, "
 				+ "(D.PRICE_INCVAT * R.DISCOUNT_RATE / 100) AS DISCOUNT_PRICE , R.CHECK_STOCK "
 				+ "FROM CMY_DEMAND_ORDER_D_RATE R "
 				+ "INNER JOIN CMY_DEMAND_ORDER_D D ON R.ORDER_NO = D.ORDER_NO AND R.D_ORDER_ID = D.D_ORDER_ID "
 				+ "LEFT JOIN VIEW_PRODUCT_MASTER VPM ON VPM.ITEM_CODE = R.ITEM_CODE "
-				+ "GROUP BY R.ORDER_NO,VPM.PRODUCT_ID , R.SEQ_NO ,VPM.CUP,VPM.CUP_SAP ,VPM.[SIZE], VPM.SIZE_SAP,D.PRICE_INCVAT , "
+				+ "LEFT JOIN [CM_SAP_SALES_ORDER_D] SOD ON R.REF_ID = SOD.REF_ID AND VPM.ITEM_CODE =  SUBSTRING(SOD.MATERIAL , 1, LEN(VPM.ITEM_CODE)) "
+				+ "WHERE R.ORDER_NO = ? AND R.CHECK_STOCK = '1' "
+				+ "GROUP BY R.ORDER_NO,VPM.PRODUCT_ID , R.SEQ_NO ,VPM.CUP,VPM.CUP_SAP ,VPM.[SIZE], VPM.SIZE_SAP, SOD.NET_VALUE, SOD.SUB_TOTAL, D.PRICE_INCVAT , "
 				+ "R.DISCOUNT_RATE ,VPM.COLOR_SAP ,R.CHECK_STOCK ) "
-				+ "SELECT SEQ_NO ,CUP,CUP_SAP ,[SIZE], SIZE_SAP , QTY ,PRICE ,DISCOUNT_PRICE, DISCOUNT_RATE , (PRICE - DISCOUNT_PRICE) AS TOTAL_PRICE "
+				+ "SELECT SEQ_NO ,CUP,CUP_SAP ,[SIZE], SIZE_SAP , QTY ,PRICE , PRICE_SAP, TOTAL_SAP, DISCOUNT_PRICE, DISCOUNT_RATE , (PRICE - DISCOUNT_PRICE) AS TOTAL_PRICE "
 				+ "FROM DEMAND_ITEM_DATA "
 				+ "WHERE ORDER_NO = ? AND DISCOUNT_RATE = ? AND CHECK_STOCK = '1' AND PRODUCT_ID = ? AND COLOR_SAP = ? ";
 
 		List<CartItemDiscountRate> cartList = new ArrayList<>();
 		try {
 			cartList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(CartItemDiscountRate.class), orderNo,
-					discountRate, productId, color);
+					orderNo, discountRate, productId, color);
 
 		} catch (DataAccessException e) {
 			System.out.println(e);
@@ -523,21 +525,24 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 			String color) {
 		String baseSql = "WITH DEMAND_ITEM_DATA AS ( "
 				+ "SELECT DISTINCT R.ORDER_NO, VPM.PRODUCT_ID , R.SEQ_NO ,VPM.CUP, VPM.CUP_SAP ,VPM.[SIZE], VPM.SIZE_SAP "
-				+ ",VPM.COLOR_SAP , COUNT(R.CHECK_QTY) AS QTY ,D.PRICE_EXCVAT AS PRICE ,R.CHECK_STOCK "
+				+ ",VPM.COLOR_SAP ,SOD.NET_VALUE AS PRICE_SAP, SOD.SUB_TOTAL AS TOTAL_SAP , COUNT(R.CHECK_QTY) AS QTY ,D.PRICE_EXCVAT AS PRICE ,R.CHECK_STOCK "
 				+ "FROM CMY_DEMAND_ORDER_D_RATE R "
 				+ "LEFT JOIN VIEW_PRODUCT_MASTER VPM ON VPM.ITEM_CODE = R.ITEM_CODE "
 				+ "LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = R.ORDER_NO AND D.STYLE = LEFT(R.ITEM_CODE, 6) "
 				+ "AND D.CUP = VPM.CUP AND D.SIZE = VPM.SIZE AND D.COLOR = SUBSTRING(R.ITEM_CODE ,9 ,2) "
-				+ "GROUP BY R.ORDER_NO,VPM.PRODUCT_ID , R.SEQ_NO ,VPM.CUP,VPM.CUP_SAP ,VPM.[SIZE], VPM.SIZE_SAP,D.PRICE_EXCVAT , "
+				+ "LEFT JOIN [CM_SAP_SALES_ORDER_D] SOD ON R.REF_ID = SOD.REF_ID "
+				+ "AND VPM.ITEM_CODE =  SUBSTRING(SOD.MATERIAL , 1, LEN(VPM.ITEM_CODE)) "
+				+ "WHERE R.ORDER_NO = ? AND R.CHECK_STOCK = '1' "
+				+ "GROUP BY R.ORDER_NO,VPM.PRODUCT_ID , R.SEQ_NO ,VPM.CUP,VPM.CUP_SAP ,VPM.[SIZE], VPM.SIZE_SAP, SOD.NET_VALUE, SOD.SUB_TOTAL,D.PRICE_EXCVAT , "
 				+ "VPM.COLOR_SAP ,R.CHECK_STOCK ) "
-				+ "SELECT SEQ_NO ,CUP,CUP_SAP ,[SIZE], SIZE_SAP , QTY ,PRICE, CHECK_STOCK "
+				+ "SELECT SEQ_NO ,CUP,CUP_SAP ,[SIZE], SIZE_SAP , QTY ,PRICE, PRICE_SAP, TOTAL_SAP, CHECK_STOCK "
 				+ "FROM DEMAND_ITEM_DATA "
 				+ "WHERE ORDER_NO = ? AND PRODUCT_ID = ? AND COLOR_SAP = ? ";
 
 		List<CartItemDiscountRate> cartList = new ArrayList<>();
 		try {
 			cartList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(CartItemDiscountRate.class), orderNo,
-					productId, color);
+					orderNo, productId, color);
 
 		} catch (DataAccessException e) {
 			System.out.println(e);
@@ -849,6 +854,40 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 		} catch (DataAccessException e) {
 			System.out.println(e.getMessage());
 			response.setMessage("Fail");
+		}
+		return response;
+	}
+
+	@Override
+	public ResponseDTO processUpdateStockAll() {
+		String sSql = "EXEC sp_process_update_stock";
+
+		ResponseDTO response = new ResponseDTO();
+		try {
+			jdbcTemplate.update(sSql);
+			response.setMessage("Success");
+		} catch (DataAccessException e) {
+			System.out.println(e.getMessage());
+			response.setMessage("Fail");
+		}
+		return response;
+	}
+
+	@Override
+	public ResponseDTO processAssignStockSkuUpdateAll() {
+		String sSql = "EXEC sp_process_assign_stock_sku_update";
+
+		ResponseDTO response = new ResponseDTO();
+		try {
+			jdbcTemplate.update(sSql);
+			response.setMessage("Success");
+			response.setTotalSuccess(1);
+			response.setTotalFail(0);
+		} catch (DataAccessException e) {
+			System.out.println(e.getMessage());
+			response.setMessage("Fail");
+			response.setTotalFail(1);
+			response.setTotalSuccess(0);
 		}
 		return response;
 	}
@@ -1512,6 +1551,23 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 			System.out.println(e);
 		}
 		return productList;
+	}
+
+	@Override
+	public String findRefIdByOrderNoAndDiscountRate(String orderNo, Integer discountRate) {
+		String sSql = "SELECT TOP(1) * FROM [CMY_DEMAND_ORDER_D_RATE] "
+				+ "WHERE [ORDER_NO] = ? AND [DISCOUNT_RATE] = ? ";
+
+		OrderDetail detail = new OrderDetail();
+		try {
+			detail = jdbcTemplate.queryForObject(sSql, new BeanPropertyRowMapper<>(OrderDetail.class),
+					new Object[] {
+							orderNo, discountRate
+					});
+		} catch (DataAccessException e) {
+			System.out.println(e);
+		}
+		return detail.getRefId();
 	}
 
 }

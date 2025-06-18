@@ -18,7 +18,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ResourceUtils;
 
-import java.io.ByteArrayOutputStream;
 import com.business.cosmy.dto.CartItem;
 import com.business.cosmy.dto.CartItemDiscountRate;
 import com.business.cosmy.dto.DiscountRateOrder;
@@ -34,7 +33,6 @@ import com.business.cosmy.dto.TotalOrderWaitCreateSales;
 import com.business.cosmy.dto.salesOrder.SaleOrderPrintPacking.SaleOrderPrintPackingDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderItemDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderRequestDTO;
-import com.business.cosmy.dto.salesOrder.SalesOrderResponse.DetailSAPData;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.OrderSAPInfo;
 import com.business.cosmy.entity.OrderDetail;
 import com.business.cosmy.entity.OrderHead;
@@ -141,7 +139,7 @@ public class OrderService {
 			// product.setCheckStockOn(prod.getCheckStockOn());
 
 			List<ProductDetail> productDetailList = new ArrayList<>();
-			
+
 			List<ProductDetail> pdDetailData = new ArrayList<>();
 			if (flagExcludeCheckQty == 1) {
 				pdDetailData = orderRepositoryJdbc.findProductDetailNotConfirmQtyByOrderNoAndProductId(orderNo,
@@ -354,7 +352,7 @@ public class OrderService {
 				} else {
 					productDetail.setFilePath("");
 				}
-                productDetail.setCheckStock(pdDetail.getCheckStock());
+				productDetail.setCheckStock(pdDetail.getCheckStock());
 				List<CartItemDiscountRate> itemList = new ArrayList<>();
 				List<CartItemDiscountRate> itemData = orderRepositoryJdbc
 						.findCartItemNoCalByOrderNoAndProductIdAndColor(orderNo, prod.getProductId(),
@@ -369,6 +367,8 @@ public class OrderService {
 						item.setSizeSap(imDetail.getSizeSap());
 						item.setQty(imDetail.getQty());
 						item.setPrice(imDetail.getPrice());
+						item.setPriceSap(imDetail.getPriceSap());
+						item.setTotalSap(imDetail.getTotalSap());
 						item.setCheckStock(imDetail.getCheckStock());
 						itemList.add(item);
 					}
@@ -506,11 +506,17 @@ public class OrderService {
 			DiscountRateOrder discountRate = new DiscountRateOrder();
 			discountRate.setDiscountRate(rateRes.getDiscountRate());
 
+			String refId = orderRepositoryJdbc.findRefIdByOrderNoAndDiscountRate(
+					orderNo,
+					rateRes.getDiscountRate());
+			discountRate.setRefId(refId);
+
 			if (opData.getStepId() >= 30 && opData.getStepId() != 99) {
 				SapSalesOrderH saleOrderH = new SapSalesOrderH();
 				saleOrderH = salesOrderService.findSalesDataByOrderNoAndDiscountRate(
 						orderNo,
 						rateRes.getDiscountRate());
+
 				discountRate.setSalesNo(saleOrderH.getSalesOrderNo());
 				discountRate.setDeliveryNo(saleOrderH.getDeliveryNo());
 				discountRate.setBillingNo(saleOrderH.getBillingNo());
@@ -553,7 +559,9 @@ public class OrderService {
 							item.setSizeSap(imDetail.getSizeSap());
 							item.setQty(imDetail.getQty());
 							item.setPrice(imDetail.getPrice());
+							item.setPriceSap(imDetail.getPriceSap());
 							item.setTotalPrice(imDetail.getTotalPrice());
+							item.setTotalSap(imDetail.getTotalSap());
 							item.setDiscountPrice(imDetail.getDiscountPrice());
 
 							List<StockItem> stockList = new ArrayList<>();
@@ -977,7 +985,7 @@ public class OrderService {
 
 			if (data.isEmpty()) {
 				response.sendError(HttpServletResponse.SC_NOT_FOUND,
-						"No data found for orderNos: " + orderno );
+						"No data found for orderNos: " + orderno);
 				return;
 			}
 
@@ -1012,7 +1020,7 @@ public class OrderService {
 
 			if (data.isEmpty()) {
 				response.sendError(HttpServletResponse.SC_NOT_FOUND,
-						"No data found for orderNos: " + orderno );
+						"No data found for orderNos: " + orderno);
 				return;
 			}
 
@@ -1039,6 +1047,7 @@ public class OrderService {
 			}
 		}
 	}
+
 	public List<OrderSAPInfo> OrderSAPInfomationByOrderNo(String orderNo) {
 		List<OrderSAPInfo> listOrders = orderRepositoryJdbc.findOrderSAPInfomationByOrderNo(orderNo);
 		return listOrders;
@@ -1072,6 +1081,19 @@ public class OrderService {
 			System.out.println("An error occurred: " + e.getMessage());
 		}
 		return response;
+	}
+
+	public void updateStockQty() {
+		try {
+			ResponseDTO response = orderRepositoryJdbc.processUpdateStockAll();
+			if (response.getMessage().equals("Success")) {
+				orderRepositoryJdbc.processAssignStockSkuUpdateAll();
+			}
+		} catch (DataAccessException e) {
+			System.out.println("Database access error: " + e.getMessage());
+		} catch (Exception e) {
+			System.out.println("An error occurred: " + e.getMessage());
+		}
 	}
 
 }

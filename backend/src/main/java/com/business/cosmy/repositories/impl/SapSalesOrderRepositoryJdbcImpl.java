@@ -8,8 +8,6 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
-
-import com.business.cosmy.dto.ProductImageDTO;
 import com.business.cosmy.entity.SapSalesOrderH;
 import com.business.cosmy.repositories.jdbc.SapSalesOrderRepositoryJdbc;
 
@@ -35,7 +33,7 @@ public class SapSalesOrderRepositoryJdbcImpl implements SapSalesOrderRepositoryJ
                 + "[DELIVERY_DATE] = GETDATE(), "
                 + "[BILLING_NO] = ?, "
                 + "[BILLING_DATE] = GETDATE() "
-                + "WHERE ORDER_NO = ? AND SALES_ORDER_NO = ?";
+                + "WHERE REF_ID = ? AND SALES_ORDER_NO = ?";
 
         List<Object> params = new ArrayList<>();
         params.add(delivery);

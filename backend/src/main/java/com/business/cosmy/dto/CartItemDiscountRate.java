@@ -14,8 +14,10 @@ public class CartItemDiscountRate {
     private String sizeSap;
     private Integer qty;
     private Double price;
+    private Double priceSap;
     private Double discountPrice;
     private Double totalPrice;
+    private Double totalSap;
     private String checkStock;
     List<StockItem> stockItem;
 

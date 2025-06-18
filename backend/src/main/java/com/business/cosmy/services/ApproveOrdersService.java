@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
+import com.business.cosmy.dto.CartItemDiscountRate;
 import com.business.cosmy.dto.DiscountRateOrder;
 import com.business.cosmy.dto.OrderProfile;
 import com.business.cosmy.dto.Product;
@@ -88,6 +89,7 @@ public class ApproveOrdersService {
 				saleOrderH = salesOrderService.findSalesDataByOrderNoAndDiscountRate(
 						orderNo,
 						rateRes.getDiscountRate());
+				discountRate.setRefId(saleOrderH.getRefId());
 				discountRate.setSalesNo(saleOrderH.getSalesOrderNo());
 				discountRate.setDeliveryNo(saleOrderH.getDeliveryNo());
 				discountRate.setBillingNo(saleOrderH.getBillingNo());
@@ -168,6 +170,56 @@ public class ApproveOrdersService {
 			rateList.add(discountRate);
 		}
 		response.setDiscountData(rateList);
+
+		List<Product> productList = new ArrayList<>();
+		List<Product> pdData = orderRepositoryJdbc.findProductOrderDetailByOrderNo(orderNo);
+		for (Product prod : pdData) {
+			Product product = new Product();
+			product.setProductId(prod.getProductId());
+			product.setProductName(prod.getProductName());
+			product.setProductTypeId(prod.getProductTypeId());
+			product.setProductTypeName(prod.getProductTypeName());
+
+			List<ProductDetail> productDetailList = new ArrayList<>();
+			List<ProductDetail> pdDetailData = orderRepositoryJdbc
+					.findProductDetailByOrderNoAndDiscountRateAndProductId(orderNo, null, prod.getProductId());
+			for (ProductDetail pdDetail : pdDetailData) {
+				ProductDetail productDetail = new ProductDetail();
+				productDetail.setColor(pdDetail.getColor());
+
+				if (pdDetail.getFilePath() != null && !pdDetail.getFilePath().isEmpty()) {
+					productDetail.setFilePath(pdDetail.getFilePath());
+				} else {
+					productDetail.setFilePath("");
+				}
+				productDetail.setCheckStock(pdDetail.getCheckStock());
+				List<CartItemDiscountRate> itemList = new ArrayList<>();
+				List<CartItemDiscountRate> itemData = orderRepositoryJdbc
+						.findCartItemNoCalByOrderNoAndProductIdAndColor(orderNo, prod.getProductId(),
+								pdDetail.getColor());
+				if (itemData != null) {
+					for (CartItemDiscountRate imDetail : itemData) {
+						CartItemDiscountRate item = new CartItemDiscountRate();
+						item.setSeqNo(imDetail.getSeqNo());
+						item.setCup(imDetail.getCup());
+						item.setSize(imDetail.getSize());
+						item.setCupSap(imDetail.getCupSap());
+						item.setSizeSap(imDetail.getSizeSap());
+						item.setQty(imDetail.getQty());
+						item.setPrice(imDetail.getPrice());
+						item.setPriceSap(imDetail.getPriceSap());
+						item.setTotalSap(imDetail.getTotalSap());
+						item.setCheckStock(imDetail.getCheckStock());
+						itemList.add(item);
+					}
+				}
+				productDetail.setItemRate(itemList);
+				productDetailList.add(productDetail);
+			}
+			product.setProductDetails(productDetailList);
+			productList.add(product);
+		}
+		response.setProducts(productList);
 		return response;
 	}
 	

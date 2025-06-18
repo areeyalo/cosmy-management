@@ -109,7 +109,6 @@ const OrderDetail = (props) => {
     const [role, setRole] = useState("");
 
     useEffect(() => {
-        console.log(props);
         setOrderData(props.orderData);
     }, [props.orderData]);
 
@@ -161,7 +160,7 @@ const OrderDetail = (props) => {
                 border: "1rem solid transparent", height: 'calc(100vh)', overflowY: 'auto', position: "relative",
                 boxSizing: "border-box"
             }}>
-                {(stepId == process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE || stepId == process.env.REACT_APP_STEP_CREATE_SALES_ORDER || stepId == process.env.REACT_APP_STEP_CREATE_BILL ) && discountData && (
+                {(stepId == process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE || stepId == process.env.REACT_APP_STEP_CREATE_SALES_ORDER || stepId == process.env.REACT_APP_STEP_CREATE_BILL) && discountData && (
                     <Table stickyHeader aria-label="sticky table" sx={{ width: '100%', tableLayout: 'fixed' }}>
                         <TableHead>
                             <TableRow>
@@ -183,17 +182,21 @@ const OrderDetail = (props) => {
                                         <TableRow>
                                             <TableCell
                                                 style={{ paddingBottom: 0, paddingTop: 0, border: "none" }}
-                                                colSpan={6}
+                                                colSpan={9}
                                             >
                                                 <Box sx={{ margin: -2, mb: 1 }}>
-                                                    <Table aria-label="simple table" sx={{ mt: 2 }}>
+                                                    <Table aria-label="simple table" sx={{ width: '100%', mt: 2 }}>
                                                         <TableBody>
-                                                            <TableRow>
-                                                                <StyledTableCellDiscount sx={{ textAlign: 'left' }}>
+                                                            <StyledTableCellDiscount sx={{ textAlign: 'left' }}>
+                                                                <Typography color="primary.main" fontSize={16} fontWeight={600}>
                                                                     ส่วนลด {discount.discountRate} %
+                                                                </Typography>
+                                                            </StyledTableCellDiscount>
+
+                                                            <StyledTableRow sx={{ backgroundColor: '#eff4f5', borderBottom: '3px solid #68939F' }}>
+                                                                <StyledTableCellDiscount sx={{ textAlign: 'left' }}>
+                                                                    PO: {discount.refId}
                                                                 </StyledTableCellDiscount>
-                                                            </TableRow>
-                                                            <TableRow>
                                                                 <StyledTableCellDiscount sx={{ textAlign: 'left' }}>
                                                                     SO: {discount.salesNo}
                                                                 </StyledTableCellDiscount>
@@ -203,7 +206,9 @@ const OrderDetail = (props) => {
                                                                 <StyledTableCellDiscount sx={{ textAlign: 'left' }}>
                                                                     BO: {discount.billingNo}
                                                                 </StyledTableCellDiscount>
-                                                            </TableRow>
+                                                                <StyledTableCellDiscount sx={{ textAlign: 'left' }}>
+                                                                </StyledTableCellDiscount>
+                                                            </StyledTableRow>
                                                         </TableBody>
                                                     </Table>
                                                 </Box>
@@ -258,17 +263,7 @@ const OrderDetail = (props) => {
                                                                                         </>
                                                                                     )}
                                                                                     <StyledTableCell sx={{ textAlign: 'center' }}>{item.cup}{item.size}({item.cupSap}{item.sizeSap})
-                                                                                        <IconButton
-                                                                                            aria-label="expand row"
-                                                                                            size="small"
-                                                                                            onClick={() => handleToggleCollapse(`${discountIndex}-${productIndex}-${detailIndex}-${itemIndex}`)}
-                                                                                        >
-                                                                                            {collapseState[`${productIndex}-${detailIndex}-${itemIndex}`] ? (
-                                                                                                <KeyboardArrowDownIcon color="secondary" />
-                                                                                            ) : (
-                                                                                                <ChevronRightIcon color="secondary" />
-                                                                                            )}
-                                                                                        </IconButton>
+
                                                                                     </StyledTableCell>
                                                                                     <StyledTableCell sx={{ textAlign: 'right', color: '#cb6040' }}>{item.qty}</StyledTableCell>
                                                                                     <StyledTableCell sx={{ textAlign: 'right' }}>{item.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
@@ -282,32 +277,8 @@ const OrderDetail = (props) => {
                                                                                 <TableRow >
                                                                                     <TableCell
                                                                                         style={{ paddingBottom: 0, paddingTop: 0, border: "none" }}
-                                                                                        colSpan={8}
+                                                                                        colSpan={9}
                                                                                     >
-                                                                                        <Collapse in={collapseState[`${discountIndex}-${productIndex}-${detailIndex}-${itemIndex}`]} timeout="auto" unmountOnExit>
-                                                                                            <Box sx={{ margin: -2, mb: 1 }}>
-                                                                                                <Table aria-label="simple table" sx={{ mt: 2 }}>
-                                                                                                    <TableHead>
-                                                                                                        <TableRow sx={{ height: '15px' }}>
-                                                                                                            <StyledTableCellLot sx={{ width: '10%', textAlign: 'right' }}>Lot</StyledTableCellLot>
-                                                                                                            <StyledTableCellLot sx={{ width: '20%', textAlign: 'center' }}>Stock</StyledTableCellLot>
-                                                                                                            <StyledTableCellLot sx={{ width: '10%', textAlign: 'right' }}></StyledTableCellLot>
-                                                                                                            <StyledTableCellLot sx={{ width: '15%', textAlign: 'right' }}></StyledTableCellLot>
-                                                                                                            <StyledTableCellLot sx={{ width: '15%', textAlign: 'right' }}></StyledTableCellLot>
-                                                                                                            <StyledTableCellLot sx={{ width: '15%', textAlign: 'right' }}></StyledTableCellLot>
-                                                                                                        </TableRow>
-                                                                                                    </TableHead>
-                                                                                                    <TableBody sx={{ height: '15px' }}>
-                                                                                                        <StyledTableCellLot sx={{ textAlign: 'right' }}>{stock.lot}</StyledTableCellLot>
-                                                                                                        <StyledTableCellLot sx={{ textAlign: 'center', color: '#cb6040' }}>{stock.stockQtyBgk5}</StyledTableCellLot>
-                                                                                                        <StyledTableCellLot></StyledTableCellLot>
-                                                                                                        <StyledTableCellLot></StyledTableCellLot>
-                                                                                                        <StyledTableCellLot></StyledTableCellLot>
-                                                                                                        <StyledTableCellLot></StyledTableCellLot>
-                                                                                                    </TableBody>
-                                                                                                </Table>
-                                                                                            </Box>
-                                                                                        </Collapse>
                                                                                     </TableCell>
                                                                                 </TableRow>
                                                                             </React.Fragment>
@@ -383,6 +354,7 @@ const OrderDetail = (props) => {
                         </TableBody>
                     </Table>
                 )}
+                
                 {stepId == '20' && (role == 'Business Center' || role == 'Administrator') && (
                     <Table stickyHeader aria-label="sticky table" sx={{ width: '100%', tableLayout: 'fixed' }}>
                         <TableHead>
