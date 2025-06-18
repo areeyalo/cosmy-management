@@ -189,6 +189,8 @@ public class ApproveOrdersService {
 						orderHead.setAppvUserID(userId);
 
 						OrderHead updatedOrderHead = orderHeadRepository.save(orderHead);
+						
+						 approveOrdersRepositoryJdbc.updateTotalRequired(orderNo);
 						if (updatedOrderHead == null) {
 							response.setMessage("Update Step Approve Fail!");
 							response.setTotalFail(1);

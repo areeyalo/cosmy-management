@@ -87,4 +87,12 @@ public class ApproveOrdersRepositoryJdbcImpl implements ApproveOrdersRepositoryJ
 		return items;
 	}
 
+	@Override
+	public void updateTotalRequired(String orderNo) {
+		String sql = "DELETE FROM CM_TOTAL_REQUIRED_LIST " 
+				   + "WHERE ORDER_NO = ? ";
+
+		jdbcTemplate.update(sql, orderNo);
+	}
+
 }
