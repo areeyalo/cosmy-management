@@ -17,7 +17,9 @@ import {
     IconButton,
 } from "@mui/material";
 import OrderDetail from "../../../components/Order/OrderDetail";
+import SalesOrderDetail from "../../../components/Order/OrderDetail/SalesOrderDetail";
 import OrderSummary from "../../../components/Order/OrderSummary";
+import SalesOrderSummary from "../../../components/Order/OrderSummary/SalesOrderSummary";
 import OrderService from "../../../services/OrderService";
 import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
@@ -337,7 +339,16 @@ const CreateSalesOrdersDetail = () => {
             <Grid item lg={2} >
             </Grid>
             <Grid item lg={7} md={12} sm={12} xs={12} mb={2}>
-                <OrderDetail orderData={orderData} discountData={discountData} stepId={stepId} />
+                {stepId == process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE && (
+                    <>
+                        <OrderDetail orderData={orderData} discountData={discountData} stepId={stepId} />
+                    </>
+                )}
+                {(stepId == process.env.REACT_APP_STEP_CREATE_SALES_ORDER || stepId == process.env.REACT_APP_STEP_CREATE_BILL) && (
+                    <>
+                        <SalesOrderDetail orderData={orderData} discountData={discountData} stepId={stepId} />
+                    </>
+                )}
             </Grid>
             <Grid item lg={3} md={12} sm={12} xs={12}>
                 <TableContainer
@@ -351,24 +362,28 @@ const CreateSalesOrdersDetail = () => {
                         <Typography fontSize={12} color="primary.main" mt={1}>{custData.shipProvince} {custData.shipPostcode}</Typography>
                         <Typography fontSize={12} color="primary.main" fontWeight={600} mt={2} mb={1}>{formatPhoneNumber(custData.shipPhone)}</Typography>
                     </Box>
-                    <Typography fontSize={12} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography><Typography fontSize={12} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>
+                    <Typography fontSize={12} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง {formattedDate} {formattedTime}</Typography>
                 </TableContainer>
-                <OrderSummary orderData={orderData} discountData={discountData} stepId={stepId} />
+
                 {stepId == process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE && (
-                    <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
-                        <Button
-                            variant="contained"
-                            color="success"
-                            fontSize={12}
-                            sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
-                            onClick={handleCreate}
-                        >
-                            สร้างใบรายการขาย
-                        </Button>
-                    </Box>
-                )}
-                {stepId == process.env.REACT_APP_STEP_CREATE_BILL && (
                     <>
+                        <OrderSummary orderData={orderData} discountData={discountData} stepId={stepId} />
+                        <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
+                            <Button
+                                variant="contained"
+                                color="success"
+                                fontSize={12}
+                                sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
+                                onClick={handleCreate}
+                            >
+                                สร้างใบรายการขาย
+                            </Button>
+                        </Box>
+                    </>
+                )}
+                {(stepId == process.env.REACT_APP_STEP_CREATE_SALES_ORDER || stepId == process.env.REACT_APP_STEP_CREATE_BILL) && (
+                    <>
+                        <SalesOrderSummary orderData={orderData} discountData={discountData} stepId={stepId} />
                         <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2} mb={2}>
                             <Button
                                 variant="contained"

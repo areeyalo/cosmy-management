@@ -109,7 +109,6 @@ const OrderDetail = (props) => {
     const [role, setRole] = useState("");
 
     useEffect(() => {
-        console.log(props);
         setOrderData(props.orderData);
     }, [props.orderData]);
 

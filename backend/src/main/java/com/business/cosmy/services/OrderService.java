@@ -369,6 +369,8 @@ public class OrderService {
 						item.setSizeSap(imDetail.getSizeSap());
 						item.setQty(imDetail.getQty());
 						item.setPrice(imDetail.getPrice());
+						item.setPriceSap(imDetail.getPriceSap());
+						item.setTotalSap(imDetail.getTotalSap());
 						item.setCheckStock(imDetail.getCheckStock());
 						itemList.add(item);
 					}
@@ -559,7 +561,9 @@ public class OrderService {
 							item.setSizeSap(imDetail.getSizeSap());
 							item.setQty(imDetail.getQty());
 							item.setPrice(imDetail.getPrice());
+							item.setPriceSap(imDetail.getPriceSap());
 							item.setTotalPrice(imDetail.getTotalPrice());
+							item.setTotalSap(imDetail.getTotalSap());
 							item.setDiscountPrice(imDetail.getDiscountPrice());
 
 							List<StockItem> stockList = new ArrayList<>();

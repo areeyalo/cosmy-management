@@ -24,6 +24,7 @@ const ApproveOrderDetail = () => {
   const { orderNo } = useParams();
   const dispatch = useDispatch();
   const [discountData, setDiscountData] = useState(null);
+  const [stepId, setStepId] = useState("");
   const [empId, setEmpId] = useState("");
   const [orderData, setOrderData] = useState("");
 
@@ -43,6 +44,8 @@ const ApproveOrderDetail = () => {
         return;
       }
     });
+
+    setStepId(result.stepId);
     setOrderData(result);
     setDiscountData(result.discountData);
     dispatch(unLoading());
@@ -80,40 +83,40 @@ const ApproveOrderDetail = () => {
     return phoneNumber;
   }
 
- const confirmApproveOrder = async () => {
-        Swal.fire({
-            icon: "warning",
-            title: "คุณต้องการที่จะยืนยันออเดอร์หรือไม่?",
-            showCancelButton: true,
-            confirmButtonText: "ยืนยัน",
-            cancelButtonText: "ยกเลิก",
-        }).then(async (result) => {
+  const confirmApproveOrder = async () => {
+    Swal.fire({
+      icon: "warning",
+      title: "คุณต้องการที่จะยืนยันออเดอร์หรือไม่?",
+      showCancelButton: true,
+      confirmButtonText: "ยืนยัน",
+      cancelButtonText: "ยกเลิก",
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          dispatch(showLoading());
+          await ApproveOrdersService.saveApproveOrder(orderNo, empId);
+          Swal.fire({
+            title: "Success",
+            text: "ยืนยันออเดอร์สำเร็จแล้ว",
+            icon: "success",
+            confirmButtonText: "OK",
+          }).then((result) => {
             if (result.isConfirmed) {
-                try {
-                    dispatch(showLoading());
-                        await ApproveOrdersService.saveApproveOrder(orderNo, empId);
-                        Swal.fire({
-                            title: "Success",
-                            text: "ยืนยันออเดอร์สำเร็จแล้ว",
-                            icon: "success",
-                            confirmButtonText: "OK",
-                        }).then((result) => {
-                            if (result.isConfirmed) {
-                                window.location.href = `/order/approve-order`;
-                            }
-                        });   
-                    dispatch(unLoading());
-                } catch (err) {
-                    console.error("Error fetching confirm discount rate:", err);
-                    Swal.fire("Failed to fetch confirm discount rate", "", "error");
-                    dispatch(unLoading());
-                    return;
-                }
-            } else if (result.isDenied) {
-                Swal.fire("Order was not confirm", "", "info");
+              window.location.href = `/order/approve-order`;
             }
-        });
-    }
+          });
+          dispatch(unLoading());
+        } catch (err) {
+          console.error("Error fetching confirm discount rate:", err);
+          Swal.fire("Failed to fetch confirm discount rate", "", "error");
+          dispatch(unLoading());
+          return;
+        }
+      } else if (result.isDenied) {
+        Swal.fire("Order was not confirm", "", "info");
+      }
+    });
+  }
 
   return (
     <Grid container lg={12} spacing={3} sx={{ marginTop: "2rem", backgroundColor: "#F5F5F5" }}>
@@ -141,7 +144,7 @@ const ApproveOrderDetail = () => {
       <Grid item lg={2} >
       </Grid>
       <Grid item lg={7} md={12} sm={12} xs={12} mb={2}>
-        <SalesOrderDetail discountData={discountData} />
+        {/* <SalesOrderDetail orderData={orderData} discountData={discountData} stepId={stepId} /> */}
       </Grid>
       <Grid item lg={3} md={12} sm={12} xs={12}>
         <TableContainer
@@ -169,9 +172,11 @@ const ApproveOrderDetail = () => {
               </>
             )}
           </Box>
-          <Typography fontSize={12} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography><Typography fontSize={12} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>
+          <Typography fontSize={12} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง {formattedDate} {formattedTime}</Typography>
         </TableContainer>
-        <SalesOrderSummary discountData={discountData} />
+
+        <SalesOrderSummary orderData={orderData} discountData={discountData} stepId={stepId} />
+
         <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
           <Button
             variant="contained"
