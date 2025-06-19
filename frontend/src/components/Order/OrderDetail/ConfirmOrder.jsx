@@ -128,9 +128,10 @@ const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, un
                     <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'center' }}>Style</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'center' }}>Color</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'center' }}>Size</TableCell>
-                    <TableCell className="table-cell-head" sx={{ width: '20%', textAlign: 'right' }}>Req Qty / Stock Qty</TableCell>
-                    <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'right' }}>Order Reserved</TableCell>
+                    <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'right' }}>Req Qty / Stock Qty</TableCell>
+                    <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'right' }}>Order Reserved</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'right' }}>Req Qty Over</TableCell>
+                    <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'right' }}>Total Qty</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'right' }}>Storage G</TableCell>
                 </TableRow>
             </TableHead>
@@ -140,6 +141,7 @@ const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, un
                     let productTotalReqQty = 0;
                     let productTotalStockQty = 0;
                     let productTotalReqOver = 0;
+                    let productTotalActualQty = 0;
 
                     // let checkStockBy = product.checkStockBy;
                     // console.log(checkStockBy);
@@ -164,6 +166,7 @@ const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, un
                             productTotalReqQty += item.reqQty;
                             productTotalStockQty += item.stockQtyBgk5;
                             productTotalReqOver += item.overReqQty;
+                            productTotalActualQty += item.actualQty;
                         });
                     });
 
@@ -250,6 +253,11 @@ const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, un
                                                             </TableCell>
                                                             <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{item.orderReserved}</TableCell>
                                                             <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: item.overReqQty > 0 ? 'red' : 'inherit' }}>{item.overReqQty}</TableCell>
+                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>
+                                                                <span style={{ color: item.reqQty > (item.stockQtyBgk5 - item.orderReserved) ? 'red' : 'green' }}>
+                                                                    {item.actualQty}
+                                                                </span>
+                                                            </TableCell>
                                                             <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: '#E6B100' }}>{item.stockQtyG}</TableCell>
                                                         </TableRow>
                                                         <TableRow>
@@ -287,30 +295,30 @@ const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, un
                                                 </React.Fragment>
                                             );
                                         })}
-                                        <TableCell className="table-cell-line-body" colSpan={9} />
+                                        <TableCell className="table-cell-line-body" colSpan={10} />
                                         {/* {detailIndex === product.productDetails.length - 1 && ( */}
                                         {detailIndex === filteredDetails.length - 1 && (
                                             <>
                                                 <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
-                                                    <TableCell className="table-cell-body" colSpan={6} />
+                                                    <TableCell className="table-cell-body" colSpan={7} />
                                                     <TableCell className="table-cell-body" colSpan={2}>
                                                         <Typography sx={{ color: '#254151', font: '600 14px NotoSansThai' }}>Req Qty</Typography>
                                                     </TableCell>
                                                     <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{productTotalReqQty}</TableCell>
                                                 </TableRow>
                                                 <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderBottom: '3px solid #68939F' }}>
-                                                    <TableCell className="table-cell-body" colSpan={6} />
+                                                    <TableCell className="table-cell-body" colSpan={7} />
                                                     <TableCell className="table-cell-body" colSpan={2}>
                                                         <Typography sx={{ color: '#254151', font: '600 14px NotoSansThai' }}>Req Over</Typography>
                                                     </TableCell>
                                                     <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: 'red' }}>{productTotalReqOver}</TableCell>
                                                 </TableRow>
                                                 <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
-                                                    <TableCell className="table-cell-body" colSpan={6} />
+                                                    <TableCell className="table-cell-body" colSpan={7} />
                                                     <TableCell className="table-cell-body" colSpan={2}>
                                                         <Typography sx={{ color: '#254151', font: '600 14px NotoSansThai' }}>Total Qty</Typography>
                                                     </TableCell>
-                                                    <TableCell className="table-cell-body" align='right'> <span style={{ color: 'green' }}>{productTotalReqQty - productTotalReqOver}</span></TableCell>
+                                                    <TableCell className="table-cell-body" align='right'> <span style={{ color: 'green' }}>{productTotalActualQty}</span></TableCell>
                                                 </TableRow>
                                             </>
                                         )}
@@ -383,12 +391,14 @@ const AdminOrCenterRole = ({ orderData }) => {
                     let productTotalReqQty = 0;
                     let productTotalStockQty = 0;
                     let productTotalReqOver = 0;
+                    let productTotalActualQty = 0;
 
                     product.productDetails.forEach((detail) => {
                         detail.items.forEach((item) => {
                             productTotalReqQty += item.reqQty;
                             productTotalStockQty += item.stockQtyBgk5;
                             productTotalReqOver += item.overReqQty;
+                            productTotalActualQty += item.actualQty;
                         });
                     });
 
@@ -399,6 +409,7 @@ const AdminOrCenterRole = ({ orderData }) => {
                                 return (
                                     <React.Fragment key={`${productsIndex}-${detailIndex}`}>
                                         {detail.items.map((item, itemIndex) => {
+
                                             const { formattedDate, formattedTime } = formatDateTime(item.checkStockOn);
 
                                             return (
@@ -449,9 +460,10 @@ const AdminOrCenterRole = ({ orderData }) => {
                                                             <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: item.overReqQty > 0 ? 'red' : 'inherit' }}>{item.overReqQty}</TableCell>
                                                             <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>
                                                                 <span style={{ color: item.reqQty > (item.stockQtyBgk5 - item.orderReserved) ? 'red' : 'green' }}>
-                                                                    {(item.stockQtyBgk5 - item.orderReserved) > 0 ? (item.stockQtyBgk5 - item.orderReserved) > item.reqQty ? item.reqQty : (item.reqQty - (item.stockQtyBgk5 - item.orderReserved)) : 0}
+                                                                    {item.actualQty}
                                                                 </span>
-                                                            </TableCell> <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: '#E6B100' }}>{item.stockQtyG}</TableCell>
+                                                            </TableCell>
+                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: '#E6B100' }}>{item.stockQtyG}</TableCell>
 
                                                             <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>
                                                                 {item.checkStockBy ? (
@@ -541,7 +553,7 @@ const AdminOrCenterRole = ({ orderData }) => {
                                                     <TableCell className="table-cell-body" colSpan={2}>
                                                         <Typography sx={{ color: '#254151', font: '600 14px NotoSansThai' }}>Total Qty</Typography>
                                                     </TableCell>
-                                                    <TableCell className="table-cell-body" align='right'> <span style={{ color: 'green' }}>{productTotalReqQty - productTotalReqOver}</span></TableCell>
+                                                    <TableCell className="table-cell-body" align='right'> <span style={{ color: 'green' }}>{productTotalActualQty}</span></TableCell>
                                                 </TableRow>
                                             </>
                                         )}

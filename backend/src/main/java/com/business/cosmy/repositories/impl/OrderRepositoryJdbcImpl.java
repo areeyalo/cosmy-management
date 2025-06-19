@@ -266,55 +266,67 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 
 	@Override
 	public List<CartItem> findCartItemByOrderNoAndProductIdAndColor(String orderNo, Integer productId, String color) {
-		String baseSql = "WITH StockData AS ( " + " SELECT LEFT(STOCK.item_code, 10) AS ITEM_CODE, "
-				+ "           LEFT(STOCK.item_code, 6) AS ITEM_STYLE,  "
-				+ "           SUBSTRING(STOCK.item_code, 7, 1) AS ITEM_CUP, "
-				+ "           SUBSTRING(STOCK.item_code, 8, 1) AS ITEM_SIZE, "
-				+ "    SUBSTRING(STOCK.item_code, 9, 2) AS ITEM_COLOR,"
-				+ "    COALESCE(SUM(STOCK.site_BGK5), 0) AS STOCK_QTY_BGK5, "
-				+ "    COALESCE(SUM(REQ.ORDER_RESERVED), 0) AS ORDER_RESERVED,"
-				+ "           SUM(STOCK.site_040) AS STOCK_QTY_G "
-				+ "    FROM dbo.CM_ITEM_SKU_ORIGINAL STOCK "
-				+ "    LEFT JOIN CM_TOTAL_REQUIRED_LIST REQ  "
-				+ "    ON STOCK.item_code = REQ.ITEM_CODE "
-				+ " GROUP BY  LEFT(STOCK.item_code, 10), LEFT(STOCK.item_code, 6), SUBSTRING(STOCK.item_code, 7, 1), "
-				+ " SUBSTRING(STOCK.item_code, 8, 1),  SUBSTRING(STOCK.item_code, 9, 2)), "
-				+ "DemandData AS ( " + "    SELECT H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], "
-				+ "           D.CUP, D.[SIZE], D.COLOR, C.CUP_SAP, C.SIZE_SAP, D.PRICE_EXCVAT AS PRICE, "
-				+ "           D.PRODUCT_ID, D.D_ORDER_ID, D.SEQ_NO ,"
-				+ " CASE WHEN D.CHECK_STOCK_BY IS NULL THEN NULL "
-				+ " ELSE CONCAT(TU.EMP_NAME, ' ', TU.EMP_SURNAME) "
-				+ " END AS CHECK_STOCK_BY , D.CHECK_STOCK_ON"
-				+ "    FROM CMY_DEMAND_ORDER_H H "
-				+ "    LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO "
-				+ "    LEFT JOIN CM_MAS_CUP_SIZES C ON D.CUP = C.CUP AND D.[SIZE] = C.[SIZE] "
-				+ "        AND C.PRODUCT_ID = D.PRODUCT_ID "
-				+ "    LEFT JOIN CM_TWC_USERS TU ON TU.EMP_ID = D.CHECK_STOCK_BY "
-				+ "    WHERE (H.STEP_ID < 35 AND H.STATUS_ID = 'A') "
-				+ "  OR (H.STEP_ID = 99 AND H.STATUS_ID = 'D') "
-				+ "    GROUP BY H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, "
-				+ "             D.[STYLE], D.CUP, D.[SIZE], D.COLOR, C.CUP_SAP, C.SIZE_SAP, D.PRICE_EXCVAT, "
-				+ "             D.PRODUCT_ID, D.D_ORDER_ID, D.SEQ_NO , TU.EMP_NAME, TU.EMP_SURNAME , D.CHECK_STOCK_BY, D.CHECK_STOCK_ON ) "
-				+ "SELECT DISTINCT D.D_ORDER_ID, D.SEQ_NO, D.CUP, D.SIZE, D.CUP_SAP, D.SIZE_SAP, D.REQ_QTY, D.PRICE, "
-				+ "       COALESCE(S.STOCK_QTY_BGK5, 0) AS STOCK_QTY_BGK5, COALESCE(S.STOCK_QTY_G, 0) AS STOCK_QTY_G, COALESCE(S.ORDER_RESERVED, 0) AS ORDER_RESERVED, "
-				+ "       CASE WHEN (S.STOCK_QTY_BGK5 - S.ORDER_RESERVED) > 0 THEN "
-				+ "       	   CASE WHEN (S.STOCK_QTY_BGK5 - S.ORDER_RESERVED) > D.REQ_QTY THEN 0 ELSE D.REQ_QTY - (S.STOCK_QTY_BGK5 - S.ORDER_RESERVED) "
+		String baseSql = "WITH StockData AS ( " +
+				" SELECT LEFT(item_code, 10) AS ITEM_CODE, " +
+				"        LEFT(item_code, 6) AS ITEM_STYLE, " +
+				"        SUBSTRING(item_code, 7, 1) AS ITEM_CUP, " +
+				"        SUBSTRING(item_code, 8, 1) AS ITEM_SIZE, " +
+				"        SUBSTRING(item_code, 9, 2) AS ITEM_COLOR, " +
+				"        COALESCE(SUM(site_BGK5), 0) AS STOCK_QTY_BGK5, " +
+				"        SUM(site_040) AS STOCK_QTY_G " +
+				" FROM CM_ITEM_SKU_ORIGINAL " +
+				" GROUP BY LEFT(item_code, 10), LEFT(item_code, 6), SUBSTRING(item_code, 7, 1), " +
+				"          SUBSTRING(item_code, 8, 1), SUBSTRING(item_code, 9, 2) ), " +
+
+				"ReservedData AS ( " +
+				" SELECT LEFT(ITEM_CODE, 6) AS ITEM_STYLE, SUBSTRING(ITEM_CODE, 7, 1) AS ITEM_CUP, " +
+				"        SUBSTRING(ITEM_CODE, 8, 1) AS ITEM_SIZE, COLOR, SUM(ORDER_RESERVED) AS TOTAL_RESERVED " +
+				" FROM CM_TOTAL_REQUIRED_LIST " +
+				" WHERE ORDER_NO != ? " +
+				" GROUP BY LEFT(ITEM_CODE, 6), SUBSTRING(ITEM_CODE, 7, 1), SUBSTRING(ITEM_CODE, 8, 1), COLOR ), " +
+
+				"DemandData AS ( " +
+				" SELECT H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], D.CUP, D.[SIZE], D.COLOR, " +
+				"        C.CUP_SAP, C.SIZE_SAP, D.PRICE_EXCVAT AS PRICE, D.PRODUCT_ID, D.D_ORDER_ID, D.SEQ_NO, " +
+				"        CASE WHEN D.CHECK_STOCK_BY IS NULL THEN NULL " +
+				"             ELSE CONCAT(TU.EMP_NAME, ' ', TU.EMP_SURNAME) END AS CHECK_STOCK_BY, " +
+				"        D.CHECK_STOCK_ON " +
+				" FROM CMY_DEMAND_ORDER_H H " +
+				" LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO " +
+				" LEFT JOIN CM_MAS_CUP_SIZES C ON D.CUP = C.CUP AND D.[SIZE] = C.[SIZE] AND C.PRODUCT_ID = D.PRODUCT_ID "
+				+
+				" LEFT JOIN CM_TWC_USERS TU ON TU.EMP_ID = D.CHECK_STOCK_BY " +
+				" WHERE (H.STEP_ID < 35 AND H.STATUS_ID = 'A') OR (H.STEP_ID = 99 AND H.STATUS_ID = 'D') " +
+				" GROUP BY H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], D.CUP, D.[SIZE], D.COLOR, " +
+				"          C.CUP_SAP, C.SIZE_SAP, D.PRICE_EXCVAT, D.PRODUCT_ID, D.D_ORDER_ID, D.SEQ_NO, " +
+				"          TU.EMP_NAME, TU.EMP_SURNAME, D.CHECK_STOCK_BY, D.CHECK_STOCK_ON ) " +
+
+				"SELECT D.D_ORDER_ID, D.SEQ_NO, D.CUP, D.SIZE, D.CUP_SAP, D.SIZE_SAP, D.REQ_QTY, D.PRICE, " +
+				"       COALESCE(S.STOCK_QTY_BGK5, 0) AS STOCK_QTY_BGK5, " +
+				"       COALESCE(S.STOCK_QTY_G, 0) AS STOCK_QTY_G, " +
+				"       CASE WHEN (S.STOCK_QTY_BGK5 - (COALESCE(R.TOTAL_RESERVED, 0))) > 0 THEN "
+				+ "       	   CASE WHEN (S.STOCK_QTY_BGK5 - (COALESCE(R.TOTAL_RESERVED, 0))) > D.REQ_QTY THEN 0 ELSE D.REQ_QTY - (S.STOCK_QTY_BGK5 - (COALESCE(R.TOTAL_RESERVED, 0))) "
 				+ "       END ELSE D.REQ_QTY END AS overReqQty, "
-				+ "       CASE WHEN (S.STOCK_QTY_BGK5 - S.ORDER_RESERVED) > 0 THEN "
-				+ "            CASE WHEN (S.STOCK_QTY_BGK5 - S.ORDER_RESERVED) > D.REQ_QTY THEN D.REQ_QTY ELSE D.REQ_QTY - (S.STOCK_QTY_BGK5 - S.ORDER_RESERVED) "
-				+ "       END ELSE 0 END AS actualQty,  "
-				+ "D.CHECK_STOCK_BY ,D.CHECK_STOCK_ON "
-				+ "FROM DemandData D " + "LEFT JOIN StockData S ON S.ITEM_STYLE = D.[STYLE] "
-				+ "    AND S.ITEM_CUP = D.CUP " + "    AND S.ITEM_SIZE = D.SIZE_SAP "
-				+ "    AND S.ITEM_COLOR = D.COLOR " + "WHERE D.ORDER_NO = ? " + "    AND D.PRODUCT_ID = ? "
-				+ "    AND D.COLOR = ?";
+				+ "       CASE WHEN (S.STOCK_QTY_BGK5 - (COALESCE(R.TOTAL_RESERVED, 0))) > 0 THEN "
+				+ "            CASE WHEN (S.STOCK_QTY_BGK5 - (COALESCE(R.TOTAL_RESERVED, 0))) > D.REQ_QTY THEN D.REQ_QTY ELSE (S.STOCK_QTY_BGK5 - (COALESCE(R.TOTAL_RESERVED, 0))) "
+				+ "       END ELSE 0 END AS actualQty,  " +
+				"       D.CHECK_STOCK_BY, D.CHECK_STOCK_ON, COALESCE(R.TOTAL_RESERVED, 0) AS ORDER_RESERVED " +
+				"FROM DemandData D " +
+
+				"LEFT JOIN StockData S ON S.ITEM_STYLE = D.[STYLE] " +
+				"    AND S.ITEM_CUP = D.CUP AND S.ITEM_SIZE = D.SIZE_SAP AND S.ITEM_COLOR = D.COLOR " +
+				"LEFT JOIN ReservedData R ON R.ITEM_STYLE = S.ITEM_STYLE " +
+				"    AND R.ITEM_CUP = S.ITEM_CUP AND R.ITEM_SIZE = S.ITEM_SIZE AND R.COLOR = S.ITEM_COLOR " +
+				"WHERE D.ORDER_NO = ? AND D.PRODUCT_ID = ? AND D.COLOR = ? " +
+				"GROUP BY D.D_ORDER_ID, D.SEQ_NO, D.CUP, D.SIZE, D.CUP_SAP, D.SIZE_SAP, D.REQ_QTY, D.PRICE, " +
+				"         S.STOCK_QTY_BGK5, S.STOCK_QTY_G, D.CHECK_STOCK_BY, D.CHECK_STOCK_ON, R.TOTAL_RESERVED";
 
 		List<CartItem> itemList = new ArrayList<>();
 		try {
-			itemList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(CartItem.class), orderNo, productId,
-					color);
+			itemList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(CartItem.class),
+					orderNo, orderNo, productId, color);
 		} catch (DataAccessException e) {
-			System.out.println(e);
+			System.out.println("Error fetching cart items: " + e.getMessage());
 		}
 		return itemList;
 	}
