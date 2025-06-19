@@ -179,6 +179,7 @@ public class OrderService {
 						item.setOrderReserved(imDetail.getOrderReserved());
 						item.setStockQtyG(imDetail.getStockQtyG() != null ? imDetail.getStockQtyG() : 0);
 						item.setOverReqQty(imDetail.getOverReqQty());
+						item.setActualQty(imDetail.getActualQty());
 						// item.setCheckStockBy(imDetail.getCheckStockBy());
 						// item.setCheckStockOn(imDetail.getCheckStockOn());
 						List<StockItem> stockList = new ArrayList<>();
@@ -277,6 +278,7 @@ public class OrderService {
 						item.setOrderReserved(imDetail.getOrderReserved());
 						item.setStockQtyG(imDetail.getStockQtyG() != null ? imDetail.getStockQtyG() : 0);
 						item.setOverReqQty(imDetail.getOverReqQty());
+						item.setActualQty(imDetail.getActualQty());
 						item.setCheckStockBy(imDetail.getCheckStockBy());
 						item.setCheckStockOn(imDetail.getCheckStockOn());
 						List<StockItem> stockList = new ArrayList<>();
@@ -1083,11 +1085,11 @@ public class OrderService {
 		return response;
 	}
 
-	public void updateStockQty() {
+	public void updateStockQty(String orderNo) {
 		try {
-			ResponseDTO response = orderRepositoryJdbc.processUpdateStockAll();
+			ResponseDTO response = orderRepositoryJdbc.processUpdateStockByOrderNo(orderNo);
 			if (response.getMessage().equals("Success")) {
-				orderRepositoryJdbc.processAssignStockSkuUpdateAll();
+				orderRepositoryJdbc.processAssignStockSkuUpdate(orderNo);
 			}
 		} catch (DataAccessException e) {
 			System.out.println("Database access error: " + e.getMessage());

@@ -25,6 +25,7 @@ public class CartItem {
     private String checkStockBy;
     private Date checkStockOn;
     private Integer orderReserved;
+    private Integer actualQty;
     
     List<StockItem> stockItem;
 

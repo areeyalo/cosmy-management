@@ -42,17 +42,19 @@ const ConfirmOrderSummary = (props) => {
                                 let productTotalAmount = 0;
 
                                 product.productDetails.forEach((detail) => {
+                              
                                     detail.items
-                                        .filter((item) => item.overReqQty === 0)
+                                        .filter((item) => item.actualQty > 0)
                                         .forEach((item) => {
-                                            productTotalQty += item.reqQty;
-                                            productTotalAmount += item.price * item.reqQty;
+
+                                            productTotalQty += item.actualQty;
+                                            productTotalAmount += item.price * item.actualQty;
                                         });
                                 });
 
                                 return product.productDetails.map((details, detailsIdx) => (
-                                    <TableRow 
-                                        key={`${productIdx}-${detailsIdx}`} 
+                                    <TableRow
+                                        key={`${productIdx}-${detailsIdx}`}
                                         className={detailsIdx === product.productDetails.length - 1 ? "table-row-last-child" : ""}
                                     >
                                         {detailsIdx === product.productDetails.length - 1 && (
