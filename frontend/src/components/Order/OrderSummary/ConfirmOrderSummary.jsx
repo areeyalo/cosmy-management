@@ -42,9 +42,11 @@ const ConfirmOrderSummary = (props) => {
                                 let productTotalAmount = 0;
 
                                 product.productDetails.forEach((detail) => {
+
                                     detail.items
                                         .filter((item) => item.overReqQty === 0)
                                         .forEach((item) => {
+                                            
                                             productTotalQty += item.reqQty;
                                             productTotalAmount += item.price * item.reqQty;
                                         });

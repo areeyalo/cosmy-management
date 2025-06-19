@@ -27,7 +27,7 @@ import ErrorIcon from '@mui/icons-material/Error';
 import OrderService from "../../../services/OrderService";
 
 const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, unchecked }) => {
-   
+
     const [collapseState, setCollapseState] = useState({});
     const handleToggleCollapse = (rowKey) => {
         setCollapseState((prevState) => ({
@@ -46,7 +46,7 @@ const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, un
                     color: detail.color,
                 }))
             );
-            
+
             setSelectedRows(allKeys);
             onSendData(allKeys);
 
@@ -365,13 +365,14 @@ const AdminOrCenterRole = ({ orderData }) => {
         <Table stickyHeader aria-label="sticky table" sx={{ width: '100%', tableLayout: 'fixed' }}>
             <TableHead>
                 <TableRow>
-                    <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'center' }}>#</TableCell>
-                    <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'center' }}>Style</TableCell>
-                    <TableCell className="table-cell-head" sx={{ width: '5%', textAlign: 'center' }}>Color</TableCell>
+                    <TableCell className="table-cell-head" sx={{ width: '7%', textAlign: 'center' }}>#</TableCell>
+                    <TableCell className="table-cell-head" sx={{ width: '7%', textAlign: 'center' }}>Style</TableCell>
+                    <TableCell className="table-cell-head" sx={{ width: '7%', textAlign: 'center' }}>Color</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'center' }}>Size</TableCell>
-                    <TableCell className="table-cell-head" sx={{ width: '20%', textAlign: 'right' }}>Req Qty / Stock Qty</TableCell>
+                    <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'right' }}>Req Qty / Stock Qty</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'right' }}>Order Reserved</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'right' }}>Req Qty Over</TableCell>
+                    <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'right' }}>Total Qty</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'right' }}>Storage G</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '5%', textAlign: 'center' }}>Status</TableCell>
                 </TableRow>
@@ -394,7 +395,7 @@ const AdminOrCenterRole = ({ orderData }) => {
                     return (
                         <React.Fragment key={`${productsIndex}`}>
                             {product.productDetails.map((detail, detailIndex) => {
-                                     const itemCount = detail.items.length;
+                                const itemCount = detail.items.length;
                                 return (
                                     <React.Fragment key={`${productsIndex}-${detailIndex}`}>
                                         {detail.items.map((item, itemIndex) => {
@@ -446,7 +447,11 @@ const AdminOrCenterRole = ({ orderData }) => {
                                                             </TableCell>
                                                             <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{item.orderReserved}</TableCell>
                                                             <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: item.overReqQty > 0 ? 'red' : 'inherit' }}>{item.overReqQty}</TableCell>
-                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: '#E6B100' }}>{item.stockQtyG}</TableCell>
+                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>
+                                                                <span style={{ color: item.reqQty > (item.stockQtyBgk5 - item.orderReserved) ? 'red' : 'green' }}>
+                                                                    {(item.stockQtyBgk5 - item.orderReserved) > 0 ? (item.stockQtyBgk5 - item.orderReserved) > item.reqQty ? item.reqQty : (item.reqQty - (item.stockQtyBgk5 - item.orderReserved)) : 0}
+                                                                </span>
+                                                            </TableCell> <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: '#E6B100' }}>{item.stockQtyG}</TableCell>
 
                                                             <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>
                                                                 {item.checkStockBy ? (
@@ -518,21 +523,21 @@ const AdminOrCenterRole = ({ orderData }) => {
                                         {detailIndex === product.productDetails.length - 1 && (
                                             <>
                                                 <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
-                                                    <TableCell className="table-cell-body" colSpan={6} />
+                                                    <TableCell className="table-cell-body" colSpan={7} />
                                                     <TableCell className="table-cell-body" colSpan={2}>
                                                         <Typography sx={{ color: '#254151', font: '600 14px NotoSansThai' }}>Req Qty</Typography>
                                                     </TableCell>
                                                     <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{productTotalReqQty}</TableCell>
                                                 </TableRow>
                                                 <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderBottom: '3px solid #68939F' }}>
-                                                    <TableCell className="table-cell-body" colSpan={6} />
+                                                    <TableCell className="table-cell-body" colSpan={7} />
                                                     <TableCell className="table-cell-body" colSpan={2}>
                                                         <Typography sx={{ color: '#254151', font: '600 14px NotoSansThai' }}>Req Over</Typography>
                                                     </TableCell>
                                                     <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: 'red' }}>{productTotalReqOver}</TableCell>
                                                 </TableRow>
                                                 <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
-                                                    <TableCell className="table-cell-body" colSpan={6} />
+                                                    <TableCell className="table-cell-body" colSpan={7} />
                                                     <TableCell className="table-cell-body" colSpan={2}>
                                                         <Typography sx={{ color: '#254151', font: '600 14px NotoSansThai' }}>Total Qty</Typography>
                                                     </TableCell>
