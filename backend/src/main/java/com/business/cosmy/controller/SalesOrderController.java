@@ -358,7 +358,7 @@ public class SalesOrderController {
 				if (return_sales.size() == request.size()) {
 					int flag_bill = orderService.updateStepFlow(35, orhead.getOrderNo(), empId);
 					stepService.insertLogStepData(orhead.getOrderId(), orhead.getOrderNo(), 35, empId);
-					orderService.updateStockQty(orhead.getOrderNo());
+					orderService.updateStockQty();
 				}
 			}
 
