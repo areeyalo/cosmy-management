@@ -1083,11 +1083,11 @@ public class OrderService {
 		return response;
 	}
 
-	public void updateStockQty() {
+	public void updateStockQty(String orderNo) {
 		try {
-			ResponseDTO response = orderRepositoryJdbc.processUpdateStockAll();
+			ResponseDTO response = orderRepositoryJdbc.processUpdateStockByOrderNo(orderNo);
 			if (response.getMessage().equals("Success")) {
-				orderRepositoryJdbc.processAssignStockSkuUpdateAll();
+				orderRepositoryJdbc.processAssignStockSkuUpdate(orderNo);
 			}
 		} catch (DataAccessException e) {
 			System.out.println("Database access error: " + e.getMessage());
