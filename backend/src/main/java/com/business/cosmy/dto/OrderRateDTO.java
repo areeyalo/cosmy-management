@@ -12,6 +12,7 @@ public class OrderRateDTO {
 	private Integer orderId;
 	private Integer dOrderId;
 	private String orderNo;
+	private String refId;
 	private Integer seqNo;
 	private Integer seqNoNew;
 	private String itemCode;

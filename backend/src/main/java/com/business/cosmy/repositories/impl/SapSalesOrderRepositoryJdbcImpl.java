@@ -50,16 +50,16 @@ public class SapSalesOrderRepositoryJdbcImpl implements SapSalesOrderRepositoryJ
     }
 
     @Override
-    public SapSalesOrderH findSalesDataByOrderNoAndDiscountRate(String orderNo, Integer discountRate) {
+    public SapSalesOrderH findSalesDataByRefIdAndDiscountRate(String refId, Integer discountRate) {
         String sSql = "SELECT * FROM [CM_SAP_SALES_ORDER_H] "
-                + "WHERE [ORDER_NO] = ? AND [DISCOUNT_RATE] = ? ";
+                + "WHERE [REF_ID] = ? AND [DISCOUNT_RATE] = ? ";
 
         SapSalesOrderH sales = new SapSalesOrderH();
 
         try {
             sales = jdbcTemplate.queryForObject(sSql, new BeanPropertyRowMapper<>(SapSalesOrderH.class),
                     new Object[] {
-                            orderNo, discountRate
+                            refId, discountRate
                     });
         } catch (DataAccessException e) {
             System.out.println(e);

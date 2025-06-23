@@ -6,7 +6,7 @@ import {
     TableHead,
     TableRow,
     TableBody,
-    Box,
+    Tooltip,
     Alert,
     Card,
     Typography
@@ -64,6 +64,7 @@ const SalesOrderSummarry = (props) => {
 
     const [orderData, setOrderData] = useState(props.orderData);
     const [discountData, setDiscountData] = useState(props.discountData);
+    const [discountDataSummary, setDiscountDataSummary] = useState(props.discountSummary);
     const [stepId, setStepId] = useState(props.stepId);
 
     useEffect(() => {
@@ -75,13 +76,17 @@ const SalesOrderSummarry = (props) => {
     }, [props.discountData]);
 
     useEffect(() => {
+        setDiscountDataSummary(props.discountSummary);
+    }, [props.discountSummary]);
+
+    useEffect(() => {
         setStepId(props.stepId);
     }, [props.stepId]);
 
     let productTotalAmount = 0;
     const totalAmount = (stepId == '30' || stepId == '32' || stepId == '35' || stepId == '50') && orderData?.products?.length
         ? orderData.products.reduce((total, product) => {
-      
+
             product.productDetails.filter((detail) => detail.checkStock === 1).forEach((detail) => {
                 detail.itemRate.filter((item) => item.checkStock == '1').forEach((item) => {
                     productTotalAmount += item.totalSap;
@@ -92,16 +97,10 @@ const SalesOrderSummarry = (props) => {
         }, 0)
         : 0;
 
-    const discountSummary = discountData
-        ? discountData.discountData.map((discount) => {
+    const discountSummary = discountDataSummary
+        ? discountDataSummary.map((discount) => {
             const discountRate = discount.discountRate;
-            const totalDiscount = discount.products.reduce((sum, product) => {
-                return sum + product.productDetails.reduce((detailSum, detail) => {
-                    return detailSum + detail.itemRate.reduce((itemSum, item) => {
-                        return itemSum + (item.totalSap * discountRate / 100);
-                    }, 0);
-                }, 0);
-            }, 0);
+            const totalDiscount = discount.discPrice;
 
             return { discountRate, totalDiscount };
         })
@@ -110,7 +109,6 @@ const SalesOrderSummarry = (props) => {
     const totalDiscountAmount = discountSummary.reduce((sum, discount) => sum + discount.totalDiscount, 0);
     const netAmount = totalAmount - totalDiscountAmount;
     const totalTax = (totalAmount - totalDiscountAmount) * 0.07;
-    const netAmountEx = netAmount - totalTax;
     const netAmountIn = netAmount + totalTax;
 
 
@@ -135,7 +133,10 @@ const SalesOrderSummarry = (props) => {
                                     <React.Fragment key={discountIndex}>
 
                                         <StyledTableRow sx={{ paddingTop: 5 }}>
-                                            <StyledTableCellDiscount colSpan={6} sx={{ fontWeight: "600" }}>  ส่วนลด {discount.discountRate} %</StyledTableCellDiscount>
+                                            <StyledTableCellDiscount colSpan={3} sx={{ fontWeight: "500" }}>
+                                                <span style={{ color: 'navy' }}> SO : {discount.salesNo}, </span>
+                                                ส่วนลด {discount.discountRate} %
+                                            </StyledTableCellDiscount>
                                         </StyledTableRow>
                                         <StyledTableRow></StyledTableRow>
                                         {
@@ -171,7 +172,9 @@ const SalesOrderSummarry = (props) => {
                                 <Alert severity="warning" variant="warning" className="text-center">Order Not Found.</Alert>
                             )}
                             <StyledTableRow sx={{ borderTop: '3px solid #68939F' }}>
-                                <StyledTableCell colSpan={2} sx={{ fontWeight: "600" }}>Amount</StyledTableCell>
+                                <StyledTableCell colSpan={2} sx={{ fontWeight: "600" }}>
+                                    <Tooltip title="Amount : Gross Price Before Discount.">Amount</Tooltip>
+                                </StyledTableCell>
                                 <StyledTableCell align="right">
                                     {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                                 </StyledTableCell>
@@ -179,7 +182,7 @@ const SalesOrderSummarry = (props) => {
                             {discountSummary.map((discount) => (
                                 <StyledTableRow key={discount.discountRate}>
                                     <StyledTableCell colSpan={2} sx={{ fontWeight: "600" }}>
-                                        <span style={{ color: "red" }}>Discount {discount.discountRate}%</span>
+                                        <Tooltip title="Discount : Discount Of Rate."><span style={{ color: "red" }}>Discount {discount.discountRate}%</span></Tooltip>
                                     </StyledTableCell>
                                     <StyledTableCell align="right">
                                         <span style={{ color: "red" }}> - {discount.totalDiscount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</span>
@@ -187,16 +190,19 @@ const SalesOrderSummarry = (props) => {
                                 </StyledTableRow>
                             ))}
                             <StyledTableRow>
-                                <StyledTableCell colSpan={2} sx={{ fontWeight: "600" }}>Net Amt Exc. Vat</StyledTableCell>
+                                <StyledTableCell colSpan={2} sx={{ fontWeight: "600" }}>
+                                    <Tooltip title="Net Amt Exc : Net Amount Exclude Vat7%.">Net Amt Exc. Vat</Tooltip>
+                                </StyledTableCell>
 
-                                <StyledTableCell align='right'>{netAmountEx.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
+                                <StyledTableCell align='right'>{netAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
                             </StyledTableRow>
                             <StyledTableRow>
                                 <StyledTableCell colSpan={2} sx={{ fontWeight: "600" }}>Vat (7%)</StyledTableCell>
                                 <StyledTableCell align='right'>{(totalTax).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</StyledTableCell>
                             </StyledTableRow>
                             <StyledTableRow sx={{ borderTop: '3px solid #68939F' }}>
-                                <StyledTableCell colSpan={2} sx={{ fontWeight: "600" }}><span style={{ color: "green" }} >Net Ant Inc.Vat</span></StyledTableCell>
+                                <StyledTableCell colSpan={2} sx={{ fontWeight: "600" }}>
+                                    <Tooltip title="Net Amt Inc : Net Amount Include Vat7%."><span style={{ color: "green" }} >Net Ant Inc.Vat</span></Tooltip></StyledTableCell>
                                 <StyledTableCell align='right'> <span style={{ color: "green" }} > {(netAmountIn).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</span></StyledTableCell>
                             </StyledTableRow>
                         </TableBody>

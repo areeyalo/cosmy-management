@@ -156,6 +156,16 @@ const getOrderDetailDiscountRateCal = (orderNo) => {
     });
 }
 
+const getSalesOrderDetailDiscountRateCal = (orderNo) => {
+  return axios.get(`${baseURL}/api/order/list/detail/discount/sales/cal?orderNo=${orderNo}`).then((response) => {
+    return response.data;
+  })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+}
+
 const calculateDiscountRate = (orderNo, createdBy) => {
   return axios.put(`${baseURL}/api/order/${orderNo}/cal/discount?createdBy=${createdBy}`).then((response) => {
     return response.data;
@@ -338,6 +348,7 @@ const OrderService = {
   getOrderDetailDiscountRateNoCal,
   getTempOrderDetailDiscountRateCal,
   getOrderDetailDiscountRateCal,
+  getSalesOrderDetailDiscountRateCal,
   calculateDiscountRate,
   deleteCalculateDiscountRate,
   updateCalculateDiscountRate,

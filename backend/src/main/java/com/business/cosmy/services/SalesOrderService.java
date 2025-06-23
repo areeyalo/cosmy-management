@@ -140,8 +140,8 @@ public class SalesOrderService {
 		}
 	}
 
-	public SapSalesOrderH findSalesDataByOrderNoAndDiscountRate(String orderNo, Integer discountRate) {
-		return sapSalesOrderRepositoryJdbc.findSalesDataByOrderNoAndDiscountRate(orderNo, discountRate);
+	public SapSalesOrderH findSalesDataByRefIdAndDiscountRate(String RefId, Integer discountRate) {
+		return sapSalesOrderRepositoryJdbc.findSalesDataByRefIdAndDiscountRate(RefId, discountRate);
 	}
 	
     public List<SapSalesOrderH> findOrderDataForGetDocFlow(String orderNo) {

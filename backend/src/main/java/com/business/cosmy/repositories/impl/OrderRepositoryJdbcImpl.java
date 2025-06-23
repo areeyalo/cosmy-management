@@ -433,6 +433,39 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	}
 
 	@Override
+	public List<ProductDetail> findProductDetailByRefIdAndDiscountRateAndProductIdAndCheckStock(String refId,
+			Integer discountRate, Integer productId) {
+		StringBuilder baseSql = new StringBuilder(
+				"SELECT DISTINCT SUBSTRING(R.ITEM_CODE, 9, 2) AS COLOR, COALESCE(IM.FILE_PATH, NULL) AS FILE_PATH, R.CHECK_STOCK "
+						+ "FROM CMY_DEMAND_ORDER_D_RATE R "
+						+ "LEFT JOIN CM_MAS_PRODUCTS PD ON PD.PRODUCT_NAME = LEFT(R.ITEM_CODE, 6) "
+						+ "LEFT JOIN CM_PRODUCT_IMAGES IM ON IM.PRODUCT_ID = PD.PRODUCT_ID "
+						+ "AND IM.IMAGE_HEAD = '1' "
+						+ "AND IM.FLAG_DEL = '0' "
+						+ "WHERE R.REF_ID = ? "
+						+ "AND R.CHECK_STOCK > 0 "
+						+ "AND PD.PRODUCT_ID = ? ");
+
+		List<Object> params = new ArrayList<>();
+		params.add(refId);
+		params.add(productId);
+
+		if (discountRate != null) {
+			baseSql.append("AND R.DISCOUNT_RATE = ? ");
+			params.add(discountRate);
+		}
+
+		List<ProductDetail> productDetailList = new ArrayList<>();
+		try {
+			productDetailList = jdbcTemplate.query(baseSql.toString(), new BeanPropertyRowMapper<>(ProductDetail.class),
+					params.toArray());
+		} catch (DataAccessException e) {
+			System.out.println(e);
+		}
+		return productDetailList;
+	}
+
+	@Override
 	public List<ProductDetail> findCalProductDetailByOrderNoAndDiscountRateAndProductId(String orderNo,
 			Integer discountRate, Integer productId) {
 		StringBuilder baseSql = new StringBuilder(
@@ -513,6 +546,64 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 		try {
 			cartList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(CartItemDiscountRate.class), orderNo,
 					orderNo, discountRate, productId, color);
+
+		} catch (DataAccessException e) {
+			System.out.println(e);
+		}
+		return cartList;
+	}
+
+	@Override
+	public List<CartItemDiscountRate> findCartItemByRefIdAndDiscountRateAndProductIdAndColor(String refId,
+			Integer discountRate, Integer productId, String color) {
+		String baseSql = "WITH DEMAND_ITEM_DATA AS ( "
+				+ "SELECT DISTINCT R.ORDER_NO, R.REF_ID, VPM.PRODUCT_ID , R.SEQ_NO ,VPM.CUP,VPM.CUP_SAP ,VPM.[SIZE], VPM.SIZE_SAP "
+				+ ",VPM.COLOR_SAP ,SOD.NET_VALUE AS PRICE_SAP, SOD.SUB_TOTAL AS TOTAL_SAP, COUNT(R.CHECK_QTY) AS QTY ,D.PRICE_INCVAT AS PRICE , R.DISCOUNT_RATE, "
+				+ "(D.PRICE_INCVAT * R.DISCOUNT_RATE / 100) AS DISCOUNT_PRICE , R.CHECK_STOCK "
+				+ "FROM CMY_DEMAND_ORDER_D_RATE R "
+				+ "INNER JOIN CMY_DEMAND_ORDER_D D ON R.ORDER_NO = D.ORDER_NO AND R.D_ORDER_ID = D.D_ORDER_ID "
+				+ "LEFT JOIN VIEW_PRODUCT_MASTER VPM ON VPM.ITEM_CODE = R.ITEM_CODE "
+				+ "LEFT JOIN [CM_SAP_SALES_ORDER_D] SOD ON R.REF_ID = SOD.REF_ID AND VPM.ITEM_CODE =  SUBSTRING(SOD.MATERIAL , 1, LEN(VPM.ITEM_CODE)) "
+				+ "WHERE R.REF_ID = ? AND R.CHECK_STOCK = '1' "
+				+ "GROUP BY R.ORDER_NO,R.REF_ID,VPM.PRODUCT_ID , R.SEQ_NO ,VPM.CUP,VPM.CUP_SAP ,VPM.[SIZE], VPM.SIZE_SAP, SOD.NET_VALUE, SOD.SUB_TOTAL, D.PRICE_INCVAT , "
+				+ "R.DISCOUNT_RATE ,VPM.COLOR_SAP ,R.CHECK_STOCK ) "
+				+ "SELECT SEQ_NO ,CUP,CUP_SAP ,[SIZE], SIZE_SAP , QTY ,PRICE , PRICE_SAP, TOTAL_SAP, DISCOUNT_PRICE, DISCOUNT_RATE , (PRICE - DISCOUNT_PRICE) AS TOTAL_PRICE "
+				+ "FROM DEMAND_ITEM_DATA "
+				+ "WHERE REF_ID = ? AND DISCOUNT_RATE = ? AND CHECK_STOCK = '1' AND PRODUCT_ID = ? AND COLOR_SAP = ? ";
+
+		List<CartItemDiscountRate> cartList = new ArrayList<>();
+		try {
+			cartList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(CartItemDiscountRate.class), refId,
+					refId, discountRate, productId, color);
+
+		} catch (DataAccessException e) {
+			System.out.println(e);
+		}
+		return cartList;
+	}
+
+	@Override
+	public List<CartItemDiscountRate> findCartItemSalesByRefIdAndDiscountRateAndProductIdAndColor(String refId,
+			Integer discountRate, Integer productId, String color) {
+		String baseSql = "WITH DEMAND_ITEM_DATA AS ( "
+				+ "SELECT DISTINCT SOD.SALES_ITEM_ID,R.ORDER_NO, R.REF_ID, VPM.PRODUCT_ID , R.SEQ_NO ,VPM.CUP,VPM.CUP_SAP ,VPM.[SIZE], VPM.SIZE_SAP "
+				+ ",VPM.COLOR_SAP ,SOD.NET_VALUE AS PRICE_SAP, SOD.SUB_TOTAL AS TOTAL_SAP, SOD.[CUM_CF_QTY] AS QTY ,D.PRICE_INCVAT AS PRICE , R.DISCOUNT_RATE, "
+				+ "(D.PRICE_INCVAT * R.DISCOUNT_RATE / 100) AS DISCOUNT_PRICE "
+				+ "FROM CMY_DEMAND_ORDER_D_RATE R "
+				+ "INNER JOIN CMY_DEMAND_ORDER_D D ON R.ORDER_NO = D.ORDER_NO AND R.D_ORDER_ID = D.D_ORDER_ID "
+				+ "LEFT JOIN VIEW_PRODUCT_MASTER VPM ON VPM.ITEM_CODE = R.ITEM_CODE "
+				+ "LEFT JOIN [CM_SAP_SALES_ORDER_D] SOD ON R.REF_ID = SOD.REF_ID AND VPM.ITEM_CODE =  SUBSTRING(SOD.MATERIAL , 1, LEN(VPM.ITEM_CODE)) "
+				+ "WHERE R.REF_ID = ? "
+				+ "GROUP BY SOD.SALES_ITEM_ID,R.ORDER_NO,R.REF_ID,VPM.PRODUCT_ID , R.SEQ_NO ,VPM.CUP,VPM.CUP_SAP ,VPM.[SIZE], VPM.SIZE_SAP, SOD.[CUM_CF_QTY], SOD.NET_VALUE, SOD.SUB_TOTAL, D.PRICE_INCVAT , "
+				+ "R.DISCOUNT_RATE ,VPM.COLOR_SAP) "
+				+ "SELECT SEQ_NO ,CUP,CUP_SAP ,[SIZE], SIZE_SAP , QTY ,PRICE , PRICE_SAP, TOTAL_SAP, DISCOUNT_PRICE, DISCOUNT_RATE , (PRICE - DISCOUNT_PRICE) AS TOTAL_PRICE "
+				+ "FROM DEMAND_ITEM_DATA "
+				+ "WHERE REF_ID = ? AND DISCOUNT_RATE = ? AND PRODUCT_ID = ? AND COLOR_SAP = ? ";
+
+		List<CartItemDiscountRate> cartList = new ArrayList<>();
+		try {
+			cartList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(CartItemDiscountRate.class), refId,
+					refId, discountRate, productId, color);
 
 		} catch (DataAccessException e) {
 			System.out.println(e);
@@ -1166,16 +1257,16 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	}
 
 	@Override
-	public List<SalesOrderItemDTO> findOrderSalesDataDetailRequestByOrderNo(String orderNo, Double discountRate) {
+	public List<SalesOrderItemDTO> findOrderSalesDataDetailRequestByRefId(String refId, Double discountRate) {
 		String baseSql = "SELECT * FROM [dbo].[VIEW_CMY_SALES_D_RQ] "
-				+ "WHERE [ord_no] = ? AND [DISCOUNT_RATE] = ?";
+				+ "WHERE [REF_ID] = ? AND [DISCOUNT_RATE] = ?";
 
 		List<SalesOrderItemDTO> itemList = new ArrayList<>();
 
 		try {
 			itemList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(SalesOrderItemDTO.class),
 					new Object[] {
-							orderNo, discountRate
+							refId, discountRate
 					});
 
 		} catch (DataAccessException e) {
@@ -1554,20 +1645,44 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	}
 
 	@Override
-	public String findRefIdByOrderNoAndDiscountRate(String orderNo, Integer discountRate) {
-		String sSql = "SELECT TOP(1) * FROM [CMY_DEMAND_ORDER_D_RATE] "
-				+ "WHERE [ORDER_NO] = ? AND [DISCOUNT_RATE] = ? ";
+	public List<Product> findCalProductByRefIdAndCheckQty(String refId) {
+		String baseSql = "SELECT DISTINCT PD.PRODUCT_ID ,PD.PRODUCT_NAME AS PRODUCT_NAME, PY.PRODUCT_TYPE_ID, PY.PRODUCT_TYPE_NAME   "
+				+ "FROM CMY_DEMAND_ORDER_D_RATE R "
+				+ "LEFT JOIN CM_MAS_PRODUCTS PD ON PD.PRODUCT_NAME  = LEFT(R.ITEM_CODE, 6) "
+				+ "LEFT JOIN CM_MAS_PRODUCT_TYPE PY ON PY.PRODUCT_TYPE_ID = PD.PRODUCT_TYPE_ID  "
+				+ "WHERE R.REF_ID = ? AND CHECK_STOCK = '1' ";
 
-		OrderDetail detail = new OrderDetail();
+		List<Product> productList = new ArrayList<>();
 		try {
-			detail = jdbcTemplate.queryForObject(sSql, new BeanPropertyRowMapper<>(OrderDetail.class),
+			productList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(Product.class), refId);
+
+		} catch (DataAccessException e) {
+			System.out.println(e);
+		}
+		return productList;
+	}
+
+	@Override
+	public List<String> findRefIdByOrderNoAndDiscountRate(String orderNo, Integer discountRate) {
+		String sSql = "SELECT DISTINCT [REF_ID] FROM [CMY_DEMAND_ORDER_D_RATE] "
+				+ "WHERE [ORDER_NO] = ? AND [DISCOUNT_RATE] = ? AND [REF_ID] IS NOT NULL";
+
+		List<OrderRateDTO> orderrate = new ArrayList<>();
+		try {
+			orderrate = jdbcTemplate.query(sSql, new BeanPropertyRowMapper<>(OrderRateDTO.class),
 					new Object[] {
 							orderNo, discountRate
 					});
 		} catch (DataAccessException e) {
 			System.out.println(e);
 		}
-		return detail.getRefId();
+		List<String> list_RefId = new ArrayList<>();
+
+		for (OrderRateDTO ref : orderrate) {
+			list_RefId.add(ref.getRefId());
+		}
+
+		return list_RefId;
 	}
 
 }

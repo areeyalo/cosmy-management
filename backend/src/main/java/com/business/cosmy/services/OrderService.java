@@ -21,6 +21,7 @@ import org.springframework.util.ResourceUtils;
 import com.business.cosmy.dto.CartItem;
 import com.business.cosmy.dto.CartItemDiscountRate;
 import com.business.cosmy.dto.DiscountRateOrder;
+import com.business.cosmy.dto.DiscountRateSummary;
 import com.business.cosmy.dto.OrderDTO;
 import com.business.cosmy.dto.OrderProfile;
 import com.business.cosmy.dto.OrderRateDTO;
@@ -44,6 +45,7 @@ import com.business.cosmy.repositories.OrderDetailRepository;
 import com.business.cosmy.repositories.OrderHeadRepository;
 import com.business.cosmy.repositories.ProductCupSizeRepository;
 import com.business.cosmy.repositories.TotalOrderDiscountedRepository;
+import com.business.cosmy.repositories.jdbc.ApproveOrdersRepositoryJdbc;
 import com.business.cosmy.repositories.jdbc.OrderRepositoryJdbc;
 import com.business.cosmy.utils.DatabaseLogger;
 
@@ -78,6 +80,9 @@ public class OrderService {
 
 	@Autowired
 	private ProductCupSizeRepository productCupSizeRepository;
+
+	@Autowired
+	private ApproveOrdersRepositoryJdbc approveOrdersRepositoryJdbc;
 
 	@Autowired
 	private DatabaseLogger databaseLogger;
@@ -502,103 +507,248 @@ public class OrderService {
 
 		List<DiscountRateOrder> rate = orderRepositoryJdbc.findByOrderNo(orderNo);
 		List<DiscountRateOrder> rateList = new ArrayList<>();
-		for (DiscountRateOrder rateRes : rate) {
-			DiscountRateOrder discountRate = new DiscountRateOrder();
-			discountRate.setDiscountRate(rateRes.getDiscountRate());
 
-			String refId = orderRepositoryJdbc.findRefIdByOrderNoAndDiscountRate(
+		for (DiscountRateOrder rateRes : rate) {
+
+			List<String> listRefId = orderRepositoryJdbc.findRefIdByOrderNoAndDiscountRate(
 					orderNo,
 					rateRes.getDiscountRate());
-			discountRate.setRefId(refId);
 
-			if (opData.getStepId() >= 30 && opData.getStepId() != 99) {
-				SapSalesOrderH saleOrderH = new SapSalesOrderH();
-				saleOrderH = salesOrderService.findSalesDataByOrderNoAndDiscountRate(
-						orderNo,
-						rateRes.getDiscountRate());
+			for (String refId : listRefId) {
 
-				discountRate.setSalesNo(saleOrderH.getSalesOrderNo());
-				discountRate.setDeliveryNo(saleOrderH.getDeliveryNo());
-				discountRate.setBillingNo(saleOrderH.getBillingNo());
-			}
+				DiscountRateOrder discountRate = new DiscountRateOrder();
+				discountRate.setDiscountRate(rateRes.getDiscountRate());
 
-			List<Product> productList = new ArrayList<>();
-			List<Product> pdData = orderRepositoryJdbc.findCalProductByOrderNoAndCheckQty(orderNo);
-			for (Product prod : pdData) {
-				Product product = new Product();
-				product.setProductId(prod.getProductId());
-				product.setProductName(prod.getProductName());
-				product.setProductTypeId(prod.getProductTypeId());
-				product.setProductTypeName(prod.getProductTypeName());
+				discountRate.setRefId(refId);
 
-				List<ProductDetail> productDetailList = new ArrayList<>();
-				List<ProductDetail> pdDetailData = orderRepositoryJdbc
-						.findProductDetailByOrderNoAndDiscountRateAndProductId(orderNo, rateRes.getDiscountRate(),
-								prod.getProductId());
-				for (ProductDetail pdDetail : pdDetailData) {
-					ProductDetail productDetail = new ProductDetail();
-					productDetail.setColor(pdDetail.getColor());
+				if (opData.getStepId() >= 30 && opData.getStepId() != 99) {
+					SapSalesOrderH saleOrderH = new SapSalesOrderH();
+					saleOrderH = salesOrderService.findSalesDataByRefIdAndDiscountRate(
+							refId,
+							rateRes.getDiscountRate());
 
-					if (pdDetail.getFilePath() != null && !pdDetail.getFilePath().isEmpty()) {
-						productDetail.setFilePath(pdDetail.getFilePath());
-					} else {
-						productDetail.setFilePath("");
-					}
-
-					List<CartItemDiscountRate> itemList = new ArrayList<>();
-					List<CartItemDiscountRate> itemData = orderRepositoryJdbc
-							.findCartItemByOrderNoAndDiscountRateAndProductIdAndColor(orderNo,
-									rateRes.getDiscountRate(), prod.getProductId(), pdDetail.getColor());
-					if (itemData != null) {
-						for (CartItemDiscountRate imDetail : itemData) {
-							CartItemDiscountRate item = new CartItemDiscountRate();
-							item.setSeqNo(imDetail.getSeqNo());
-							item.setCup(imDetail.getCup());
-							item.setSize(imDetail.getSize());
-							item.setCupSap(imDetail.getCupSap());
-							item.setSizeSap(imDetail.getSizeSap());
-							item.setQty(imDetail.getQty());
-							item.setPrice(imDetail.getPrice());
-							item.setPriceSap(imDetail.getPriceSap());
-							item.setTotalPrice(imDetail.getTotalPrice());
-							item.setTotalSap(imDetail.getTotalSap());
-							item.setDiscountPrice(imDetail.getDiscountPrice());
-
-							List<StockItem> stockList = new ArrayList<>();
-							List<StockItem> stockData = orderRepositoryJdbc
-									.findStockItemByProductNameAndCupAndSizeAndColor(prod.getProductName(),
-											imDetail.getCupSap(), imDetail.getSizeSap(), pdDetail.getColor());
-
-							if (stockData != null && !stockData.isEmpty()) {
-								for (StockItem stDetail : stockData) {
-									StockItem stock = new StockItem();
-									stock.setLot(stDetail.getLot());
-									stock.setStockQtyBgk5(stDetail.getStockQtyBgk5());
-									stock.setStockQtyG(stDetail.getStockQtyG());
-									stockList.add(stock);
-								}
-							} else {
-								StockItem defaultStock = new StockItem();
-								defaultStock.setLot("Lot 1");
-								defaultStock.setStockQtyBgk5(0);
-								defaultStock.setStockQtyG(0);
-								stockList.add(defaultStock);
-							}
-
-							item.setStockItem(stockList);
-							itemList.add(item);
-						}
-					}
-					productDetail.setItemRate(itemList);
-					productDetailList.add(productDetail);
+					discountRate.setSalesNo(saleOrderH.getSalesOrderNo());
+					discountRate.setDeliveryNo(saleOrderH.getDeliveryNo());
+					discountRate.setBillingNo(saleOrderH.getBillingNo());
 				}
-				product.setProductDetails(productDetailList);
-				productList.add(product);
+
+				List<Product> productList = new ArrayList<>();
+				List<Product> pdData = orderRepositoryJdbc.findCalProductByRefIdAndCheckQty(refId);
+				for (Product prod : pdData) {
+					Product product = new Product();
+					product.setProductId(prod.getProductId());
+					product.setProductName(prod.getProductName());
+					product.setProductTypeId(prod.getProductTypeId());
+					product.setProductTypeName(prod.getProductTypeName());
+
+					List<ProductDetail> productDetailList = new ArrayList<>();
+					List<ProductDetail> pdDetailData = orderRepositoryJdbc
+							.findProductDetailByRefIdAndDiscountRateAndProductIdAndCheckStock(refId,
+									rateRes.getDiscountRate(),
+									prod.getProductId());
+					for (ProductDetail pdDetail : pdDetailData) {
+						ProductDetail productDetail = new ProductDetail();
+						productDetail.setColor(pdDetail.getColor());
+
+						if (pdDetail.getFilePath() != null && !pdDetail.getFilePath().isEmpty()) {
+							productDetail.setFilePath(pdDetail.getFilePath());
+						} else {
+							productDetail.setFilePath("");
+						}
+
+						List<CartItemDiscountRate> itemList = new ArrayList<>();
+						List<CartItemDiscountRate> itemData = orderRepositoryJdbc
+								.findCartItemByRefIdAndDiscountRateAndProductIdAndColor(refId,
+										rateRes.getDiscountRate(), prod.getProductId(), pdDetail.getColor());
+						if (itemData != null) {
+							for (CartItemDiscountRate imDetail : itemData) {
+								CartItemDiscountRate item = new CartItemDiscountRate();
+								item.setSeqNo(imDetail.getSeqNo());
+								item.setCup(imDetail.getCup());
+								item.setSize(imDetail.getSize());
+								item.setCupSap(imDetail.getCupSap());
+								item.setSizeSap(imDetail.getSizeSap());
+								item.setQty(imDetail.getQty());
+								item.setPrice(imDetail.getPrice());
+								item.setPriceSap(imDetail.getPriceSap());
+								item.setTotalPrice(imDetail.getTotalPrice());
+								item.setTotalSap(imDetail.getTotalSap());
+								item.setDiscountPrice(imDetail.getDiscountPrice());
+
+								List<StockItem> stockList = new ArrayList<>();
+								List<StockItem> stockData = orderRepositoryJdbc
+										.findStockItemByProductNameAndCupAndSizeAndColor(prod.getProductName(),
+												imDetail.getCupSap(), imDetail.getSizeSap(), pdDetail.getColor());
+
+								if (stockData != null && !stockData.isEmpty()) {
+									for (StockItem stDetail : stockData) {
+										StockItem stock = new StockItem();
+										stock.setLot(stDetail.getLot());
+										stock.setStockQtyBgk5(stDetail.getStockQtyBgk5());
+										stock.setStockQtyG(stDetail.getStockQtyG());
+										stockList.add(stock);
+									}
+								} else {
+									StockItem defaultStock = new StockItem();
+									defaultStock.setLot("Lot 1");
+									defaultStock.setStockQtyBgk5(0);
+									defaultStock.setStockQtyG(0);
+									stockList.add(defaultStock);
+								}
+
+								item.setStockItem(stockList);
+								itemList.add(item);
+							}
+						}
+						productDetail.setItemRate(itemList);
+						productDetailList.add(productDetail);
+					}
+					product.setProductDetails(productDetailList);
+					productList.add(product);
+				}
+				discountRate.setProducts(productList);
+				rateList.add(discountRate);
+
 			}
-			discountRate.setProducts(productList);
-			rateList.add(discountRate);
 		}
 		response.setDiscountData(rateList);
+		return response;
+	}
+
+	public OrderProfile SalesOrderDetailCalDiscountRate(String orderNo) {
+		OrderProfile response = new OrderProfile();
+		OrderProfile opData = orderRepositoryJdbc.findOrderProfileByOrderNo(orderNo);
+
+		response.setOrderNo(orderNo);
+		response.setCustomerId(opData.getCustomerId());
+		response.setCustName(opData.getCustName());
+		response.setCustSurname(opData.getCustSurname());
+		response.setOrderDate(opData.getOrderDate());
+		response.setShipAddress(opData.getShipAddress());
+		response.setShipDistrict(opData.getShipDistrict());
+		response.setShipProvince(opData.getShipProvince());
+		response.setShipPostcode(opData.getShipPostcode());
+		response.setShipPhone(opData.getShipPhone());
+		response.setStepId(opData.getStepId());
+		response.setStepId_group(opData.getStepId_group());
+
+		List<DiscountRateOrder> rate = orderRepositoryJdbc.findByOrderNo(orderNo);
+		List<DiscountRateOrder> rateList = new ArrayList<>();
+		List<DiscountRateSummary> rateSum = new ArrayList<>();
+
+		for (DiscountRateOrder rateRes : rate) {
+
+			DiscountRateSummary sum = new DiscountRateSummary();
+			sum.setDiscountRate(rateRes.getDiscountRate().intValue());
+			Double totalDiscPerRate = 0.0;
+
+			List<String> listRefId = orderRepositoryJdbc.findRefIdByOrderNoAndDiscountRate(
+					orderNo,
+					rateRes.getDiscountRate());
+
+			for (String refId : listRefId) {
+
+				DiscountRateOrder discountRate = new DiscountRateOrder();
+				discountRate.setDiscountRate(rateRes.getDiscountRate());
+
+				discountRate.setRefId(refId);
+
+				if (opData.getStepId() >= 30 && opData.getStepId() != 99) {
+					SapSalesOrderH saleOrderH = new SapSalesOrderH();
+					saleOrderH = salesOrderService.findSalesDataByRefIdAndDiscountRate(
+							refId,
+							rateRes.getDiscountRate());
+
+					discountRate.setSalesNo(saleOrderH.getSalesOrderNo());
+					discountRate.setDeliveryNo(saleOrderH.getDeliveryNo());
+					discountRate.setBillingNo(saleOrderH.getBillingNo());
+				}
+
+				List<Product> productList = new ArrayList<>();
+				List<Product> pdData = orderRepositoryJdbc.findCalProductByRefIdAndCheckQty(refId);
+				for (Product prod : pdData) {
+					Product product = new Product();
+					product.setProductId(prod.getProductId());
+					product.setProductName(prod.getProductName());
+					product.setProductTypeId(prod.getProductTypeId());
+					product.setProductTypeName(prod.getProductTypeName());
+
+					List<ProductDetail> productDetailList = new ArrayList<>();
+					List<ProductDetail> pdDetailData = orderRepositoryJdbc
+							.findProductDetailByRefIdAndDiscountRateAndProductIdAndCheckStock(refId,
+									rateRes.getDiscountRate(),
+									prod.getProductId());
+					for (ProductDetail pdDetail : pdDetailData) {
+						ProductDetail productDetail = new ProductDetail();
+						productDetail.setColor(pdDetail.getColor());
+
+						if (pdDetail.getFilePath() != null && !pdDetail.getFilePath().isEmpty()) {
+							productDetail.setFilePath(pdDetail.getFilePath());
+						} else {
+							productDetail.setFilePath("");
+						}
+
+						List<CartItemDiscountRate> itemList = new ArrayList<>();
+						List<CartItemDiscountRate> itemData = orderRepositoryJdbc
+								.findCartItemSalesByRefIdAndDiscountRateAndProductIdAndColor(refId,
+										rateRes.getDiscountRate(), prod.getProductId(), pdDetail.getColor());
+						if (itemData != null) {
+							for (CartItemDiscountRate imDetail : itemData) {
+								CartItemDiscountRate item = new CartItemDiscountRate();
+								item.setSeqNo(imDetail.getSeqNo());
+								item.setCup(imDetail.getCup());
+								item.setSize(imDetail.getSize());
+								item.setCupSap(imDetail.getCupSap());
+								item.setSizeSap(imDetail.getSizeSap());
+								item.setQty(imDetail.getQty());
+								item.setPrice(imDetail.getPrice());
+								item.setPriceSap(imDetail.getPriceSap());
+								item.setTotalPrice(imDetail.getTotalPrice());
+								item.setTotalSap(imDetail.getTotalSap());
+								item.setDiscountPrice(imDetail.getDiscountPrice());
+
+								totalDiscPerRate += ((imDetail.getTotalSap() * rateRes.getDiscountRate())
+										/ 100.00);
+
+								List<StockItem> stockList = new ArrayList<>();
+								List<StockItem> stockData = orderRepositoryJdbc
+										.findStockItemByProductNameAndCupAndSizeAndColor(prod.getProductName(),
+												imDetail.getCupSap(), imDetail.getSizeSap(), pdDetail.getColor());
+
+								if (stockData != null && !stockData.isEmpty()) {
+									for (StockItem stDetail : stockData) {
+										StockItem stock = new StockItem();
+										stock.setLot(stDetail.getLot());
+										stock.setStockQtyBgk5(stDetail.getStockQtyBgk5());
+										stock.setStockQtyG(stDetail.getStockQtyG());
+										stockList.add(stock);
+									}
+								} else {
+									StockItem defaultStock = new StockItem();
+									defaultStock.setLot("Lot 1");
+									defaultStock.setStockQtyBgk5(0);
+									defaultStock.setStockQtyG(0);
+									stockList.add(defaultStock);
+								}
+
+								item.setStockItem(stockList);
+								itemList.add(item);
+							}
+						}
+						productDetail.setItemRate(itemList);
+						productDetailList.add(productDetail);
+					}
+					product.setProductDetails(productDetailList);
+					productList.add(product);
+				}
+				discountRate.setProducts(productList);
+				rateList.add(discountRate);
+			}
+			sum.setDiscPrice(totalDiscPerRate);
+			rateSum.add(sum);
+		}
+		response.setDiscountData(rateList);
+		response.setDiscountSummary(rateSum);
 		return response;
 	}
 
@@ -928,28 +1078,36 @@ public class OrderService {
 
 		List<SalesOrderRequestDTO> salesRq = new ArrayList<SalesOrderRequestDTO>();
 		for (OrderRateDTO orRate : rateOrder) {
-			SalesOrderRequestDTO rq = orderRepositoryJdbc.findOrderSalesDataHeadRequestByOrderNo(orRate.getOrderNo(),
-					orRate.getDiscountRate());
-			List<SalesOrderItemDTO> oritem = orderRepositoryJdbc
-					.findOrderSalesDataDetailRequestByOrderNo(orRate.getOrderNo(), orRate.getDiscountRate());
 
-			String refId = "";
-			for (SalesOrderItemDTO orItm : oritem) {
-				orItm.setOrd_no(orItm.getRef_id());
-				refId = orItm.getRef_id();
-				orItm.setRef_id(orRate.getOrderNo());
+			List<String> listRefId = orderRepositoryJdbc.findRefIdByOrderNoAndDiscountRate(
+					orderNo,
+					orRate.getDiscountRate().intValue());
+
+			for (String refId : listRefId) {
+
+				SalesOrderRequestDTO rq = orderRepositoryJdbc.findOrderSalesDataHeadRequestByOrderNo(
+						orRate.getOrderNo(),
+						orRate.getDiscountRate());
+
+				List<SalesOrderItemDTO> oritem = orderRepositoryJdbc
+						.findOrderSalesDataDetailRequestByRefId(refId, orRate.getDiscountRate());
+
+				for (SalesOrderItemDTO orItm : oritem) {
+					orItm.setOrd_no(orItm.getRef_id());
+					orItm.setRef_id(orRate.getOrderNo());
+				}
+
+				rq.setList_obj_cmy_oritem(oritem);
+				rq.setDiscperc(orRate.getDiscountRate().toString());
+				rq.setOrd_no(refId);
+				rq.setRef_id(orRate.getOrderNo());
+				rq.setUserid(empId);
+
+				TwcUsers useremp = twcUserService.findUserByEmpId(empId);
+				rq.setUsername(useremp.getEmpNameEn());
+				rq.setLastname(useremp.getEmpSurnameEn());
+				salesRq.add(rq);
 			}
-
-			rq.setList_obj_cmy_oritem(oritem);
-			rq.setDiscperc(orRate.getDiscountRate().toString());
-			rq.setOrd_no(refId);
-			rq.setRef_id(orRate.getOrderNo());
-			rq.setUserid(empId);
-
-			TwcUsers useremp = twcUserService.findUserByEmpId(empId);
-			rq.setUsername(useremp.getEmpNameEn());
-			rq.setLastname(useremp.getEmpSurnameEn());
-			salesRq.add(rq);
 		}
 
 		return salesRq;
@@ -1083,11 +1241,14 @@ public class OrderService {
 		return response;
 	}
 
-	public void updateStockQty() {
+	public void updateStockQty(String orderNo) {
 		try {
-			ResponseDTO response = orderRepositoryJdbc.processUpdateStockAll();
+			ResponseDTO response = orderRepositoryJdbc.processUpdateStockByOrderNo(orderNo);
 			if (response.getMessage().equals("Success")) {
-				orderRepositoryJdbc.processAssignStockSkuUpdateAll();
+				ResponseDTO response2 = orderRepositoryJdbc.processAssignStockSkuUpdate(orderNo);
+				if (response2.getMessage().equals("Success")) {
+					approveOrdersRepositoryJdbc.updateTotalRequired(orderNo);
+				}
 			}
 		} catch (DataAccessException e) {
 			System.out.println("Database access error: " + e.getMessage());

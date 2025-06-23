@@ -106,6 +106,7 @@ const StyledErrorTableBodyCell = styled(TableCell)(({ theme }) => ({
 const CreateSalesOrdersDetail = () => {
     const { orderNo } = useParams();
     const [discountData, setDiscountData] = useState(null);
+    const [discountSummary, setDiscountSummary] = useState(null);
     const [stepId, setStepId] = useState("");
     const [orderDate, setOrderDate] = useState("");
     const [custData, setCustData] = useState("");
@@ -140,21 +141,44 @@ const CreateSalesOrdersDetail = () => {
         });
 
         setStepId(result.stepId);
-        await OrderService.getOrderDetailDiscountRateCal(orderNo).then((res => {
-            setDiscountData(res);
-            setOrderDate(res.orderDate);
-            setOrderData(result);
-            let cust = {
-                custName: res.custName,
-                custSurname: res.custSurname,
-                shipAddress: res.shipAddress,
-                shipDistrict: res.shipDistrict,
-                shipProvince: res.shipProvince,
-                shipPostcode: res.shipPostcode,
-                shipPhone: res.shipPhone
-            }
-            setCustData(cust);
-        }))
+        if (result.stepId == 24) {
+            await OrderService.getOrderDetailDiscountRateCal(orderNo).then((res => {
+                setDiscountData(res);
+                setDiscountSummary(res.discountSummary)
+                setOrderDate(res.orderDate);
+                setOrderData(result);
+                let cust = {
+                    custName: res.custName,
+                    custSurname: res.custSurname,
+                    shipAddress: res.shipAddress,
+                    shipDistrict: res.shipDistrict,
+                    shipProvince: res.shipProvince,
+                    shipPostcode: res.shipPostcode,
+                    shipPhone: res.shipPhone
+                }
+                setCustData(cust);
+            }))
+        } else {
+            await OrderService.getSalesOrderDetailDiscountRateCal(orderNo).then((res => {
+                setDiscountData(res);
+                setDiscountSummary(res.discountSummary);
+                setOrderDate(res.orderDate);
+                setOrderData(result);
+                let cust = {
+                    custName: res.custName,
+                    custSurname: res.custSurname,
+                    shipAddress: res.shipAddress,
+                    shipDistrict: res.shipDistrict,
+                    shipProvince: res.shipProvince,
+                    shipPostcode: res.shipPostcode,
+                    shipPhone: res.shipPhone
+                }
+                setCustData(cust);
+            }))
+        }
+
+
+
         dispatch(unLoading());
     };
 
@@ -296,7 +320,7 @@ const CreateSalesOrdersDetail = () => {
                 setShowIconSucc(false);
             } else {
                 setIsVisibleShowTable(true);
-                setShowActualRun(true);
+                setShowActualRun(false);
                 setShowIconSucc(true);
             }
         })
@@ -383,7 +407,7 @@ const CreateSalesOrdersDetail = () => {
                 )}
                 {(stepId == process.env.REACT_APP_STEP_CREATE_SALES_ORDER || stepId == process.env.REACT_APP_STEP_CREATE_BILL) && (
                     <>
-                        <SalesOrderSummary orderData={orderData} discountData={discountData} stepId={stepId} />
+                        <SalesOrderSummary orderData={orderData} discountData={discountData} discountSummary={discountSummary} stepId={stepId} />
                         <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2} mb={2}>
                             <Button
                                 variant="contained"

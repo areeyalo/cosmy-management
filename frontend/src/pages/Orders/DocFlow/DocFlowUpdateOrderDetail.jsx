@@ -105,6 +105,7 @@ const StyledErrorTableBodyCell = styled(TableCell)(({ theme }) => ({
 const DocFlowUpdateOrderDetail = () => {
     const { orderNo } = useParams();
     const [discountData, setDiscountData] = useState(null);
+    const [discountSummary, setDiscountSummary] = useState(null);
     const [stepId, setStepId] = useState("");
     const [orderDate, setOrderDate] = useState("");
     const [custData, setCustData] = useState("");
@@ -139,9 +140,10 @@ const DocFlowUpdateOrderDetail = () => {
         });
 
         setStepId(result.stepId);
-        await OrderService.getOrderDetailDiscountRateCal(orderNo).then((res => {
+        await OrderService.getSalesOrderDetailDiscountRateCal(orderNo).then((res => {
             setDiscountData(res);
             setOrderDate(res.orderDate);
+            setDiscountSummary(res.discountSummary);
             setOrderData(result);
             let cust = {
                 custName: res.custName,
@@ -295,7 +297,7 @@ const DocFlowUpdateOrderDetail = () => {
                     <Typography fontSize={12} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง {formattedDate} {formattedTime}</Typography>
                 </TableContainer>
 
-                <SalesOrderSummary orderData={orderData} discountData={discountData} stepId={stepId} />
+                <SalesOrderSummary orderData={orderData} discountData={discountData} discountSummary={discountSummary} stepId={stepId} />
 
                 {(stepId == process.env.REACT_APP_STEP_CREATE_SALES_ORDER || stepId == process.env.REACT_APP_STEP_CREATE_DELIVERY) && (
                     <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
