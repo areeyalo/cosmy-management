@@ -355,8 +355,8 @@ public class OrderService {
 				productDetail.setCheckStock(pdDetail.getCheckStock());
 				List<CartItemDiscountRate> itemList = new ArrayList<>();
 				List<CartItemDiscountRate> itemData = orderRepositoryJdbc
-						.findCartItemNoCalByOrderNoAndProductIdAndColor(orderNo, prod.getProductId(),
-								pdDetail.getColor());
+						.findCartItemNoCalByOrderNoAndProductIdAndColorAndCheckStock(orderNo, prod.getProductId(),
+								pdDetail.getColor(), pdDetail.getCheckStock());
 				if (itemData != null) {
 					for (CartItemDiscountRate imDetail : itemData) {
 						CartItemDiscountRate item = new CartItemDiscountRate();
@@ -366,7 +366,8 @@ public class OrderService {
 						item.setCupSap(imDetail.getCupSap());
 						item.setSizeSap(imDetail.getSizeSap());
 						item.setQty(imDetail.getQty());
-						item.setPrice(imDetail.getPrice());
+						item.setPriceIncVat(imDetail.getPriceIncVat());
+						item.setPriceExcVat(imDetail.getPriceExcVat());
 						item.setPriceSap(imDetail.getPriceSap());
 						item.setTotalSap(imDetail.getTotalSap());
 						item.setCheckStock(imDetail.getCheckStock());
@@ -441,7 +442,8 @@ public class OrderService {
 							item.setCupSap(imDetail.getCupSap());
 							item.setSizeSap(imDetail.getSizeSap());
 							item.setQty(imDetail.getQty());
-							item.setPrice(imDetail.getPrice());
+							item.setPriceExcVat(imDetail.getPriceExcVat());
+							item.setPriceIncVat(imDetail.getPriceIncVat());
 							item.setTotalPrice(imDetail.getTotalPrice());
 							item.setDiscountPrice(imDetail.getDiscountPrice());
 
@@ -506,10 +508,6 @@ public class OrderService {
 			DiscountRateOrder discountRate = new DiscountRateOrder();
 			discountRate.setDiscountRate(rateRes.getDiscountRate());
 
-			String refId = orderRepositoryJdbc.findRefIdByOrderNoAndDiscountRate(
-					orderNo,
-					rateRes.getDiscountRate());
-			discountRate.setRefId(refId);
 
 			if (opData.getStepId() >= 30 && opData.getStepId() != 99) {
 				SapSalesOrderH saleOrderH = new SapSalesOrderH();
@@ -558,7 +556,8 @@ public class OrderService {
 							item.setCupSap(imDetail.getCupSap());
 							item.setSizeSap(imDetail.getSizeSap());
 							item.setQty(imDetail.getQty());
-							item.setPrice(imDetail.getPrice());
+							item.setPriceExcVat(imDetail.getPriceExcVat());
+							item.setPriceIncVat(imDetail.getPriceIncVat());
 							item.setPriceSap(imDetail.getPriceSap());
 							item.setTotalPrice(imDetail.getTotalPrice());
 							item.setTotalSap(imDetail.getTotalSap());

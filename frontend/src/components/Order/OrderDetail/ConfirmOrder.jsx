@@ -174,10 +174,7 @@ const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, un
                         <React.Fragment key={`${productsIndex}`}>
                             {/* {product.productDetails.map((detail, detailIndex) => { */}
                             {filteredDetails.map((detail, detailIndex) => {
-                                const totalStockItemsLength = detail.items.reduce((sum, item) => sum + item.stockItem.length, 0);
                                 const itemCount = detail.items.length;
-                                const adjustedStockItemsLength = (itemCount + totalStockItemsLength) / 2;
-                                //console.log("what have in product ", product);
 
                                 return (
                                     <React.Fragment key={`${productsIndex}-${detailIndex}`}>
@@ -188,7 +185,7 @@ const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, un
                                                     <React.Fragment key={`${productsIndex}-${detailIndex}-${itemIndex}}`}>
                                                         <TableRow key={`${productsIndex}-${detailIndex}-${itemIndex}`}>
                                                             {itemIndex === 0 && (
-                                                                <TableCell className="table-cell-body" rowSpan={itemCount + adjustedStockItemsLength} sx={{ textAlign: 'center' }}>
+                                                                <TableCell className="table-cell-body" rowSpan={itemCount * 2} sx={{ textAlign: 'center' }}>
                                                                     <CardMedia
                                                                         sx={{ width: 60, height: 60, margin: 'auto' }}
                                                                         component="img"
@@ -198,7 +195,7 @@ const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, un
                                                             )}
 
                                                             {itemIndex === 0 && (
-                                                                <TableCell className="table-cell-body" rowSpan={itemCount + adjustedStockItemsLength} sx={{ textAlign: 'center' }}>
+                                                                <TableCell className="table-cell-body" rowSpan={itemCount * 2} sx={{ textAlign: 'center' }}>
                                                                     <Checkbox
                                                                         //  checked={selectedRows.some(row => isSameRow(row, {
                                                                         checked={isRowSelected({
@@ -221,10 +218,10 @@ const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, un
 
                                                             {itemIndex === 0 && (
                                                                 <>
-                                                                    <TableCell className="table-cell-body" rowSpan={itemCount + adjustedStockItemsLength} sx={{ textAlign: 'center' }}>
+                                                                    <TableCell className="table-cell-body" rowSpan={itemCount * 2} sx={{ textAlign: 'center' }}>
                                                                         {product.productName}
                                                                     </TableCell>
-                                                                    <TableCell className="table-cell-body" rowSpan={itemCount + adjustedStockItemsLength} sx={{ textAlign: 'center' }}>
+                                                                    <TableCell className="table-cell-body" rowSpan={itemCount * 2} sx={{ textAlign: 'center' }}>
                                                                         {detail.color}
                                                                     </TableCell>
                                                                 </>

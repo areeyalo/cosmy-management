@@ -13,8 +13,9 @@ public class CartItemDiscountRate {
     private String cupSap;
     private String sizeSap;
     private Integer qty;
-    private Double price;
+    private Double priceExcVat;
     private Double priceSap;
+    private Double priceIncVat;
     private Double discountPrice;
     private Double totalPrice;
     private Double totalSap;

@@ -321,13 +321,13 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData }) => {
             <TableHead>
                 <TableRow>
                     <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'center' }}>#</TableCell>
-                    <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'center' }}>Style</TableCell>
+                    <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'center' }}>Style</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'center' }}>Color</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'center' }}>Size</TableCell>
-                    <TableCell className="table-cell-head" sx={{ width: '5%', textAlign: 'right' }}>Qty</TableCell>
-                    <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'right' }}>Price / Unit</TableCell>
-                    <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'right' }}>Disc / Unit</TableCell>
-                    <TableCell className="table-cell-head" sx={{ width: '20%', textAlign: 'right' }}>Net Price / Unit</TableCell>
+                    <TableCell className="table-cell-head" sx={{ width: '5%', textAlign: 'center' }}>Qty</TableCell>
+                    <TableCell className="table-cell-head" sx={{ width: '20%', textAlign: 'right' }}>Price Exc.Vat(฿)/ Unit</TableCell>
+                    <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'right' }}>Disc(฿)/ Unit</TableCell>
+                    <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'right' }}>Net Price(฿)/ Unit</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'right' }}>Net Amt.(฿)</TableCell>
                 </TableRow>
             </TableHead>
@@ -359,9 +359,9 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData }) => {
                                 product.productDetails.forEach((detail) => {
                                     detail.itemRate.forEach((item) => {
                                         productTotalReqQty += item.qty;
-                                        productTotalAmount += item.price * item.qty;
+                                        productTotalAmount += item.priceExcVat * item.qty;
 
-                                        const discountAmount = (item.price * discount.discountRate / 100) * item.qty;
+                                        const discountAmount = (item.priceExcVat * discount.discountRate / 100) * item.qty;
                                         totalDiscount += discountAmount;
                                     });
                                 });
@@ -408,11 +408,11 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData }) => {
                                                                     </IconButton>
                                                                 </TableCell>
                                                                 <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: '#cb6040' }}>{item.qty}</TableCell>
-                                                                <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{item.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
-                                                                <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}> <span style={{ color: "red" }}>{((item.price * discount.discountRate) / 100).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')} </span></TableCell>
-                                                                <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}> {(item.price - ((item.price * discount.discountRate) / 100)).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
+                                                                <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{item.priceExcVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
+                                                                <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}> <span style={{ color: "red" }}>{((item.priceExcVat * discount.discountRate) / 100).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')} </span></TableCell>
+                                                                <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}> {(item.priceExcVat - ((item.priceExcVat * discount.discountRate) / 100)).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                                                                 <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}> <span style={{ color: "green" }}>
-                                                                    {(item.qty * (item.price - ((item.price * discount.discountRate) / 100))).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
+                                                                    {(item.qty * (item.priceExcVat - ((item.priceExcVat * discount.discountRate) / 100))).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                                                                 </span></TableCell>
                                                             </TableRow>
 
@@ -437,8 +437,8 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData }) => {
                                                                                 {item.stockItem.map((stock, stockIndex) => (
                                                                                     <TableBody sx={{ height: '15px' }}>
                                                                                         <TableCell className="table-cell-lot-body" sx={{ textAlign: 'right' }}>{stock.lot}</TableCell>
-                                                                                        <TableCell className="table-cell-lot-body"></TableCell>
                                                                                         <TableCell className="table-cell-lot-body" sx={{ textAlign: 'center', color: '#ff6d2f' }}>{stock.stockQtyBgk5}</TableCell>
+                                                                                        <TableCell className="table-cell-lot-body"></TableCell>
                                                                                         <TableCell className="table-cell-lot-body"></TableCell>
                                                                                         <TableCell className="table-cell-lot-body"></TableCell>
                                                                                         <TableCell className="table-cell-lot-body"></TableCell>

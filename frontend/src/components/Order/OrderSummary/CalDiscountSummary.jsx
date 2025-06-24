@@ -20,15 +20,15 @@ const NoCalDiscount = ({ orderData }) => {
             let productTotalAmount = 0;
             product.productDetails.filter((detail) => detail.checkStock === 1).forEach((detail) => {
                 detail.itemRate.forEach((item) => {
-                    productTotalAmount += item.price * item.qty;
+                    productTotalAmount += item.priceExcVat * item.qty;
                 });
             });
             return total + productTotalAmount;
         }, 0)
         : 0;
 
-    const roundVatTo00 = (price, vatRate = 1.07) => {
-        const value = price * vatRate;
+    const roundVatTo00 = (priceExcVat, vatRate = 1.07) => {
+        const value = priceExcVat * vatRate;
         return (Math.round(value)).toFixed(2);
     }
 
@@ -52,7 +52,7 @@ const NoCalDiscount = ({ orderData }) => {
                         filteredDetails.forEach((detail) => {
                             detail.itemRate.forEach((item) => {
                                 productTotalQty += item.qty;
-                                productTotalAmount += item.price * item.qty;
+                                productTotalAmount += item.priceExcVat * item.qty;
                             });
                         });
 
@@ -73,22 +73,17 @@ const NoCalDiscount = ({ orderData }) => {
                 ) : (
                     <Alert severity="warning" variant="warning" className="text-center">Order Not Found.</Alert>
                 )}
-                <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
-                    <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>Amount (฿)</TableCell>
-                    <TableCell className="table-cell-body" align="right">
-                        {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
-                    </TableCell>
-                </TableRow>
                 <TableRow className="table-row" >
-                    <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>Net Amt Exc. Vat (฿)</TableCell>
+                    <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>Amt Exc. Vat (฿)</TableCell>
                     <TableCell className="table-cell-body" align='right'> {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                 </TableRow>
                 <TableRow className="table-row" >
                     <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>Vat (7%)</TableCell>
                     <TableCell className="table-cell-body" align='right'>{(totalAmount * 0.07).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
-                </TableRow><TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
-                    <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>Net Amt Inc.Vat (฿)</TableCell>
-                    <TableCell className="table-cell-body" align='right'> {roundVatTo00(totalAmount).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
+                </TableRow>
+                <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
+                    <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}><span style={{ color: 'green' }}>Net Amt Inc.Vat (฿)</span></TableCell>
+                    <TableCell className="table-cell-body" align='right'><span style={{ color: 'green' }}>{roundVatTo00(totalAmount).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</span></TableCell>
                 </TableRow>
             </TableBody>
         </Table>
@@ -102,7 +97,7 @@ const TestRunCalDiscount = ({ discountData }) => {
                 let productAmount = 0;
                 product.productDetails.forEach((detail) => {
                     detail.itemRate.forEach((item) => {
-                        productAmount += item.price * item.qty;
+                        productAmount += item.priceExcVat * item.qty;
                     });
                 });
                 return total + productAmount;
@@ -117,7 +112,7 @@ const TestRunCalDiscount = ({ discountData }) => {
             const totalDiscount = discount.products.reduce((sum, product) => {
                 return sum + product.productDetails.reduce((detailSum, detail) => {
                     return detailSum + detail.itemRate.reduce((itemSum, item) => {
-                        return itemSum + (item.price * discountRate / 100) * item.qty;
+                        return itemSum + (item.priceExcVat * discountRate / 100) * item.qty;
                     }, 0);
                 }, 0);
             }, 0);
@@ -129,8 +124,8 @@ const TestRunCalDiscount = ({ discountData }) => {
     const totalDiscountAmount = discountSummary.reduce((sum, discount) => sum + discount.totalDiscount, 0);
     const netAmount = totalAmount - totalDiscountAmount;
 
-    const roundVatTo00 = (price, vatRate = 1.07) => {
-        const value = price * vatRate;
+    const roundVatTo00 = (priceExcVat, vatRate = 1.07) => {
+        const value = priceExcVat * vatRate;
         return (Math.round(value)).toFixed(2);
     }
 
@@ -170,7 +165,7 @@ const TestRunCalDiscount = ({ discountData }) => {
                                 product.productDetails.forEach((detail) => {
                                     detail.itemRate.forEach((item) => {
                                         productTotalQty += item.qty;
-                                        productTotalAmount += item.price * item.qty;
+                                        productTotalAmount += item.priceExcVat * item.qty;
                                     });
                                 });
 
@@ -194,7 +189,7 @@ const TestRunCalDiscount = ({ discountData }) => {
                     <Alert severity="warning" variant="warning" className="text-center">Order Not Found.</Alert>
                 )}
                 <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
-                    <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>Amount</TableCell>
+                    <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>Amt Exc.Vat (฿)</TableCell>
                     <TableCell className="table-cell-body" align="right">
                         {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                     </TableCell>
@@ -210,7 +205,7 @@ const TestRunCalDiscount = ({ discountData }) => {
                     </TableRow>
                 ))}
                 <TableRow className="table-row">
-                    <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>Net Amt Exc. Vat</TableCell>
+                    <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>Net Amt Exc.Vat (฿)</TableCell>
 
                     <TableCell className="table-cell-body" align='right'>{netAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                 </TableRow>
@@ -219,7 +214,7 @@ const TestRunCalDiscount = ({ discountData }) => {
                     <TableCell className="table-cell-body" align='right'>{(netAmount * 0.07).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                 </TableRow>
                 <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
-                    <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}><span style={{ color: "green" }} >Net Amt Inc.Vat</span></TableCell>
+                    <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}><span style={{ color: "green" }} >Net Amt Inc.Vat (฿)</span></TableCell>
                     <TableCell className="table-cell-body" align='right'> <span style={{ color: "green" }}> {roundVatTo00(netAmount).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</span></TableCell>
                 </TableRow>
             </TableBody>

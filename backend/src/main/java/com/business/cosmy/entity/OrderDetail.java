@@ -62,7 +62,4 @@ public class OrderDetail {
     @Column(name = "CHECK_STOCK_ON")
     private Date checkStockOn;
 
-     @Column(name = "REF_ID")
-    private String refId;
-
 }
