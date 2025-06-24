@@ -137,6 +137,17 @@ public class OrderController {
         }
     }
 
+    @GetMapping("/list/detail/discount/sales/cal")
+    public ResponseEntity<OrderProfile> SalesOrderDetailCalDiscountRate(@RequestParam String orderNo)
+            throws CustomException {
+        try {
+            OrderProfile result = orderService.SalesOrderDetailCalDiscountRate(orderNo);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            throw new CustomException("Cannot Get Sales Order Detail: " + e.getMessage());
+        }
+    }
+
     @GetMapping("/list/sapinfo")
     public ResponseEntity<List<OrderSAPInfo>> OrderSAPInfomation(@RequestParam String orderNo) throws CustomException {
         try {
@@ -202,8 +213,7 @@ public class OrderController {
             HttpServletResponse response,
             @PathVariable String orderno) {
         try {
-            
-           
+
             response.setContentType("application/pdf");
             String headerKey = "Content-Disposition";
             String headerValue = "attachment; filename=PackingReport_" + orderno + ".pdf";
@@ -214,13 +224,13 @@ public class OrderController {
             e.printStackTrace();
         }
     }
-     @GetMapping("/printSummaryReport/orderno/{orderno}")
+
+    @GetMapping("/printSummaryReport/orderno/{orderno}")
     public void printSummaryReport(
             HttpServletResponse response,
             @PathVariable String orderno) {
         try {
-            
-           
+
             response.setContentType("application/pdf");
             String headerKey = "Content-Disposition";
             String headerValue = "attachment; filename=SummaryReport_" + orderno + ".pdf";
@@ -231,6 +241,7 @@ public class OrderController {
             e.printStackTrace();
         }
     }
+
     @PutMapping("/check-stock")
     public ResponseEntity<ResponseDTO> checkStock(
             @RequestParam String orderNo,
