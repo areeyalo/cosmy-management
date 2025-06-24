@@ -54,6 +54,7 @@ import AddPhotoAlternateIcon from '@mui/icons-material/AddPhotoAlternate';
 import LoyaltyIcon from '@mui/icons-material/Loyalty';
 import PublishedWithChangesIcon from '@mui/icons-material/PublishedWithChanges';
 import TimelineIcon from '@mui/icons-material/Timeline';
+import DrawIcon from '@mui/icons-material/Draw';
 
 const NavbarContent = (props) => {
   const [username, setUsername] = useState("");
@@ -126,7 +127,8 @@ const NavbarContent = (props) => {
     PrintIcon: <PrintIcon />,
     AddPhotoAlternateIcon: <AddPhotoAlternateIcon />,
     TimelineIcon: <TimelineIcon />,
-    PublishedWithChangesIcon: <PublishedWithChangesIcon />
+    PublishedWithChangesIcon: <PublishedWithChangesIcon />,
+    DrawIcon: <DrawIcon />
   };
 
   const menuList = [
@@ -171,6 +173,11 @@ const NavbarContent = (props) => {
       link: "/setting/colorHex",
       icon: <PaletteIcon />,
     },
+    {
+      name: "Product Color",
+      link: "/setting/color",
+      icon: <DrawIcon />,
+    },
   ];
 
   const menusettingCompany = [
@@ -205,7 +212,7 @@ const NavbarContent = (props) => {
       link: "/trackstatus",
       icon: <TimelineIcon />
     },
-      {
+    {
       name: "Print PackingList",
       link: "/printpackinglist",
       icon: <PrintIcon />

@@ -20,6 +20,7 @@ public class CartItemDiscountRate {
     private Double totalPrice;
     private Double totalSap;
     private String checkStock;
+    private Double price;
     List<StockItem> stockItem;
 
 }
