@@ -19,7 +19,6 @@ import TrackStatusOrderDetail from "../../components/Order/OrderDetail/TrackStat
 import AlertService from "../../services/AlertService";
 import TrackStatusSummary from "../../components/Order/OrderSummary/TrackStatusSummary";
 import OrderService from "../../services/OrderService";
-import ApproveOrdersService from "../../services/ApproveOrdersService";
 
 const TrackStatusDetail = () => {
 
@@ -28,6 +27,7 @@ const TrackStatusDetail = () => {
     const [discountData, setDiscountData] = useState(null);
     const dispatch = useDispatch();
     const [stepIdGroupMap, setStepIdGroupMap] = useState({});
+    const [discountSummary, setDiscountSummary] = useState(null);
 
     useEffect(() => {
         const fetchStepIdGroups = async () => {
@@ -99,7 +99,7 @@ const TrackStatusDetail = () => {
             setOrderData(result);
         }
         else if (stepId == process.env.REACT_APP_STEP_CREATE_SALES_ORDER || stepId == process.env.REACT_APP_STEP_CREATE_BILL || stepId == process.env.REACT_APP_STEP_APPROVE_ORDER) {
-            let result = await ApproveOrdersService.getSaleOrderDetail(orderNo).catch((error) => {
+            let result = await OrderService.getSalesOrderDetailDiscountRateCal(orderNo).catch((error) => {
                 if (error) {
                     AlertService.showMessageError(error.message);
                     return;
@@ -107,6 +107,7 @@ const TrackStatusDetail = () => {
             });
             setOrderData(result);
             setDiscountData(result.discountData);
+            setDiscountSummary(result.discountSummary);
         }
         dispatch(unLoading());
     };
@@ -205,7 +206,7 @@ const TrackStatusDetail = () => {
                     </Box>
                     <Typography fontSize={16} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography><Typography fontSize={14} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>
                 </TableContainer>
-                <TrackStatusSummary orderData={orderData} discountData={discountData} stepId={stepId} />
+                <TrackStatusSummary orderData={orderData} discountData={discountData} stepId={stepId} discountSummary={discountSummary}/>
                 <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
                     <Button
                         variant="contained"

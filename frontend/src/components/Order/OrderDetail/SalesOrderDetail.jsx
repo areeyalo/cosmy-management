@@ -183,7 +183,7 @@ const SalesOrderDetail = (props) => {
                                                                                 <Typography sx={{ color: '#254151', fontSize: '12px' }} fontWeight={600}>Net Amt Exc.Vat (฿)</Typography>
                                                                             </TableCell>
 
-                                                                            <TableCell className="table-cell-body" colSpan={2} align='right'>{(productTotalAmount - totalDiscount - totalTax).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
+                                                                            <TableCell className="table-cell-body" colSpan={2} align='right'>{(productTotalAmount - totalDiscount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                                                                         </TableRow>
                                                                         <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                                             <TableCell className="table-cell-body" colSpan={6} />

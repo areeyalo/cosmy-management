@@ -102,7 +102,7 @@ const SalesOrderSummarry = (props) => {
                                             product.productDetails.forEach((detail) => {
                                                 detail.itemRate.forEach((item) => {
                                                     productTotalQty += item.qty;
-                                                    productTotalAmount += item.priceSap;
+                                                    productTotalAmount += item.priceExcVat * item.qty;
                                                 });
                                             });
 
