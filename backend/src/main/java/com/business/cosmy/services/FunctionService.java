@@ -177,7 +177,6 @@ public class FunctionService {
 		try {
 			return orderRepositoryJdbc.processAssignStockSkuUpdate(orderNo);
 			
-			
 		} catch (Exception e) {
 			response.setMessage("Failed to update stock SKU for order: " + orderNo + ". Error: " + e.getMessage());
 			response.setTotalSuccess(0);

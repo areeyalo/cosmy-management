@@ -184,6 +184,7 @@ public class OrderService {
 						item.setOrderReserved(imDetail.getOrderReserved());
 						item.setStockQtyG(imDetail.getStockQtyG() != null ? imDetail.getStockQtyG() : 0);
 						item.setOverReqQty(imDetail.getOverReqQty());
+						item.setActualQty(imDetail.getActualQty());
 						// item.setCheckStockBy(imDetail.getCheckStockBy());
 						// item.setCheckStockOn(imDetail.getCheckStockOn());
 						List<StockItem> stockList = new ArrayList<>();
@@ -282,6 +283,7 @@ public class OrderService {
 						item.setOrderReserved(imDetail.getOrderReserved());
 						item.setStockQtyG(imDetail.getStockQtyG() != null ? imDetail.getStockQtyG() : 0);
 						item.setOverReqQty(imDetail.getOverReqQty());
+						item.setActualQty(imDetail.getActualQty());
 						item.setCheckStockBy(imDetail.getCheckStockBy());
 						item.setCheckStockOn(imDetail.getCheckStockOn());
 						List<StockItem> stockList = new ArrayList<>();
@@ -532,8 +534,13 @@ public class OrderService {
 
 		List<DiscountRateOrder> rate = orderRepositoryJdbc.findByOrderNo(orderNo);
 		List<DiscountRateOrder> rateList = new ArrayList<>();
+		List<DiscountRateSummary> rateSum = new ArrayList<>();
 
 		for (DiscountRateOrder rateRes : rate) {
+
+			DiscountRateSummary sum = new DiscountRateSummary();
+			sum.setDiscountRate(rateRes.getDiscountRate().intValue());
+			Double totalDiscPerRate = 0.0;
 
 			List<String> listRefId = orderRepositoryJdbc.findRefIdByOrderNoAndDiscountRate(
 					orderNo,
@@ -601,6 +608,8 @@ public class OrderService {
 								item.setTotalSap(imDetail.getTotalSap());
 								item.setDiscountPrice(imDetail.getDiscountPrice());
 
+								totalDiscPerRate += (imDetail.getPriceExcVat() * rateRes.getDiscountRate() / 100.00 * imDetail.getQty());
+
 								List<StockItem> stockList = new ArrayList<>();
 								List<StockItem> stockData = orderRepositoryJdbc
 										.findStockItemByProductNameAndCupAndSizeAndColor(prod.getProductName(),
@@ -636,8 +645,12 @@ public class OrderService {
 				rateList.add(discountRate);
 
 			}
+			sum.setDiscPrice(totalDiscPerRate);
+			rateSum.add(sum);
 		}
 		response.setDiscountData(rateList);
+		response.setDiscountSummary(rateSum);
+
 		return response;
 	}
 
@@ -949,11 +962,6 @@ public class OrderService {
 				response.setTotalFail(1);
 				return response;
 			}
-
-			ResponseDTO assignStockSkuUpdate = orderRepositoryJdbc.processAssignStockSkuUpdate(orderNo);
-
-			response.setMessage(assignStockSkuUpdate.getMessage());
-			response.setTotalSuccess(1);
 
 			if (response.getTotalSuccess() == 1) {
 				// entityManager.flush();

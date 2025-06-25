@@ -325,13 +325,13 @@ const CreateSalesOrders = () => {
                     <TablePagination
                         rowsPerPageOptions={[5, 10, 25]}
                         component="div"
-                        count={filteredOrderData.length}
+                        count={totalCount}
                         rowsPerPage={rowsPerPage}
                         page={pageNo}
                         onPageChange={handleChangePage}
                         onRowsPerPageChange={handleChangeRowsPerPage}
-                    />
-                </TableContainer>
+                      />
+                    </TableContainer>
             </Grid>
         </Grid>
     )

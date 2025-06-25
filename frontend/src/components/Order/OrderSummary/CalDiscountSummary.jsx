@@ -90,7 +90,8 @@ const NoCalDiscount = ({ orderData }) => {
     );
 };
 
-const TestRunCalDiscount = ({ discountData }) => {
+const TestRunCalDiscount = ({ discountData, discountDataSummary }) => {
+    console.log(discountDataSummary);
     const totalAmount = discountData?.discountData
         ? discountData.discountData.reduce((discountTotal, discount) => {
             const productTotalAmount = discount.products.reduce((total, product) => {
@@ -106,16 +107,10 @@ const TestRunCalDiscount = ({ discountData }) => {
         }, 0)
         : 0;
 
-    const discountSummary = discountData
-        ? discountData.discountData.map((discount) => {
+    const discountSummary = discountDataSummary
+        ? discountDataSummary.map((discount) => {
             const discountRate = discount.discountRate;
-            const totalDiscount = discount.products.reduce((sum, product) => {
-                return sum + product.productDetails.reduce((detailSum, detail) => {
-                    return detailSum + detail.itemRate.reduce((itemSum, item) => {
-                        return itemSum + (item.priceExcVat * discountRate / 100) * item.qty;
-                    }, 0);
-                }, 0);
-            }, 0);
+            const totalDiscount = discount.discPrice;
 
             return { discountRate, totalDiscount };
         })
@@ -151,7 +146,10 @@ const TestRunCalDiscount = ({ discountData }) => {
                                         <Table aria-label="simple table" sx={{ mt: 2, mb: 1 }}>
                                             <TableBody>
                                                 <Box sx={{ padding: 1 }}>
-                                                    <Typography sx={{ color: 'red', font: '600 14px NotoSansThai', textAlign: 'left' }}>ส่วนลด {discount.discountRate} %</Typography>
+                                                    <Typography sx={{ color: 'red', font: '600 14px NotoSansThai', textAlign: 'left' }}>
+                                                     <span style={{ color: 'navy' }}> PO : {discount.refId}, </span>
+                                                    ส่วนลด {discount.discountRate} %
+                                                    </Typography>
                                                 </Box>
                                             </TableBody>
                                         </Table>
@@ -222,18 +220,20 @@ const TestRunCalDiscount = ({ discountData }) => {
     );
 };
 
-const OrderCalDiscountSummary = ({ orderData, discountData }) => {
+const OrderCalDiscountSummary = ({ orderData, discountData, discountSummary }) => {
     if (orderData && !discountData) {
         return <NoCalDiscount orderData={orderData} />;
     }
-    else if (discountData) {
-        return <TestRunCalDiscount discountData={discountData} />;
+    else if (discountData && discountSummary) {
+        return <TestRunCalDiscount discountData={discountData} discountDataSummary={discountSummary} />;
     }
 };
 
 const CalDiscountSummary = (props) => {
+    console.log(props);
     const [orderData, setOrderData] = useState(props.orderData);
     const [discountData, setDiscountData] = useState(props.discountData);
+    const [discountDataSummary, setDiscountDataSummary] = useState(props.discountSummary);
 
     useEffect(() => {
         setOrderData(props.orderData);
@@ -242,6 +242,9 @@ const CalDiscountSummary = (props) => {
     useEffect(() => {
         setDiscountData(props.discountData);
     }, [props.discountData]);
+    useEffect(() => {
+        setDiscountDataSummary(props.discountSummary);
+    }, [props.discountSummary]);
 
     return (
         <Grid item xs={12} md={12} lg={12} xl={12}>
@@ -249,7 +252,7 @@ const CalDiscountSummary = (props) => {
                 border: "1rem solid transparent", height: 'calc(53vh)', overflowY: 'auto', position: "relative",
                 boxSizing: "border-box", marginTop: "1rem"
             }}>
-                <OrderCalDiscountSummary orderData={orderData} discountData={discountData} />
+                <OrderCalDiscountSummary orderData={orderData} discountData={discountData} discountSummary={discountDataSummary} />
             </TableContainer>
         </Grid>
     );
