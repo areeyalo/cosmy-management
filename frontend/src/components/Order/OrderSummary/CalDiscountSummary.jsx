@@ -151,7 +151,7 @@ const TestRunCalDiscount = ({ discountData }) => {
                                         <Table aria-label="simple table" sx={{ mt: 2, mb: 1 }}>
                                             <TableBody>
                                                 <Box sx={{ padding: 1 }}>
-                                                    <Typography sx={{ color: 'red', font: '600 16px NotoSansThai', textAlign: 'left' }}>ส่วนลด {discount.discountRate} %</Typography>
+                                                    <Typography sx={{ color: 'red', font: '600 14px NotoSansThai', textAlign: 'left' }}>ส่วนลด {discount.discountRate} %</Typography>
                                                 </Box>
                                             </TableBody>
                                         </Table>

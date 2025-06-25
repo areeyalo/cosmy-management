@@ -21,6 +21,14 @@ import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 
 const NoCalDiscount = ({ orderData }) => {
 
+ const [collapseState, setCollapseState] = useState({});
+    const handleToggleCollapse = (rowKey) => {
+        setCollapseState((prevState) => ({
+            ...prevState,
+            [rowKey]: !prevState[rowKey]
+        }));
+    };
+
     return (
         <><Table stickyHeader aria-label="sticky table" sx={{ width: '100%', tableLayout: 'fixed' }}>
             <TableHead>
@@ -29,7 +37,7 @@ const NoCalDiscount = ({ orderData }) => {
                     <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'center' }}>Style</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'center' }}>Color</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'center' }}>Size</TableCell>
-                    <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'right' }}>Price (Exc.Vat)(฿)</TableCell>
+                    <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'right' }}>Price (Exc.Vat) (฿)</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'right' }}>Qty</TableCell>
                 </TableRow>
             </TableHead>
@@ -52,12 +60,15 @@ const NoCalDiscount = ({ orderData }) => {
 
                     return (
                         <React.Fragment key={productsIndex}>
-                            {filteredDetails.map((detail, detailIndex) => (
+                            {filteredDetails.map((detail, detailIndex) => {                                 
+                                const itemCount = detail.itemRate.length;
+
+                                return (   
                                 <React.Fragment key={`${productsIndex}-${detailIndex}`}>
                                     {detail.itemRate.map((item, itemIndex) => (
-                                        <TableRow key={`${productsIndex}-${detailIndex}-${itemIndex}`}>
+                                        <><TableRow key={`${productsIndex}-${detailIndex}-${itemIndex}`}>
                                             {itemIndex === 0 && (
-                                                <TableCell className="table-cell-body" rowSpan={detail.itemRate.length} sx={{ textAlign: 'center' }}>
+                                                <TableCell className="table-cell-body" rowSpan={itemCount * 2} sx={{ textAlign: 'center' }}>
                                                     <CardMedia
                                                         sx={{ width: 60, height: 60, margin: 'auto' }}
                                                         component="img"
@@ -66,18 +77,57 @@ const NoCalDiscount = ({ orderData }) => {
                                             )}
                                             {itemIndex === 0 && (
                                                 <>
-                                                    <TableCell className="table-cell-body" rowSpan={detail.itemRate.length} sx={{ textAlign: 'center' }}>
+                                                    <TableCell className="table-cell-body" rowSpan={itemCount * 2} sx={{ textAlign: 'center' }}>
                                                         {product.productName}
                                                     </TableCell>
-                                                    <TableCell className="table-cell-body" rowSpan={detail.itemRate.length} sx={{ textAlign: 'center' }}>
+                                                    <TableCell className="table-cell-body" rowSpan={itemCount * 2} sx={{ textAlign: 'center' }}>
                                                         {detail.color}
                                                     </TableCell>
                                                 </>
                                             )}
-                                            <TableCell className="table-cell-body" sx={{ textAlign: 'center' }}>{item.cup}{item.size}({item.cupSap}{item.sizeSap})</TableCell>
+                                            <TableCell className="table-cell-body" sx={{ textAlign: 'center' }}>{item.cup}{item.size}({item.cupSap}{item.sizeSap})
+                                                <IconButton
+                                                    aria-label="expand row"
+                                                    size="small"
+                                                    onClick={() => handleToggleCollapse(`${productsIndex}-${detailIndex}-${itemIndex}`)}
+                                                >
+                                                    {collapseState[`${productsIndex}-${detailIndex}-${itemIndex}`] ? (
+                                                        <KeyboardArrowDownIcon color="secondary" />
+                                                    ) : (
+                                                        <ChevronRightIcon color="secondary" />
+                                                    )}
+                                                </IconButton>
+                                            </TableCell>
                                             <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{item.priceExcVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                                             <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{item.qty}</TableCell>
                                         </TableRow>
+                                        <TableRow>
+                                                <TableCell
+                                                    style={{ paddingBottom: 0, paddingTop: 0, border: "none" }}
+                                                    colSpan={3}
+                                                >
+                                                    <Collapse in={collapseState[`${productsIndex}-${detailIndex}-${itemIndex}`]} timeout="auto" unmountOnExit>
+                                                        <Box sx={{ margin: -2, mb: 1 }}>
+                                                            <Table aria-label="simple table" sx={{ mt: 2 }}>
+                                                                <TableHead>
+                                                                    <TableRow sx={{ height: '15px' }}>
+                                                                        <TableCell className="table-cell-lot-head" sx={{ width: '5%', textAlign: 'right' }}>Lot</TableCell>
+                                                                        <TableCell className="table-cell-lot-head" sx={{ width: '10%', textAlign: 'right' }}></TableCell>
+                                                                        <TableCell className="table-cell-lot-head" sx={{ width: '10%', textAlign: 'right' }}>Stock</TableCell>
+                                                                    </TableRow>
+                                                                </TableHead>
+                                                                {item.stockItem.map((stock) => (
+                                                                    <TableBody sx={{ height: '15px' }}>
+                                                                        <TableCell className="table-cell-lot-body" sx={{ textAlign: 'right' }}>{stock.lot}</TableCell>
+                                                                        <TableCell className="table-cell-lot-body"></TableCell>
+                                                                        <TableCell className="table-cell-lot-body" sx={{ textAlign: 'right', color: '#cb6040' }}>{stock.stockQtyBgk5}</TableCell>
+                                                                    </TableBody>
+                                                                ))}
+                                                            </Table>
+                                                        </Box>
+                                                    </Collapse>
+                                                </TableCell>
+                                            </TableRow></>
                                     ))}
 
                                     {detailIndex === filteredDetails.length - 1 && (
@@ -120,7 +170,8 @@ const NoCalDiscount = ({ orderData }) => {
                                         </>
                                     )}
                                 </React.Fragment>
-                            ))}
+                                )
+                           })}
                         </React.Fragment>
                     );
                 })}
@@ -137,7 +188,7 @@ const NoCalDiscount = ({ orderData }) => {
                                     <TableCell className="table-cell-no-stock-head" sx={{ width: '10%', textAlign: 'center' }}>Style</TableCell>
                                     <TableCell className="table-cell-no-stock-head" sx={{ width: '10%', textAlign: 'center' }}>Color</TableCell>
                                     <TableCell className="table-cell-no-stock-head" sx={{ width: '15%', textAlign: 'center' }}>Size</TableCell>
-                                    <TableCell className="table-cell-no-stock-head" sx={{ width: '10%', textAlign: 'right' }}>Price (Exc.Vat)(฿)</TableCell>
+                                    <TableCell className="table-cell-no-stock-head" sx={{ width: '10%', textAlign: 'right' }}>Price (Exc.Vat) (฿)</TableCell>
                                     <TableCell className="table-cell-no-stock-head" sx={{ width: '10%', textAlign: 'right' }}>Qty</TableCell>
                                 </TableRow>
                             </TableHead>
@@ -157,12 +208,15 @@ const NoCalDiscount = ({ orderData }) => {
 
                                     return (
                                         <React.Fragment key={productsIndex}>
-                                            {filteredDetails.map((detail, detailIndex) => (
+                                            {filteredDetails.map((detail, detailIndex) => {                                 
+                                             const itemCount = detail.itemRate.length;
+
+                                             return (
                                                 <React.Fragment key={`${productsIndex}-${detailIndex}`}>
                                                     {detail.itemRate.map((item, itemIndex) => (
-                                                        <TableRow key={`${productsIndex}-${detailIndex}-${itemIndex}`}>
+                                                        <><TableRow key={`${productsIndex}-${detailIndex}-${itemIndex}`}>
                                                             {itemIndex === 0 && (
-                                                                <TableCell className="table-cell-no-stock-body" rowSpan={detail.itemRate.length} sx={{ textAlign: 'center' }}>
+                                                                <TableCell className="table-cell-no-stock-body" rowSpan={itemCount * 2} sx={{ textAlign: 'center' }}>
                                                                     <CardMedia
                                                                         sx={{ width: 60, height: 60, margin: 'auto' }}
                                                                         component="img"
@@ -171,18 +225,57 @@ const NoCalDiscount = ({ orderData }) => {
                                                             )}
                                                             {itemIndex === 0 && (
                                                                 <>
-                                                                    <TableCell className="table-cell-no-stock-body" rowSpan={detail.itemRate.length} sx={{ textAlign: 'center' }}>
+                                                                    <TableCell className="table-cell-no-stock-body" rowSpan={itemCount * 2} sx={{ textAlign: 'center' }}>
                                                                         {product.productName}
                                                                     </TableCell>
-                                                                    <TableCell className="table-cell-no-stock-body" rowSpan={detail.itemRate.length} sx={{ textAlign: 'center' }}>
+                                                                    <TableCell className="table-cell-no-stock-body" rowSpan={itemCount * 2} sx={{ textAlign: 'center' }}>
                                                                         {detail.color}
                                                                     </TableCell>
                                                                 </>
                                                             )}
-                                                            <TableCell className="table-cell-no-stock-body" sx={{ textAlign: 'center' }}>{item.cup}{item.size}({item.cupSap}{item.sizeSap})</TableCell>
+                                                            <TableCell className="table-cell-no-stock-body" sx={{ textAlign: 'center' }}>{item.cup}{item.size}({item.cupSap}{item.sizeSap})
+                                                                <IconButton
+                                                                    aria-label="expand row"
+                                                                    size="small"
+                                                                    onClick={() => handleToggleCollapse(`${productsIndex}-${detailIndex}-${itemIndex}`)}
+                                                                >
+                                                                    {collapseState[`${productsIndex}-${detailIndex}-${itemIndex}`] ? (
+                                                                        <KeyboardArrowDownIcon color="secondary" />
+                                                                    ) : (
+                                                                        <ChevronRightIcon color="secondary" />
+                                                                    )}
+                                                                </IconButton>
+                                                            </TableCell>
                                                             <TableCell className="table-cell-no-stock-body" sx={{ textAlign: 'right' }}>{item.priceExcVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                                                             <TableCell className="table-cell-no-stock-body" sx={{ textAlign: 'right', color: 'red' }}>{item.qty}</TableCell>
                                                         </TableRow>
+                                                        <TableRow>
+                                                                <TableCell
+                                                                    style={{ paddingBottom: 0, paddingTop: 0, border: "none" }}
+                                                                    colSpan={3}
+                                                                >
+                                                                    <Collapse in={collapseState[`${productsIndex}-${detailIndex}-${itemIndex}`]} timeout="auto" unmountOnExit>
+                                                                        <Box sx={{ margin: -2, mb: 1 }}>
+                                                                            <Table aria-label="simple table" sx={{ mt: 2 }}>
+                                                                                <TableHead>
+                                                                                    <TableRow sx={{ height: '15px' }}>
+                                                                                        <TableCell className="table-cell-no-stock-head" sx={{ width: '5%', textAlign: 'right' }}>Lot</TableCell>
+                                                                                        <TableCell className="table-cell-no-stock-head" sx={{ width: '10%', textAlign: 'right' }}></TableCell>
+                                                                                        <TableCell className="table-cell-no-stock-head" sx={{ width: '10%', textAlign: 'right' }}>Stock</TableCell>
+                                                                                    </TableRow>
+                                                                                </TableHead>
+                                                                                {item.stockItem.map((stock) => (
+                                                                                    <TableBody sx={{ height: '15px' }}>
+                                                                                        <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{stock.lot}</TableCell>
+                                                                                        <TableCell className="table-cell-body"></TableCell>
+                                                                                        <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: '#cb6040' }}>{stock.stockQtyBgk5}</TableCell>
+                                                                                    </TableBody>
+                                                                                ))}
+                                                                            </Table>
+                                                                        </Box>
+                                                                    </Collapse>
+                                                                </TableCell>
+                                                            </TableRow></>
                                                     ))}
 
                                                     {detailIndex === filteredDetails.length - 1 && (
@@ -225,7 +318,8 @@ const NoCalDiscount = ({ orderData }) => {
                                                         </>
                                                     )}
                                                 </React.Fragment>
-                                            ))}
+                                             )}
+                                            )}
                                         </React.Fragment>
                                     );
                                 })}
@@ -256,9 +350,9 @@ const TestRunCalDiscount = ({ discountData }) => {
                     <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'center' }}>Color</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'center' }}>Size</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '5%', textAlign: 'center' }}>Qty</TableCell>
-                    <TableCell className="table-cell-head" sx={{ width: '20%', textAlign: 'right' }}>Price Exc.Vat(฿)/ Unit</TableCell>
-                    <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'right' }}>Disc(฿)/ Unit</TableCell>
-                    <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'right' }}>Net Price(฿)/ Unit</TableCell>
+                    <TableCell className="table-cell-head" sx={{ width: '20%', textAlign: 'right' }}>Price Exc.Vat (฿)/ Unit</TableCell>
+                    <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'right' }}>Disc (฿)/ Unit</TableCell>
+                    <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'right' }}>Net Price (฿)/ Unit</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'right' }}>Net Amt.(฿)</TableCell>
                 </TableRow>
             </TableHead>

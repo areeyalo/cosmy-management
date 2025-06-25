@@ -376,6 +376,29 @@ public class OrderService {
 						item.setPriceSap(imDetail.getPriceSap());
 						item.setTotalSap(imDetail.getTotalSap());
 						item.setCheckStock(imDetail.getCheckStock());
+
+						List<StockItem> stockList = new ArrayList<>();
+						List<StockItem> stockData = orderRepositoryJdbc
+								.findStockItemByProductNameAndCupAndSizeAndColor(prod.getProductName(),
+										imDetail.getCupSap(), imDetail.getSizeSap(), pdDetail.getColor());
+
+						if (stockData != null && !stockData.isEmpty()) {
+							for (StockItem stDetail : stockData) {
+								StockItem stock = new StockItem();
+								stock.setLot(stDetail.getLot());
+								stock.setStockQtyBgk5(stDetail.getStockQtyBgk5());
+								stock.setStockQtyG(stDetail.getStockQtyG());
+								stockList.add(stock);
+							}
+						} else {
+							StockItem defaultStock = new StockItem();
+							defaultStock.setLot("Lot 1");
+							defaultStock.setStockQtyBgk5(0);
+							defaultStock.setStockQtyG(0);
+							stockList.add(defaultStock);
+						}
+
+						item.setStockItem(stockList);
 						itemList.add(item);
 					}
 				}
@@ -706,7 +729,6 @@ public class OrderService {
 								item.setQty(imDetail.getQty());
 								item.setPriceExcVat(imDetail.getPriceExcVat());
 								item.setPriceIncVat(imDetail.getPriceIncVat());
-								item.setPrice(imDetail.getPrice());
 								item.setPriceSap(imDetail.getPriceSap());
 								item.setTotalPrice(imDetail.getTotalPrice());
 								item.setTotalSap(imDetail.getTotalSap());
