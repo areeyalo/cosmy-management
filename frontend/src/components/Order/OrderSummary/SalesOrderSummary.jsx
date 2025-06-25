@@ -85,8 +85,10 @@ const SalesOrderSummarry = (props) => {
                                                 <Table aria-label="simple table" sx={{ mt: 2, mb: 1 }}>
                                                     <TableBody>
                                                         <Box sx={{ padding: 1 }}>
-                                                            <Typography sx={{ color: 'red', font: '600 14px NotoSansThai', textAlign: 'left' }}>  <span style={{ color: 'navy' }}> SO : {discount.salesNo}, </span>
-                                                                ส่วนลด {discount.discountRate} %</Typography>
+                                                            <Typography sx={{ color: 'red', font: '600 14px NotoSansThai', textAlign: 'left' }}>
+                                                                <span style={{ color: 'navy' }}> SO : {discount.salesNo}, </span>
+                                                                ส่วนลด {discount.discountRate} %
+                                                            </Typography>
                                                         </Box>
                                                     </TableBody>
                                                 </Table>

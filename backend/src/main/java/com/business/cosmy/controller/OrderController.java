@@ -24,6 +24,7 @@ import com.business.cosmy.dto.salesOrder.SaleOrderPrintPacking.SaleOrderPrintPac
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.OrderSAPInfo;
 import com.business.cosmy.dto.StatusOrderDetailDTO;
 import com.business.cosmy.exception.CustomException;
+import com.business.cosmy.services.FunctionService;
 import com.business.cosmy.services.OrderService;
 
 import jakarta.servlet.http.HttpServletResponse;
@@ -35,6 +36,9 @@ public class OrderController {
 
     @Autowired
     OrderService orderService;
+
+    @Autowired
+    FunctionService functionService;
 
     @GetMapping("/list")
     public ResponseEntity<OrderResponse> getAllCustomer(
@@ -281,6 +285,8 @@ public class OrderController {
             @RequestParam String empId) throws CustomException {
         try {
             ResponseDTO result = orderService.checkStockUpdateByCenter(orderNo, empId);
+            functionService.assignStockSkuUpdate(orderNo);
+
             return ResponseEntity.ok(result);
         } catch (Exception e) {
             throw new CustomException("Cannot update status : " + e.getMessage());

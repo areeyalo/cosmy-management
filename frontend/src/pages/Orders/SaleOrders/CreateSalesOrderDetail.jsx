@@ -21,6 +21,7 @@ import OrderService from "../../../services/OrderService";
 import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
 import AlertService from "../../../services/AlertService";
+import { useNavigate } from 'react-router-dom';
 import { useParams } from "react-router-dom";
 import SmartDisplayIcon from '@mui/icons-material/SmartDisplay';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
@@ -44,13 +45,15 @@ const CreateSalesOrdersDetail = () => {
     const [discountSummary, setDiscountSummary] = useState(null);
     const [orderDate, setOrderDate] = useState("");
     const dispatch = useDispatch();
+    const navigate = useNavigate();
     const [empId, setEmpId] = useState("");
     const [open, setOpen] = useState(false);
     const handleOpen = () => setOpen(true);
     const [salesOrderData, setSalesOrderData] = useState([]);
     const [salesOrderReturn, setSalesOrderReturn] = useState([]);
     const [isVisibleShowTable, setIsVisibleShowTable] = React.useState(true);
-    const [showActualRun, setShowActualRun] = React.useState(false);
+    const [showActualRunData, setShowActualRunData] = React.useState(false);
+    const [showActualBtn, setShowActualBtn] = React.useState(false);
     const [showIconSucc, setShowIconSucc] = React.useState(false);
 
     useEffect(() => {
@@ -70,6 +73,7 @@ const CreateSalesOrdersDetail = () => {
                     return;
                 }
             });
+
             setDiscountData(result);
             setDiscountSummary(result.discountSummary)
             setOrderDate(result.orderDate);
@@ -142,7 +146,11 @@ const CreateSalesOrdersDetail = () => {
 
     const setClose = () => {
         setOpen(false);
-        window.location.reload();
+        if (showActualRunData) {
+            window.location.href = `/order/create-sales-order`;
+        } else {
+            window.location.reload();
+        }
     };
 
     const handleTestRunCreateSales = async () => {
@@ -162,11 +170,13 @@ const CreateSalesOrdersDetail = () => {
         result.map((rtn) => {
             if (rtn.totalError > 0) {
                 setIsVisibleShowTable(false);
-                setShowActualRun(false);
+                setShowActualRunData(false);
+                setShowActualBtn(false);
                 setShowIconSucc(false);
             } else {
                 setIsVisibleShowTable(true);
-                setShowActualRun(false);
+                setShowActualRunData(false);
+                setShowActualBtn(true);
                 setShowIconSucc(true);
             }
         })
@@ -191,11 +201,13 @@ const CreateSalesOrdersDetail = () => {
         result.map((rtn) => {
             if (rtn.totalError > 0) {
                 setIsVisibleShowTable(false);
-                setShowActualRun(false);
+                setShowActualRunData(false);
+                setShowActualBtn(false);
                 setShowIconSucc(false);
             } else {
                 setIsVisibleShowTable(true);
-                setShowActualRun(false);
+                setShowActualRunData(true);
+                setShowActualBtn(false);
                 setShowIconSucc(true);
             }
         })
@@ -256,7 +268,7 @@ const CreateSalesOrdersDetail = () => {
                 </TableContainer>
                 {stepId == process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE && (
                     <>
-                     <CalDiscountSummary discountData={discountData}/>
+                        <CalDiscountSummary discountData={discountData} discountSummary={discountSummary} />
                         <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
                             <Button
                                 variant="contained"
@@ -272,7 +284,7 @@ const CreateSalesOrdersDetail = () => {
                 )}
                 {(stepId == process.env.REACT_APP_STEP_CREATE_SALES_ORDER || stepId == process.env.REACT_APP_STEP_CREATE_BILL) && (
                     <>
-                         <SalesOrderSummary discountData={discountData} discountSummary={discountSummary} stepId={stepId} />
+                        <SalesOrderSummary discountData={discountData} discountSummary={discountSummary} stepId={stepId} />
                         <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2} mb={2}>
                             <Button
                                 variant="contained"
@@ -311,7 +323,7 @@ const CreateSalesOrdersDetail = () => {
                         >
                             <SmartDisplayIcon />&nbsp;TEST RUN
                         </Button>
-                        {showIconSucc ?
+                        {showActualBtn ?
                             <Button
                                 sx={{
                                     font: 'normal bold 14px NotoSansThai',
@@ -350,31 +362,31 @@ const CreateSalesOrdersDetail = () => {
                                     return (
                                         <React.Fragment key={salesIndex}>
                                             <TableRow>
-                                                <TableCell className="table-cell-body" sx={{ textAlign: 'center' }}>
+                                                <TableCell className="table-cell-body-sales-success" sx={{ textAlign: 'center' }}>
                                                     {salesIndex + 1}
                                                 </TableCell>
-                                                <TableCell className="table-cell-body" sx={{ textAlign: 'center' }}>
+                                                <TableCell className="table-cell-body-sales-success" sx={{ textAlign: 'center' }}>
                                                     {sales.orderNo}
                                                 </TableCell>
-                                                <TableCell className="table-cell-body" align="center">
-                                                    {showActualRun ? <>{sales.so}</> : <>-</>}
+                                                <TableCell className="table-cell-body-sales-success" align="center">
+                                                    {showActualRunData ? <>{sales.so}</> : <>-</>}
                                                 </TableCell>
-                                                <TableCell className="table-cell-body-" align="center">
-                                                    {showActualRun ? <>{sales.do}</> : <>-</>}
+                                                <TableCell className="table-cell-body-sales-success" align="center">
+                                                    {showActualRunData ? <>{sales.do}</> : <>-</>}
                                                 </TableCell>
-                                                <TableCell className="table-cell-body" align="center">
-                                                    {showActualRun ? <>{sales.bo}</> : <>-</>}
+                                                <TableCell className="table-cell-body-sales-success" align="center">
+                                                    {showActualRunData ? <>{sales.bo}</> : <>-</>}
                                                 </TableCell>
-                                                <TableCell className="table-cell-body" align="center">
-                                                    {showActualRun ? <>{sales.reqQty} / {sales.actualQty}</> : <>-</>}
+                                                <TableCell className="table-cell-body-sales-success" align="center">
+                                                    {showActualRunData ? <>{sales.reqQty} / {sales.actualQty}</> : <>-</>}
                                                 </TableCell>
-                                                <TableCell className="table-cell-body" align="center">
-                                                    {showActualRun ? <>{sales.amount}</> : <>-</>}
+                                                <TableCell className="table-cell-body-sales-success" align="center">
+                                                    {showActualRunData ? <>{sales.amount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</> : <>-</>}
                                                 </TableCell>
-                                                <TableCell className="table-cell-body" align="center">
+                                                <TableCell className="table-cell-body-sales-success" align="center">
                                                     {showIconSucc ? <>{sales.discountRate}</> : <>-</>}
                                                 </TableCell>
-                                                <TableCell className="table-cell-body" align="center">
+                                                <TableCell className="table-cell-body-sales-success" align="center">
                                                     {showIconSucc ? <CheckCircleOutlineIcon /> : <></>}
                                                 </TableCell>
                                             </TableRow>

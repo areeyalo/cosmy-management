@@ -54,8 +54,9 @@ const SalesOrderDetail = (props) => {
                                                     <Table aria-label="simple table" sx={{ width: '100%', mt: 2 }}>
                                                         <TableBody>
                                                              <Box sx={{ padding: 1 }}>
-                                                                 <Typography sx={{ color: '#254151', font: '600 16px NotoSansThai', textAlign: 'left' }}>ส่วนลด {discount.discountRate} %</Typography>
+                                                                 <Typography sx={{  paddingLeft: '12px', color: '#254151', font: '600 18px NotoSansThai', textAlign: 'left' }}>ส่วนลด {discount.discountRate} %</Typography>
                                                              </Box>
+                                                             
                                                             <TableRow sx={{ backgroundColor: '#eff4f5', borderBottom: '3px solid #68939F' }}>
                                                                 <TableCell className="table-cell-show-sap-no-body" sx={{ textAlign: 'left' }}>
                                                                     PO: {discount.refId}

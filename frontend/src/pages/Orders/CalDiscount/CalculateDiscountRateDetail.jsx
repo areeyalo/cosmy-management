@@ -196,10 +196,10 @@ const CalculateDiscountRateDetail = () => {
                     aria-label="breadcrumb"
                     sx={{ color: "primary.main", padding: "1rem" }}
                 >
-                    <Link underline="hover" color="inherit" href="/product-quantity-check">
+                    <Link underline="hover" color="inherit" href="#">
                         Manage Orders
                     </Link>
-                    <Link underline="hover" color="inherit" href="/product-quantity-check">
+                    <Link underline="hover" color="inherit" href="/order/calculate-discount">
                         คำนวณส่วนลด
                     </Link>
                     <Typography color="primary.main">รายละเอียดคำนวณส่วนลด</Typography>
