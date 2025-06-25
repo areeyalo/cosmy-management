@@ -190,7 +190,7 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData }) => {
                 let productAmount = 0;
                 product.productDetails.forEach((detail) => {
                     detail.itemRate.forEach((item) => {
-                        productAmount += item.price * item.qty;
+                        productAmount += item.priceExcVat * item.qty;
                     });
                 });
                 return total + productAmount;
@@ -205,7 +205,7 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData }) => {
             const totalDiscount = discount.products.reduce((sum, product) => {
                 return sum + product.productDetails.reduce((detailSum, detail) => {
                     return detailSum + detail.itemRate.reduce((itemSum, item) => {
-                        return itemSum + (item.price * discountRate / 100) * item.qty;
+                        return itemSum + (item.priceExcVat * discountRate / 100) * item.qty;
                     }, 0);
                 }, 0);
             }, 0);
@@ -217,8 +217,8 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData }) => {
     const totalDiscountAmount = discountSummary.reduce((sum, discount) => sum + discount.totalDiscount, 0);
     const netAmount = totalAmount - totalDiscountAmount;
 
-    const roundVatTo00 = (price, vatRate = 1.07) => {
-        const value = price * vatRate;
+    const roundVatTo00 = (priceExcVat, vatRate = 1.07) => {
+        const value = priceExcVat * vatRate;
         return (Math.round(value)).toFixed(2);
     }
 
@@ -258,7 +258,7 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData }) => {
                                 product.productDetails.forEach((detail) => {
                                     detail.itemRate.forEach((item) => {
                                         productTotalQty += item.qty;
-                                        productTotalAmount += item.price * item.qty;
+                                        productTotalAmount += item.priceExcVat * item.qty;
                                     });
                                 });
 

@@ -205,8 +205,8 @@ public class ApproveOrdersService {
 				productDetail.setCheckStock(pdDetail.getCheckStock());
 				List<CartItemDiscountRate> itemList = new ArrayList<>();
 				List<CartItemDiscountRate> itemData = orderRepositoryJdbc
-						.findCartItemNoCalByOrderNoAndProductIdAndColor(orderNo, prod.getProductId(),
-								pdDetail.getColor());
+						.findCartItemNoCalByOrderNoAndProductIdAndColorAndCheckStock(orderNo, prod.getProductId(),
+								pdDetail.getColor(),pdDetail.getCheckStock());
 				if (itemData != null) {
 					for (CartItemDiscountRate imDetail : itemData) {
 						CartItemDiscountRate item = new CartItemDiscountRate();
@@ -216,7 +216,8 @@ public class ApproveOrdersService {
 						item.setCupSap(imDetail.getCupSap());
 						item.setSizeSap(imDetail.getSizeSap());
 						item.setQty(imDetail.getQty());
-						item.setPrice(imDetail.getPrice());
+						item.setPriceExcVat(imDetail.getPriceExcVat());
+						item.setPriceIncVat(imDetail.getPriceIncVat());
 						item.setPriceSap(imDetail.getPriceSap());
 						item.setTotalSap(imDetail.getTotalSap());
 						item.setCheckStock(imDetail.getCheckStock());

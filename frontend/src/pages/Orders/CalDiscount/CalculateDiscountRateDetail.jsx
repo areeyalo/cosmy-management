@@ -27,7 +27,6 @@ const CalculateDiscountRateDetail = () => {
     const [discountData, setDiscountData] = useState(null);
     const [stepId, setStepId] = useState("");
     const [orderDate, setOrderDate] = useState("");
-    const [custData, setCustData] = useState("");
     const dispatch = useDispatch();
     const [empId, setEmpId] = useState("");
 
@@ -35,7 +34,6 @@ const CalculateDiscountRateDetail = () => {
         setEmpId(localStorage.getItem("empId"));
     }, []);
 
-    console.log(orderData)
     useEffect(() => {
         getOrderDetailDiscountRateNoCal(orderNo);
     }, [orderNo]);
@@ -49,36 +47,8 @@ const CalculateDiscountRateDetail = () => {
             }
         });
         setStepId(result.stepId);
-        if (result.stepId == process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE) {
-            await OrderService.getOrderDetailDiscountRateCal(orderNo).then((res => {
-                setDiscountData(res);
-                setOrderDate(res.orderDate);
-
-                let cust = {
-                    custName: res.custName,
-                    custSurname: res.custSurname,
-                    shipAddress: res.shipAddress,
-                    shipDistrict: res.shipDistrict,
-                    shipProvince: res.shipProvince,
-                    shipPostcode: res.shipPostcode,
-                    shipPhone: res.shipPhone
-                }
-                setCustData(cust);
-            }))
-        } else {
-            setOrderData(result);
-            setOrderDate(result.orderDate);
-            let cust = {
-                custName: result.custName,
-                custSurname: result.custSurname,
-                shipAddress: result.shipAddress,
-                shipDistrict: result.shipDistrict,
-                shipProvince: result.shipProvince,
-                shipPostcode: result.shipPostcode,
-                shipPhone: result.shipPhone
-            }
-            setCustData(cust);
-        }
+        setOrderData(result);
+        setOrderDate(result.orderDate);
         dispatch(unLoading());
     };
 

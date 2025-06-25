@@ -304,7 +304,7 @@ const CreateSalesOrders = () => {
                                             <TableCell className="table-cell-body-sales" align="center">
                                                 <Button
                                                     sx={{ color: "#E6B100" }}
-                                                    href={`create-sales-order/detail/${order.orderNo}`}
+                                                    href={`create-sales-order/step/${order.stepId}/detail/${order.orderNo}`}
                                                 >
                                                     <FilePresentIcon />
                                                 </Button>

@@ -1,6 +1,5 @@
 package com.business.cosmy.repositories.jdbc;
 
-import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
@@ -76,13 +75,10 @@ public interface OrderRepositoryJdbc {
 	List<CartItemDiscountRate> findCartItemByRefIdAndDiscountRateAndProductIdAndColor(
 			String refId, Integer discountRate, Integer productId, String color);
 
-		List<CartItemDiscountRate> findCartItemSalesByRefIdAndDiscountRateAndProductIdAndColor(
+	List<CartItemDiscountRate> findCartItemSalesByRefIdAndDiscountRateAndProductIdAndColor(
 			String refId, Integer discountRate, Integer productId, String color);
 
-	List<CartItemDiscountRate> findCartItemNoCalByOrderNoAndProductIdAndColor(
-			String orderNo, Integer productId, String color);
-
-	List<CartItemDiscountRate> findCartItemNoCalByOrderNoAndProductIdAndColor(
+	List<CartItemDiscountRate> findCartItemNoCalByOrderNoAndProductIdAndColorAndCheckStock(
 			String orderNo, Integer productId, String color, Integer checkStock);
 
 	List<ProductDetail> findCalProductDetailByOrderNoAndDiscountRateAndProductId(
