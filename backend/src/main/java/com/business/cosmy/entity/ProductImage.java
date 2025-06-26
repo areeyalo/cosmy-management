@@ -35,14 +35,6 @@ public class ProductImage {
     @Column(name = "IMAGE_HEAD")
     private Integer imageHead;
 
-    @Size(max = 10)
-    @Column(name = "COLOR_CODE")
-    private String colorCode;
-
-    @Size(max = 10)
-    @Column(name = "HEX_COLOR_CODE")
-    private String hexColorCode;
-
     @Column(name = "CREATED_ON")
     private Date createdOn;
 

@@ -1,6 +1,5 @@
 package com.business.cosmy.services;
 
-import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -82,8 +81,8 @@ public class ProductService {
 				response.setProductTypeId(data.getProductTypeId());
 				response.setProductName(data.getProductName());
 				response.setProductDesc(data.getProductDesc());
-				response.setMinPrice(data.getMinPrice());
-				response.setMaxPrice(data.getMaxPrice());
+				response.setPriceExcvat(data.getPriceExcvat());
+				response.setPriceIncvat(data.getPriceIncvat());
 				response.setCurrency(data.getCurrency());
 				response.setCurrencyCode(data.getCurrencyCode());
 				response.setFlagDel(data.getFlagDel());
@@ -105,8 +104,8 @@ public class ProductService {
 				response.setProductTypeId(data.getProductTypeId());
 				response.setProductName(data.getProductName());
 				response.setProductDesc(data.getProductDesc());
-				response.setMinPrice(data.getMinPrice());
-				response.setMaxPrice(data.getMaxPrice());
+				response.setPriceExcvat(data.getPriceExcvat());
+				response.setPriceIncvat(data.getPriceIncvat());
 				response.setCurrency(data.getCurrency());
 				response.setCurrencyCode(data.getCurrencyCode());
 				response.setFlagDel(data.getFlagDel());
@@ -127,16 +126,13 @@ public class ProductService {
 			SimpleDateFormat d_now = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
 			Date now_date = d_now.parse(d_now.format(new Date()));
 
-			BigDecimal price_0 = new BigDecimal("0.00");
-
 			Product existingProduct = productRepository.findByProductName(productInput.getProductName());
 
 			if (existingProduct != null) {
 
 				// Update existing product
 				existingProduct.setProductTypeId(productInput.getProductTypeId());
-				existingProduct.setMinPrice(productInput.getMinPrice());
-				existingProduct.setMaxPrice(productInput.getMaxPrice());
+				existingProduct.setProductDesc(productInput.getProductDesc());
 				existingProduct.setCurrency(unitData.getUnitName());
 				existingProduct.setCurrencyCode(unitData.getUnitSign());
 				existingProduct.setChangedOn(now_date);
@@ -153,8 +149,6 @@ public class ProductService {
 				productData.setProductTypeId(productInput.getProductTypeId());
 				productData.setProductName(productInput.getProductName());
 				productData.setProductDesc(productInput.getProductDesc());
-				productData.setMinPrice(price_0);
-				productData.setMaxPrice(price_0);
 				productData.setCurrency(unitData.getUnitName());
 				productData.setCurrencyCode(unitData.getUnitSign());
 				productData.setCreatedOn(now_date);
@@ -209,7 +203,6 @@ public class ProductService {
 								cupSizesData.setSizeSap(obj.getString("ITEM_SIZE_SAP"));
 								cupSizesData.setFlagDel("0");
 								cupSizesData.setUpdatedOn(now_date);
-								cupSizesData.setPrice(price_0);
 								cupSizesData.setStockQty(0);
 								cupSizesRepository.save(cupSizesData);
 							}
@@ -288,8 +281,8 @@ public class ProductService {
 			productDTO.setProductTypeId(data.getProductTypeId());
 			productDTO.setProductName(data.getProductName());
 			productDTO.setProductDesc(data.getProductDesc());
-			productDTO.setMinPrice(data.getMinPrice());
-			productDTO.setMaxPrice(data.getMaxPrice());
+			productDTO.setPriceExcvat(data.getPriceExcvat());
+			productDTO.setPriceIncvat(data.getPriceIncvat());
 			productDTO.setCurrency(data.getCurrency());
 			productDTO.setCurrencyCode(data.getCurrencyCode());
 			productDTO.setFlagDel(data.getFlagDel());

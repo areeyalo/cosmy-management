@@ -10,12 +10,10 @@ import {
     Paper,
     TextField,
     FormGroup,
-    Tooltip,
     InputLabel,
     Select,
     MenuItem,
-    FormHelperText,
-    colors
+    FormHelperText
 } from "@mui/material";
 import PropTypes from 'prop-types';
 import ProductService from "../../../../services/ProductService";
@@ -72,9 +70,6 @@ const AddProuctDesc = () => {
     const [empId, setEmpId] = useState("");
     const [productName, setProductName] = useState('');
     const [productDesc, setProductDesc] = useState('');
-    const [minPrice, setMinPrice] = useState(0.00);
-    const [maxPrice, setMaxPrice] = useState(0.00);
-    const [maxPriceHex, setMaxPriceHex] = useState('');
     const [currency, setCurrency] = useState("THB");
     const [currencyCode, setCurrencyCode] = useState("฿");
     const [productTypeId, setProductTypeId] = useState(null);
@@ -90,9 +85,6 @@ const AddProuctDesc = () => {
     const handleClear = () => {
         setProductName('');
         setProductDesc('');
-        setMinPrice('');
-        setMaxPrice('');
-        setMaxPriceHex('');
         setCurrency('');
         setCurrencyCode('');
         setProductTypeId(0);
