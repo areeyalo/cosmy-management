@@ -85,8 +85,6 @@ const ProductDescData = (props) => {
   const [productData, setProductData] = useState([]);
   const [productName, setProductName] = useState("");
   const [productDesc, setProductDesc] = useState("");
-  const [minPrice, setMinPrice] = useState(0.00);
-  const [maxPrice, setMaxPrice] = useState(0.00);
   const [currency, setCurrency] = useState("THB");
   const [currencyCode, setCurrencyCode] = useState("฿");
   const [productTypeId, setProductTypeId] = useState(null);
@@ -182,8 +180,6 @@ const ProductDescData = (props) => {
       productId: productId,
       productName: productName,
       productDesc: productDesc,
-      minPrice: minPrice,
-      maxPrice: maxPrice,
       currency: setSelectedUnit,
       currencyCode: currencyCode,
       productTypeId: selectedProductType,
@@ -225,8 +221,6 @@ const ProductDescData = (props) => {
     setProductId(products.productId);
     setProductName(products.productName);
     setProductDesc(products.productDesc);
-    setMinPrice(products.minPrice);
-    setMaxPrice(products.maxPrice);
     setCurrency(products.currency);
     setCurrencyCode(products.currencyCode);
     setSelectedProductType(products.productTypeId);

@@ -52,8 +52,11 @@ public class CupSizes {
 
     // @Max(value=?) @Min(value=?)//if you know range of your decimal fields
     // consider using these annotations to enforce field validation
-    @Column(name = "PRICE")
-    private BigDecimal price;
+    @Column(name = "PRICE_EXCVAT")
+    private BigDecimal priceExcvat;
+
+    @Column(name = "PRICE_INCVAT")
+    private BigDecimal priceIncvat;
 
     @Column(name = "STOCK_QTY")
     private Integer stockQty;

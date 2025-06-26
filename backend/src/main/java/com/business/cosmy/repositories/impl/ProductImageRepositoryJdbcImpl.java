@@ -33,7 +33,7 @@ public class ProductImageRepositoryJdbcImpl implements ProductImageRepositoryJdb
 
     @Override
     public Page<ProductImageDTO> findAll(Pageable pageable, String search) {
-        String baseSql = " SELECT IMAGE_ID,PI.PRODUCT_ID,MP.PRODUCT_NAME,IMAGE_NO,[FILE_NAME],FILE_PATH,PI.FLAG_DEL,IMAGE_HEAD,COLOR_CODE,HEX_COLOR_CODE "
+        String baseSql = " SELECT IMAGE_ID,PI.PRODUCT_ID,MP.PRODUCT_NAME,IMAGE_NO,[FILE_NAME],FILE_PATH,PI.FLAG_DEL,IMAGE_HEAD "
                 + " FROM CM_PRODUCT_IMAGES AS PI"
                 + " INNER JOIN CM_MAS_PRODUCTS AS MP"
                 + " ON PI.PRODUCT_ID = MP.PRODUCT_ID AND MP.FLAG_DEL = 0 AND IMAGE_HEAD = 1";
@@ -101,7 +101,7 @@ public class ProductImageRepositoryJdbcImpl implements ProductImageRepositoryJdb
 
     @Override
     public ProductImageDTO findByProductId(Long productId) {
-        String sSql = "SELECT IMAGE_ID, PRODUCT_ID, IMAGE_NO, FILE_NAME, FILE_PATH, FLAG_DEL, IMAGE_HEAD, COLOR_CODE, HEX_COLOR_CODE "
+        String sSql = "SELECT IMAGE_ID, PRODUCT_ID, IMAGE_NO, FILE_NAME, FILE_PATH, FLAG_DEL, IMAGE_HEAD "
                 + "FROM CM_PRODUCT_IMAGES "
                 + "WHERE PRODUCT_ID = ? ";
 
@@ -120,7 +120,7 @@ public class ProductImageRepositoryJdbcImpl implements ProductImageRepositoryJdb
 
     @Override
     public List<ProductImageDTO> findListNoHeadByProductId(Long productId) {
-        String sSql = "SELECT IMAGE_ID, PRODUCT_ID, IMAGE_NO, FILE_NAME, FILE_PATH, FLAG_DEL, IMAGE_HEAD, COLOR_CODE, HEX_COLOR_CODE "
+        String sSql = "SELECT IMAGE_ID, PRODUCT_ID, IMAGE_NO, FILE_NAME, FILE_PATH, FLAG_DEL, IMAGE_HEAD "
                 + "FROM CM_PRODUCT_IMAGES "
                 + "WHERE PRODUCT_ID = ? AND IMAGE_HEAD != 1 ";
 
@@ -139,7 +139,7 @@ public class ProductImageRepositoryJdbcImpl implements ProductImageRepositoryJdb
 
     @Override
     public ProductImageDTO findImageHeadDTOByProductId(Long productId) {
-        String sSql = "SELECT TOP 1 IMAGE_ID, PRODUCT_ID, IMAGE_NO, FILE_NAME, FILE_PATH, FLAG_DEL, IMAGE_HEAD, COLOR_CODE, HEX_COLOR_CODE "
+        String sSql = "SELECT TOP 1 IMAGE_ID, PRODUCT_ID, IMAGE_NO, FILE_NAME, FILE_PATH, FLAG_DEL, IMAGE_HEAD "
                 + "FROM CM_PRODUCT_IMAGES "
                 + "WHERE PRODUCT_ID = ? AND IMAGE_HEAD = 1 "
                 + "AND FILE_PATH NOT LIKE '%noimage%'";
@@ -159,7 +159,7 @@ public class ProductImageRepositoryJdbcImpl implements ProductImageRepositoryJdb
 
     @Override
     public ProductImage findImageHeadByProductId(Long productId) {
-        String sSql = "SELECT IMAGE_ID, PRODUCT_ID, IMAGE_NO, FILE_NAME, FILE_PATH, FLAG_DEL, IMAGE_HEAD, COLOR_CODE, HEX_COLOR_CODE "
+        String sSql = "SELECT IMAGE_ID, PRODUCT_ID, IMAGE_NO, FILE_NAME, FILE_PATH, FLAG_DEL, IMAGE_HEAD "
                 + "FROM CM_PRODUCT_IMAGES "
                 + "WHERE PRODUCT_ID = ? AND IMAGE_HEAD = 1 ";
 
@@ -183,7 +183,7 @@ public class ProductImageRepositoryJdbcImpl implements ProductImageRepositoryJdb
         if (productId != null) {
             countSql += " WHERE PRODUCT_ID = ? ";
         }
-        countSql += "GROUP BY PRODUCT_ID, COLOR_CODE";
+        countSql += "GROUP BY PRODUCT_ID";
 
         int maxValue = 0;
         try {

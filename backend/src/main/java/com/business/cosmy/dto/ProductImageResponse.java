@@ -13,8 +13,6 @@ public class ProductImageResponse {
     private String filePath;
     private String flagImageDel;
     private Integer imageHead;
-    private String colorCode;
-    private String hexColorCode;
     private String flagDel;;
     public long  total;
     public List<ProductImageDTO> imageList;

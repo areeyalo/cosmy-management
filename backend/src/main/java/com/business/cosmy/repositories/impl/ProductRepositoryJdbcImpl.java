@@ -36,7 +36,7 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc {
 
     @Override
     public Page<ProductDTO> findAll(Pageable pageable, String search) {
-        String baseSql = " SELECT [PRODUCT_ID], [PRODUCT_NAME], [PRODUCT_DESC], [MIN_PRICE], [MAX_PRICE],"
+        String baseSql = " SELECT [PRODUCT_ID], [PRODUCT_NAME], [PRODUCT_DESC], [PRICE_EXCVAT], [PRICE_INCVAT],"
                 + " [CURRENCY], [CURRENCY_CODE], [PRODUCT_TYPE_ID], [BUILDING], [FLOOR],"
                 + " [CREATED_ON], [CREATED_BY], [CHANGED_ON], [CHANGED_BY], [FLAG_DEL] "
                 + " FROM [dbo].[CM_MAS_PRODUCTS]";
@@ -99,7 +99,7 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc {
 
     @Override
     public List<Product> findAllSortByProductName() {
-        String baseSql = " SELECT [PRODUCT_ID], [PRODUCT_NAME], [PRODUCT_DESC], [MIN_PRICE], [MAX_PRICE],"
+        String baseSql = " SELECT [PRODUCT_ID], [PRODUCT_NAME], [PRODUCT_DESC], [PRICE_EXCVAT], [PRICE_INCVAT],"
                 + " [CURRENCY], [CURRENCY_CODE], [PRODUCT_TYPE_ID], [BUILDING], [FLOOR],"
                 + " [CREATED_ON], [CREATED_BY], [CHANGED_ON], [CHANGED_BY], [FLAG_DEL] "
                 + " FROM [dbo].[CM_MAS_PRODUCTS] "

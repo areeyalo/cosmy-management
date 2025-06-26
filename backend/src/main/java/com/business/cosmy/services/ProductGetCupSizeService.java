@@ -2,7 +2,6 @@ package com.business.cosmy.services;
 
 import java.io.DataOutputStream;
 import java.io.InputStream;
-import java.math.BigDecimal;
 import java.net.URL;
 import java.security.SecureRandom;
 import java.text.SimpleDateFormat;
@@ -50,8 +49,6 @@ public class ProductGetCupSizeService {
 		SimpleDateFormat d_now = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
 		Date now_date = d_now.parse(d_now.format(new Date()));
 
-		BigDecimal price_0 = new BigDecimal("0.00");
-
 		Product productInput = new Product();
 		productInput = productRepository.findByProductId(productId.longValue());
 
@@ -86,7 +83,6 @@ public class ProductGetCupSizeService {
 						cupSizesData.setSizeSap(obj.getString("ITEM_SIZE_SAP"));
 						cupSizesData.setFlagDel("0");
 						cupSizesData.setUpdatedOn(now_date);
-						cupSizesData.setPrice(price_0);
 						cupSizesData.setStockQty(0);
 						cupSizesRepository.save(cupSizesData);
 					}
