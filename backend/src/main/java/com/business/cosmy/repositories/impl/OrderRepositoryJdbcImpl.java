@@ -382,7 +382,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				+ "ON PD.PRODUCT_NAME = LEFT(R.ITEM_CODE, 6) "
 				+ "LEFT JOIN CM_MAS_PRODUCT_TYPE PY "
 				+ "ON PY.PRODUCT_TYPE_ID = PD.PRODUCT_TYPE_ID "
-				+ "WHERE R.ORDER_NO = ? AND R.CHECK_STOCK = '1' ) "
+				+ "WHERE R.ORDER_NO = ? ) "
 				+ "SELECT SEQ_NO, PRODUCT_ID, PRODUCT_NAME, PRODUCT_TYPE_ID, PRODUCT_TYPE_NAME "
 				+ "FROM SeqNoProducts "
 				+ "WHERE RowNum = 1 "
@@ -399,17 +399,17 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	}
 
 	@Override
-	public List<Product> findTempCalProductByOrderNoAndCheckQty(String orderNo) {
+	public List<Product> findTempCalProductByRefIdAndCheckQty(String refId) {
 
 		String baseSql = "SELECT DISTINCT PD.PRODUCT_ID ,PD.PRODUCT_NAME AS PRODUCT_NAME, PY.PRODUCT_TYPE_ID, PY.PRODUCT_TYPE_NAME   "
 				+ "FROM TEMP_CMY_DEMAND_ORDER_D_RATE R "
 				+ "LEFT JOIN CM_MAS_PRODUCTS PD ON PD.PRODUCT_NAME  = LEFT(R.ITEM_CODE, 6) "
-				+ "LEFT JOIN CM_MAS_PRODUCT_TYPE PY ON PY.PRODUCT_TYPE_ID = PD.PRODUCT_TYPE_ID  "
-				+ "WHERE R.ORDER_NO = ? AND CHECK_STOCK = '1' ";
+				+ "LEFT JOIN CM_MAS_PRODUCT_TYPE PY ON PY.PRODUCT_TYPE_ID = PD.PRODUCT_TYPE_ID "
+				+ "WHERE R.REF_ID = ? AND R.CHECK_STOCK = '1' ";
 
 		List<Product> productList = new ArrayList<>();
 		try {
-			productList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(Product.class), orderNo);
+			productList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(Product.class), refId);
 
 		} catch (DataAccessException e) {
 			System.out.println(e);
@@ -483,7 +483,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	}
 
 	@Override
-	public List<ProductDetail> findCalProductDetailByOrderNoAndDiscountRateAndProductId(String orderNo,
+	public List<ProductDetail> findTempProductDetailByRefIdAndDiscountRateAndProductId(String refId,
 			Integer discountRate, Integer productId) {
 		StringBuilder baseSql = new StringBuilder(
 				"SELECT DISTINCT SUBSTRING(R.ITEM_CODE, 9, 2) AS COLOR, COALESCE(IM.FILE_PATH, NULL) AS FILE_PATH "
@@ -491,11 +491,11 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 						+ "LEFT JOIN CM_MAS_PRODUCTS PD ON PD.PRODUCT_NAME = LEFT(R.ITEM_CODE, 6) "
 						+ "LEFT JOIN CM_PRODUCT_IMAGES IM ON IM.PRODUCT_ID = PD.PRODUCT_ID "
 						+ "AND IM.IMAGE_HEAD = '1' "
-						+ "AND IM.FLAG_DEL = '0' " + "WHERE R.ORDER_NO = ? " + "AND CHECK_STOCK = '1' "
+						+ "AND IM.FLAG_DEL = '0' " + "WHERE R.REF_ID = ? " + "AND CHECK_STOCK = '1' "
 						+ "AND PD.PRODUCT_ID = ? ");
 
 		List<Object> params = new ArrayList<>();
-		params.add(orderNo);
+		params.add(refId);
 		params.add(productId);
 
 		if (discountRate != null) {
@@ -514,25 +514,25 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	}
 
 	@Override
-	public List<CartItemDiscountRate> findTempCartItemByOrderNoAndDiscountRateAndProductIdAndColor(String orderNo,
+	public List<CartItemDiscountRate> findTempProductDetailByRefIdAndDiscountRateAndProductIdAndColor(String refId,
 			Integer discountRate, Integer productId, String color) {
 		String baseSql = "WITH DEMAND_ITEM_DATA AS ( "
 				+ "SELECT DISTINCT R.ORDER_NO,VPM.PRODUCT_ID , R.SEQ_NO ,VPM.CUP,VPM.CUP_SAP ,VPM.[SIZE], VPM.SIZE_SAP "
 				+ ",VPM.COLOR_SAP , COUNT(R.CHECK_QTY) AS QTY ,D.PRICE_INCVAT AS priceIncVat, D.PRICE_EXCVAT AS priceExcVat , R.DISCOUNT_RATE, "
-				+ "(D.PRICE_EXCVAT * R.DISCOUNT_RATE / 100) AS DISCOUNT_PRICE , R.CHECK_STOCK "
+				+ "(D.PRICE_EXCVAT * R.DISCOUNT_RATE / 100) AS DISCOUNT_PRICE , R.CHECK_STOCK, R.REF_ID "
 				+ "FROM TEMP_CMY_DEMAND_ORDER_D_RATE R "
 				+ "LEFT JOIN VIEW_PRODUCT_MASTER VPM ON VPM.ITEM_CODE = R.ITEM_CODE "
 				+ "LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = R.ORDER_NO AND D.STYLE = LEFT(R.ITEM_CODE, 6) "
 				+ "AND D.CUP = VPM.CUP AND D.SIZE = VPM.SIZE AND D.COLOR = SUBSTRING(R.ITEM_CODE ,9 ,2) "
 				+ "GROUP BY R.ORDER_NO,VPM.PRODUCT_ID , R.SEQ_NO ,VPM.CUP,VPM.CUP_SAP ,VPM.[SIZE], VPM.SIZE_SAP,D.PRICE_EXCVAT ,D.PRICE_INCVAT, "
-				+ "R.DISCOUNT_RATE ,VPM.COLOR_SAP ,R.CHECK_STOCK ) "
-				+ "SELECT SEQ_NO ,CUP,CUP_SAP ,[SIZE], SIZE_SAP , QTY ,priceIncVat, priceExcVat ,DISCOUNT_PRICE, DISCOUNT_RATE , (priceExcVat - DISCOUNT_PRICE) AS TOTAL_PRICE "
+				+ "R.DISCOUNT_RATE ,VPM.COLOR_SAP ,R.CHECK_STOCK, R.REF_ID ) "
+				+ "SELECT SEQ_NO ,CUP,CUP_SAP ,[SIZE], SIZE_SAP , QTY ,priceIncVat, priceExcVat ,DISCOUNT_PRICE, DISCOUNT_RATE , (priceExcVat - DISCOUNT_PRICE) AS TOTAL_PRICE, REF_ID "
 				+ "FROM DEMAND_ITEM_DATA "
-				+ "WHERE ORDER_NO = ? AND DISCOUNT_RATE = ? AND CHECK_STOCK = '1' AND PRODUCT_ID = ? AND COLOR_SAP = ? ";
+				+ "WHERE REF_ID = ? AND DISCOUNT_RATE = ? AND CHECK_STOCK = '1' AND PRODUCT_ID = ? AND COLOR_SAP = ? ";
 
 		List<CartItemDiscountRate> cartList = new ArrayList<>();
 		try {
-			cartList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(CartItemDiscountRate.class), orderNo,
+			cartList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(CartItemDiscountRate.class), refId,
 					discountRate, productId, color);
 
 		} catch (DataAccessException e) {
@@ -1653,6 +1653,29 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	public List<String> findRefIdByOrderNoAndDiscountRate(String orderNo, Integer discountRate) {
 		String sSql = "SELECT DISTINCT [REF_ID] FROM [CMY_DEMAND_ORDER_D_RATE] "
 				+ "WHERE [ORDER_NO] = ? AND [DISCOUNT_RATE] = ? AND [REF_ID] IS NOT NULL";
+
+		List<OrderRateDTO> orderrate = new ArrayList<>();
+		try {
+			orderrate = jdbcTemplate.query(sSql, new BeanPropertyRowMapper<>(OrderRateDTO.class),
+					new Object[] {
+							orderNo, discountRate
+					});
+		} catch (DataAccessException e) {
+			System.out.println(e);
+		}
+		List<String> list_RefId = new ArrayList<>();
+
+		for (OrderRateDTO ref : orderrate) {
+			list_RefId.add(ref.getRefId());
+		}
+
+		return list_RefId;
+	}
+	
+	@Override
+	public List<String> findRefIdTempByOrderNoAndDiscountRate(String orderNo, Integer discountRate) {
+		String sSql = "SELECT DISTINCT REF_ID FROM TEMP_CMY_DEMAND_ORDER_D_RATE "
+				+ "WHERE ORDER_NO = ? AND DISCOUNT_RATE = ? AND REF_ID IS NOT NULL ORDER BY REF_ID ASC ";
 
 		List<OrderRateDTO> orderrate = new ArrayList<>();
 		try {
