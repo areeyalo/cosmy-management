@@ -54,7 +54,7 @@ public interface OrderRepositoryJdbc {
 
 	List<Product> findProductOrderDetailByOrderNo(String orderNo);
 
-	List<Product> findTempCalProductByOrderNoAndCheckQty(String orderNo);
+	List<Product> findTempCalProductByRefIdAndCheckQty(String refId);
 
 	List<Product> findCalProductByOrderNoAndCheckQty(String orderNo);
 
@@ -66,8 +66,8 @@ public interface OrderRepositoryJdbc {
 	List<ProductDetail> findProductDetailByRefIdAndDiscountRateAndProductIdAndCheckStock(
 			String refId, Integer discountRate, Integer productId);
 
-	List<CartItemDiscountRate> findTempCartItemByOrderNoAndDiscountRateAndProductIdAndColor(
-			String orderNo, Integer discountRate, Integer productId, String color);
+	List<CartItemDiscountRate> findTempProductDetailByRefIdAndDiscountRateAndProductIdAndColor(
+			String refId, Integer discountRate, Integer productId, String color);
 
 	List<CartItemDiscountRate> findCartItemByOrderNoAndDiscountRateAndProductIdAndColor(
 			String orderNo, Integer discountRate, Integer productId, String color);
@@ -81,8 +81,8 @@ public interface OrderRepositoryJdbc {
 	List<CartItemDiscountRate> findCartItemNoCalByOrderNoAndProductIdAndColorAndCheckStock(
 			String orderNo, Integer productId, String color, Integer checkStock);
 
-	List<ProductDetail> findCalProductDetailByOrderNoAndDiscountRateAndProductId(
-			String orderNo, Integer discountRate, Integer productId);
+	List<ProductDetail> findTempProductDetailByRefIdAndDiscountRateAndProductId(
+			String refId, Integer discountRate, Integer productId);
 
 	List<OrderRateDTO> findOrderRateByOrderNo(String orderNo);
 
@@ -152,4 +152,6 @@ public interface OrderRepositoryJdbc {
 	List<StatusOrderDetailDTO> getStatusOrderDetail(String orderNo, List<String> busName);
 
 	List<String> findRefIdByOrderNoAndDiscountRate(String orderNo, Integer discountRate);
+	
+	List<String> findRefIdTempByOrderNoAndDiscountRate(String orderNo, Integer discountRate);
 }

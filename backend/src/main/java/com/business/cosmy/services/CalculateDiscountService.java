@@ -130,7 +130,7 @@ public class CalculateDiscountService {
 						orderHead.setUpdateDateCalDisRate(new Date());
 						orderHead.setUpdateByCalDisRate(userId);
 
-						OrderHead updatedOrderHead = orderHeadRepository.save(orderHead);
+					OrderHead updatedOrderHead = orderHeadRepository.save(orderHead);
 						if (updatedOrderHead == null) {
 							response.setMessage("Discount Rate update failed");
 							response.setTotalFail(1);
@@ -139,6 +139,7 @@ public class CalculateDiscountService {
 						if (response.getTotalSuccess() == 1) {
 
 							stepService.updateStep(updatedOrderHead, orderNo, userId);
+							response.setMessage("Update Step DiscountRate Success : " + orderNo);
 						}
 					} else {
 						response.setTotalFail(1);

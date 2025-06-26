@@ -150,8 +150,7 @@ public class OrderService {
 				pdDetailData = orderRepositoryJdbc.findProductDetailNotConfirmQtyByOrderNoAndProductId(orderNo,
 						prod.getProductId());
 			} else {
-				pdDetailData = orderRepositoryJdbc.findProductDetailByOrderNoAndProductId(orderNo,
-						prod.getProductId());
+				pdDetailData = orderRepositoryJdbc.findProductDetailByOrderNoAndProductId(orderNo, prod.getProductId());
 			}
 
 			for (ProductDetail pdDetail : pdDetailData) {
@@ -380,9 +379,9 @@ public class OrderService {
 						item.setCheckStock(imDetail.getCheckStock());
 
 						List<StockItem> stockList = new ArrayList<>();
-						List<StockItem> stockData = orderRepositoryJdbc
-								.findStockItemByProductNameAndCupAndSizeAndColor(prod.getProductName(),
-										imDetail.getCupSap(), imDetail.getSizeSap(), pdDetail.getColor());
+						List<StockItem> stockData = orderRepositoryJdbc.findStockItemByProductNameAndCupAndSizeAndColor(
+								prod.getProductName(), imDetail.getCupSap(), imDetail.getSizeSap(),
+								pdDetail.getColor());
 
 						if (stockData != null && !stockData.isEmpty()) {
 							for (StockItem stDetail : stockData) {
@@ -432,86 +431,120 @@ public class OrderService {
 
 		List<DiscountRateOrder> rate = orderRepositoryJdbc.findTempByOrderNo(orderNo);
 		List<DiscountRateOrder> rateList = new ArrayList<>();
+		List<DiscountRateSummary> rateSum = new ArrayList<>();
+
 		for (DiscountRateOrder rateRes : rate) {
-			DiscountRateOrder discountRate = new DiscountRateOrder();
-			discountRate.setDiscountRate(rateRes.getDiscountRate());
 
-			List<Product> productList = new ArrayList<>();
-			List<Product> pdData = orderRepositoryJdbc.findTempCalProductByOrderNoAndCheckQty(orderNo);
-			for (Product prod : pdData) {
-				Product product = new Product();
-				product.setProductId(prod.getProductId());
-				product.setProductName(prod.getProductName());
-				product.setProductTypeId(prod.getProductTypeId());
-				product.setProductTypeName(prod.getProductTypeName());
+			DiscountRateSummary sum = new DiscountRateSummary();
+			sum.setDiscountRate(rateRes.getDiscountRate().intValue());
+			Double totalDiscPerRate = 0.0;
 
-				List<ProductDetail> productDetailList = new ArrayList<>();
-				List<ProductDetail> pdDetailData = orderRepositoryJdbc
-						.findCalProductDetailByOrderNoAndDiscountRateAndProductId(orderNo, rateRes.getDiscountRate(),
-								prod.getProductId());
-				for (ProductDetail pdDetail : pdDetailData) {
-					ProductDetail productDetail = new ProductDetail();
-					productDetail.setColor(pdDetail.getColor());
+			List<String> listRefId = orderRepositoryJdbc.findRefIdTempByOrderNoAndDiscountRate(orderNo,
+					rateRes.getDiscountRate());
 
-					if (pdDetail.getFilePath() != null && !pdDetail.getFilePath().isEmpty()) {
-						productDetail.setFilePath(pdDetail.getFilePath());
-					} else {
-						productDetail.setFilePath("");
-					}
+			for (String refId : listRefId) {
 
-					List<CartItemDiscountRate> itemList = new ArrayList<>();
-					List<CartItemDiscountRate> itemData = orderRepositoryJdbc
-							.findTempCartItemByOrderNoAndDiscountRateAndProductIdAndColor(orderNo,
-									rateRes.getDiscountRate(), prod.getProductId(), pdDetail.getColor());
-					if (itemData != null) {
-						for (CartItemDiscountRate imDetail : itemData) {
-							CartItemDiscountRate item = new CartItemDiscountRate();
-							item.setSeqNo(imDetail.getSeqNo());
-							item.setCup(imDetail.getCup());
-							item.setSize(imDetail.getSize());
-							item.setCupSap(imDetail.getCupSap());
-							item.setSizeSap(imDetail.getSizeSap());
-							item.setQty(imDetail.getQty());
-							item.setPriceExcVat(imDetail.getPriceExcVat());
-							item.setPriceIncVat(imDetail.getPriceIncVat());
-							item.setTotalPrice(imDetail.getTotalPrice());
-							item.setDiscountPrice(imDetail.getDiscountPrice());
+				DiscountRateOrder discountRate = new DiscountRateOrder();
+				discountRate.setDiscountRate(rateRes.getDiscountRate());
 
-							List<StockItem> stockList = new ArrayList<>();
-							List<StockItem> stockData = orderRepositoryJdbc
-									.findStockItemByProductNameAndCupAndSizeAndColor(prod.getProductName(),
-											imDetail.getCupSap(), imDetail.getSizeSap(), pdDetail.getColor());
+				discountRate.setRefId(refId);
 
-							if (stockData != null && !stockData.isEmpty()) {
-								for (StockItem stDetail : stockData) {
-									StockItem stock = new StockItem();
-									stock.setLot(stDetail.getLot());
-									stock.setStockQtyBgk5(stDetail.getStockQtyBgk5());
-									stock.setStockQtyG(stDetail.getStockQtyG());
-									stockList.add(stock);
-								}
-							} else {
-								StockItem defaultStock = new StockItem();
-								defaultStock.setLot("Lot 1");
-								defaultStock.setStockQtyBgk5(0);
-								defaultStock.setStockQtyG(0);
-								stockList.add(defaultStock);
-							}
+				if (opData.getStepId() >= 30 && opData.getStepId() != 99) {
+					SapSalesOrderH saleOrderH = new SapSalesOrderH();
+					saleOrderH = salesOrderService.findSalesDataByRefIdAndDiscountRate(refId,
+							rateRes.getDiscountRate());
 
-							item.setStockItem(stockList);
-							itemList.add(item);
-						}
-					}
-					productDetail.setItemRate(itemList);
-					productDetailList.add(productDetail);
+					discountRate.setSalesNo(saleOrderH.getSalesOrderNo());
+					discountRate.setDeliveryNo(saleOrderH.getDeliveryNo());
+					discountRate.setBillingNo(saleOrderH.getBillingNo());
 				}
-				product.setProductDetails(productDetailList);
-				productList.add(product);
+
+				List<Product> productList = new ArrayList<>();
+				List<Product> pdData = orderRepositoryJdbc.findTempCalProductByRefIdAndCheckQty(refId);
+				for (Product prod : pdData) {
+					Product product = new Product();
+					product.setProductId(prod.getProductId());
+					product.setProductName(prod.getProductName());
+					product.setProductTypeId(prod.getProductTypeId());
+					product.setProductTypeName(prod.getProductTypeName());
+
+					List<ProductDetail> productDetailList = new ArrayList<>();
+					List<ProductDetail> pdDetailData = orderRepositoryJdbc
+							.findTempProductDetailByRefIdAndDiscountRateAndProductId(refId,
+									rateRes.getDiscountRate(), prod.getProductId());
+					for (ProductDetail pdDetail : pdDetailData) {
+						ProductDetail productDetail = new ProductDetail();
+						productDetail.setColor(pdDetail.getColor());
+
+						if (pdDetail.getFilePath() != null && !pdDetail.getFilePath().isEmpty()) {
+							productDetail.setFilePath(pdDetail.getFilePath());
+						} else {
+							productDetail.setFilePath("");
+						}
+
+						List<CartItemDiscountRate> itemList = new ArrayList<>();
+						List<CartItemDiscountRate> itemData = orderRepositoryJdbc
+								.findTempProductDetailByRefIdAndDiscountRateAndProductIdAndColor(refId,
+										rateRes.getDiscountRate(), prod.getProductId(), pdDetail.getColor());
+						if (itemData != null) {
+							for (CartItemDiscountRate imDetail : itemData) {
+								CartItemDiscountRate item = new CartItemDiscountRate();
+								item.setSeqNo(imDetail.getSeqNo());
+								item.setCup(imDetail.getCup());
+								item.setSize(imDetail.getSize());
+								item.setCupSap(imDetail.getCupSap());
+								item.setSizeSap(imDetail.getSizeSap());
+								item.setQty(imDetail.getQty());
+								item.setPriceExcVat(imDetail.getPriceExcVat());
+								item.setPriceIncVat(imDetail.getPriceIncVat());
+								item.setPriceSap(imDetail.getPriceSap());
+								item.setTotalPrice(imDetail.getTotalPrice());
+								item.setTotalSap(imDetail.getTotalSap());
+								item.setDiscountPrice(imDetail.getDiscountPrice());
+
+								totalDiscPerRate += (imDetail.getPriceExcVat() * rateRes.getDiscountRate() / 100.00
+										* imDetail.getQty());
+
+								List<StockItem> stockList = new ArrayList<>();
+								List<StockItem> stockData = orderRepositoryJdbc
+										.findStockItemByProductNameAndCupAndSizeAndColor(prod.getProductName(),
+												imDetail.getCupSap(), imDetail.getSizeSap(), pdDetail.getColor());
+
+								if (stockData != null && !stockData.isEmpty()) {
+									for (StockItem stDetail : stockData) {
+										StockItem stock = new StockItem();
+										stock.setLot(stDetail.getLot());
+										stock.setStockQtyBgk5(stDetail.getStockQtyBgk5());
+										stock.setStockQtyG(stDetail.getStockQtyG());
+										stockList.add(stock);
+									}
+								} else {
+									StockItem defaultStock = new StockItem();
+									defaultStock.setLot("Lot 1");
+									defaultStock.setStockQtyBgk5(0);
+									defaultStock.setStockQtyG(0);
+									stockList.add(defaultStock);
+								}
+
+								item.setStockItem(stockList);
+								itemList.add(item);
+							}
+						}
+						productDetail.setItemRate(itemList);
+						productDetailList.add(productDetail);
+					}
+					product.setProductDetails(productDetailList);
+					productList.add(product);
+				}
+				discountRate.setProducts(productList);
+				rateList.add(discountRate);
+
 			}
-			discountRate.setProducts(productList);
-			rateList.add(discountRate);
+			sum.setDiscPrice(totalDiscPerRate);
+			rateSum.add(sum);
 		}
 		response.setDiscountData(rateList);
+		response.setDiscountSummary(rateSum);
 		return response;
 	}
 
@@ -542,8 +575,7 @@ public class OrderService {
 			sum.setDiscountRate(rateRes.getDiscountRate().intValue());
 			Double totalDiscPerRate = 0.0;
 
-			List<String> listRefId = orderRepositoryJdbc.findRefIdByOrderNoAndDiscountRate(
-					orderNo,
+			List<String> listRefId = orderRepositoryJdbc.findRefIdByOrderNoAndDiscountRate(orderNo,
 					rateRes.getDiscountRate());
 
 			for (String refId : listRefId) {
@@ -555,8 +587,7 @@ public class OrderService {
 
 				if (opData.getStepId() >= 30 && opData.getStepId() != 99) {
 					SapSalesOrderH saleOrderH = new SapSalesOrderH();
-					saleOrderH = salesOrderService.findSalesDataByRefIdAndDiscountRate(
-							refId,
+					saleOrderH = salesOrderService.findSalesDataByRefIdAndDiscountRate(refId,
 							rateRes.getDiscountRate());
 
 					discountRate.setSalesNo(saleOrderH.getSalesOrderNo());
@@ -576,8 +607,7 @@ public class OrderService {
 					List<ProductDetail> productDetailList = new ArrayList<>();
 					List<ProductDetail> pdDetailData = orderRepositoryJdbc
 							.findProductDetailByRefIdAndDiscountRateAndProductIdAndCheckStock(refId,
-									rateRes.getDiscountRate(),
-									prod.getProductId());
+									rateRes.getDiscountRate(), prod.getProductId());
 					for (ProductDetail pdDetail : pdDetailData) {
 						ProductDetail productDetail = new ProductDetail();
 						productDetail.setColor(pdDetail.getColor());
@@ -608,7 +638,8 @@ public class OrderService {
 								item.setTotalSap(imDetail.getTotalSap());
 								item.setDiscountPrice(imDetail.getDiscountPrice());
 
-								totalDiscPerRate += (imDetail.getPriceExcVat() * rateRes.getDiscountRate() / 100.00 * imDetail.getQty());
+								totalDiscPerRate += (imDetail.getPriceExcVat() * rateRes.getDiscountRate() / 100.00
+										* imDetail.getQty());
 
 								List<StockItem> stockList = new ArrayList<>();
 								List<StockItem> stockData = orderRepositoryJdbc
@@ -681,8 +712,7 @@ public class OrderService {
 			sum.setDiscountRate(rateRes.getDiscountRate().intValue());
 			Double totalDiscPerRate = 0.0;
 
-			List<String> listRefId = orderRepositoryJdbc.findRefIdByOrderNoAndDiscountRate(
-					orderNo,
+			List<String> listRefId = orderRepositoryJdbc.findRefIdByOrderNoAndDiscountRate(orderNo,
 					rateRes.getDiscountRate());
 
 			for (String refId : listRefId) {
@@ -694,8 +724,7 @@ public class OrderService {
 
 				if (opData.getStepId() >= 30 && opData.getStepId() != 99) {
 					SapSalesOrderH saleOrderH = new SapSalesOrderH();
-					saleOrderH = salesOrderService.findSalesDataByRefIdAndDiscountRate(
-							refId,
+					saleOrderH = salesOrderService.findSalesDataByRefIdAndDiscountRate(refId,
 							rateRes.getDiscountRate());
 
 					discountRate.setSalesNo(saleOrderH.getSalesOrderNo());
@@ -715,8 +744,7 @@ public class OrderService {
 					List<ProductDetail> productDetailList = new ArrayList<>();
 					List<ProductDetail> pdDetailData = orderRepositoryJdbc
 							.findProductDetailByRefIdAndDiscountRateAndProductIdAndCheckStock(refId,
-									rateRes.getDiscountRate(),
-									prod.getProductId());
+									rateRes.getDiscountRate(), prod.getProductId());
 					for (ProductDetail pdDetail : pdDetailData) {
 						ProductDetail productDetail = new ProductDetail();
 						productDetail.setColor(pdDetail.getColor());
@@ -747,8 +775,7 @@ public class OrderService {
 								item.setTotalSap(imDetail.getTotalSap());
 								item.setDiscountPrice(imDetail.getDiscountPrice());
 
-								totalDiscPerRate += ((imDetail.getTotalSap() * rateRes.getDiscountRate())
-										/ 100.00);
+								totalDiscPerRate += ((imDetail.getTotalSap() * rateRes.getDiscountRate()) / 100.00);
 
 								List<StockItem> stockList = new ArrayList<>();
 								List<StockItem> stockData = orderRepositoryJdbc
@@ -1114,18 +1141,16 @@ public class OrderService {
 		List<SalesOrderRequestDTO> salesRq = new ArrayList<SalesOrderRequestDTO>();
 		for (OrderRateDTO orRate : rateOrder) {
 
-			List<String> listRefId = orderRepositoryJdbc.findRefIdByOrderNoAndDiscountRate(
-					orderNo,
+			List<String> listRefId = orderRepositoryJdbc.findRefIdByOrderNoAndDiscountRate(orderNo,
 					orRate.getDiscountRate().intValue());
 
 			for (String refId : listRefId) {
 
-				SalesOrderRequestDTO rq = orderRepositoryJdbc.findOrderSalesDataHeadRequestByOrderNo(
-						orRate.getOrderNo(),
-						orRate.getDiscountRate());
+				SalesOrderRequestDTO rq = orderRepositoryJdbc
+						.findOrderSalesDataHeadRequestByOrderNo(orRate.getOrderNo(), orRate.getDiscountRate());
 
-				List<SalesOrderItemDTO> oritem = orderRepositoryJdbc
-						.findOrderSalesDataDetailRequestByRefId(refId, orRate.getDiscountRate());
+				List<SalesOrderItemDTO> oritem = orderRepositoryJdbc.findOrderSalesDataDetailRequestByRefId(refId,
+						orRate.getDiscountRate());
 
 				for (SalesOrderItemDTO orItm : oritem) {
 					orItm.setOrd_no(orItm.getRef_id());
@@ -1177,8 +1202,7 @@ public class OrderService {
 			List<SaleOrderPrintPackingDTO> data = orderRepositoryJdbc.findByOrderNoAndBillingDate(orderno);
 
 			if (data.isEmpty()) {
-				response.sendError(HttpServletResponse.SC_NOT_FOUND,
-						"No data found for orderNos: " + orderno);
+				response.sendError(HttpServletResponse.SC_NOT_FOUND, "No data found for orderNos: " + orderno);
 				return;
 			}
 
@@ -1212,8 +1236,7 @@ public class OrderService {
 			List<SaleOrderPrintPackingDTO> data = orderRepositoryJdbc.findSummaryReportOrderNo(orderno);
 
 			if (data.isEmpty()) {
-				response.sendError(HttpServletResponse.SC_NOT_FOUND,
-						"No data found for orderNos: " + orderno);
+				response.sendError(HttpServletResponse.SC_NOT_FOUND, "No data found for orderNos: " + orderno);
 				return;
 			}
 
@@ -1248,8 +1271,7 @@ public class OrderService {
 
 	public static void sort(ArrayList<OrderRateDTO> list) {
 
-		list.sort((o1, o2) -> o1.getDiscountRate().compareTo(
-				o2.getDiscountRate()));
+		list.sort((o1, o2) -> o1.getDiscountRate().compareTo(o2.getDiscountRate()));
 	}
 
 	public int updateStepFlow(int stepId, String orderNo, String empId) {

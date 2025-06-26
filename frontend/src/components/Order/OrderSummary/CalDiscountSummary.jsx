@@ -230,7 +230,7 @@ const OrderCalDiscountSummary = ({ orderData, discountData, discountSummary }) =
 };
 
 const CalDiscountSummary = (props) => {
-    console.log(props);
+    console.log(props.discountSummary);
     const [orderData, setOrderData] = useState(props.orderData);
     const [discountData, setDiscountData] = useState(props.discountData);
     const [discountDataSummary, setDiscountDataSummary] = useState(props.discountSummary);
