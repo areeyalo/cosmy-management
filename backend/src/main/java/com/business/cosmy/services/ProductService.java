@@ -29,6 +29,7 @@ import com.business.cosmy.repositories.CupSizesRepository;
 import com.business.cosmy.repositories.ProductImageRepository;
 import com.business.cosmy.repositories.ProductRepository;
 import com.business.cosmy.repositories.UnitRepository;
+import com.business.cosmy.repositories.jdbc.OrderRepositoryJdbc;
 import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
 import com.business.cosmy.utils.DatabaseLogger;
 
@@ -60,6 +61,9 @@ public class ProductService {
 
 	@Autowired
 	ProductGroupCodeService productGroupCodeService;
+
+	@Autowired
+	OrderRepositoryJdbc orderRepositoryJdbc;
 
 	@Autowired
 	DatabaseLogger databaseLogger;
@@ -170,6 +174,7 @@ public class ProductService {
 					}
 				}
 				productRepository.save(productData);
+				orderRepositoryJdbc.processUpdateStockByItemStyle(mat_sku_6);
 
 				ProductGroupCode pro_grp = productGroupCodeService
 						.findAllByProdgrpCode(productInput.getProductName().substring(0, 3));
@@ -209,27 +214,6 @@ public class ProductService {
 						}
 					}
 				}
-
-				// Product newProduct =
-				// productRepository.findByProductName(productData.getProductName());
-				// if (newProduct != null) {
-				// // Save new product profile
-				// String imagName = productInput.getProductName().trim() + "_0.jpg";
-				// productImageData = new ProductImage();
-				// productImageData.setProductId(Long.valueOf(newProduct.getProductId()));
-				// productImageData.setImageNo(1);
-				// productImageData.setFileName(imagName);
-				// productImageData
-				// .setFilePath("https://itemphotos.wacoal.co.th/cosmy_product_img/noimage.jpg");
-				// productImageData.setImageHead(1);
-				// productImageData.setColorCode("WH");
-				// productImageData.setHexColorCode("#ffffff");
-				// productImageData.setCreatedOn(now_date);
-				// productImageData.setCreatedBy(empId);
-				// productImageData.setFlagDel("0");
-
-				// productImageRepository.save(productImageData);
-				// }
 
 				databaseLogger.log("Save Product", "/product/saveOrUpdate", productInput, 200, productData, empId);
 			}

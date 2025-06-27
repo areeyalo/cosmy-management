@@ -103,6 +103,8 @@ public interface OrderRepositoryJdbc {
 
 	ResponseDTO processUpdateStockByOrderNo(String orderNo);
 
+	ResponseDTO processUpdateStockByItemStyle(String mat_sku_6);
+
 	ResponseDTO processAssignStockSkuUpdateAll();
 
 	ResponseDTO processUpdateStockAll();
@@ -152,6 +154,6 @@ public interface OrderRepositoryJdbc {
 	List<StatusOrderDetailDTO> getStatusOrderDetail(String orderNo, List<String> busName);
 
 	List<String> findRefIdByOrderNoAndDiscountRate(String orderNo, Integer discountRate);
-	
+
 	List<String> findRefIdTempByOrderNoAndDiscountRate(String orderNo, Integer discountRate);
 }

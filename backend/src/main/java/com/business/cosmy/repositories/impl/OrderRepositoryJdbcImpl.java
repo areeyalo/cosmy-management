@@ -937,6 +937,21 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	}
 
 	@Override
+	public ResponseDTO processUpdateStockByItemStyle(String mat_sku_6) {
+		String sSql = "EXEC sp_process_update_stock_by_sku ?";
+
+		ResponseDTO response = new ResponseDTO();
+		try {
+			jdbcTemplate.update(sSql, mat_sku_6);
+			response.setMessage("Success");
+		} catch (DataAccessException e) {
+			System.out.println(e.getMessage());
+			response.setMessage("Fail");
+		}
+		return response;
+	}
+
+	@Override
 	public ResponseDTO processUpdateStockAll() {
 		String sSql = "EXEC sp_process_update_stock";
 
@@ -1671,7 +1686,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 
 		return list_RefId;
 	}
-	
+
 	@Override
 	public List<String> findRefIdTempByOrderNoAndDiscountRate(String orderNo, Integer discountRate) {
 		String sSql = "SELECT DISTINCT REF_ID FROM TEMP_CMY_DEMAND_ORDER_D_RATE "
