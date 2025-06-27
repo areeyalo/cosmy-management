@@ -158,19 +158,6 @@ public class ProductController {
 		}
 	}
 
-	@PostMapping("/updateform")
-	public ResponseEntity<ProductDTO> updateform(@RequestBody ProductDTO productDTO, @RequestParam String empId)
-			throws CustomException {
-		try {
-
-			ProductDTO result = productService.saveOrUpdate(productDTO, empId);
-			return ResponseEntity.ok(result);
-
-		} catch (Exception e) {
-			throw new CustomException("Cannot Update Product Data: " + e.getMessage());
-		}
-	}
-
 	@PostMapping("/saveorupdatefile")
 	public ResponseEntity<ProductDTO> saveOrUpdatefile(String fileData, RedirectAttributes redirectAttributes,
 			@RequestParam String createdOn,
@@ -234,6 +221,19 @@ public class ProductController {
 
 		} catch (Exception e) {
 			throw new CustomException("Cannot Insert from File : " + e.getMessage());
+		}
+	}
+	
+	@PostMapping("/updateform")
+	public ResponseEntity<ProductDTO> updateform(@RequestBody ProductDTO productDTO, @RequestParam String empId)
+			throws CustomException {
+		try {
+
+			ProductDTO result = productService.saveOrUpdate(productDTO, empId);
+			return ResponseEntity.ok(result);
+
+		} catch (Exception e) {
+			throw new CustomException("Cannot Update Product Data: " + e.getMessage());
 		}
 	}
 
