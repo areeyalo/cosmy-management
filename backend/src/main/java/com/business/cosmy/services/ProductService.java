@@ -174,7 +174,9 @@ public class ProductService {
 					}
 				}
 				productRepository.save(productData);
-				orderRepositoryJdbc.processUpdateStockByItemStyle(mat_sku_6);
+
+				String itemStyle = productInput.getProductName().substring(0, 6);
+				orderRepositoryJdbc.processUpdateStockByItemStyle(itemStyle);
 
 				ProductGroupCode pro_grp = productGroupCodeService
 						.findAllByProdgrpCode(productInput.getProductName().substring(0, 3));
