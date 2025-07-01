@@ -147,7 +147,7 @@ const ApproveOrders = () => {
               marginTop: "1rem",
             }}
           >
-            หน้าจอเมนูสร้างใบรายการขาย
+            หน้าจอเมนูอนุมัติออเดอร์
           </Typography>
           <br></br>
 

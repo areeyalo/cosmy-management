@@ -268,7 +268,7 @@ const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, un
                                                                             <TableHead>
                                                                                 <TableRow sx={{ height: '15px' }}>
                                                                                     <TableCell className="table-cell-lot-head" sx={{ width: '5%', textAlign: 'right' }}>Lot</TableCell>
-                                                                                    <TableCell className="table-cell-lot-head" sx={{ width: '20%', textAlign: 'right' }}>Stock</TableCell>
+                                                                                    <TableCell className="table-cell-lot-head" sx={{ width: '14%', textAlign: 'right' }}>Stock</TableCell>
                                                                                     <TableCell className="table-cell-lot-head" sx={{ width: '10%', textAlign: 'right' }}></TableCell>
                                                                                     <TableCell className="table-cell-lot-head" sx={{ width: '10%', textAlign: 'right' }}></TableCell>
                                                                                     <TableCell className="table-cell-lot-head" sx={{ width: '10%', textAlign: 'right' }}></TableCell>
@@ -502,9 +502,9 @@ const AdminOrCenterRole = ({ orderData }) => {
                                                                         <Table aria-label="simple table" sx={{ mt: 2 }}>
                                                                             <TableHead>
                                                                                 <TableRow sx={{ height: '15px' }}>
-                                                                                    <TableCell className="table-cell-lot-head" sx={{ width: '5%', textAlign: 'right' }}>Lot</TableCell>
+                                                                                    <TableCell className="table-cell-lot-head" sx={{ width: '10%', textAlign: 'right' }}>Lot</TableCell>
+                                                                                    <TableCell className="table-cell-lot-head" sx={{ width: '15%', textAlign: 'right' }}>Stock</TableCell>
                                                                                     <TableCell className="table-cell-lot-head" sx={{ width: '10%', textAlign: 'right' }}></TableCell>
-                                                                                    <TableCell className="table-cell-lot-head" sx={{ width: '10%', textAlign: 'right' }}>Stock</TableCell>
                                                                                     <TableCell className="table-cell-lot-head" sx={{ width: '15%', textAlign: 'right' }}></TableCell>
                                                                                     <TableCell className="table-cell-lot-head" sx={{ width: '10%', textAlign: 'right' }}></TableCell>
                                                                                     <TableCell className="table-cell-lot-head" sx={{ width: '10%', textAlign: 'right' }}></TableCell>
@@ -513,8 +513,8 @@ const AdminOrCenterRole = ({ orderData }) => {
                                                                             {item.stockItem.map((stock, stockIndex) => (
                                                                                 <TableBody sx={{ height: '15px' }}>
                                                                                     <TableCell className="table-cell-lot-body" sx={{ textAlign: 'right' }}>{stock.lot}</TableCell>
+                                                                                    <TableCell className="table-cell-lot-body" sx={{ textAlign: 'right', color: '#cb6040' }} >{stock.stockQtyBgk5}</TableCell>
                                                                                     <TableCell className="table-cell-lot-body"></TableCell>
-                                                                                    <TableCell className="table-cell-lot-body" sx={{ textAlign: 'right', color: '#cb6040' }}>{stock.stockQtyBgk5}</TableCell>
                                                                                     <TableCell className="table-cell-lot-body"></TableCell>
                                                                                     <TableCell className="table-cell-lot-body"></TableCell>
                                                                                     <TableCell className="table-cell-lot-body"></TableCell>

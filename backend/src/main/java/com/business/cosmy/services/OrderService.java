@@ -958,7 +958,7 @@ public class OrderService {
 	@Transactional
 	public ResponseDTO checkStockUpdateByCenter(String orderNo, String empId) {
 		ResponseDTO response = new ResponseDTO();
-
+		
 		try {
 			OrderHead checkStatus = orderHeadRepository.findByOrderNo(orderNo);
 			OrderHead orderHead = checkStatus;
@@ -990,7 +990,7 @@ public class OrderService {
 				return response;
 			}
 
-			if (response.getTotalSuccess() == 1) {
+			if (response.getTotalSuccess() == 1 && response.getTotalFail() != 1) {
 				// entityManager.flush();
 				// entityManager.clear();
 				stepService.updateStep(updatedOrderHead, orderNo, empId);
@@ -1005,7 +1005,7 @@ public class OrderService {
 			response.setTotalFail(1);
 			System.out.println("An error occurred: " + e.getMessage());
 		}
-
+	
 		return response;
 	}
 
