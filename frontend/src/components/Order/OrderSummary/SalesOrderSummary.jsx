@@ -43,6 +43,21 @@ const SalesOrderSummarry = (props) => {
         }, 0)
         : 0;
 
+    const totalQty = discountData?.discountData
+        ? discountData.discountData.reduce((qtyTotal, discount) => {
+            const productTotalQty = discount.products.reduce((total, product) => {
+                let itemQty = 0;
+                product.productDetails.forEach((detail) => {
+                    detail.itemRate.forEach((item) => {
+                        itemQty += item.qty;
+                    });
+                });
+                return total + itemQty;
+            }, 0);
+            return qtyTotal + productTotalQty;
+        }, 0)
+        : 0;
+
     const discountSummary = discountDataSummary
         ? discountDataSummary.map((discount) => {
             const discountRate = discount.discountRate;
@@ -129,9 +144,10 @@ const SalesOrderSummarry = (props) => {
                             <Alert severity="warning" variant="warning" className="text-center">Order Not Found.</Alert>
                         )}
                         <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
-                            <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>
+                            <TableCell className="table-cell-body" sx={{ fontWeight: "600" }}>
                                 <Tooltip title="Amount : Gross Price Before Discount.">Amount</Tooltip>
                             </TableCell>
+                            <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>({totalQty})</TableCell>
                             <TableCell className="table-cell-body" align="right">
                                 {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                             </TableCell>

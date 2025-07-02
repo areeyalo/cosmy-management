@@ -10,6 +10,7 @@ import org.springframework.data.domain.Pageable;
 import com.business.cosmy.dto.ColorInactiveDTO;
 import com.business.cosmy.dto.ProductColorDTO;
 import com.business.cosmy.dto.ProductDTO;
+import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.entity.Product;
 
 public interface ProductRepositoryJdbc {
@@ -21,5 +22,9 @@ public interface ProductRepositoryJdbc {
     List<ProductColorDTO> getProductColors(BigInteger productId);
 
     List<ColorInactiveDTO> getProductColorFlagDel(BigInteger productId);
+
+    int updateBuildingFloorByProductId(String building, String floor, long productId);
+
+    ResponseDTO processUpdatePriceProductByItemStyle(String mat_sku_6);
 
 }

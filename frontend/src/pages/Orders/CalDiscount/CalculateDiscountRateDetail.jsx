@@ -50,7 +50,7 @@ const CalculateDiscountRateDetail = () => {
         setStepId(result.stepId);
         setOrderData(result);
         setOrderDate(result.orderDate);
-        dispatch(unLoading());
+        dispatch(unLoading()); 
     };
 
 
