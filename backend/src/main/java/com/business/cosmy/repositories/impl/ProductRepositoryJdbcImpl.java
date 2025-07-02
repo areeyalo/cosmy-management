@@ -17,6 +17,7 @@ import org.springframework.stereotype.Repository;
 import com.business.cosmy.dto.ColorInactiveDTO;
 import com.business.cosmy.dto.ProductColorDTO;
 import com.business.cosmy.dto.ProductDTO;
+import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.entity.Product;
 import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
 
@@ -157,6 +158,36 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc {
             System.out.println(response);
         } catch (DataAccessException e) {
             System.out.println(e);
+        }
+        return response;
+    }
+
+    @Override
+    public int updateBuildingFloorByProductId(String building, String floor, long productId) {
+        String sql = "UPDATE [dbo].[CM_MAS_PRODUCTS] "
+                + "SET [BUILDING] = ?, "
+                + "[FLOOR] = ? "
+                + "WHERE [PRODUCT_ID] = ?";
+
+        try {
+            return jdbcTemplate.update(sql, building, floor, productId);
+        } catch (Exception e) {
+            System.out.println("Error Updating Building Floor : " + e.getMessage());
+            return 0;
+        }
+    }
+
+    @Override
+    public ResponseDTO processUpdatePriceProductByItemStyle(String mat_sku_6) {
+        String sSql = "EXEC sp_process_update_price_by_sku ?";
+
+        ResponseDTO response = new ResponseDTO();
+        try {
+            jdbcTemplate.update(sSql, mat_sku_6);
+            response.setMessage("Success");
+        } catch (DataAccessException e) {
+            System.out.println(e.getMessage());
+            response.setMessage("Fail");
         }
         return response;
     }

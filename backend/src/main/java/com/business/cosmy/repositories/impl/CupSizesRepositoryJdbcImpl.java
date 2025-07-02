@@ -19,5 +19,4 @@ public class CupSizesRepositoryJdbcImpl implements CupSizesRepositoryJdbc {
     public CupSizesRepositoryJdbcImpl(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
-
 }

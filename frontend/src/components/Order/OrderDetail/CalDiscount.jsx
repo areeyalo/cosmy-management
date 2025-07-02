@@ -486,6 +486,7 @@ const TestRunCalDiscount = ({ discountData }) => {
                                                         </React.Fragment>
                                                     )
                                                     )}
+                                                    <TableCell className="table-cell-line-body" colSpan={10} />
                                                     {detailIndex === product.productDetails.length - 1 && (
                                                         <>
                                                             <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>

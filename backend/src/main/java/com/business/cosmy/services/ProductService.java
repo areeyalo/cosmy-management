@@ -215,6 +215,7 @@ public class ProductService {
 							}
 						}
 					}
+					productRepositoryJdbc.processUpdatePriceProductByItemStyle(item_style);
 				}
 
 				databaseLogger.log("Save Product", "/product/saveOrUpdate", productInput, 200, productData, empId);

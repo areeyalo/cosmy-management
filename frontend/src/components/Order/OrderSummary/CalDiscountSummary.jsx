@@ -91,7 +91,7 @@ const NoCalDiscount = ({ orderData }) => {
 };
 
 const TestRunCalDiscount = ({ discountData, discountDataSummary }) => {
-    console.log(discountDataSummary);
+
     const totalAmount = discountData?.discountData
         ? discountData.discountData.reduce((discountTotal, discount) => {
             const productTotalAmount = discount.products.reduce((total, product) => {
@@ -104,6 +104,21 @@ const TestRunCalDiscount = ({ discountData, discountDataSummary }) => {
                 return total + productAmount;
             }, 0);
             return discountTotal + productTotalAmount;
+        }, 0)
+        : 0;
+
+    const totalQty = discountData?.discountData
+        ? discountData.discountData.reduce((qtyTotal, discount) => {
+            const productTotalQty = discount.products.reduce((total, product) => {
+                let itemQty = 0;
+                product.productDetails.forEach((detail) => {
+                    detail.itemRate.forEach((item) => {
+                        itemQty += item.qty;
+                    });
+                });
+                return total + itemQty;
+            }, 0);
+            return qtyTotal + productTotalQty;
         }, 0)
         : 0;
 
@@ -147,8 +162,8 @@ const TestRunCalDiscount = ({ discountData, discountDataSummary }) => {
                                             <TableBody>
                                                 <Box sx={{ padding: 1 }}>
                                                     <Typography sx={{ color: 'red', font: '600 14px NotoSansThai', textAlign: 'left' }}>
-                                                     <span style={{ color: 'navy' }}> PO : {discount.refId}, </span>
-                                                    ส่วนลด {discount.discountRate} %
+                                                        <span style={{ color: 'navy' }}> PO : {discount.refId}, </span>
+                                                        ส่วนลด {discount.discountRate} %
                                                     </Typography>
                                                 </Box>
                                             </TableBody>
@@ -187,7 +202,8 @@ const TestRunCalDiscount = ({ discountData, discountDataSummary }) => {
                     <Alert severity="warning" variant="warning" className="text-center">Order Not Found.</Alert>
                 )}
                 <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
-                    <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>Amt Exc.Vat (฿)</TableCell>
+                    <TableCell className="table-cell-body" sx={{ fontWeight: "600" }}>Amt Exc.Vat (฿)</TableCell>
+                    <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>({totalQty})</TableCell>
                     <TableCell className="table-cell-body" align="right">
                         {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                     </TableCell>
@@ -230,7 +246,7 @@ const OrderCalDiscountSummary = ({ orderData, discountData, discountSummary }) =
 };
 
 const CalDiscountSummary = (props) => {
-    console.log(props.discountSummary);
+   
     const [orderData, setOrderData] = useState(props.orderData);
     const [discountData, setDiscountData] = useState(props.discountData);
     const [discountDataSummary, setDiscountDataSummary] = useState(props.discountSummary);
