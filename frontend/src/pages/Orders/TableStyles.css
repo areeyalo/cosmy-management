@@ -74,8 +74,8 @@
 }
 
 .table-cell-head-error {
-    font: 600 10px NotoSansThai !important;
-    background-color: #ffcccc !important; 
+    font: 600 14px NotoSansThai !important;
+    background-color: #f34040 !important; 
     border-bottom: none !important;
     color: white !important;
 }

@@ -990,7 +990,12 @@ public class OrderService {
 				return response;
 			}
 
-			if (response.getTotalSuccess() == 1 && response.getTotalFail() != 1) {
+			ResponseDTO assignStockSkuUpdate = orderRepositoryJdbc.processAssignStockSkuUpdate(orderNo);
+
+			response.setMessage(assignStockSkuUpdate.getMessage());
+			response.setTotalSuccess(1);
+			
+			if (response.getTotalSuccess() == 1) {
 				// entityManager.flush();
 				// entityManager.clear();
 				stepService.updateStep(updatedOrderHead, orderNo, empId);
@@ -1301,12 +1306,9 @@ public class OrderService {
 	public void updateStockQty(String orderNo) {
 		try {
 			ResponseDTO response = orderRepositoryJdbc.processUpdateStockByOrderNo(orderNo);
-			if (response.getMessage().equals("Success")) {
-				ResponseDTO response2 = orderRepositoryJdbc.processAssignStockSkuUpdate(orderNo);
-				if (response2.getMessage().equals("Success")) {
+				if (response.getMessage().equals("Success")) {
 					approveOrdersRepositoryJdbc.updateTotalRequired(orderNo);
 				}
-			}
 		} catch (DataAccessException e) {
 			System.out.println("Database access error: " + e.getMessage());
 		} catch (Exception e) {

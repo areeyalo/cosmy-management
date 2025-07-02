@@ -967,25 +967,6 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	}
 
 	@Override
-	public ResponseDTO processAssignStockSkuUpdateAll() {
-		String sSql = "EXEC sp_process_assign_stock_sku_update";
-
-		ResponseDTO response = new ResponseDTO();
-		try {
-			jdbcTemplate.update(sSql);
-			response.setMessage("Success");
-			response.setTotalSuccess(1);
-			response.setTotalFail(0);
-		} catch (DataAccessException e) {
-			System.out.println(e.getMessage());
-			response.setMessage("Fail");
-			response.setTotalFail(1);
-			response.setTotalSuccess(0);
-		}
-		return response;
-	}
-
-	@Override
 	public ResponseDTO processAssignStockSkuUpdate(String orderNo) {
 		String sSql = "EXEC sp_process_assign_stock_sku_update ?";
 
