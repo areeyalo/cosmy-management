@@ -105,8 +105,6 @@ public interface OrderRepositoryJdbc {
 
 	ResponseDTO processUpdateStockByItemStyle(String mat_sku_6);
 
-	ResponseDTO processAssignStockSkuUpdateAll();
-
 	ResponseDTO processUpdateStockAll();
 
 	// ดั้งเดิม

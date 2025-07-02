@@ -61,7 +61,7 @@ const DocFlowUpdateOrderDetail = () => {
     }, [orderNo]);
 
     const getSalesOrderDetailDiscountRateCal = async (orderNo) => {
-        dispatch(showLoading()); 
+        dispatch(showLoading());
         await OrderService.getSalesOrderDetailDiscountRateCal(orderNo).then((res => {
             setDiscountData(res);
             setOrderDate(res.orderDate);
@@ -183,7 +183,7 @@ const DocFlowUpdateOrderDetail = () => {
             <Grid item lg={2} >
             </Grid>
             <Grid item lg={7} md={12} sm={12} xs={12} mb={2}>
-                <SalesOrderDetail discountData={discountData}/>
+                <SalesOrderDetail discountData={discountData} />
             </Grid>
             <Grid item lg={3} md={12} sm={12} xs={12}>
                 <TableContainer
@@ -193,14 +193,27 @@ const DocFlowUpdateOrderDetail = () => {
                 >
                     <Box sx={{ borderBottom: '2px solid #68939F' }}>
                         <Typography fontSize={14} color="primary.main" fontWeight={600} mt={3}>{discountData?.custName} {discountData?.custSurname}</Typography>
-                        <Typography fontSize={12} color="primary.main" mt={2}>{discountData?.shipAddress} {discountData?.shipDistrict}</Typography>
-                        <Typography fontSize={12} color="primary.main" mt={1}>{discountData?.shipProvince} {discountData?.shipPostcode}</Typography>
-                        <Typography fontSize={12} color="primary.main" fontWeight={600} mt={2} mb={1}>{formatPhoneNumber(discountData?.shipPhone)}</Typography>
+                        {discountData?.shipNo != null && (
+                            <>
+                                <Typography fontSize={14} color="primary.main" mt={2}>{discountData?.shipAddress} {discountData?.shipDistrict}</Typography>
+                                <Typography fontSize={14} color="primary.main" mt={1}>{discountData?.shipProvince} {discountData?.shipPostcode}</Typography>
+                                <Typography fontSize={14} color="primary.main" fontWeight={600} mt={2} mb={1}>{formatPhoneNumber(discountData?.shipPhone)}</Typography>
+                            </>
+                        )}
+                        {discountData?.shipNo == null && (
+                            <>
+                                <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                                    <Typography fontSize={14} fontWeight={600} mt={3} mb={3} color="primary.main" component="h2">
+                                        - Not specified -
+                                    </Typography>
+                                </Box>
+                            </>
+                        )}
                     </Box>
                     <Typography fontSize={12} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง {formattedDate} {formattedTime}</Typography>
                 </TableContainer>
 
-                <SalesOrderSummary discountData={discountData} discountSummary={discountSummary}/>
+                <SalesOrderSummary discountData={discountData} discountSummary={discountSummary} />
 
                 {(stepId == process.env.REACT_APP_STEP_CREATE_SALES_ORDER || stepId == process.env.REACT_APP_STEP_CREATE_DELIVERY) && (
                     <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
