@@ -86,7 +86,6 @@ const AddProuctImage = () => {
         }
         html_err += "</div>";
 
-
         multipleFileObj.push(e.target.files);
 
         for (let i = 0; i < multipleFileObj[0].length; i++) {
@@ -94,7 +93,7 @@ const AddProuctImage = () => {
         }
         setMultipleFile(multipleFileArray);
 
-        if (tot_rec == tot_size_pass && tot_rec == tot_size_pass) {
+        if (tot_rec == tot_size_pass && tot_rec == tot_type_pass) {
             setLabelShowImgErr("");
             setObjFile(multipleFileObj);
         } else {

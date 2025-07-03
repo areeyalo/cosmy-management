@@ -13,23 +13,16 @@ import {
     TableHead,
     TableRow,
     TableBody,
-    Collapse,
-    IconButton,
+    TableCell
 } from "@mui/material";
-import OrderDetail from "../../../components/Order/OrderDetail";
-import OrderSummary from "../../../components/Order/OrderSummary";
+import SalesOrderDetail from "../../../components/Order/OrderDetail/SalesOrderDetail";
+import SalesOrderSummary from "../../../components/Order/OrderSummary/SalesOrderSummary";
 import OrderService from "../../../services/OrderService";
 import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
-import { useNavigate } from 'react-router-dom';
 import AlertService from "../../../services/AlertService";
-import Swal from "sweetalert2";
 import { useParams } from "react-router-dom";
-import { styled } from "@mui/material/styles";
-import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import SmartDisplayIcon from '@mui/icons-material/SmartDisplay';
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 
 const modalStyle = {
@@ -44,78 +37,16 @@ const modalStyle = {
     p: 4,
 };
 
-const StyledTableCell = styled(TableCell)(({ theme }) => ({
-    [`&.${tableCellClasses.head}`]: {
-        fontWeight: "bold",
-        backgroundColor: '#68939F',
-        color: theme.palette.common.white,
-        fontSize: "14px",
-    },
-    [`&.${tableCellClasses.body}`]: {
-        fontWeight: "bold",
-        backgroundColor: '#f7f7f7',
-        fontSize: "12px",
-        borderBottom: '0.2px solid rgba(0, 0, 0, 0.2)',
-    },
-}));
-
-const StyledTableCellDiscount = styled(TableCell)(({ theme }) => ({
-    [`&.${tableCellClasses.head}`]: {
-        font: "600 10px NotoSansThai",
-        backgroundColor: '#8da8b0',
-        color: theme.palette.common.white,
-        borderBottom: 'none',
-    },
-    [`&.${tableCellClasses.body}`]: {
-        font: "600 14px NotoSansThai",
-        borderBottom: 'none',
-        color: '#003F51',
-    }
-}));
-
-const StyledErrorTableCell = styled(TableCell)(({ theme }) => ({
-    [`&.${tableCellClasses.head}`]: {
-        fontWeight: "bold",
-        backgroundColor: '#ffb3b3',
-        color: theme.palette.common.black,
-        fontSize: "14px",
-    },
-    [`&.${tableCellClasses.body}`]: {
-        fontWeight: "bold",
-        backgroundColor: '#f7f7f7',
-        fontSize: "12px",
-        borderBottom: '0.2px solid rgba(0, 0, 0, 0.2)',
-    },
-}));
-
-const StyledErrorTableBodyCell = styled(TableCell)(({ theme }) => ({
-    [`&.${tableCellClasses.head}`]: {
-        font: "600 10px NotoSansThai",
-        backgroundColor: '#ffcccc',
-        color: theme.palette.common.white,
-        borderBottom: 'none',
-    },
-    [`&.${tableCellClasses.body}`]: {
-        font: "600 14px NotoSansThai",
-        borderBottom: 'none',
-        color: theme.palette.common.black,
-    }
-}));
-
 const DocFlowUpdateOrderDetail = () => {
     const { orderNo } = useParams();
     const [discountData, setDiscountData] = useState(null);
+    const [discountSummary, setDiscountSummary] = useState(null);
     const [stepId, setStepId] = useState("");
     const [orderDate, setOrderDate] = useState("");
-    const [custData, setCustData] = useState("");
     const dispatch = useDispatch();
-    const navigate = useNavigate();
     const [empId, setEmpId] = useState("");
-    const [orderData, setOrderData] = useState("");
     const [open, setOpen] = useState(false);
-    const handleClose = () => setClose(false);
     const handleOpen = () => setOpen(true);
-    const [collapseState, setCollapseState] = useState({});
     const [salesOrderData, setSalesOrderData] = useState([]);
     const [salesOrderReturn, setSalesOrderReturn] = useState([]);
     const [isVisibleShowTable, setIsVisibleShowTable] = React.useState(true);
@@ -126,37 +57,19 @@ const DocFlowUpdateOrderDetail = () => {
     }, []);
 
     useEffect(() => {
-        getOrderDetailDiscountRateCal(orderNo);
+        getSalesOrderDetailDiscountRateCal(orderNo);
     }, [orderNo]);
 
-    const getOrderDetailDiscountRateCal = async (orderNo) => {
+    const getSalesOrderDetailDiscountRateCal = async (orderNo) => {
         dispatch(showLoading());
-        let result = await OrderService.getOrderDetailDiscountRateNoCal(orderNo).catch((error) => {
-            if (error) {
-                AlertService.showMessageError(error.message);
-                return;
-            }
-        });
-
-        setStepId(result.stepId);
-        await OrderService.getOrderDetailDiscountRateCal(orderNo).then((res => {
+        await OrderService.getSalesOrderDetailDiscountRateCal(orderNo).then((res => {
             setDiscountData(res);
             setOrderDate(res.orderDate);
-            setOrderData(result);
-            let cust = {
-                custName: res.custName,
-                custSurname: res.custSurname,
-                shipAddress: res.shipAddress,
-                shipDistrict: res.shipDistrict,
-                shipProvince: res.shipProvince,
-                shipPostcode: res.shipPostcode,
-                shipPhone: res.shipPhone
-            }
-            setCustData(cust);
+            setDiscountSummary(res.discountSummary);
+            setStepId(res.stepId);
         }))
         dispatch(unLoading());
     };
-
 
     const formatDateTime = (dateString) => {
         const date = new Date(dateString);
@@ -243,14 +156,6 @@ const DocFlowUpdateOrderDetail = () => {
         dispatch(unLoading());
     }
 
-    const handleToggleCollapse = (rowKey) => {
-        setCollapseState((prevState) => ({
-            ...prevState,
-            [rowKey]: !prevState[rowKey]
-        }));
-    };
-
-
 
     return (
         <Grid container lg={12} spacing={3} sx={{ marginTop: "2rem", backgroundColor: "#F5F5F5" }}>
@@ -278,7 +183,7 @@ const DocFlowUpdateOrderDetail = () => {
             <Grid item lg={2} >
             </Grid>
             <Grid item lg={7} md={12} sm={12} xs={12} mb={2}>
-                <OrderDetail orderData={orderData} discountData={discountData} stepId={stepId} />
+                <SalesOrderDetail discountData={discountData} />
             </Grid>
             <Grid item lg={3} md={12} sm={12} xs={12}>
                 <TableContainer
@@ -287,14 +192,29 @@ const DocFlowUpdateOrderDetail = () => {
                     sx={{ border: "1rem solid transparent", boxSizing: "border-box", minHeight: "25vh" }}
                 >
                     <Box sx={{ borderBottom: '2px solid #68939F' }}>
-                        <Typography fontSize={14} color="primary.main" fontWeight={600} mt={3}>{custData.custName} {custData.custSurname}</Typography>
-                        <Typography fontSize={12} color="primary.main" mt={2}>{custData.shipAddress} {custData.shipDistrict}</Typography>
-                        <Typography fontSize={12} color="primary.main" mt={1}>{custData.shipProvince} {custData.shipPostcode}</Typography>
-                        <Typography fontSize={12} color="primary.main" fontWeight={600} mt={2} mb={1}>{formatPhoneNumber(custData.shipPhone)}</Typography>
+                        <Typography fontSize={14} color="primary.main" fontWeight={600} mt={3}>{discountData?.custName} {discountData?.custSurname}</Typography>
+                        {discountData?.shipNo != null && (
+                            <>
+                                <Typography fontSize={14} color="primary.main" mt={2}>{discountData?.shipAddress} {discountData?.shipDistrict}</Typography>
+                                <Typography fontSize={14} color="primary.main" mt={1}>{discountData?.shipProvince} {discountData?.shipPostcode}</Typography>
+                                <Typography fontSize={14} color="primary.main" fontWeight={600} mt={2} mb={1}>{formatPhoneNumber(discountData?.shipPhone)}</Typography>
+                            </>
+                        )}
+                        {discountData?.shipNo == null && (
+                            <>
+                                <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                                    <Typography fontSize={14} fontWeight={600} mt={3} mb={3} color="primary.main" component="h2">
+                                        - Not specified -
+                                    </Typography>
+                                </Box>
+                            </>
+                        )}
                     </Box>
-                    <Typography fontSize={12} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography><Typography fontSize={12} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>
+                    <Typography fontSize={12} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง {formattedDate} {formattedTime}</Typography>
                 </TableContainer>
-                <OrderSummary orderData={orderData} discountData={discountData} stepId={stepId} />
+
+                <SalesOrderSummary discountData={discountData} discountSummary={discountSummary} />
+
                 {(stepId == process.env.REACT_APP_STEP_CREATE_SALES_ORDER || stepId == process.env.REACT_APP_STEP_CREATE_DELIVERY) && (
                     <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
                         <Button
@@ -320,13 +240,6 @@ const DocFlowUpdateOrderDetail = () => {
                         <Typography id="modal-modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold', fontSize: '14px' }}>
                             สถานะซ่อม Delivery & Billing
                         </Typography>
-                        {/* <Button variant="contained" sx={{ backgroundColor: '#003F51', color: '#fff', width: { xs: '20%', sm: '20%', md: '20%', lg: '20%' }, fontSize: '14px'}} >
-                        <SmartDisplayIcon/> TEST RUN
-                        </Button>
-                        <Button variant="contained" sx={{ backgroundColor: '#003F51', color: '#fff', width: { xs: '20%', sm: '20%', md: '20%', lg: '20%' }, fontSize: '14px'}}>
-                        <SmartDisplayIcon/> ACTUAL RUN
-                        </Button> */}
-
                         <Button
                             sx={{
                                 font: 'normal bold 14px NotoSansThai',
@@ -347,15 +260,15 @@ const DocFlowUpdateOrderDetail = () => {
                         <Table aria-label="simple table" className="tbSuccess">
                             <TableHead>
                                 <TableRow>
-                                    <StyledTableCell align="center">#</StyledTableCell>
-                                    <StyledTableCell align="center">Order No.</StyledTableCell>
-                                    <StyledTableCell align="center">Sales Order</StyledTableCell>
-                                    <StyledTableCell align="center">Delivery No.</StyledTableCell>
-                                    <StyledTableCell align="center">Billing No.</StyledTableCell>
-                                    <StyledTableCell align="center">Order Qty Req / Autual</StyledTableCell>
-                                    <StyledTableCell align="center">Amount</StyledTableCell>
-                                    <StyledTableCell align="center">Discount (%)</StyledTableCell>
-                                    <StyledTableCell align="center">Status</StyledTableCell>
+                                    <TableCell className="table-cell-head" align="center">#</TableCell>
+                                    <TableCell className="table-cell-head" align="center">Order No.</TableCell>
+                                    <TableCell className="table-cell-head" align="center">Sales Order</TableCell>
+                                    <TableCell className="table-cell-head" align="center">Delivery No.</TableCell>
+                                    <TableCell className="table-cell-head" align="center">Billing No.</TableCell>
+                                    <TableCell className="table-cell-head" align="center">Order Qty Req / Autual</TableCell>
+                                    <TableCell className="table-cell-head" align="center">Amount</TableCell>
+                                    <TableCell className="table-cell-head" align="center">Discount (%)</TableCell>
+                                    <TableCell className="table-cell-head" align="center">Status</TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
@@ -363,33 +276,33 @@ const DocFlowUpdateOrderDetail = () => {
                                     return (
                                         <React.Fragment key={salesIndex}>
                                             <TableRow>
-                                                <StyledTableCellDiscount sx={{ textAlign: 'center' }}>
+                                                <TableCell className="table-cell-body" sx={{ textAlign: 'center' }}>
                                                     {salesIndex + 1}
-                                                </StyledTableCellDiscount>
-                                                <StyledTableCellDiscount sx={{ textAlign: 'center' }}>
+                                                </TableCell>
+                                                <TableCell className="table-cell-body" sx={{ textAlign: 'center' }}>
                                                     {sales.orderNo}
-                                                </StyledTableCellDiscount>
-                                                <StyledTableCellDiscount align="center">
+                                                </TableCell>
+                                                <TableCell className="table-cell-body" align="center">
                                                     {showIconSucc ? <>{sales.so}</> : <>-</>}
-                                                </StyledTableCellDiscount>
-                                                <StyledTableCellDiscount align="center">
+                                                </TableCell>
+                                                <TableCell className="table-cell-body" align="center">
                                                     {showIconSucc ? <>{sales.do}</> : <>-</>}
-                                                </StyledTableCellDiscount>
-                                                <StyledTableCellDiscount align="center">
+                                                </TableCell>
+                                                <TableCell className="table-cell-body" align="center">
                                                     {showIconSucc ? <>{sales.bo}</> : <>-</>}
-                                                </StyledTableCellDiscount>
-                                                <StyledTableCellDiscount align="center">
+                                                </TableCell>
+                                                <TableCell className="table-cell-body" align="center">
                                                     {showIconSucc ? <>{sales.reqQty} / {sales.actualQty}</> : <>-</>}
-                                                </StyledTableCellDiscount>
-                                                <StyledTableCellDiscount align="center">
+                                                </TableCell>
+                                                <TableCell className="table-cell-body" align="center">
                                                     {showIconSucc ? <>{sales.amount}</> : <>-</>}
-                                                </StyledTableCellDiscount>
-                                                <StyledTableCellDiscount align="center">
+                                                </TableCell>
+                                                <TableCell className="table-cell-body" align="center">
                                                     {showIconSucc ? <>{sales.discountRate}</> : <>-</>}
-                                                </StyledTableCellDiscount>
-                                                <StyledTableCellDiscount align="center">
+                                                </TableCell>
+                                                <TableCell className="table-cell-body" align="center">
                                                     {showIconSucc ? <CheckCircleOutlineIcon /> : <></>}
-                                                </StyledTableCellDiscount>
+                                                </TableCell>
                                             </TableRow>
                                         </React.Fragment>
                                     );
@@ -403,9 +316,9 @@ const DocFlowUpdateOrderDetail = () => {
                         <Table aria-label="simple table" className="tbShowError">
                             <TableHead>
                                 <TableRow>
-                                    <StyledErrorTableCell align="center">Order No.</StyledErrorTableCell>
-                                    <StyledErrorTableCell align="center">Sales No.</StyledErrorTableCell>
-                                    <StyledErrorTableCell align="center">Error Message</StyledErrorTableCell>
+                                    <TableCell className="table-cell-head-error" align="center">Order No.</TableCell>
+                                    <TableCell className="table-cell-head-error" align="center">Sales No.</TableCell>
+                                    <TableCell className="table-cell-head-error" align="center">Error Message</TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
@@ -413,17 +326,17 @@ const DocFlowUpdateOrderDetail = () => {
                                     return (
                                         <React.Fragment key={salesIndex}>
                                             <TableRow>
-                                                <StyledErrorTableBodyCell sx={{ textAlign: 'center' }}> {sales.refId}
-                                                </StyledErrorTableBodyCell>
-                                                <StyledErrorTableBodyCell sx={{ textAlign: 'center' }}> {sales.so}
-                                                </StyledErrorTableBodyCell>
-                                                <StyledErrorTableBodyCell>
+                                                <TableCell className="table-cell-body-error" sx={{ textAlign: 'center' }}> {sales.refId}
+                                                </TableCell>
+                                                <TableCell className="table-cell-body-error" sx={{ textAlign: 'center' }}> {sales.so}
+                                                </TableCell>
+                                                <TableCell className="table-cell-body-error">
                                                     {sales.errorText.map((detail, detailIndex) => {
                                                         return (
                                                             <div>{detailIndex + 1} {detail}</div>
                                                         );
                                                     })}
-                                                </StyledErrorTableBodyCell>
+                                                </TableCell>
                                             </TableRow>
                                         </React.Fragment>
                                     );

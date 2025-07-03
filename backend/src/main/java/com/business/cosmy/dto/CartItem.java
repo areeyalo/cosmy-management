@@ -12,7 +12,7 @@ import lombok.Data;
 public class CartItem {
 
     private Integer dOrderId;
-	private Integer seqNo;
+    private Integer seqNo;
     private String cup;
     private String size;
     private String cupSap;
@@ -25,7 +25,8 @@ public class CartItem {
     private String checkStockBy;
     private Date checkStockOn;
     private Integer orderReserved;
-    
+    private Integer actualQty;
+
     List<StockItem> stockItem;
 
 }

@@ -8,8 +8,6 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
-
-import com.business.cosmy.dto.ProductImageDTO;
 import com.business.cosmy.entity.SapSalesOrderH;
 import com.business.cosmy.repositories.jdbc.SapSalesOrderRepositoryJdbc;
 
@@ -35,7 +33,7 @@ public class SapSalesOrderRepositoryJdbcImpl implements SapSalesOrderRepositoryJ
                 + "[DELIVERY_DATE] = GETDATE(), "
                 + "[BILLING_NO] = ?, "
                 + "[BILLING_DATE] = GETDATE() "
-                + "WHERE ORDER_NO = ? AND SALES_ORDER_NO = ?";
+                + "WHERE REF_ID = ? AND SALES_ORDER_NO = ?";
 
         List<Object> params = new ArrayList<>();
         params.add(delivery);
@@ -52,16 +50,16 @@ public class SapSalesOrderRepositoryJdbcImpl implements SapSalesOrderRepositoryJ
     }
 
     @Override
-    public SapSalesOrderH findSalesDataByOrderNoAndDiscountRate(String orderNo, Integer discountRate) {
+    public SapSalesOrderH findSalesDataByRefIdAndDiscountRate(String refId, Integer discountRate) {
         String sSql = "SELECT * FROM [CM_SAP_SALES_ORDER_H] "
-                + "WHERE [ORDER_NO] = ? AND [DISCOUNT_RATE] = ? ";
+                + "WHERE [REF_ID] = ? AND [DISCOUNT_RATE] = ? ";
 
         SapSalesOrderH sales = new SapSalesOrderH();
 
         try {
             sales = jdbcTemplate.queryForObject(sSql, new BeanPropertyRowMapper<>(SapSalesOrderH.class),
                     new Object[] {
-                            orderNo, discountRate
+                            refId, discountRate
                     });
         } catch (DataAccessException e) {
             System.out.println(e);

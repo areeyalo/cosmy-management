@@ -1,6 +1,5 @@
 package com.business.cosmy.repositories.jdbc;
 
-import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
@@ -55,27 +54,35 @@ public interface OrderRepositoryJdbc {
 
 	List<Product> findProductOrderDetailByOrderNo(String orderNo);
 
-	List<Product> findTempCalProductByOrderNoAndCheckQty(String orderNo);
+	List<Product> findTempCalProductByRefIdAndCheckQty(String refId);
 
 	List<Product> findCalProductByOrderNoAndCheckQty(String orderNo);
+
+	List<Product> findCalProductByRefIdAndCheckQty(String refId);
 
 	List<ProductDetail> findProductDetailByOrderNoAndDiscountRateAndProductId(
 			String orderNo, Integer discountRate, Integer productId);
 
-	List<CartItemDiscountRate> findTempCartItemByOrderNoAndDiscountRateAndProductIdAndColor(
-			String orderNo, Integer discountRate, Integer productId, String color);
+	List<ProductDetail> findProductDetailByRefIdAndDiscountRateAndProductIdAndCheckStock(
+			String refId, Integer discountRate, Integer productId);
+
+	List<CartItemDiscountRate> findTempProductDetailByRefIdAndDiscountRateAndProductIdAndColor(
+			String refId, Integer discountRate, Integer productId, String color);
 
 	List<CartItemDiscountRate> findCartItemByOrderNoAndDiscountRateAndProductIdAndColor(
 			String orderNo, Integer discountRate, Integer productId, String color);
 
-	List<CartItemDiscountRate> findCartItemNoCalByOrderNoAndProductIdAndColor(
-			String orderNo, Integer productId, String color);
+	List<CartItemDiscountRate> findCartItemByRefIdAndDiscountRateAndProductIdAndColor(
+			String refId, Integer discountRate, Integer productId, String color);
 
-	List<CartItemDiscountRate> findCartItemNoCalByOrderNoAndProductIdAndColor(
+	List<CartItemDiscountRate> findCartItemSalesByRefIdAndDiscountRateAndProductIdAndColor(
+			String refId, Integer discountRate, Integer productId, String color);
+
+	List<CartItemDiscountRate> findCartItemNoCalByOrderNoAndProductIdAndColorAndCheckStock(
 			String orderNo, Integer productId, String color, Integer checkStock);
 
-	List<ProductDetail> findCalProductDetailByOrderNoAndDiscountRateAndProductId(
-			String orderNo, Integer discountRate, Integer productId);
+	List<ProductDetail> findTempProductDetailByRefIdAndDiscountRateAndProductId(
+			String refId, Integer discountRate, Integer productId);
 
 	List<OrderRateDTO> findOrderRateByOrderNo(String orderNo);
 
@@ -95,6 +102,10 @@ public interface OrderRepositoryJdbc {
 	ResponseDTO processAssignStockSkuUpdate(String orderNo);
 
 	ResponseDTO processUpdateStockByOrderNo(String orderNo);
+
+	ResponseDTO processUpdateStockByItemStyle(String mat_sku_6);
+
+	ResponseDTO processUpdateStockAll();
 
 	// ดั้งเดิม
 	int insertOrderReserved(String orderNo, List<String> busName, String empId);
@@ -117,12 +128,11 @@ public interface OrderRepositoryJdbc {
 
 	SalesOrderRequestDTO findOrderSalesDataHeadRequestByOrderNo(String orderNo, Double discountRate);
 
-	List<SalesOrderItemDTO> findOrderSalesDataDetailRequestByOrderNo(String orderNo, Double discountRate);
-
 	long countPackingItems(String startDate, String endDate, String search);
 
 	List<SaleOrderPrintPackingDTO> findPackingItemsByOrderNoAndSalesOrderNo(String startDate, String endDate,
 			String search, int pageNo, int rowsPerPage);
+	List<SalesOrderItemDTO> findOrderSalesDataDetailRequestByRefId(String refId, Double discountRate);
 
 	List<SaleOrderPrintPackingDTO> findByOrderNoAndBillingDate(String orderno);
 
@@ -141,4 +151,8 @@ public interface OrderRepositoryJdbc {
 	TotalOrderWaitCreateSales getCountTotalOrderDataWaitCreateSales();
 
 	List<StatusOrderDetailDTO> getStatusOrderDetail(String orderNo, List<String> busName);
+
+	List<String> findRefIdByOrderNoAndDiscountRate(String orderNo, Integer discountRate);
+
+	List<String> findRefIdTempByOrderNoAndDiscountRate(String orderNo, Integer discountRate);
 }

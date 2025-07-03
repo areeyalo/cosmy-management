@@ -25,4 +25,5 @@ public class OrderProfile {
 	private Integer stepId_group;
 	private List<Product> products;
 	private List<DiscountRateOrder> discountData;
+	private List<DiscountRateSummary> discountSummary;
 }

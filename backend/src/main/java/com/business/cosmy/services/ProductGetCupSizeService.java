@@ -20,6 +20,7 @@ import com.business.cosmy.entity.CupSizes;
 import com.business.cosmy.entity.Product;
 import com.business.cosmy.repositories.CupSizesRepository;
 import com.business.cosmy.repositories.ProductRepository;
+import com.business.cosmy.repositories.jdbc.ProductRepositoryJdbc;
 import com.business.cosmy.repositories.jdbc.UnitRepositoryJdbc;
 import com.business.cosmy.utils.DatabaseLogger;
 
@@ -43,6 +44,9 @@ public class ProductGetCupSizeService {
 	@Autowired
 	ProductRepository productRepository;
 
+	@Autowired
+	ProductRepositoryJdbc productRepositoryJdbc;
+
 	public void getnewCupsizeByProduct(Integer productId, String empId) throws Exception {
 
 		CupSizes cupSizesData;
@@ -50,11 +54,11 @@ public class ProductGetCupSizeService {
 		SimpleDateFormat d_now = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
 		Date now_date = d_now.parse(d_now.format(new Date()));
 
-		BigDecimal price_0 = new BigDecimal("0.00");
-
 		Product productInput = new Product();
 		productInput = productRepository.findByProductId(productId.longValue());
 
+		 BigDecimal price_0 = new BigDecimal("0.00");
+		 
 		// get Cup-Size
 		String mat_sku_6 = productInput.getProductName().substring(0, 6).concat("*");
 		org.json.JSONArray itemCS = getCupSize(mat_sku_6);
@@ -64,6 +68,10 @@ public class ProductGetCupSizeService {
 				if (obj.has("MAT_STYLE")) {
 					if (obj.getString("MAT_STYLE") != null) {
 						cupSizesRepository.deleteByProductId(productId.longValue());
+						productRepositoryJdbc.updateBuildingFloorByProductId(
+								obj.getString("BUILDING"),
+								obj.getString("FLOOR"),
+								productId.longValue());
 					}
 				}
 			}
@@ -84,14 +92,17 @@ public class ProductGetCupSizeService {
 						cupSizesData.setSizeDesc(obj.getString("ITEM_SIZE"));
 						cupSizesData.setCupSap(obj.getString("ITEM_CUP"));
 						cupSizesData.setSizeSap(obj.getString("ITEM_SIZE_SAP"));
+						cupSizesData.setPriceExcvat(price_0);
+						cupSizesData.setPriceIncvat(price_0);
 						cupSizesData.setFlagDel("0");
 						cupSizesData.setUpdatedOn(now_date);
-						cupSizesData.setPrice(price_0);
 						cupSizesData.setStockQty(0);
 						cupSizesRepository.save(cupSizesData);
 					}
 				}
 			}
+
+			productRepositoryJdbc.processUpdatePriceProductByItemStyle(productInput.getProductName());
 		}
 
 	}

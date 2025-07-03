@@ -14,9 +14,6 @@ import {
     Paper,
     Alert,
     TablePagination,
-    Badge,
-    Chip,
-    Avatar
 } from "@mui/material";
 import FilePresentIcon from '@mui/icons-material/FilePresent';
 import { showLoading, unLoading } from "../../../redux/action/loadingAction";
@@ -25,21 +22,6 @@ import AlertService from "../../../services/AlertService";
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import OrderService from "../../../services/OrderService";
-
-const StyledTableCell = styled(TableCell)(({ theme }) => ({
-    [`&.${tableCellClasses.head}`]: {
-        fontWeight: "bold",
-        backgroundColor: '#68939F',
-        color: theme.palette.common.white,
-        fontSize: "14px",
-    },
-    [`&.${tableCellClasses.body}`]: {
-        fontWeight: "bold",
-        backgroundColor: '#f7f7f7',
-        fontSize: "12px",
-        borderBottom: '0.2px solid rgba(0, 0, 0, 0.2)',
-    },
-}));
 
 const DocFlowUpdateOrders = () => {
     const [orderData, setOrderData] = useState([]);

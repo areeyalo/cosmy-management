@@ -6,56 +6,72 @@ import {
     TableHead,
     TableRow,
     TableBody,
-    Box,
+    Tooltip,
     Alert,
     Card,
     Typography,
-    TableCell
+    Box
 } from "@mui/material";
-import '../../Order/TableStyles.css';
+import { styled } from "@mui/material/styles";
+import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 
-const SalesOrderSummary = (props) => {
-    const [orderData, setOrderData] = useState(props.orderData);
+const SalesOrderSummarry = (props) => {
+
     const [discountData, setDiscountData] = useState(props.discountData);
-
-    useEffect(() => {
-        setOrderData(props.orderData);
-    }, [props.orderData]);
+    const [discountDataSummary, setDiscountDataSummary] = useState(props.discountSummary);
 
     useEffect(() => {
         setDiscountData(props.discountData);
     }, [props.discountData]);
 
-    const totalAmount = discountData?.length > 0
-        ? discountData.reduce((accDiscount, discount) => {
-            const discountTotal = discount.products?.reduce((accProduct, product) => {
-                const productTotal = product.productDetails?.reduce((accDetail, detail) => {
-                    const detailTotal = detail.itemSales?.reduce((accItem, item) => {
-                        return accItem + (item.netValue || 0);
-                    }, 0);
-                    return accDetail + detailTotal;
-                }, 0);
-                return accProduct + productTotal;
+    useEffect(() => {
+        setDiscountDataSummary(props.discountSummary);
+    }, [props.discountSummary]);
+
+    const totalAmount = discountData?.discountData
+        ? discountData.discountData.reduce((discountTotal, discount) => {
+            const productTotalAmount = discount.products.reduce((total, product) => {
+                let productAmount = 0;
+                product.productDetails.forEach((detail) => {
+                    detail.itemRate.forEach((item) => {
+                        productAmount += item.priceExcVat * item.qty;
+                    });
+                });
+                return total + productAmount;
             }, 0);
-            return accDiscount + discountTotal;
+            return discountTotal + productTotalAmount;
         }, 0)
         : 0;
 
-    const totalVat = discountData?.length > 0
-        ? discountData.reduce((accDiscount, discount) => {
-            const discountTotal = discount.products?.reduce((accProduct, product) => {
-                const productTotal = product.productDetails?.reduce((accDetail, detail) => {
-                    const detailTotal = detail.itemSales?.reduce((accItem, item) => {
-                        return accItem + (item.taxAmount || 0);
-                    }, 0);
-                    return accDetail + detailTotal;
-                }, 0);
-                return accProduct + productTotal;
+    const totalQty = discountData?.discountData
+        ? discountData.discountData.reduce((qtyTotal, discount) => {
+            const productTotalQty = discount.products.reduce((total, product) => {
+                let itemQty = 0;
+                product.productDetails.forEach((detail) => {
+                    detail.itemRate.forEach((item) => {
+                        itemQty += item.qty;
+                    });
+                });
+                return total + itemQty;
             }, 0);
-            return accDiscount + discountTotal;
+            return qtyTotal + productTotalQty;
         }, 0)
         : 0;
-    console.log(totalAmount)
+
+    const discountSummary = discountDataSummary
+        ? discountDataSummary.map((discount) => {
+            const discountRate = discount.discountRate;
+            const totalDiscount = discount.discPrice;
+
+            return { discountRate, totalDiscount };
+        })
+        : [];
+
+    const totalDiscountAmount = discountSummary.reduce((sum, discount) => sum + discount.totalDiscount, 0);
+    const netAmount = totalAmount - totalDiscountAmount;
+    const totalTax = (totalAmount - totalDiscountAmount) * 0.07;
+    const netAmountIn = netAmount + totalTax;
+
     return (
         <Grid item xs={12} md={12} lg={12} xl={12}>
             <TableContainer component={Card} sx={{
@@ -71,10 +87,11 @@ const SalesOrderSummary = (props) => {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {discountData?.length > 0 ? (
-                            discountData.map((discount, discountIndex) => (
+                        {discountData?.discountData?.length > 0 ? (
+                            discountData.discountData.map((discount, discountIndex) => (
                                 <React.Fragment key={discountIndex}>
-                                    <TableRow>
+
+                                    <TableRow sx={{ paddingTop: 5 }}>
                                         <TableCell
                                             style={{ paddingBottom: 0, paddingTop: 0, border: "none" }}
                                             colSpan={6}
@@ -83,58 +100,82 @@ const SalesOrderSummary = (props) => {
                                                 <Table aria-label="simple table" sx={{ mt: 2, mb: 1 }}>
                                                     <TableBody>
                                                         <Box sx={{ padding: 1 }}>
-                                                            <Typography sx={{ color: 'red', font: '600 14px NotoSansThai', textAlign: 'left' }}>ส่วนลด {discount.discountRate} %</Typography>
+                                                            <Typography sx={{ color: 'red', font: '600 14px NotoSansThai', textAlign: 'left' }}>
+                                                                <span style={{ color: 'navy' }}> SO : {discount.salesNo}, </span>
+                                                                ส่วนลด {discount.discountRate} %
+                                                            </Typography>
                                                         </Box>
                                                     </TableBody>
                                                 </Table>
                                             </Box>
                                         </TableCell>
+
                                     </TableRow>
-                                    {discount.products.map((product, productIdx) => {
-                                        let productTotalQty = 0;
-                                        let productTotalAmount = 0;
+                                    {
+                                        discount.products.map((product, productIdx) => {
+                                            let productTotalQty = 0;
+                                            let productTotalAmount = 0;
 
-
-                                        product.productDetails.forEach((detail) => {
-                                            detail.itemSales.forEach((item) => {
-                                                productTotalQty += item.reqQty;
-                                                productTotalAmount += item.netValue;
-
+                                            product.productDetails.forEach((detail) => {
+                                                detail.itemRate.forEach((item) => {
+                                                    productTotalQty += item.qty;
+                                                    productTotalAmount += item.priceExcVat * item.qty;
+                                                });
                                             });
-                                        });
 
-                                        return product.productDetails.map((details, detailsIdx) => (
-                                            <TableRow className="table-row" key={`${productIdx}-${detailsIdx}`} sx={{ borderBottom: 'none' }}>
-                                                {detailsIdx === product.productDetails.length - 1 && (
-                                                    <>
-                                                        <TableCell className="table-cell-body" align="left">{product.productName}</TableCell>
-                                                        <TableCell className="table-cell-body" align="right">{productTotalQty}</TableCell>
-                                                        <TableCell className="table-cell-body" align="right">
-                                                            {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
-                                                        </TableCell>
-                                                    </>
-                                                )}
-                                            </TableRow>
-                                        ));
-                                    })}
+                                            return product.productDetails.map((details, detailsIdx) => (
+                                                <TableRow key={`${productIdx}-${detailsIdx}`} sx={{ borderBottom: 'none', paddingTop: 10, marginTop: 20 }}>
+                                                    {detailsIdx === product.productDetails.length - 1 && (
+                                                        <>
+                                                            <TableCell className="table-cell-body" align="left">{product.productName}</TableCell>
+                                                            <TableCell className="table-cell-body" align="right">{productTotalQty}</TableCell>
+                                                            <TableCell className="table-cell-body" align="right">
+                                                                {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
+                                                            </TableCell>
+                                                        </>
+                                                    )}
+                                                </TableRow>
+                                            ));
+                                        })
+                                    }
                                 </React.Fragment>
                             ))
                         ) : (
                             <Alert severity="warning" variant="warning" className="text-center">Order Not Found.</Alert>
                         )}
                         <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
-                            <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>Net Amt Exc. Vat</TableCell>
+                            <TableCell className="table-cell-body" sx={{ fontWeight: "600" }}>
+                                <Tooltip title="Amount : Gross Price Before Discount.">Amount</Tooltip>
+                            </TableCell>
+                            <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>({totalQty})</TableCell>
                             <TableCell className="table-cell-body" align="right">
                                 {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                             </TableCell>
                         </TableRow>
-                        <TableRow>
+                        {discountSummary.map((discount) => (
+                            <TableRow className="table-row" key={discount.discountRate}>
+                                <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>
+                                    <Tooltip title="Discount : Discount Of Rate."><span style={{ color: "red" }}>Discount {discount.discountRate}%</span></Tooltip>
+                                </TableCell>
+                                <TableCell className="table-cell-body" align="right">
+                                    <span style={{ color: "red" }}> - {discount.totalDiscount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</span>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                        <TableRow className="table-row">
+                            <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>
+                                <Tooltip title="Net Amt Exc : Net Amount Exclude Vat7%.">Net Amt Exc. Vat</Tooltip>
+                            </TableCell>
+                            <TableCell className="table-cell-body" align='right'>{netAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
+                        </TableRow>
+                        <TableRow className="table-row">
                             <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>Vat (7%)</TableCell>
-                            <TableCell className="table-cell-body" align='right'>{totalVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
+                            <TableCell className="table-cell-body" align='right'>{(totalTax).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                         </TableRow>
                         <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
-                            <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}><span style={{ color: "green" }} >Net Amt Inc.Vat</span></TableCell>
-                            <TableCell className="table-cell-body" align='right'> <span style={{ color: "green" }}> {(totalAmount + totalVat).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</span></TableCell>
+                            <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>
+                                <Tooltip title="Net Amt Inc : Net Amount Include Vat7%."><span style={{ color: "green" }} >Net Amt Inc.Vat</span></Tooltip></TableCell>
+                            <TableCell className="table-cell-body" align='right'> <span style={{ color: "green" }} > {(netAmountIn).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</span></TableCell>
                         </TableRow>
                     </TableBody>
                 </Table>
@@ -143,4 +184,5 @@ const SalesOrderSummary = (props) => {
     );
 };
 
-export default SalesOrderSummary;
+export default SalesOrderSummarry;
+

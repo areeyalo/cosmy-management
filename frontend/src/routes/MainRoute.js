@@ -106,7 +106,7 @@ const MainRoutes = {
       element: <CreateSalesOrders />
     },
     {
-      path: "order/create-sales-order/detail/:orderNo",
+      path: "order/create-sales-order/step/:stepId/detail/:orderNo",
       element: <CreateSalesOrdersDetail />
     },
     {

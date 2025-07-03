@@ -72,3 +72,16 @@
     border-bottom: 0.2px solid #000000 !important;
     padding: 7px 16px !important;
 }
+
+.table-cell-head-error {
+    font: 600 14px NotoSansThai !important;
+    background-color: #f34040 !important; 
+    border-bottom: none !important;
+    color: white !important;
+}
+
+.table-cell-body-error {
+    font: 600 14px NotoSansThai !important;
+    border-bottom: none !important;
+    color: black !important;
+}

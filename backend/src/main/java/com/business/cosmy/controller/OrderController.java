@@ -1,14 +1,10 @@
 package com.business.cosmy.controller;
 
-import java.sql.Date;
-import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.util.Arrays;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -30,6 +26,7 @@ import com.business.cosmy.dto.salesOrder.SaleOrderPrintPacking.SaleOrderPrintPac
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.OrderSAPInfo;
 import com.business.cosmy.dto.StatusOrderDetailDTO;
 import com.business.cosmy.exception.CustomException;
+import com.business.cosmy.services.FunctionService;
 import com.business.cosmy.services.OrderService;
 
 import jakarta.servlet.http.HttpServletResponse;
@@ -41,6 +38,9 @@ public class OrderController {
 
     @Autowired
     OrderService orderService;
+
+    @Autowired
+    FunctionService functionService;
 
     @GetMapping("/list")
     public ResponseEntity<OrderResponse> getAllCustomer(
@@ -140,6 +140,17 @@ public class OrderController {
             return ResponseEntity.ok(result);
         } catch (Exception e) {
             throw new CustomException("Cannot Get Order Detail: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/list/detail/discount/sales/cal")
+    public ResponseEntity<OrderProfile> SalesOrderDetailCalDiscountRate(@RequestParam String orderNo)
+            throws CustomException {
+        try {
+            OrderProfile result = orderService.SalesOrderDetailCalDiscountRate(orderNo);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            throw new CustomException("Cannot Get Sales Order Detail: " + e.getMessage());
         }
     }
 
@@ -280,6 +291,8 @@ public class OrderController {
             @RequestParam String empId) throws CustomException {
         try {
             ResponseDTO result = orderService.checkStockUpdateByCenter(orderNo, empId);
+            functionService.assignStockSkuUpdate(orderNo);
+
             return ResponseEntity.ok(result);
         } catch (Exception e) {
             throw new CustomException("Cannot update status : " + e.getMessage());

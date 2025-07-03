@@ -77,7 +77,7 @@ public class CalculateDiscountRepositoryJdbcImpl implements CalculateDiscountRep
 		}
 
 	    String selectQuery = "SELECT TD_ID, DISC_ID, LOT_NO, ORDER_NO, TOTAL_QTY, DISC_PER_RATE, GETDATE() AS CREATED_ON, "
-	            + "? AS CREATED_BY, CONTRACT_ID FROM CM_TOTAL_DISCOUNTED WHERE CONTRACT_ID = ?";
+	            + "? AS CREATED_BY, CONTRACT_ID, REF_ID FROM CM_TOTAL_DISCOUNTED WHERE CONTRACT_ID = ?";
 
 	    List<Map<String, Object>> rows = jdbcTemplate.queryForList(selectQuery, userId, contractId);
 
@@ -86,8 +86,8 @@ public class CalculateDiscountRepositoryJdbcImpl implements CalculateDiscountRep
 	    }
 
 	    String insertQuery = "INSERT INTO TEMP_CM_TOTAL_DISCOUNTED (TD_ID, DISC_ID, LOT_NO, ORDER_NO, "
-	            + "TOTAL_QTY, DISC_PER_RATE, CREATED_ON, CREATED_BY, CONTRACT_ID) "
-	            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+	            + "TOTAL_QTY, DISC_PER_RATE, CREATED_ON, CREATED_BY, CONTRACT_ID, REF_ID) "
+	            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
 	    jdbcTemplate.batchUpdate(insertQuery, rows, rows.size(), (ps, row) -> {
 	        ps.setObject(1, row.get("TD_ID"));
@@ -99,6 +99,7 @@ public class CalculateDiscountRepositoryJdbcImpl implements CalculateDiscountRep
 	        ps.setObject(7, row.get("CREATED_ON"));
 	        ps.setObject(8, row.get("CREATED_BY"));
 	        ps.setObject(9, row.get("CONTRACT_ID"));
+	        ps.setObject(10, row.get("REF_ID"));
 	    });
 
 	    return rows.size();
@@ -207,8 +208,8 @@ public class CalculateDiscountRepositoryJdbcImpl implements CalculateDiscountRep
 	@Override
 	public int updateCalTotalOrder() {
 		String sql = "INSERT INTO CM_TOTAL_DISCOUNTED ("
-				+ "DISC_ID, LOT_NO, ORDER_NO,TOTAL_QTY,DISC_PER_RATE,CREATED_ON,CREATED_BY,CONTRACT_ID ) "
-				+ "SELECT DISC_ID,LOT_NO,ORDER_NO,TOTAL_QTY,DISC_PER_RATE,CREATED_ON,CREATED_BY,CONTRACT_ID "
+				+ "DISC_ID, LOT_NO, ORDER_NO,TOTAL_QTY,DISC_PER_RATE,CREATED_ON,CREATED_BY,CONTRACT_ID,REF_ID ) "
+				+ "SELECT DISC_ID,LOT_NO,ORDER_NO,TOTAL_QTY,DISC_PER_RATE,CREATED_ON,CREATED_BY,CONTRACT_ID,REF_ID "
 				+ "FROM TEMP_CM_TOTAL_DISCOUNTED AS temp "
 				+ "WHERE NOT EXISTS ( "
 				+ "SELECT 1 "

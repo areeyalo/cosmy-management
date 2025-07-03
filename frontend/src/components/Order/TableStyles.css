@@ -12,6 +12,13 @@
     padding: 3px 10px !important;
 }
 
+.table-cell-body-sales-success {
+    font: 600 14px NotoSansThai !important;
+    border-bottom: none !important;
+    padding: 3px 10px !important;
+     color: #003F51 !important;
+}
+
 .table-cell-lot-head {
     font: 600 14px NotoSansThai !important;
     background-color: #8da8b0 !important;
@@ -73,6 +80,13 @@
 .table-cell-cal-dis-body {
     font: 600 14px NotoSansThai !important;
     padding: 3px 16px !important;
+    border-bottom: none !important;
+    color: #003F51 !important;
+}
+
+.table-cell-show-sap-no-body {
+    font: 600 16px NotoSansThai !important;
+    padding: 10px 16px !important;
     border-bottom: none !important;
     color: #003F51 !important;
 }

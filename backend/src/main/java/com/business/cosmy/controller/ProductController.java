@@ -25,7 +25,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.business.cosmy.dto.BusThreePos;
-import com.business.cosmy.dto.MinMaxPrice;
 import com.business.cosmy.dto.ProductColorDTO;
 import com.business.cosmy.dto.ProductDTO;
 import com.business.cosmy.dto.ProductImageDTO;
@@ -110,12 +109,6 @@ public class ProductController {
 				List<CupSizes> listOtherCupSize = cupSizesRepository.findByProductId(pd.getProductId().intValue());
 				pd.setOtherCupSize(listOtherCupSize);
 
-				// find maxmin price
-				MinMaxPrice price = new MinMaxPrice();
-				price = cupSizesRepositoryJdbc.findMinMaxPriceByProductId(pd.getProductId().intValue());
-
-				pd.setMaxPrice(price.getMaxPrice());
-				pd.setMinPrice(price.getMinPrice());
 			}
 			ProductResponse result = new ProductResponse();
 			result.setTotal(response.getTotalElements());
@@ -162,19 +155,6 @@ public class ProductController {
 
 		} catch (Exception e) {
 			throw new CustomException("Cannot Add Product Data: " + e.getMessage());
-		}
-	}
-
-	@PostMapping("/updateform")
-	public ResponseEntity<ProductDTO> updateform(@RequestBody ProductDTO productDTO, @RequestParam String empId)
-			throws CustomException {
-		try {
-
-			ProductDTO result = productService.saveOrUpdate(productDTO, empId);
-			return ResponseEntity.ok(result);
-
-		} catch (Exception e) {
-			throw new CustomException("Cannot Update Product Data: " + e.getMessage());
 		}
 	}
 
@@ -241,6 +221,19 @@ public class ProductController {
 
 		} catch (Exception e) {
 			throw new CustomException("Cannot Insert from File : " + e.getMessage());
+		}
+	}
+	
+	@PostMapping("/updateform")
+	public ResponseEntity<ProductDTO> updateform(@RequestBody ProductDTO productDTO, @RequestParam String empId)
+			throws CustomException {
+		try {
+
+			ProductDTO result = productService.saveOrUpdate(productDTO, empId);
+			return ResponseEntity.ok(result);
+
+		} catch (Exception e) {
+			throw new CustomException("Cannot Update Product Data: " + e.getMessage());
 		}
 	}
 

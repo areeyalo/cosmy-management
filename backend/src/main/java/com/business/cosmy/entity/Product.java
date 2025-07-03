@@ -31,11 +31,11 @@ public class Product {
     private String productDesc;
 
     // @Max(value=?)  @Min(value=?)//if you know range of your decimal fields consider using these annotations to enforce field validation
-    @Column(name = "MIN_PRICE")
-    private BigDecimal minPrice;
+    @Column(name = "PRICE_EXCVAT")
+    private BigDecimal priceExcvat;
 
-    @Column(name = "MAX_PRICE")
-    private BigDecimal maxPrice;
+    @Column(name = "PRICE_INCVAT")
+    private BigDecimal priceIncvat;
 
     @Size(max = 5)
     @Column(name = "CURRENCY")

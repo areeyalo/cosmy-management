@@ -25,9 +25,9 @@ const CalculateDiscountRateDetail = () => {
     const { orderNo } = useParams();
     const [orderData, setOrderData] = useState("");
     const [discountData, setDiscountData] = useState(null);
+    const [discountSummary, setDiscountSummary] = useState(null);
     const [stepId, setStepId] = useState("");
     const [orderDate, setOrderDate] = useState("");
-    const [custData, setCustData] = useState("");
     const dispatch = useDispatch();
     const [empId, setEmpId] = useState("");
 
@@ -35,7 +35,6 @@ const CalculateDiscountRateDetail = () => {
         setEmpId(localStorage.getItem("empId"));
     }, []);
 
-    console.log(orderData)
     useEffect(() => {
         getOrderDetailDiscountRateNoCal(orderNo);
     }, [orderNo]);
@@ -49,37 +48,9 @@ const CalculateDiscountRateDetail = () => {
             }
         });
         setStepId(result.stepId);
-        if (result.stepId == process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE) {
-            await OrderService.getOrderDetailDiscountRateCal(orderNo).then((res => {
-                setDiscountData(res);
-                setOrderDate(res.orderDate);
-
-                let cust = {
-                    custName: res.custName,
-                    custSurname: res.custSurname,
-                    shipAddress: res.shipAddress,
-                    shipDistrict: res.shipDistrict,
-                    shipProvince: res.shipProvince,
-                    shipPostcode: res.shipPostcode,
-                    shipPhone: res.shipPhone
-                }
-                setCustData(cust);
-            }))
-        } else {
-            setOrderData(result);
-            setOrderDate(result.orderDate);
-            let cust = {
-                custName: result.custName,
-                custSurname: result.custSurname,
-                shipAddress: result.shipAddress,
-                shipDistrict: result.shipDistrict,
-                shipProvince: result.shipProvince,
-                shipPostcode: result.shipPostcode,
-                shipPhone: result.shipPhone
-            }
-            setCustData(cust);
-        }
-        dispatch(unLoading());
+        setOrderData(result);
+        setOrderDate(result.orderDate);
+        dispatch(unLoading()); 
     };
 
 
@@ -159,6 +130,7 @@ const CalculateDiscountRateDetail = () => {
             dispatch(showLoading());
             const discountData = await OrderService.getTempOrderDetailDiscountRateCal(orderNo);
             setDiscountData(discountData);
+            setDiscountSummary(discountData.discountSummary);
             setStepId(discountData.stepId);
             }
             }
@@ -226,10 +198,10 @@ const CalculateDiscountRateDetail = () => {
                     aria-label="breadcrumb"
                     sx={{ color: "primary.main", padding: "1rem" }}
                 >
-                    <Link underline="hover" color="inherit" href="/product-quantity-check">
+                    <Link underline="hover" color="inherit" href="#">
                         Manage Orders
                     </Link>
-                    <Link underline="hover" color="inherit" href="/product-quantity-check">
+                    <Link underline="hover" color="inherit" href="/order/calculate-discount">
                         คำนวณส่วนลด
                     </Link>
                     <Typography color="primary.main">รายละเอียดคำนวณส่วนลด</Typography>
@@ -274,7 +246,7 @@ const CalculateDiscountRateDetail = () => {
                     <Typography fontSize={16} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography>
                     <Typography fontSize={14} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>
                 </TableContainer>
-                <CalDiscountSummary orderData={orderData} discountData={discountData}/>
+                <CalDiscountSummary orderData={orderData} discountData={discountData} discountSummary={discountSummary}/>
                 {!discountData && (
                     <>
                         <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={1}>

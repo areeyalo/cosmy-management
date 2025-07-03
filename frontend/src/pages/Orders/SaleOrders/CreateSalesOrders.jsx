@@ -304,7 +304,7 @@ const CreateSalesOrders = () => {
                                             <TableCell className="table-cell-body-sales" align="center">
                                                 <Button
                                                     sx={{ color: "#E6B100" }}
-                                                    href={`create-sales-order/detail/${order.orderNo}`}
+                                                    href={`create-sales-order/step/${order.stepId}/detail/${order.orderNo}`}
                                                 >
                                                     <FilePresentIcon />
                                                 </Button>
@@ -325,13 +325,13 @@ const CreateSalesOrders = () => {
                     <TablePagination
                         rowsPerPageOptions={[5, 10, 25]}
                         component="div"
-                        count={filteredOrderData.length}
+                        count={totalCount}
                         rowsPerPage={rowsPerPage}
                         page={pageNo}
                         onPageChange={handleChangePage}
                         onRowsPerPageChange={handleChangeRowsPerPage}
-                    />
-                </TableContainer>
+                      />
+                    </TableContainer>
             </Grid>
         </Grid>
     )

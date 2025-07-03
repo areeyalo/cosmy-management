@@ -54,8 +54,6 @@
             <groupId>com.blueswen</groupId>
             <artifactId>customfont-th</artifactId>
             <version>1.0</version>
-            <scope>system</scope>
-            <systemPath>${pom.basedir}/lib/TH Sarabun SPK.jar</systemPath>
         </dependency>
 		<dependency>
 			<groupId>com.microsoft.sqlserver</groupId>

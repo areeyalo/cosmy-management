@@ -12,10 +12,7 @@ import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import com.business.cosmy.dto.CartItemDiscountRate;
 import com.business.cosmy.dto.OrderDTO;
-import com.business.cosmy.dto.Product;
-import com.business.cosmy.dto.SaleDataDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.SalesItemDTO;
 import com.business.cosmy.repositories.jdbc.ApproveOrdersRepositoryJdbc;
 
@@ -85,6 +82,14 @@ public class ApproveOrdersRepositoryJdbcImpl implements ApproveOrdersRepositoryJ
 			System.out.println(e);
 		}
 		return items;
+	}
+
+	@Override
+	public void updateTotalRequired(String orderNo) {
+		String sql = "DELETE FROM CM_TOTAL_REQUIRED_LIST " 
+				   + "WHERE ORDER_NO = ? ";
+
+		jdbcTemplate.update(sql, orderNo);
 	}
 
 }

@@ -13,8 +13,6 @@ public class ProductImageDTO {
     private String filePath;
     private String flagImageDel;
     private Integer imageHead;
-    private String colorCode;
-    private String hexColorCode;
     private String flagDel;
 
     private Long productId;

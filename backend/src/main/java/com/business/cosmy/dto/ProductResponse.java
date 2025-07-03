@@ -12,8 +12,8 @@ public class ProductResponse {
     private Long productId;
     private String productName;
     private String productDesc;
-    private BigDecimal minPrice;
-    private BigDecimal maxPrice;
+    private BigDecimal priceExcvat;
+    private BigDecimal priceIncvat;
     private String currency;
     private String currencyCode;
     private Integer productTypeId;
