@@ -246,18 +246,18 @@ const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, un
                                                                 </IconButton>
                                                             </TableCell>
                                                             <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}> <span style={{ color: item.reqQty > (item.stockQtyBgk5 - item.orderReserved) ? 'red' : 'green' }}>
-                                                                {item.reqQty}
+                                                                {formatNumberWithThousandsSeparator(item.reqQty)}
                                                             </span> / {""}
-                                                                {item.stockQtyBgk5}
+                                                                {formatNumberWithThousandsSeparator(item.stockQtyBgk5)}
                                                             </TableCell>
-                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{item.orderReserved}</TableCell>
-                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: item.overReqQty > 0 ? 'red' : 'inherit' }}>{item.overReqQty}</TableCell>
+                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{formatNumberWithThousandsSeparator(item.orderReserved)}</TableCell>
+                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: item.overReqQty > 0 ? 'red' : 'inherit' }}>{formatNumberWithThousandsSeparator(item.overReqQty)}</TableCell>
                                                             <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>
                                                                 <span style={{ color: item.reqQty > (item.stockQtyBgk5 - item.orderReserved) ? 'red' : 'green' }}>
-                                                                    {item.actualQty}
+                                                                    {formatNumberWithThousandsSeparator(item.actualQty)}
                                                                 </span>
                                                             </TableCell>
-                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: '#E6B100' }}>{item.stockQtyG}</TableCell>
+                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: '#E6B100' }}>{formatNumberWithThousandsSeparator(item.stockQtyG)}</TableCell>
                                                         </TableRow>
                                                         <TableRow>
                                                             <TableCell
@@ -303,14 +303,14 @@ const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, un
                                                     <TableCell className="table-cell-body" colSpan={2}>
                                                         <Typography sx={{ color: '#254151', font: '600 14px NotoSansThai' }}>Req Qty</Typography>
                                                     </TableCell>
-                                                    <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{productTotalReqQty}</TableCell>
+                                                    <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{formatNumberWithThousandsSeparator(productTotalReqQty)}</TableCell>
                                                 </TableRow>
                                                 <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderBottom: '3px solid #68939F' }}>
                                                     <TableCell className="table-cell-body" colSpan={7} />
                                                     <TableCell className="table-cell-body" colSpan={2}>
                                                         <Typography sx={{ color: '#254151', font: '600 14px NotoSansThai' }}>Req Over</Typography>
                                                     </TableCell>
-                                                    <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: 'red' }}>{productTotalReqOver}</TableCell>
+                                                    <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: 'red' }}>{formatNumberWithThousandsSeparator(productTotalReqOver)}</TableCell>
                                                 </TableRow>
                                                 <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                     <TableCell className="table-cell-body" colSpan={7} />
@@ -318,7 +318,7 @@ const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, un
                                                         <Typography sx={{ color: '#254151', font: '600 14px NotoSansThai' }}>Total Qty</Typography>
                                                     </TableCell>
 
-                                                    <TableCell className="table-cell-body" align='right'> <span style={{ color: 'green' }}>{productTotalActualQty}</span></TableCell>
+                                                    <TableCell className="table-cell-body" align='right'> <span style={{ color: 'green' }}>{formatNumberWithThousandsSeparator(productTotalActualQty)}</span></TableCell>
                                                 </TableRow>
                                             </>
                                         )}
@@ -451,19 +451,19 @@ const AdminOrCenterRole = ({ orderData }) => {
                                                                 </IconButton>
                                                             </TableCell>
                                                             <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}> <span style={{ color: item.reqQty > (item.stockQtyBgk5 - item.orderReserved) ? 'red' : 'green' }}>
-                                                                {item.reqQty}
+                                                                {formatNumberWithThousandsSeparator(item.reqQty)}
                                                             </span> / {""}
-                                                                {item.stockQtyBgk5}
+                                                                {formatNumberWithThousandsSeparator(item.stockQtyBgk5)}
                                                             </TableCell>
-                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{item.orderReserved}</TableCell>
-                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: item.overReqQty > 0 ? 'red' : 'inherit' }}>{item.overReqQty}</TableCell>
+                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{formatNumberWithThousandsSeparator(item.orderReserved)}</TableCell>
+                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: item.overReqQty > 0 ? 'red' : 'inherit' }}>{formatNumberWithThousandsSeparator(item.overReqQty)}</TableCell>
 
                                                             <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>
                                                                 <span style={{ color: item.reqQty > (item.stockQtyBgk5 - item.orderReserved) ? 'red' : 'green' }}>
-                                                                    {item.actualQty}
+                                                                    {formatNumberWithThousandsSeparator(item.actualQty)}
                                                                 </span>
                                                             </TableCell>
-                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: '#E6B100' }}>{item.stockQtyG}</TableCell>
+                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: '#E6B100' }}>{formatNumberWithThousandsSeparator(item.stockQtyG)}</TableCell>
 
                                                             <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>
                                                                 {item.checkStockBy ? (
@@ -539,21 +539,21 @@ const AdminOrCenterRole = ({ orderData }) => {
                                                     <TableCell className="table-cell-body" colSpan={2}>
                                                         <Typography sx={{ color: '#254151', font: '600 14px NotoSansThai' }}>Req Qty</Typography>
                                                     </TableCell>
-                                                    <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{productTotalReqQty}</TableCell>
+                                                    <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{formatNumberWithThousandsSeparator(productTotalReqQty)}</TableCell>
                                                 </TableRow>
                                                 <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderBottom: '3px solid #68939F' }}>
                                                     <TableCell className="table-cell-body" colSpan={7} />
                                                     <TableCell className="table-cell-body" colSpan={2}>
                                                         <Typography sx={{ color: '#254151', font: '600 14px NotoSansThai' }}>Req Over</Typography>
                                                     </TableCell>
-                                                    <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: 'red' }}>{productTotalReqOver}</TableCell>
+                                                    <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: 'red' }}>{formatNumberWithThousandsSeparator(productTotalReqOver)}</TableCell>
                                                 </TableRow>
                                                 <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                     <TableCell className="table-cell-body" colSpan={7} />
                                                     <TableCell className="table-cell-body" colSpan={2}>
                                                         <Typography sx={{ color: '#254151', font: '600 14px NotoSansThai' }}>Total Qty</Typography>
                                                     </TableCell>
-                                                    <TableCell className="table-cell-body" align='right'> <span style={{ color: 'green' }}>{productTotalActualQty}</span></TableCell>
+                                                    <TableCell className="table-cell-body" align='right'> <span style={{ color: 'green' }}>{formatNumberWithThousandsSeparator(productTotalActualQty)}</span></TableCell>
                                                 </TableRow>
                                             </>
                                         )}

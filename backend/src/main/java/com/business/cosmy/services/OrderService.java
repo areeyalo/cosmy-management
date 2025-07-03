@@ -769,6 +769,10 @@ public class OrderService {
 								item.setCupSap(imDetail.getCupSap());
 								item.setSizeSap(imDetail.getSizeSap());
 								item.setQty(imDetail.getQty());
+
+								Double PriceSapExc = (imDetail.getTotalSap() / imDetail.getQty());
+								item.setPriceSapExcVat(PriceSapExc);
+
 								item.setPriceExcVat(imDetail.getPriceExcVat());
 								item.setPriceIncVat(imDetail.getPriceIncVat());
 								item.setPriceSap(imDetail.getPriceSap());
@@ -959,7 +963,7 @@ public class OrderService {
 	@Transactional
 	public ResponseDTO checkStockUpdateByCenter(String orderNo, String empId) {
 		ResponseDTO response = new ResponseDTO();
-		
+
 		try {
 			OrderHead checkStatus = orderHeadRepository.findByOrderNo(orderNo);
 			OrderHead orderHead = checkStatus;
@@ -995,7 +999,7 @@ public class OrderService {
 
 			response.setMessage(assignStockSkuUpdate.getMessage());
 			response.setTotalSuccess(1);
-			
+
 			if (response.getTotalSuccess() == 1) {
 				// entityManager.flush();
 				// entityManager.clear();
@@ -1011,7 +1015,7 @@ public class OrderService {
 			response.setTotalFail(1);
 			System.out.println("An error occurred: " + e.getMessage());
 		}
-	
+
 		return response;
 	}
 
@@ -1293,9 +1297,9 @@ public class OrderService {
 	public void updateStockQty(String orderNo) {
 		try {
 			ResponseDTO response = orderRepositoryJdbc.processUpdateStockByOrderNo(orderNo);
-				if (response.getMessage().equals("Success")) {
-					approveOrdersRepositoryJdbc.updateTotalRequired(orderNo);
-				}
+			if (response.getMessage().equals("Success")) {
+				approveOrdersRepositoryJdbc.updateTotalRequired(orderNo);
+			}
 		} catch (DataAccessException e) {
 			System.out.println("Database access error: " + e.getMessage());
 		} catch (Exception e) {

@@ -71,6 +71,7 @@ public class ProductGetCupSizeService {
 						productRepositoryJdbc.updateBuildingFloorByProductId(
 								obj.getString("BUILDING"),
 								obj.getString("FLOOR"),
+								obj.getString("PICK_LOC"),
 								productId.longValue());
 					}
 				}

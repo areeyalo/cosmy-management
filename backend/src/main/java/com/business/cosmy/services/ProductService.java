@@ -169,6 +169,7 @@ public class ProductService {
 							if (obj.getString("MAT_STYLE") != null) {
 								productData.setBuilding(obj.getString("BUILDING"));
 								productData.setFloor(obj.getString("FLOOR"));
+								productData.setPickStorage(obj.getString("PICK_LOC"));
 							}
 						}
 					}

@@ -38,7 +38,7 @@ const SalesOrderSummarry = (props) => {
                 let productAmount = 0;
                 product.productDetails.forEach((detail) => {
                     detail.itemRate.forEach((item) => {
-                        productAmount += item.priceExcVat * item.qty;
+                        productAmount += item.priceSapExcVat * item.qty;
                     });
                 });
                 return total + productAmount;
@@ -123,7 +123,7 @@ const SalesOrderSummarry = (props) => {
                                             product.productDetails.forEach((detail) => {
                                                 detail.itemRate.forEach((item) => {
                                                     productTotalQty += item.qty;
-                                                    productTotalAmount += item.priceExcVat * item.qty;
+                                                    productTotalAmount += item.priceSapExcVat * item.qty;
                                                 });
                                             });
 

@@ -158,7 +158,7 @@ const getOrderDetailDiscountRateCal = (orderNo) => {
 }
 
 const getSalesOrderDetailDiscountRateCal = (orderNo) => {
-  return axios.get(`${baseURL}/api/order/list/detail/discount/sales/cal?orderNo=${orderNo}`).then((response) => {
+  return axios.get(`${baseURL}/api/order/list/detail/discount/salescal?orderNo=${orderNo}`).then((response) => {
     return response.data;
   })
     .catch((error) => {

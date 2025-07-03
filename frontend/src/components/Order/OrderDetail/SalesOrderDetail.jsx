@@ -137,13 +137,14 @@ const SalesOrderDetail = (props) => {
                                                                             <TableCell className="table-cell-body" sx={{ textAlign: 'center' }}>{item.cup}{item.size}({item.cupSap}{item.sizeSap})
 
                                                                             </TableCell>
-                                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: '#cb6040' }}>{item.qty}</TableCell>
-                                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{item.priceExcVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
-                                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}> <span style={{ color: "red" }}>{((item.priceExcVat * discount.discountRate) / 100).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')} </span></TableCell>
-                                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}> {(item.priceExcVat - ((item.priceExcVat * discount.discountRate) / 100)).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
+                                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: '#cb6040' }}>{formatNumberWithThousandsSeparator(item.qty)}</TableCell>
+                                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{item.priceSapExcVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
+                                                                            </TableCell>
+                                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}> <span style={{ color: "red" }}>{((item.priceSapExcVat * discount.discountRate) / 100).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')} </span></TableCell>
+                                                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}> {(item.priceSapExcVat - ((item.priceSapExcVat * discount.discountRate) / 100)).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                                                                             <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>
                                                                                 <span style={{ color: "green" }}>
-                                                                                    {(item.qty * (item.priceExcVat - ((item.priceExcVat * discount.discountRate) / 100))).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
+                                                                                    {(item.qty * (item.priceSapExcVat - ((item.priceSapExcVat * discount.discountRate) / 100))).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                                                                                 </span>
                                                                             </TableCell>
                                                                             <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>
@@ -164,7 +165,7 @@ const SalesOrderDetail = (props) => {
                                                                                 <Typography sx={{ color: '#254151', fontSize: '12px' }} fontWeight={600}>Qty</Typography>
                                                                             </TableCell>
 
-                                                                            <TableCell className="table-cell-body" colSpan={2} align='right' sx={{ color: '#cb6040' }}>{productTotalReqQty}</TableCell>
+                                                                            <TableCell className="table-cell-body" colSpan={2} align='right' sx={{ color: '#cb6040' }}>{formatNumberWithThousandsSeparator(productTotalReqQty)}</TableCell>
                                                                         </TableRow>
                                                                         <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                                             <TableCell className="table-cell-body" colSpan={6} />

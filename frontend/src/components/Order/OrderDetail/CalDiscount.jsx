@@ -101,7 +101,7 @@ const NoCalDiscount = ({ orderData }) => {
                                                     </IconButton>
                                                 </TableCell>
                                                 <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{item.priceExcVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
-                                                <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{item.qty}</TableCell>
+                                                <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{formatNumberWithThousandsSeparator(item.qty)}</TableCell>
                                             </TableRow>
                                                 <TableRow>
                                                     <TableCell
@@ -143,7 +143,7 @@ const NoCalDiscount = ({ orderData }) => {
                                                     <TableCell className="table-cell-body">
                                                         <Typography sx={{ color: '#254151', font: '600 14px NotoSansThai' }}>Qty </Typography>
                                                     </TableCell>
-                                                    <TableCell className="table-cell-body" align='right'>{productTotalReqQty}</TableCell>
+                                                    <TableCell className="table-cell-body" align='right'>{formatNumberWithThousandsSeparator(productTotalReqQty)}</TableCell>
                                                 </TableRow>
                                                 <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                     <TableCell className="table-cell-body" colSpan={4} />
@@ -249,7 +249,7 @@ const NoCalDiscount = ({ orderData }) => {
                                                                     </IconButton>
                                                                 </TableCell>
                                                                 <TableCell className="table-cell-no-stock-body" sx={{ textAlign: 'right' }}>{item.priceExcVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
-                                                                <TableCell className="table-cell-no-stock-body" sx={{ textAlign: 'right', color: 'red' }}>{item.qty}</TableCell>
+                                                                <TableCell className="table-cell-no-stock-body" sx={{ textAlign: 'right', color: 'red' }}>{formatNumberWithThousandsSeparator(item.qty)}</TableCell>
                                                             </TableRow>
                                                                 <TableRow>
                                                                     <TableCell
@@ -291,7 +291,7 @@ const NoCalDiscount = ({ orderData }) => {
                                                                     <TableCell className="table-cell-body">
                                                                         <Typography sx={{ color: '#254151', font: '600 14px NotoSansThai' }}>Qty </Typography>
                                                                     </TableCell>
-                                                                    <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: 'red' }}>{productTotalReqQty}</TableCell>
+                                                                    <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: 'red' }}>{formatNumberWithThousandsSeparator(productTotalReqQty)}</TableCell>
                                                                 </TableRow>
                                                                 <TableRow className="table-row" sx={{ backgroundColor: '#ffffff', borderTop: '3px solid #68939F' }}>
                                                                     <TableCell className="table-cell-body" colSpan={4} />
@@ -445,7 +445,7 @@ const TestRunCalDiscount = ({ discountData }) => {
                                                                         )}
                                                                     </IconButton>
                                                                 </TableCell>
-                                                                <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: '#cb6040' }}>{item.qty}</TableCell>
+                                                                <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: '#cb6040' }}>{formatNumberWithThousandsSeparator(item.qty)}</TableCell>
                                                                 <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{item.priceExcVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                                                                 <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}> <span style={{ color: "red" }}>{((item.priceExcVat * discount.discountRate) / 100).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')} </span></TableCell>
                                                                 <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}> {(item.priceExcVat - ((item.priceExcVat * discount.discountRate) / 100)).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
@@ -499,7 +499,7 @@ const TestRunCalDiscount = ({ discountData }) => {
                                                                     <Typography sx={{ color: '#254151', fontSize: '12px' }} fontWeight={600}>Qty</Typography>
                                                                 </TableCell>
 
-                                                                <TableCell className="table-cell-body" align='right' sx={{ color: '#cb6040' }}>{productTotalReqQty}</TableCell>
+                                                                <TableCell className="table-cell-body" align='right' sx={{ color: '#cb6040' }}>{formatNumberWithThousandsSeparator(productTotalReqQty)}</TableCell>
                                                             </TableRow>
                                                             <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
                                                                 <TableCell className="table-cell-body" colSpan={6} />

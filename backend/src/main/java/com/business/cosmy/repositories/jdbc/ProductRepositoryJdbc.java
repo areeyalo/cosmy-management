@@ -23,7 +23,7 @@ public interface ProductRepositoryJdbc {
 
     List<ColorInactiveDTO> getProductColorFlagDel(BigInteger productId);
 
-    int updateBuildingFloorByProductId(String building, String floor, long productId);
+    int updateBuildingFloorByProductId(String building, String floor, String storage, long productId);
 
     ResponseDTO processUpdatePriceProductByItemStyle(String mat_sku_6);
 
