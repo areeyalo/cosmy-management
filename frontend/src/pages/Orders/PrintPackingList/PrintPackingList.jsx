@@ -64,9 +64,10 @@ const PrintPackingList = () => {
     const [pageNo, setPageNo] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(5);
     const [totalCount, setTotalCount] = useState(0);
+    const [pageSize, setPageSize] = useState(20);
     const [search, setSearch] = useState("");
-    // const stepId = process.env.REACT_APP_STEP_CONFIRM_ORDER;
-    const baseURL = process.env.REACT_APP_BASE_URL;
+    const stepId = process.env.REACT_APP_STEP_CONFIRM_ORDER;
+
     let today = new Date();
     const lastMonth = new Date();
     lastMonth.setMonth(today.getMonth() - 1);
@@ -98,15 +99,24 @@ const PrintPackingList = () => {
             }
         }
         getOrderPrintPacking(startDate, endDate, search);
-    }, [startDate, endDate, search]);
+    }, [startDate, endDate, search, pageNo, rowsPerPage]);
 
 
-    const getOrderPrintPacking = async (startDate, endDate, search) => {
+
+    const getOrderPrintPacking = async () => {
         dispatch(showLoading());
 
         try {
-            const result = await OrderService.PrintPackingList(moment(startDate).format('YYYY-MM-DD'), moment(endDate).format('YYYY-MM-DD'), search);
-            setOrderData(result);
+            const result = await OrderService.PrintPackingList(
+                moment(startDate).format('YYYY-MM-DD'),
+                moment(endDate).format('YYYY-MM-DD'),
+                search,
+                pageNo,
+                rowsPerPage
+            );
+
+            setOrderData(result.data);
+            setTotalCount(result.totalCount);
 
         } catch (error) {
             AlertService.showMessageError(error.message);
@@ -114,15 +124,10 @@ const PrintPackingList = () => {
 
         dispatch(unLoading());
     };
+
     const handleDownloadPrintPacking = async (orderno) => {
         try {
-            const response = await axios.get(
-                `${baseURL}/api/order/printpacking/orderno/${orderno}`,
-                {
-                    responseType: "blob",
-                }
-            );
-
+            const response = await OrderService.downloadPackingReport(orderno);
             const url = window.URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
             const link = document.createElement("a");
             link.href = url;
@@ -139,13 +144,7 @@ const PrintPackingList = () => {
 
     const handlePreview = async (orderno) => {
         try {
-            const response = await axios.get(
-                `${baseURL}/api/order/printpacking/orderno/${orderno}`,
-                {
-                    responseType: 'blob',
-                }
-            );
-
+            const response = await OrderService.previewPackingReport(orderno);
             const pdfBlob = new Blob([response.data], { type: "application/pdf" });
             const pdfUrl = URL.createObjectURL(pdfBlob);
             setPdfPreviewUrl(pdfUrl);
@@ -154,15 +153,9 @@ const PrintPackingList = () => {
             console.error("Error fetching PDF preview:", error);
         }
     };
-     const handleDownloadSummaryReport = async (orderno) => {
+    const handleDownloadSummaryReport = async (orderno) => {
         try {
-            const response = await axios.get(
-                `${baseURL}/api/order/printSummaryReport/orderno/${orderno}`,
-                {
-                    responseType: "blob",
-                }
-            );
-
+            const response = await OrderService.downloadSummaryReport(orderno);
             const url = window.URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
             const link = document.createElement("a");
             link.href = url;
@@ -231,57 +224,6 @@ const PrintPackingList = () => {
                     </Link>
                     <Typography color="primary.main">พิมพ์เอกสารใบจัดสินค้า</Typography>
                 </Breadcrumbs>
-                <Grid container spacing={2} sx={{ marginBottom: 2, alignItems: 'flex-end' }}>
-                    <Grid item xs={12} md={4}>
-                        <FormGroup>
-                            <InputLabel variant="subtitle1" sx={{ mb: 1 }}>Order Date from</InputLabel>
-                            <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enGB}>
-                                <DatePicker
-                                    value={startDate}
-                                    onChange={(newDate) => setStartDate(newDate)}
-                                    renderInput={(params) => (
-                                        <TextField {...params} size="small" fullWidth />
-                                    )}
-                                />
-                            </LocalizationProvider>
-                        </FormGroup>
-                    </Grid>
-
-                    <Grid item xs={12} md={4}>
-                        <FormGroup>
-                            <InputLabel variant="subtitle1" sx={{ mb: 1 }}>To</InputLabel>
-                            <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enGB}>
-                                <DatePicker
-                                    value={endDate}
-                                    onChange={(newDate) => setEndDate(newDate)}
-                                    renderInput={(params) => (
-                                        <TextField {...params} size="small" fullWidth />
-                                    )}
-                                />
-                            </LocalizationProvider>
-                        </FormGroup>
-                    </Grid>
-
-                    <Grid item xs={12} md={4}>
-                        <FormGroup>
-                            <InputLabel variant="subtitle1" sx={{ mb: 1 }}>Search Data</InputLabel>
-                            <TextField
-                                value={search}
-                                onChange={(e) => handleSearch(e.target.value)}
-                                variant="outlined"
-
-                                fullWidth
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <SearchIcon />
-                                        </InputAdornment>
-                                    ),
-                                }}
-                            />
-                        </FormGroup>
-                    </Grid>
-                </Grid>
 
 
 
@@ -304,6 +246,58 @@ const PrintPackingList = () => {
                     </Typography>
                     <br></br>
 
+                    <Grid container spacing={2} sx={{ marginBottom: 2, alignItems: 'flex-end' }}>
+                        <Grid item xs={12} md={4}>
+                            <FormGroup>
+                                <InputLabel variant="subtitle1" sx={{ mb: 1 }}>Billing Date from</InputLabel>
+                                <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enGB}>
+                                    <DatePicker
+                                        value={startDate}
+                                        onChange={(newDate) => setStartDate(newDate)}
+                                        renderInput={(params) => (
+                                            <TextField {...params} size="small" fullWidth />
+                                        )}
+                                    />
+                                </LocalizationProvider>
+                            </FormGroup>
+                        </Grid>
+
+                        <Grid item xs={12} md={4}>
+                            <FormGroup>
+                                <InputLabel variant="subtitle1" sx={{ mb: 1 }}>To</InputLabel>
+                                <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enGB}>
+                                    <DatePicker
+                                        value={endDate}
+                                        onChange={(newDate) => setEndDate(newDate)}
+                                        renderInput={(params) => (
+                                            <TextField {...params} size="small" fullWidth />
+                                        )}
+                                    />
+                                </LocalizationProvider>
+                            </FormGroup>
+                        </Grid>
+
+                        <Grid item xs={12} md={4}>
+                            <FormGroup>
+                                <InputLabel variant="subtitle1" sx={{ mb: 1 }}>Search Data</InputLabel>
+                                <TextField
+                                    value={search}
+                                    onChange={(e) => handleSearch(e.target.value)}
+                                    variant="outlined"
+
+                                    fullWidth
+                                    InputProps={{
+                                        startAdornment: (
+                                            <InputAdornment position="start">
+                                                <SearchIcon />
+                                            </InputAdornment>
+                                        ),
+                                    }}
+                                />
+                            </FormGroup>
+                        </Grid>
+                    </Grid>
+                    <br></br>
 
 
                     <Table aria-label="simple table" >
@@ -313,13 +307,13 @@ const PrintPackingList = () => {
                                     Preview
                                 </StyledTableCell>
                                 <StyledTableCell align="left">#</StyledTableCell>
-                                <StyledTableCell align="left">รหัสออเดอร์</StyledTableCell>
-                                <StyledTableCell align="left">รหัส Sales ออเดอร์ </StyledTableCell>
+                                <StyledTableCell align="center">Order No</StyledTableCell>
+                                <StyledTableCell align="left">Sales Order</StyledTableCell>
                                 <StyledTableCell align="right">Qty</StyledTableCell>
 
-                                <StyledTableCell align="center">วันที่สร้างบิล</StyledTableCell>
-                                <StyledTableCell align="right">พิมพ์ใบสรุป</StyledTableCell>
-                                <StyledTableCell align="center">พิมพ์ใบจัดสินค้า</StyledTableCell>
+                                <StyledTableCell align="center">Billing Date</StyledTableCell>
+                                <StyledTableCell align="right">SummaryReport</StyledTableCell>
+                                <StyledTableCell align="center">PackingReport</StyledTableCell>
 
                             </TableRow>
                         </TableHead>
@@ -355,11 +349,14 @@ const PrintPackingList = () => {
                                                 <StyledTableCell align="left">{index + 1}</StyledTableCell>
                                                 <StyledTableCell align="left">{order.orderno}</StyledTableCell>
                                                 <StyledTableCell align="left">{order.salesorderno}</StyledTableCell>
-                                                <StyledTableCell align="right">{order.qty}</StyledTableCell>
                                                 <StyledTableCell align="right">
+                                                    {order.qty != null ? order.qty.toLocaleString() : ''}
+                                                </StyledTableCell>
+
+                                                <StyledTableCell align="center">
                                                     {formatDateTime(order.billingdate).formattedDate} {formatDateTime(order.billingdate).formattedTime}
                                                 </StyledTableCell>
-                                                <StyledTableCell align="right">
+                                                <StyledTableCell align="center">
                                                     <Button
                                                         variant="outlined"
                                                         size="small"
@@ -368,7 +365,7 @@ const PrintPackingList = () => {
                                                             handleDownloadSummaryReport(order.orderno);
                                                         }}
                                                         sx={{
-                                                            border: '2px solid #003F51', 
+                                                            border: '2px solid #003F51',
                                                             color: '#003F51',
                                                             whiteSpace: 'nowrap',
                                                             boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.2)',
@@ -435,7 +432,7 @@ const PrintPackingList = () => {
                         fullWidth
                     >
                         <DialogTitle sx={{ m: 0, p: 2 }}>
-                           
+
                             <IconButton
                                 aria-label="close"
                                 onClick={() => setIsPreviewOpen(false)}

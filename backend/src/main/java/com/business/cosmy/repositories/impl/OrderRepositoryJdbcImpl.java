@@ -1211,7 +1211,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 
 	@Override
 	public List<SaleOrderPrintPackingDTO> findPackingItemsByOrderNoAndSalesOrderNo(String startDate, String endDate,
-			String search) {
+			String search, int pageNo, int rowsPerPage) {
 		List<SaleOrderPrintPackingDTO> orderList = new ArrayList<>();
 
 		String checkSalesOrderSql = """
@@ -1234,74 +1234,72 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				isSearchSalesOrderNo = count != null && count > 0;
 			}
 
+			int offset = pageNo * rowsPerPage;
+
 			if (isSearchSalesOrderNo) {
 				sql = """
-						    SELECT
-						        H.ORDER_NO AS orderno,
-						        H.SALES_ORDER_NO AS salesorderno,
-						        LEFT(MIN(D.MATERIAL), 7) AS productcode,
-						        (
-						            SELECT STRING_AGG(CONCAT(sc.sizecolors, '/', sc.qty), ', ')
-						            FROM (
-						                SELECT SUBSTRING(D2.MATERIAL, 8, 3) AS sizecolors, SUM(D2.REQ_QTY) AS qty
-						                FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_D D2
-						                WHERE D2.ORDER_NO = H.ORDER_NO AND D2.SALES_ID = H.SALES_ID
-						                GROUP BY SUBSTRING(D2.MATERIAL, 8, 3)
-						            ) sc
-						        ) AS sizecolors,
-						        SUM(D.REQ_QTY) AS qty,
-						        MIN(H.BILLING_DATE) AS billingdate,
-						        MIN(P.BUILDING) AS building,
-						        MIN(P.FLOOR) AS floor
-						    FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H H
-						    JOIN COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_D D ON H.ORDER_NO = D.ORDER_NO AND H.SALES_ID = D.SALES_ID
-						    JOIN COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO AND DH.STEP_ID >= 50 AND DH.STEP_ID != 99
-						    JOIN COSMY_ONLINE.dbo.CM_MAS_PRODUCTS P ON LEFT(D.MATERIAL, 6) = P.PRODUCT_NAME
-						    WHERE CONVERT(DATE, H.BILLING_DATE) BETWEEN ? AND ?
-						      AND H.SALES_ORDER_NO LIKE ?
-						    GROUP BY H.ORDER_NO, H.SALES_ORDER_NO, H.SALES_ID
+						     SELECT
+						       H.ORDER_NO AS orderno,
+												        (
+												            SELECT STRING_AGG(so.SALES_ORDER_NO, ', ')
+												            FROM (
+												                SELECT DISTINCT SALES_ORDER_NO
+												                FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H
+												                WHERE ORDER_NO = H.ORDER_NO
+												            ) so
+												        ) AS salesorderno,
+												      SUBSTRING(MIN(D.MATERIAL), 1, 7) AS productcode,
+												         SUM(D.CUM_CF_QTY) AS qty,
+												        MIN(H.BILLING_DATE) AS billingdate
+						  FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H H
+						  JOIN COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_D D ON H.ORDER_NO = D.ORDER_NO AND H.SALES_ID = D.SALES_ID
+						  JOIN COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO AND DH.STEP_ID >= 50 AND DH.STEP_ID != 99
+						  JOIN COSMY_ONLINE.dbo.CM_MAS_PRODUCTS P ON LEFT(D.MATERIAL, 6) = P.PRODUCT_NAME
+						  WHERE CONVERT(DATE, H.BILLING_DATE) BETWEEN ? AND ?
+						   AND H.SALES_ORDER_NO LIKE ?
+						  GROUP BY H.ORDER_NO
+						  ORDER BY H.ORDER_NO DESC
+						  OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
+
+
+
+
 						""";
 
-				params = new Object[] { startDate, endDate, "%" + search.trim() + "%" };
+				params = new Object[] { startDate, endDate, "%" + search.trim() + "%", offset, rowsPerPage };
 			} else {
 				sql = """
-						    SELECT
-						        H.ORDER_NO AS orderno,
-						        (
-						            SELECT STRING_AGG(so.SALES_ORDER_NO, ', ')
-						            FROM (
-						                SELECT DISTINCT SALES_ORDER_NO
-						                FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H
-						                WHERE ORDER_NO = H.ORDER_NO
-						            ) so
-						        ) AS salesorderno,
-						        LEFT(MIN(D.MATERIAL), 7) AS productcode,
-						        (
-						            SELECT STRING_AGG(CONCAT(sc.sizecolors, '/', sc.qty), ', ')
-						            FROM (
-						                SELECT SUBSTRING(D2.MATERIAL, 8, 3) AS sizecolors, SUM(D2.REQ_QTY) AS qty
-						                FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_D D2
-						                WHERE D2.ORDER_NO = H.ORDER_NO
-						                GROUP BY SUBSTRING(D2.MATERIAL, 8, 3)
-						            ) sc
-						        ) AS sizecolors,
-						        SUM(D.REQ_QTY) AS qty,
-						        MIN(H.BILLING_DATE) AS billingdate,
-						        MIN(P.BUILDING) AS building,
-						        MIN(P.FLOOR) AS floor
-						    FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H H
-						    JOIN COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_D D ON H.ORDER_NO = D.ORDER_NO AND H.SALES_ID = D.SALES_ID
-						    JOIN COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO AND DH.STEP_ID >= 50 AND DH.STEP_ID != 99
-						    JOIN COSMY_ONLINE.dbo.CM_MAS_PRODUCTS P ON LEFT(D.MATERIAL, 6) = P.PRODUCT_NAME
-						    WHERE CONVERT(DATE, H.BILLING_DATE) BETWEEN ? AND ?
-						      AND H.ORDER_NO LIKE ?
-						    GROUP BY H.ORDER_NO
-						""";
+						SELECT
+												        H.ORDER_NO AS orderno,
+												        (
+												            SELECT STRING_AGG(so.SALES_ORDER_NO, ', ')
+												            FROM (
+												                SELECT DISTINCT SALES_ORDER_NO
+												                FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H
+												                WHERE ORDER_NO = H.ORDER_NO
+												            ) so
+												        ) AS salesorderno,
+												      SUBSTRING(MIN(D.MATERIAL), 1, 7) AS productcode,
+												         SUM(D.CUM_CF_QTY) AS qty,
+												        MIN(H.BILLING_DATE) AS billingdate
+
+												    FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H H
+												    JOIN COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_D D ON H.ORDER_NO = D.ORDER_NO AND H.SALES_ID = D.SALES_ID
+												    JOIN COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO AND DH.STEP_ID >= 50 AND DH.STEP_ID != 99
+												    JOIN COSMY_ONLINE.dbo.CM_MAS_PRODUCTS P ON LEFT(D.MATERIAL, 6) = P.PRODUCT_NAME
+												    WHERE CONVERT(DATE, H.BILLING_DATE) BETWEEN ? AND ?
+												    AND H.ORDER_NO LIKE ?
+												    GROUP BY H.ORDER_NO
+												    ORDER BY H.ORDER_NO DESC
+												    OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
+												""";
 
 				params = new Object[] {
 						startDate,
 						endDate,
-						"%" + (search != null ? search.trim() : "") + "%"
+						"%" + (search != null ? search.trim() : "") + "%",
+						offset,
+						rowsPerPage
 				};
 			}
 
@@ -1318,6 +1316,59 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	}
 
 	@Override
+	public long countPackingItems(String startDate, String endDate, String search) {
+		String checkSalesOrderSql = """
+				    SELECT COUNT(1)
+				    FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H
+				    WHERE SALES_ORDER_NO LIKE ?
+				""";
+
+		boolean isSearchSalesOrderNo = false;
+
+		if (search != null && !search.trim().isEmpty()) {
+			Integer count = jdbcTemplate.queryForObject(
+					checkSalesOrderSql,
+					new Object[] { "%" + search.trim() + "%" },
+					Integer.class);
+			isSearchSalesOrderNo = count != null && count > 0;
+		}
+
+		String sql;
+		Object[] params;
+
+		if (isSearchSalesOrderNo) {
+			sql = """
+					    SELECT COUNT(DISTINCT H.ORDER_NO)
+					    FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H H
+					    JOIN COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_D D ON H.ORDER_NO = D.ORDER_NO AND H.SALES_ID = D.SALES_ID
+					    JOIN COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO AND DH.STEP_ID >= 50 AND DH.STEP_ID != 99
+					    WHERE CONVERT(DATE, H.BILLING_DATE) BETWEEN ? AND ?
+					      AND H.SALES_ORDER_NO LIKE ?
+					""";
+
+			params = new Object[] { startDate, endDate, "%" + search.trim() + "%" };
+		} else {
+			sql = """
+					    SELECT COUNT(DISTINCT H.ORDER_NO)
+					    FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H H
+					    JOIN COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_D D ON H.ORDER_NO = D.ORDER_NO AND H.SALES_ID = D.SALES_ID
+					    JOIN COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO AND DH.STEP_ID >= 50 AND DH.STEP_ID != 99
+					    WHERE CONVERT(DATE, H.BILLING_DATE) BETWEEN ? AND ?
+					      AND H.ORDER_NO LIKE ?
+					""";
+
+			params = new Object[] { startDate, endDate, "%" + (search != null ? search.trim() : "") + "%" };
+		}
+
+		try {
+			return jdbcTemplate.queryForObject(sql, params, Long.class);
+		} catch (Exception e) {
+			System.out.println("Error counting packing items: " + e.getMessage());
+			return 0;
+		}
+	}
+
+	@Override
 	public List<SaleOrderPrintPackingDTO> findByOrderNoAndBillingDate(String orderno) {
 
 		String sSql = "WITH numberedrows AS ( " +
@@ -1327,7 +1378,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				"        productcode, " +
 				"        sizecolors, " +
 				"        qty, " +
-				"        billingdate, " +
+				"        billing_date, " +
 				"        building, " +
 				"        floor, " +
 				"        FLOOR((ROW_NUMBER() OVER ( " +
@@ -1344,10 +1395,10 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				"            h.sales_order_no, " +
 				"            LEFT(d.material, 7) AS productcode, " +
 				"            SUBSTRING(d.material, 8, 3) AS sizecolors, " +
-				"            SUM(d.req_qty) AS qty, " +
-				"            MIN(h.billing_date) AS billingdate, " +
-				"            MIN(p.building) AS building, " +
-				"            MIN(p.floor) AS floor " +
+				"            SUM(d.CUM_CF_QTY) AS qty,   " +
+				"            CAST(h.billing_date AS DATE ) AS billing_date, " +
+				"            p.building AS building, " +
+				"            p.floor AS floor " +
 				"        FROM cosmy_online.dbo.cm_sap_sales_order_h h  " +
 				"        JOIN cosmy_online.dbo.cm_sap_sales_order_d d  " +
 				"            ON h.order_no = d.order_no AND h.sales_id = d.sales_id  " +
@@ -1356,7 +1407,8 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				"        JOIN cosmy_online.dbo.cm_mas_products p  " +
 				"            ON LEFT(d.material, 6) = p.product_name  " +
 				"        WHERE h.order_no = ? " +
-				"        GROUP BY h.order_no, h.sales_order_no, LEFT(d.material, 7), SUBSTRING(d.material, 8, 3) " +
+				"        GROUP BY h.order_no, h.sales_order_no, LEFT(d.material, 7), SUBSTRING(d.material, 8, 3),p.building,p.floor,h.billing_date "
+				+
 				"    ) AS subquery1 " +
 				"), " +
 				"groupeddata AS ( " +
@@ -1366,7 +1418,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				"        productcode, " +
 				"        building, " +
 				"        floor, " +
-				"        MIN(billingdate) AS billingdate,   " +
+				"        billing_date AS billingdate,   " +
 				"        (sort_num - 1) / 4 AS sortrow, " +
 				"        MAX(CASE WHEN (sort_num - 1) % 4 = 0 THEN CONCAT(sizecolors, ' / ', qty) END) AS col1,  " +
 				"        MAX(CASE WHEN (sort_num - 1) % 4 = 1 THEN CONCAT(sizecolors, ' / ', qty) END) AS col2,  " +
@@ -1379,6 +1431,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				"        orderno, " +
 				"        salesorderno, " +
 				"        productcode, " +
+				"        billing_date, " +
 				"        building, " +
 				"        floor, " +
 				"        (sort_num - 1) / 4 " +
@@ -1433,12 +1486,14 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				"  h.tot_amount AS totamount, " +
 				"  CAST(ROUND(h.tot_amount * 1.07, 2) AS DECIMAL(10,2)) AS total_inc_vat, " +
 				"  CAST(ROUND(h.tot_amount * 0.07, 2) AS DECIMAL(10,2)) AS vat_amount, " +
-				"  SUM(d.req_qty) AS qty, " +
+				"  SUM(d.CUM_CF_QTY) AS qty, " +
 				"  FORMAT(CONVERT(DATE, h.billing_date, 103), 'dd/MM/yyyy', 'th-TH') AS billingdate, " +
 				"  c.cust_name AS custname, " +
 				"  c.cust_surname AS custsurename, " +
 				"  cp.company_name AS companyname, " +
-				"  ad.ship_address AS shipaddress " +
+				"  ISNULL(ad.ship_address,'-') AS shipaddress, " +
+				"  ISNULL(ad.ship_district,'-') AS shipdistrict, " +
+				"  ISNULL(ad.ship_province,'-') AS shipprovince " +
 				"FROM cosmy_online.dbo.cm_sap_sales_order_h h " +
 				"JOIN cosmy_online.dbo.cm_sap_sales_order_d d " +
 				"  ON h.order_no = d.order_no AND h.sales_id = d.sales_id " +
@@ -1453,7 +1508,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				"WHERE h.order_no = ? " +
 				"GROUP BY " +
 				"  h.order_no, h.sales_order_no, h.delivery_no, h.billing_no, h.tot_amount, " +
-				"  h.billing_date, c.cust_name, c.cust_surname, cp.company_name, ad.ship_address";
+				"  h.billing_date, c.cust_name, c.cust_surname, cp.company_name, ad.ship_address,ad.ship_district,ad.ship_province ";
 
 		List<Object> params = new ArrayList<>();
 		params.add(orderno);
@@ -1496,8 +1551,6 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 		return statusOrderDetailList;
 	}
 
-<<<<<<< HEAD
-=======
 	@Override
 	public List<Product> findCalProductByOrderNoAndCheckQty(String orderNo) {
 		String baseSql = "SELECT DISTINCT PD.PRODUCT_ID ,PD.PRODUCT_NAME AS PRODUCT_NAME, PY.PRODUCT_TYPE_ID, PY.PRODUCT_TYPE_NAME   "
@@ -1516,6 +1569,4 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 		return productList;
 	}
 
-
->>>>>>> main
 }

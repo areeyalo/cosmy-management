@@ -12,6 +12,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -141,7 +142,7 @@ public class OrderService {
 			// product.setCheckStockOn(prod.getCheckStockOn());
 
 			List<ProductDetail> productDetailList = new ArrayList<>();
-			
+
 			List<ProductDetail> pdDetailData = new ArrayList<>();
 			if (flagExcludeCheckQty == 1) {
 				pdDetailData = orderRepositoryJdbc.findProductDetailNotConfirmQtyByOrderNoAndProductId(orderNo,
@@ -354,7 +355,7 @@ public class OrderService {
 				} else {
 					productDetail.setFilePath("");
 				}
-                productDetail.setCheckStock(pdDetail.getCheckStock());
+				productDetail.setCheckStock(pdDetail.getCheckStock());
 				List<CartItemDiscountRate> itemList = new ArrayList<>();
 				List<CartItemDiscountRate> itemData = orderRepositoryJdbc
 						.findCartItemNoCalByOrderNoAndProductIdAndColor(orderNo, prod.getProductId(),
@@ -947,28 +948,14 @@ public class OrderService {
 		return salesRq;
 	}
 
-	public List<SaleOrderPrintPackingDTO> getOrderPackingList(String startDate, String endDate, String search) {
-		List<SaleOrderPrintPackingDTO> itemData = orderRepositoryJdbc
-				.findPackingItemsByOrderNoAndSalesOrderNo(startDate, endDate, search);
+	public Page<SaleOrderPrintPackingDTO> getOrderPackingList(String startDate, String endDate, String search,
+			int pageNo, int rowsPerPage) {
+		List<SaleOrderPrintPackingDTO> items = orderRepositoryJdbc.findPackingItemsByOrderNoAndSalesOrderNo(startDate,
+				endDate, search, pageNo, rowsPerPage);
+		long totalCount = orderRepositoryJdbc.countPackingItems(startDate, endDate, search);
 
-		List<SaleOrderPrintPackingDTO> items = new ArrayList<>();
-
-		for (SaleOrderPrintPackingDTO item : itemData) {
-			SaleOrderPrintPackingDTO data = new SaleOrderPrintPackingDTO();
-
-			data.setOrderno(item.getOrderno());
-			data.setSalesorderno(item.getSalesorderno());
-			data.setProductcode(item.getProductcode());
-			data.setSizecolors(item.getSizecolors());
-			data.setQty(item.getQty());
-			data.setBillingdate(item.getBillingdate());
-			data.setBuilding(item.getBuilding());
-			data.setFloor(item.getFloor());
-
-			items.add(data);
-		}
-
-		return items;
+		Pageable pageable = PageRequest.of(pageNo, rowsPerPage);
+		return new PageImpl<>(items, pageable, totalCount);
 	}
 
 	public void generateReport(HttpServletResponse response, String orderno) {
@@ -977,7 +964,7 @@ public class OrderService {
 
 			if (data.isEmpty()) {
 				response.sendError(HttpServletResponse.SC_NOT_FOUND,
-						"No data found for orderNos: " + orderno );
+						"No data found for orderNos: " + orderno);
 				return;
 			}
 
@@ -1012,7 +999,7 @@ public class OrderService {
 
 			if (data.isEmpty()) {
 				response.sendError(HttpServletResponse.SC_NOT_FOUND,
-						"No data found for orderNos: " + orderno );
+						"No data found for orderNos: " + orderno);
 				return;
 			}
 
@@ -1039,6 +1026,7 @@ public class OrderService {
 			}
 		}
 	}
+
 	public List<OrderSAPInfo> OrderSAPInfomationByOrderNo(String orderNo) {
 		List<OrderSAPInfo> listOrders = orderRepositoryJdbc.findOrderSAPInfomationByOrderNo(orderNo);
 		return listOrders;

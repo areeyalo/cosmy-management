@@ -54,7 +54,7 @@ public interface OrderRepositoryJdbc {
 	List<DiscountRateOrder> findByOrderNo(String orderNo);
 
 	List<Product> findProductOrderDetailByOrderNo(String orderNo);
-	
+
 	List<Product> findTempCalProductByOrderNoAndCheckQty(String orderNo);
 
 	List<Product> findCalProductByOrderNoAndCheckQty(String orderNo);
@@ -118,10 +118,16 @@ public interface OrderRepositoryJdbc {
 	SalesOrderRequestDTO findOrderSalesDataHeadRequestByOrderNo(String orderNo, Double discountRate);
 
 	List<SalesOrderItemDTO> findOrderSalesDataDetailRequestByOrderNo(String orderNo, Double discountRate);
-	
-	List<SaleOrderPrintPackingDTO> findPackingItemsByOrderNoAndSalesOrderNo(String startDate, String endDate,String search);
-	List<SaleOrderPrintPackingDTO> findByOrderNoAndBillingDate(String  orderno);
-	List<SaleOrderPrintPackingDTO> findSummaryReportOrderNo(String  orderno);
+
+	long countPackingItems(String startDate, String endDate, String search);
+
+	List<SaleOrderPrintPackingDTO> findPackingItemsByOrderNoAndSalesOrderNo(String startDate, String endDate,
+			String search, int pageNo, int rowsPerPage);
+
+	List<SaleOrderPrintPackingDTO> findByOrderNoAndBillingDate(String orderno);
+
+	List<SaleOrderPrintPackingDTO> findSummaryReportOrderNo(String orderno);
+
 	int updateStepFlow(int stepId, String orderNo, String empId);
 
 	int updateCalDiscountRate(String orderNo);

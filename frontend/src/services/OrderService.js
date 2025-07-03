@@ -72,13 +72,14 @@ const getOrderDataDetail = async (orderNo) => {
 const getStatusOrderDetail = async (orderNo, listBusname) => {
   if (Array.isArray(listBusname) && listBusname.length > 0) {
     const busNameParams = listBusname.map((obj) => `busName=${encodeURIComponent(obj.busName)}`).join('&');
-  try {
-    const response = await axios.get(`${baseURL}/api/order/statusOrder/detail?orderNo=${orderNo}&${busNameParams}`);
-    return response.data;
-  } catch (error) {
-    console.error("API Error:", error.response);
-    return Promise.reject(error.response.data);
-  } } else {
+    try {
+      const response = await axios.get(`${baseURL}/api/order/statusOrder/detail?orderNo=${orderNo}&${busNameParams}`);
+      return response.data;
+    } catch (error) {
+      console.error("API Error:", error.response);
+      return Promise.reject(error.response.data);
+    }
+  } else {
     console.error("Invalid busNames array or empty busNames.");
     throw new Error("Invalid busNames array or empty busNames.");
   }
@@ -167,41 +168,55 @@ const calculateDiscountRate = (orderNo, createdBy) => {
 }
 
 
-const PrintPackingList = async (startDate,endDate,search) => {
-   
-    return await axios
-        .get(`${baseURL}/api/order/printpacking?`, { params: {  search, startDate, endDate}, 
-            headers: headers })
-        .then((response) => {
-            return response.data;
-        })
-        .catch((error) => {
-            console.log(error.response);
-            return Promise.reject(error.response.data);
-        });
+const PrintPackingList = async (startDate, endDate, search,pageNo,rowsPerPage) => {
+
+  return await axios
+    .get(`${baseURL}/api/order/printpacking?`, {
+      params: { search, startDate, endDate,pageNo, rowsPerPage},
+      headers: headers
+    })
+    .then((response) => {
+      return response.data;
+    })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
 
 }
+// const PrintPackingListWithPaging = async (startDate, endDate, search, pageNo, rowsPerPage) => {
+//   return await axios
+//     .get(`${baseURL}/api/order/printpacking-paging`, {
+//       params: { search, startDate, endDate, pageNo, rowsPerPage },
+//       headers: headers
+//     })
+//     .then((response) => {
+//       return response.data;
+//     })
+//     .catch((error) => {
+//       console.log(error.response);
+//       return Promise.reject(error.response.data);
+//     });
+// };
+
 
 const downloadPackingReport = async (orderno) => {
-    try {
-        const response = await axios.get(`${baseURL}/api/order/printpacking/orderno/${orderno}`, {
-            headers,
-            responseType: "blob",
-        });
-
-        const url = window.URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
-        const link = document.createElement("a");
-        link.href = url;
-        link.setAttribute("download", `PackingReport_${orderno}.pdf`);
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-    } catch (error) {
-        console.error("Download report failed:", error);
-        throw error;
-    }
+  return await axios.get(`${baseURL}/api/order/printpacking/orderno/${orderno}`, {
+    responseType: "blob",
+  });
 };
 
+const previewPackingReport = async (orderno) => {
+  return await axios.get(`${baseURL}/api/order/printpacking/orderno/${orderno}`, {
+    responseType: "blob",
+  });
+};
+
+const downloadSummaryReport = async (orderno) => {
+  return await axios.get(`${baseURL}/api/order/printSummaryReport/orderno/${orderno}`, {
+    responseType: "blob",
+  });
+};
 const deleteCalculateDiscountRate = (orderNo, createdBy) => {
   return axios.put(`${baseURL}/api/order/${orderNo}/delete/total?createdBy=${createdBy}`).then((response) => {
     return response.data;
@@ -352,10 +367,12 @@ const OrderService = {
   getCountTotalOrderData,
   getDocFlow,
   PrintPackingList,
-   downloadPackingReport,
+  downloadPackingReport,
+  previewPackingReport,
+  downloadSummaryReport,
   updateEachStatusCheckQty,
   getStatusOrderDetail
-  
+
 };
 
 export default OrderService;

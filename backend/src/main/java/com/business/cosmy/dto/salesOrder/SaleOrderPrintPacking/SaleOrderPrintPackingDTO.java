@@ -42,6 +42,10 @@ public class SaleOrderPrintPackingDTO {
     private String companyname;
     @JsonProperty("shipaddress")
     private String shipaddress;
+     @JsonProperty("shipprovince")
+    private String shipprovince;
+     @JsonProperty("shipdistrict")
+    private String shipdistrict;
 
     @JsonProperty("productcode")
     private String productcode;
@@ -50,7 +54,7 @@ public class SaleOrderPrintPackingDTO {
     private String sizecolors;
 
     @JsonProperty("qty")
-    private int qty;
+    private Integer qty;
     @JsonProperty("col1")
     private String col1;
     @JsonProperty("col2")
