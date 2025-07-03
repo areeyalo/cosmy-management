@@ -18,6 +18,10 @@ import '../../Order/TableStyles.css';
 import { useDispatch } from "react-redux";
 import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 
+function formatNumberWithThousandsSeparator(number) {
+  return new Intl.NumberFormat('en-US').format(number); 
+}
+
 const OrderDetail = ({ orderData }) => {
     return (
         <Grid p={2} item xs={12} md={12} lg={12} xl={12}>
@@ -162,7 +166,7 @@ const OrderDetailStepConfirmOrder = ({ orderData }) => {
                                 {detailsIdx === filteredDetails.length - 1 && (
                                     <>
                                         <TableCell className="table-cell-body" align="left">{product.productName}</TableCell>
-                                        <TableCell className="table-cell-body" align="right">{productTotalQty}</TableCell>
+                                        <TableCell className="table-cell-body" align="right">{formatNumberWithThousandsSeparator(productTotalQty)}</TableCell>
                                         <TableCell className="table-cell-body" align="right">
                                             {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                                         </TableCell>
@@ -176,7 +180,7 @@ const OrderDetailStepConfirmOrder = ({ orderData }) => {
                 )}
                 <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
                     <TableCell className="table-cell-body" sx={{ fontWeight: "600" }}>Amount (฿)</TableCell>
-                    <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>({totalQty})</TableCell>
+                    <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>({formatNumberWithThousandsSeparator(totalQty)})</TableCell>
                     <TableCell className="table-cell-body" align="right">
                         {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                     </TableCell>
@@ -297,7 +301,7 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData }) => {
                                         {detailsIdx === product.productDetails.length - 1 && (
                                             <>
                                                 <TableCell className="table-cell-body" align="left">{product.productName}</TableCell>
-                                                <TableCell className="table-cell-body" align="right">{productTotalQty}</TableCell>
+                                                <TableCell className="table-cell-body" align="right">{formatNumberWithThousandsSeparator(productTotalQty)}</TableCell>
                                                 <TableCell className="table-cell-body" align="right">
                                                     {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                                                 </TableCell>
@@ -440,7 +444,7 @@ const OrderDetailStepCreateSalesOrder = ({ discountData, discountDataSummary }) 
                                             {detailsIdx === product.productDetails.length - 1 && (
                                                 <>
                                                     <TableCell className="table-cell-body" align="left">{product.productName}</TableCell>
-                                                    <TableCell className="table-cell-body" align="right">{productTotalQty}</TableCell>
+                                                    <TableCell className="table-cell-body" align="right">{formatNumberWithThousandsSeparator(productTotalQty)}</TableCell>
                                                     <TableCell className="table-cell-body" align="right">
                                                         {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                                                     </TableCell>

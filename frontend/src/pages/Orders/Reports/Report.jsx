@@ -24,6 +24,10 @@ import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import OrderService from "../../../services/OrderService";
 
+function formatNumberWithThousandsSeparator(number) {
+    return new Intl.NumberFormat('en-US').format(number);
+}
+
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
         fontWeight: "bold",
@@ -280,8 +284,8 @@ const Report = () => {
                                     >
                                         <StyledTableCell align="left">{index + 1}</StyledTableCell>
                                         <StyledTableCell align="left">{order.orderNo}</StyledTableCell>
-                                        <StyledTableCell align="right">{order.reqQty}</StyledTableCell>
-                                        <StyledTableCell align="right" sx={{ color: order.overReqQty > 0 ? 'red' : 'inherit' }}>{order.overReqQty}</StyledTableCell>
+                                        <StyledTableCell align="right">{formatNumberWithThousandsSeparator(order.reqQty)}</StyledTableCell>
+                                        <StyledTableCell align="right" sx={{ color: order.overReqQty > 0 ? 'red' : 'inherit' }}>{formatNumberWithThousandsSeparator(order.overReqQty)}</StyledTableCell>
                                         <StyledTableCell align="center">
                                             <div>{formattedDate}</div>
                                             <div>{formattedTime}</div>

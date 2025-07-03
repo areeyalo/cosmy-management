@@ -13,6 +13,10 @@ import {
     TableCell
 } from "@mui/material";
 
+function formatNumberWithThousandsSeparator(number) {
+  return new Intl.NumberFormat('en-US').format(number); 
+}
+
 const SalesOrderDetail = (props) => {
     const [discountData, setDiscountData] = useState(props.discountData);
 
