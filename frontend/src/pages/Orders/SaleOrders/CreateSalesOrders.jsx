@@ -27,6 +27,10 @@ import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import OrderService from "../../../services/OrderService";
 import '../../Orders/TableStyles.css';
 
+function formatNumberWithThousandsSeparator(number) {
+    return new Intl.NumberFormat('en-US').format(number);
+}
+
 const CreateSalesOrders = () => {
     const [orderData, setOrderData] = useState([]);
     const [pageNo, setPageNo] = useState(0);
@@ -276,7 +280,7 @@ const CreateSalesOrders = () => {
                                         >
                                             <TableCell className="table-cell-body-sales" align="left">{index + 1}</TableCell>
                                             <TableCell className="table-cell-body-sales" align="left">{order.orderNo}</TableCell>
-                                            <TableCell className="table-cell-body-sales" align="right">{order.reqQty}</TableCell>
+                                            <TableCell className="table-cell-body-sales" align="right">{formatNumberWithThousandsSeparator(order.reqQty)}</TableCell>
                                             <TableCell className="table-cell-body-sales" align="right">{order.totalPrice.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                                             <TableCell className="table-cell-body-sales" align="center">
                                                 <div>{formattedDate}</div>

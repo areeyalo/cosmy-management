@@ -14,8 +14,27 @@ import {
 } from "@mui/material";
 import '../../Order/TableStyles.css';
 
+function formatNumberWithThousandsSeparator(number) {
+  return new Intl.NumberFormat('en-US').format(number); 
+}
+
 const ConfirmOrderSummary = (props) => {
     const [orderData, setOrderData] = useState(props.orderData);
+
+    const totalQty = orderData?.products?.length
+        ? orderData.products.reduce((total, product) => {
+            let productTotalQty = 0;
+            product.productDetails.forEach((detail) => {
+                detail.items
+                    .filter((item) => item.actualQty > 0)
+                    .forEach((item) => {
+                        productTotalQty += item.actualQty;
+                    });
+            });
+
+            return total + productTotalQty;
+        }, 0)
+        : 0;
 
     useEffect(() => {
         setOrderData(props.orderData);
@@ -45,7 +64,7 @@ const ConfirmOrderSummary = (props) => {
                                     detail.items
                                         .filter((item) => item.actualQty > 0)
                                         .forEach((item) => {
-                                             productTotalQty += item.actualQty;
+                                            productTotalQty += item.actualQty;
                                             productTotalAmount += item.price * item.actualQty;
                                         });
                                 });
@@ -59,11 +78,12 @@ const ConfirmOrderSummary = (props) => {
                                             <>
                                                 <TableCell className="table-cell-body" align="left">{product.productName}</TableCell>
                                                 <TableCell className="table-cell-body" align="right"></TableCell>
-                                                <TableCell className="table-cell-body" align="right">{productTotalQty}</TableCell>
+                                                <TableCell className="table-cell-body" align="right">{formatNumberWithThousandsSeparator(productTotalQty)}</TableCell>
                                             </>
                                         )}
                                     </TableRow>
                                 ));
+
                             })
                         ) : (
                             <TableRow>
@@ -72,6 +92,12 @@ const ConfirmOrderSummary = (props) => {
                                 </TableCell>
                             </TableRow>
                         )}
+                        <br></br>
+                        <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
+                            <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "700" }}>Total Qty</TableCell>
+                            <TableCell className="table-cell-body" align="right" sx={{ fontWeight: "700", color: '#5200cc' }}>{formatNumberWithThousandsSeparator(totalQty)}</TableCell>
+                        </TableRow>
+
                     </TableBody>
                 </Table>
             </TableContainer>

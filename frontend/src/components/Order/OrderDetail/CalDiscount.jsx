@@ -19,6 +19,10 @@ import '../../Order/TableStyles.css';
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 
+function formatNumberWithThousandsSeparator(number) {
+  return new Intl.NumberFormat('en-US').format(number); 
+}
+
 const NoCalDiscount = ({ orderData }) => {
 
     const [collapseState, setCollapseState] = useState({});

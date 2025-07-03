@@ -23,6 +23,10 @@ import AlertService from "../../../services/AlertService";
 import OrderService from "../../../services/OrderService";
 import '../../Orders/TableStyles.css';
 
+function formatNumberWithThousandsSeparator(number) {
+    return new Intl.NumberFormat('en-US').format(number);
+}
+
 const ProductQuantityCheck = () => {
     const [empId, setEmpId] = useState("");
     const [orderData, setOrderData] = useState([]);
@@ -179,8 +183,8 @@ const ProductQuantityCheck = () => {
                                     >
                                         <TableCell className="table-cell-body-check-stock" align="left">{index + 1}</TableCell>
                                         <TableCell className="table-cell-body-check-stock" align="left">{order.orderNo}</TableCell>
-                                        <TableCell className="table-cell-body-check-stock" align="right">{order.reqQty}</TableCell>
-                                        <TableCell className="table-cell-body-check-stock" align="right" sx={{ color: order.overReqQty > 0 ? 'red' : 'inherit' }}>{order.overReqQty}</TableCell>
+                                        <TableCell className="table-cell-body-check-stock" align="right">{formatNumberWithThousandsSeparator(order.reqQty)}</TableCell>
+                                        <TableCell className="table-cell-body-check-stock" align="right" sx={{ color: order.overReqQty > 0 ? 'red' : 'inherit' }}>{formatNumberWithThousandsSeparator(order.overReqQty)}</TableCell>
                                         <TableCell className="table-cell-body-check-stock" align="center">
                                             <div>{formattedDate}</div>
                                             <div>{formattedTime}</div>

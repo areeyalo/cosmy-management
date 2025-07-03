@@ -15,6 +15,10 @@ import {
 import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 
+function formatNumberWithThousandsSeparator(number) {
+  return new Intl.NumberFormat('en-US').format(number); 
+}
+
 const SalesOrderSummarry = (props) => {
 
     const [discountData, setDiscountData] = useState(props.discountData);
@@ -128,7 +132,7 @@ const SalesOrderSummarry = (props) => {
                                                     {detailsIdx === product.productDetails.length - 1 && (
                                                         <>
                                                             <TableCell className="table-cell-body" align="left">{product.productName}</TableCell>
-                                                            <TableCell className="table-cell-body" align="right">{productTotalQty}</TableCell>
+                                                            <TableCell className="table-cell-body" align="right">{formatNumberWithThousandsSeparator(productTotalQty)}</TableCell>
                                                             <TableCell className="table-cell-body" align="right">
                                                                 {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                                                             </TableCell>
@@ -147,7 +151,7 @@ const SalesOrderSummarry = (props) => {
                             <TableCell className="table-cell-body" sx={{ fontWeight: "600" }}>
                                 <Tooltip title="Amount : Gross Price Before Discount.">Amount</Tooltip>
                             </TableCell>
-                            <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>({totalQty})</TableCell>
+                            <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>({formatNumberWithThousandsSeparator(totalQty)})</TableCell>
                             <TableCell className="table-cell-body" align="right">
                                 {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                             </TableCell>
