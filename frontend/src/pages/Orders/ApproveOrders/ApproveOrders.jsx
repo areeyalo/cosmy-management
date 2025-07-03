@@ -24,6 +24,10 @@ import OrderService from "../../../services/OrderService";
 import ApproveOrdersService from "../../../services/ApproveOrdersService";
 import '../../Orders/TableStyles.css';
 
+function formatNumberWithThousandsSeparator(number) {
+    return new Intl.NumberFormat('en-US').format(number);
+}
+
 const ApproveOrders = () => {
   const [pageNo, setPageNo] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
@@ -181,7 +185,7 @@ const ApproveOrders = () => {
                     >
                       <TableCell className="table-cell-body-approve" align="left">{index + 1}</TableCell>
                       <TableCell className="table-cell-body-approve" align="left">{order.orderNo}</TableCell>
-                      <TableCell className="table-cell-body-approve" align="right">{order.reqQty}</TableCell>
+                      <TableCell className="table-cell-body-approve" align="right">{formatNumberWithThousandsSeparator(order.reqQty)}</TableCell>
                       <TableCell className="table-cell-body-approve" align="right">
                         {order.totalPrice.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                       </TableCell>

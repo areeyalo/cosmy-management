@@ -14,6 +14,10 @@ import {
 } from "@mui/material";
 import '../../Order/TableStyles.css';
 
+function formatNumberWithThousandsSeparator(number) {
+    return new Intl.NumberFormat('en-US').format(number);
+}
+
 const NoCalDiscount = ({ orderData }) => {
     const totalAmount = orderData?.products?.length
         ? orderData.products.reduce((total, product) => {
@@ -24,6 +28,18 @@ const NoCalDiscount = ({ orderData }) => {
                 });
             });
             return total + productTotalAmount;
+        }, 0)
+        : 0;
+
+    const totalQty = orderData?.products?.length
+        ? orderData.products.reduce((total, product) => {
+            let productTotalQty = 0;
+            product.productDetails.filter((detail) => detail.checkStock === 1).forEach((detail) => {
+                detail.itemRate.forEach((item) => {
+                    productTotalQty += item.qty;
+                });
+            });
+            return total + productTotalQty;
         }, 0)
         : 0;
 
@@ -61,7 +77,7 @@ const NoCalDiscount = ({ orderData }) => {
                                 {detailsIdx === filteredDetails.length - 1 && (
                                     <>
                                         <TableCell className="table-cell-body" align="left">{product.productName}</TableCell>
-                                        <TableCell className="table-cell-body" align="right">{productTotalQty}</TableCell>
+                                        <TableCell className="table-cell-body" align="right">{formatNumberWithThousandsSeparator(productTotalQty)}</TableCell>
                                         <TableCell className="table-cell-body" align="right">
                                             {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                                         </TableCell>
@@ -73,8 +89,10 @@ const NoCalDiscount = ({ orderData }) => {
                 ) : (
                     <Alert severity="warning" variant="warning" className="text-center">Order Not Found.</Alert>
                 )}
-                <TableRow className="table-row" >
-                    <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>Amt Exc. Vat (฿)</TableCell>
+                <br></br>
+                <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
+                    <TableCell className="table-cell-body" sx={{ fontWeight: "600" }}>Amt Exc. Vat (฿)</TableCell>
+                    <TableCell className="table-cell-body" align="right" sx={{ fontWeight: "700", color: '#5200cc' }}>({formatNumberWithThousandsSeparator(totalQty)})</TableCell>
                     <TableCell className="table-cell-body" align='right'> {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                 </TableRow>
                 <TableRow className="table-row" >
@@ -187,7 +205,7 @@ const TestRunCalDiscount = ({ discountData, discountDataSummary }) => {
                                         {detailsIdx === product.productDetails.length - 1 && (
                                             <>
                                                 <TableCell className="table-cell-body" align="left">{product.productName}</TableCell>
-                                                <TableCell className="table-cell-body" align="right">{productTotalQty}</TableCell>
+                                                <TableCell className="table-cell-body" align="right">{formatNumberWithThousandsSeparator(productTotalQty)}</TableCell>
                                                 <TableCell className="table-cell-body" align="right">
                                                     {productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                                                 </TableCell>
@@ -201,6 +219,7 @@ const TestRunCalDiscount = ({ discountData, discountDataSummary }) => {
                 ) : (
                     <Alert severity="warning" variant="warning" className="text-center">Order Not Found.</Alert>
                 )}
+                <br></br>
                 <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
                     <TableCell className="table-cell-body" sx={{ fontWeight: "600" }}>Amt Exc.Vat (฿)</TableCell>
                     <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>({totalQty})</TableCell>
@@ -246,7 +265,7 @@ const OrderCalDiscountSummary = ({ orderData, discountData, discountSummary }) =
 };
 
 const CalDiscountSummary = (props) => {
-   
+
     const [orderData, setOrderData] = useState(props.orderData);
     const [discountData, setDiscountData] = useState(props.discountData);
     const [discountDataSummary, setDiscountDataSummary] = useState(props.discountSummary);

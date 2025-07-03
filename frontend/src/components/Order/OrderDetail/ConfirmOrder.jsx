@@ -22,9 +22,11 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorIcon from '@mui/icons-material/Error';
-// import ProductQuantityCheckDetail from "../../../pages/Orders/CheckStock/ProductQuantityCheckDetail";
-
 import OrderService from "../../../services/OrderService";
+
+function formatNumberWithThousandsSeparator(number) {
+  return new Intl.NumberFormat('en-US').format(number); 
+}
 
 const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, unchecked }) => {
 
