@@ -1194,12 +1194,7 @@ public class OrderService {
 			List<SaleOrderPrintPackingDTO> data = orderRepositoryJdbc.findByOrderNoAndBillingDate(orderno);
 
 			if (data.isEmpty()) {
-<<<<<<< HEAD
-				response.sendError(HttpServletResponse.SC_NOT_FOUND,
-						"No data found for orderNos: " + orderno);
-=======
 				response.sendError(HttpServletResponse.SC_NOT_FOUND, "No data found for orderNos: " + orderno);
->>>>>>> 7e5f5c52844fa18faf1868e492f48f2d400cd479
 				return;
 			}
 
@@ -1233,12 +1228,7 @@ public class OrderService {
 			List<SaleOrderPrintPackingDTO> data = orderRepositoryJdbc.findSummaryReportOrderNo(orderno);
 
 			if (data.isEmpty()) {
-<<<<<<< HEAD
-				response.sendError(HttpServletResponse.SC_NOT_FOUND,
-						"No data found for orderNos: " + orderno);
-=======
 				response.sendError(HttpServletResponse.SC_NOT_FOUND, "No data found for orderNos: " + orderno);
->>>>>>> 7e5f5c52844fa18faf1868e492f48f2d400cd479
 				return;
 			}
 
