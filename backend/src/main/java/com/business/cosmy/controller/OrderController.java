@@ -1,8 +1,10 @@
 package com.business.cosmy.controller;
 
-import java.util.List;
 
-import org.springframework.format.annotation.DateTimeFormat;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -199,17 +201,21 @@ public class OrderController {
     }
 
     @GetMapping("/printpacking")
-    public ResponseEntity<List<SaleOrderPrintPackingDTO>> printPackingList(
-            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") String startDate,
-            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") String endDate,
-            @RequestParam(required = false, defaultValue = "") String search) {
-        try {
+    public ResponseEntity<Map<String, Object>> printPackingList(
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false, defaultValue = "") String search,
+            @RequestParam int pageNo,
+            @RequestParam int rowsPerPage) {
 
-            List<SaleOrderPrintPackingDTO> result = orderService.getOrderPackingList(startDate, endDate, search);
-            return ResponseEntity.ok(result);
-        } catch (Exception e) {
-            return ResponseEntity.status(500).build();
-        }
+        Page<SaleOrderPrintPackingDTO> page = orderService.getOrderPackingList(startDate, endDate, search, pageNo,
+                rowsPerPage);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("data", page.getContent());
+        response.put("totalCount", page.getTotalElements());
+
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/printpacking/orderno/{orderno}")

@@ -128,10 +128,11 @@ public interface OrderRepositoryJdbc {
 
 	SalesOrderRequestDTO findOrderSalesDataHeadRequestByOrderNo(String orderNo, Double discountRate);
 
-	List<SalesOrderItemDTO> findOrderSalesDataDetailRequestByRefId(String refId, Double discountRate);
+	long countPackingItems(String startDate, String endDate, String search);
 
 	List<SaleOrderPrintPackingDTO> findPackingItemsByOrderNoAndSalesOrderNo(String startDate, String endDate,
-			String search);
+			String search, int pageNo, int rowsPerPage);
+	List<SalesOrderItemDTO> findOrderSalesDataDetailRequestByRefId(String refId, Double discountRate);
 
 	List<SaleOrderPrintPackingDTO> findByOrderNoAndBillingDate(String orderno);
 
