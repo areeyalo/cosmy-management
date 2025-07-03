@@ -109,10 +109,22 @@ const OrderDetailStepConfirmOrder = ({ orderData }) => {
             let productTotalAmount = 0;
             product.productDetails.filter((detail) => detail.checkStock === 1).forEach((detail) => {
                 detail.itemRate.forEach((item) => {
-                    productTotalAmount += item.price * item.qty;
+                    productTotalAmount += item.priceExcVat * item.qty;
                 });
             });
             return total + productTotalAmount;
+        }, 0)
+        : 0;
+
+    const totalQty = orderData?.products?.length
+        ? orderData.products.reduce((total, product) => {
+            let productTotalQty = 0;
+            product.productDetails.filter((detail) => detail.checkStock === 1).forEach((detail) => {
+                detail.itemRate.forEach((item) => {
+                    productTotalQty += item.qty;
+                });
+            });
+            return total + productTotalQty;
         }, 0)
         : 0;
 
@@ -141,7 +153,7 @@ const OrderDetailStepConfirmOrder = ({ orderData }) => {
                         filteredDetails.forEach((detail) => {
                             detail.itemRate.forEach((item) => {
                                 productTotalQty += item.qty;
-                                productTotalAmount += item.price * item.qty;
+                                productTotalAmount += item.priceExcVat * item.qty;
                             });
                         });
 
@@ -163,7 +175,8 @@ const OrderDetailStepConfirmOrder = ({ orderData }) => {
                     <Alert severity="warning" variant="warning" className="text-center">Order Not Found.</Alert>
                 )}
                 <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
-                    <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>Amount (฿)</TableCell>
+                    <TableCell className="table-cell-body" sx={{ fontWeight: "600" }}>Amount (฿)</TableCell>
+                    <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>({totalQty})</TableCell>
                     <TableCell className="table-cell-body" align="right">
                         {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                     </TableCell>
@@ -199,6 +212,22 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData }) => {
             return discountTotal + productTotalAmount;
         }, 0)
         : 0;
+
+    const totalQty = discountData
+        ? discountData.reduce((qtyTotal, discount) => {
+            const productTotalQty = discount.products.reduce((total, product) => {
+                let itemQty = 0;
+                product.productDetails.forEach((detail) => {
+                    detail.itemRate.forEach((item) => {
+                        itemQty += item.qty;
+                    });
+                });
+                return total + itemQty;
+            }, 0);
+            return qtyTotal + productTotalQty;
+        }, 0)
+        : 0;
+
 
     const discountSummary = discountData
         ? discountData.discountData.map((discount) => {
@@ -283,7 +312,8 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData }) => {
                     <Alert severity="warning" variant="warning" className="text-center">Order Not Found.</Alert>
                 )}
                 <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
-                    <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>Amount</TableCell>
+                    <TableCell className="table-cell-body" sx={{ fontWeight: "600" }}>Amount </TableCell>
+                    <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>({totalQty})</TableCell>
                     <TableCell className="table-cell-body" align="right">
                         {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                     </TableCell>
@@ -317,6 +347,7 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData }) => {
 };
 
 const OrderDetailStepCreateSalesOrder = ({ discountData, discountDataSummary }) => {
+
     const totalAmount = discountData
         ? discountData.reduce((discountTotal, discount) => {
             const productTotalAmount = discount.products.reduce((total, product) => {
@@ -329,6 +360,21 @@ const OrderDetailStepCreateSalesOrder = ({ discountData, discountDataSummary }) 
                 return total + productAmount;
             }, 0);
             return discountTotal + productTotalAmount;
+        }, 0)
+        : 0;
+
+    const totalQty = discountData
+        ? discountData.reduce((qtyTotal, discount) => {
+            const productTotalQty = discount.products.reduce((total, product) => {
+                let itemQty = 0;
+                product.productDetails.forEach((detail) => {
+                    detail.itemRate.forEach((item) => {
+                        itemQty += item.qty;
+                    });
+                });
+                return total + itemQty;
+            }, 0);
+            return qtyTotal + productTotalQty;
         }, 0)
         : 0;
 
@@ -410,9 +456,10 @@ const OrderDetailStepCreateSalesOrder = ({ discountData, discountDataSummary }) 
                     <Alert severity="warning" variant="warning" className="text-center">Order Not Found.</Alert>
                 )}
                 <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
-                    <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>
+                    <TableCell className="table-cell-body" sx={{ fontWeight: "600" }}>
                         <Tooltip title="Amount : Gross Price Before Discount.">Amount</Tooltip>
                     </TableCell>
+                    <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>({totalQty})</TableCell>
                     <TableCell className="table-cell-body" align="right">
                         {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                     </TableCell>
@@ -504,7 +551,7 @@ const TrackStatusSummary = (props) => {
     const [orderData, setOrderData] = useState(null);
     const [discountData, setDiscountData] = useState(null);
     const [discountDataSummary, setDiscountDataSummary] = useState(null);
-    
+
     const [stepId, setStepId] = useState(null);
 
     useEffect(() => {
@@ -527,7 +574,7 @@ const TrackStatusSummary = (props) => {
                 border: "1rem solid transparent", height: 'calc(53vh)', overflowY: 'auto', position: "relative",
                 boxSizing: "border-box", marginTop: "1rem"
             }}>
-                <OrderDetailSortByStep orderData={orderData} discountData={discountData} stepId={stepId} discountDataSummary={discountDataSummary}/>
+                <OrderDetailSortByStep orderData={orderData} discountData={discountData} stepId={stepId} discountDataSummary={discountDataSummary} />
             </TableContainer>
         </Grid>
     );

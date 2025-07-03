@@ -144,7 +144,7 @@ const OrderDetailStepConfirmOrder = ({ orderData }) => {
                     filteredDetails.forEach((detail) => {
                         detail.itemRate.forEach((item) => {
                             productTotalReqQty += item.qty;
-                            productTotalAmount += item.price * item.qty;
+                            productTotalAmount += item.priceExcVat * item.qty;
                         });
                     });
 
@@ -173,7 +173,7 @@ const OrderDetailStepConfirmOrder = ({ orderData }) => {
                                                 </>
                                             )}
                                             <TableCell className="table-cell-body" sx={{ textAlign: 'center' }}>{item.cup}{item.size}({item.cupSap}{item.sizeSap})</TableCell>
-                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{item.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
+                                            <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{item.priceExcVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                                             <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{item.qty}</TableCell>
                                         </TableRow>
                                     ))}
@@ -235,7 +235,7 @@ const OrderDetailStepConfirmOrder = ({ orderData }) => {
                                     filteredDetails.forEach((detail) => {
                                         detail.itemRate.forEach((item) => {
                                             productTotalReqQty += item.qty;
-                                            productTotalAmount += item.price * item.qty;
+                                            productTotalAmount += item.priceExcVat * item.qty;
                                         });
                                     });
 
@@ -264,7 +264,7 @@ const OrderDetailStepConfirmOrder = ({ orderData }) => {
                                                                 </>
                                                             )}
                                                             <TableCell className="table-cell-no-stock-body" sx={{ textAlign: 'center' }}>{item.cup}{item.size}({item.cupSap}{item.sizeSap})</TableCell>
-                                                            <TableCell className="table-cell-no-stock-body" sx={{ textAlign: 'right' }}>{item.price.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
+                                                            <TableCell className="table-cell-no-stock-body" sx={{ textAlign: 'right' }}>{item.priceExcVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                                                             <TableCell className="table-cell-no-stock-body" sx={{ textAlign: 'right', color: 'red' }}>{item.qty}</TableCell>
                                                         </TableRow>
                                                     ))}
@@ -775,6 +775,7 @@ const OrderDetailSortByStep = ({ orderData, discountData, stepId }) => {
 };
 
 const TrackStatusOrderDetail = (props) => {
+
     const dispatch = useDispatch();
     const [orderData, setOrderData] = useState(null);
     const [discountData, setDiscountData] = useState(null);
