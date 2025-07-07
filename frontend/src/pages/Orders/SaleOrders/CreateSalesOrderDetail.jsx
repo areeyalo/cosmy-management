@@ -27,6 +27,7 @@ import SmartDisplayIcon from '@mui/icons-material/SmartDisplay';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CalDiscount from "../../../components/Order/OrderDetail/CalDiscount";
 import CalDiscountSummary from "../../../components/Order/OrderSummary/CalDiscountSummary";
+
 const modalStyle = {
     position: "absolute",
     top: "50%",
@@ -38,6 +39,10 @@ const modalStyle = {
     boxShadow: 24,
     p: 4,
 };
+
+function formatNumberWithThousandsSeparator(number) {
+    return new Intl.NumberFormat('en-US').format(number);
+}
 
 const CreateSalesOrdersDetail = () => {
     const { orderNo, stepId } = useParams();
@@ -53,6 +58,7 @@ const CreateSalesOrdersDetail = () => {
     const [salesOrderReturn, setSalesOrderReturn] = useState([]);
     const [isVisibleShowTable, setIsVisibleShowTable] = React.useState(true);
     const [showActualRunData, setShowActualRunData] = React.useState(false);
+    const [showTestRunBtn, setShowTestRunBtn] = React.useState(true);
     const [showActualBtn, setShowActualBtn] = React.useState(false);
     const [showIconSucc, setShowIconSucc] = React.useState(false);
 
@@ -171,11 +177,13 @@ const CreateSalesOrdersDetail = () => {
             if (rtn.totalError > 0) {
                 setIsVisibleShowTable(false);
                 setShowActualRunData(false);
+                setShowTestRunBtn(true);
                 setShowActualBtn(false);
                 setShowIconSucc(false);
             } else {
                 setIsVisibleShowTable(true);
                 setShowActualRunData(false);
+                setShowTestRunBtn(true);
                 setShowActualBtn(true);
                 setShowIconSucc(true);
             }
@@ -202,11 +210,13 @@ const CreateSalesOrdersDetail = () => {
             if (rtn.totalError > 0) {
                 setIsVisibleShowTable(false);
                 setShowActualRunData(false);
+                setShowTestRunBtn(true);
                 setShowActualBtn(false);
                 setShowIconSucc(false);
             } else {
                 setIsVisibleShowTable(true);
                 setShowActualRunData(true);
+                setShowTestRunBtn(false);
                 setShowActualBtn(false);
                 setShowIconSucc(true);
             }
@@ -310,19 +320,23 @@ const CreateSalesOrdersDetail = () => {
                         <Typography id="modal-modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold', fontSize: '14px' }}>
                             สถานะ Created Sales Order
                         </Typography>
-                        <Button
-                            sx={{
-                                font: 'normal bold 14px NotoSansThai',
-                                backgroundColor: '#ccdcff',
-                                color: 'initial',
-                                borderRadius: '20px',
-                                width: { xs: '20%', sm: '20%', md: '20%', lg: '20%' }
-                            }}
-                            className={`button'}`}
-                            onClick={() => handleTestRunCreateSales()}
-                        >
-                            <SmartDisplayIcon />&nbsp;TEST RUN
-                        </Button>
+                        {showTestRunBtn ?
+                            <Button
+                                sx={{
+                                    font: 'normal bold 14px NotoSansThai',
+                                    backgroundColor: '#ccdcff',
+                                    color: 'initial',
+                                    borderRadius: '20px',
+                                    width: { xs: '20%', sm: '20%', md: '20%', lg: '20%' }
+                                }}
+                                className={`button'}`}
+                                onClick={() => handleTestRunCreateSales()}
+                            >
+                                <SmartDisplayIcon />&nbsp;TEST RUN
+                            </Button>
+                            :
+                            <></>
+                        }
                         {showActualBtn ?
                             <Button
                                 sx={{
@@ -378,7 +392,7 @@ const CreateSalesOrdersDetail = () => {
                                                     {showActualRunData ? <>{sales.bo}</> : <>-</>}
                                                 </TableCell>
                                                 <TableCell className="table-cell-body-sales-success" align="center">
-                                                    {showActualRunData ? <>{sales.reqQty} / {sales.actualQty}</> : <>-</>}
+                                                    {showActualRunData ? <>{formatNumberWithThousandsSeparator(sales.reqQty)} / {formatNumberWithThousandsSeparator(sales.actualQty)}</> : <>-</>}
                                                 </TableCell>
                                                 <TableCell className="table-cell-body-sales-success" align="center">
                                                     {showActualRunData ? <>{sales.amount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</> : <>-</>}

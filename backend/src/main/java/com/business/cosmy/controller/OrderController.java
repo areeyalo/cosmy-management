@@ -143,7 +143,7 @@ public class OrderController {
         }
     }
 
-    @GetMapping("/list/detail/discount/sales/cal")
+    @GetMapping("/list/detail/discount/salescal")
     public ResponseEntity<OrderProfile> SalesOrderDetailCalDiscountRate(@RequestParam String orderNo)
             throws CustomException {
         try {

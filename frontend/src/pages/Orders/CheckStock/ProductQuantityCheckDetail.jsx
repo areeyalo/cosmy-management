@@ -72,7 +72,7 @@ const ProductQuantityCheckDetail = () => {
                 return;
             }
         });
- 
+
         setOrderData(result);
         setStepId(result.stepId);
         dispatch(unLoading());
@@ -135,6 +135,7 @@ const ProductQuantityCheckDetail = () => {
                         }).then((result) => {
                             if (result.isConfirmed) {
                                 navigate(`/order/quantity-check/detail/${orderNo}`, { state: { refresh: true } });
+                                window.location.reload();
                             }
                         });
                     }
@@ -271,13 +272,14 @@ const ProductQuantityCheckDetail = () => {
             setColor(color);
             setSelectedRows(data);
 
-            console.log("From Child: ", data);
-            console.log("OrderNo: ", orderNo);
-            console.log("ProductName: ", productName);
-            console.log("Color: ", color);
+            // console.log("From Child: ", data);
+            // console.log("OrderNo: ", orderNo);
+            // console.log("ProductName: ", productName);
+            // console.log("Color: ", color);
 
         } else {
-            console.log("No data received or empty array");
+            setSelectedRows([]);
+            // console.log("No data received or empty array");
         }
     };
 

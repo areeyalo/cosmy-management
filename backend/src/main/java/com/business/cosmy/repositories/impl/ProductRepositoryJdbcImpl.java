@@ -163,14 +163,15 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc {
     }
 
     @Override
-    public int updateBuildingFloorByProductId(String building, String floor, long productId) {
+    public int updateBuildingFloorByProductId(String building, String floor, String storage, long productId) {
         String sql = "UPDATE [dbo].[CM_MAS_PRODUCTS] "
                 + "SET [BUILDING] = ?, "
-                + "[FLOOR] = ? "
+                + "[FLOOR] = ? , "
+                + "[PICK_STORAGE] = ? "
                 + "WHERE [PRODUCT_ID] = ?";
 
         try {
-            return jdbcTemplate.update(sql, building, floor, productId);
+            return jdbcTemplate.update(sql, building, floor, storage, productId);
         } catch (Exception e) {
             System.out.println("Error Updating Building Floor : " + e.getMessage());
             return 0;

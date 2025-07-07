@@ -30,7 +30,8 @@ public class Product {
     @Column(name = "PRODUCT_DESC")
     private String productDesc;
 
-    // @Max(value=?)  @Min(value=?)//if you know range of your decimal fields consider using these annotations to enforce field validation
+    // @Max(value=?) @Min(value=?)//if you know range of your decimal fields
+    // consider using these annotations to enforce field validation
     @Column(name = "PRICE_EXCVAT")
     private BigDecimal priceExcvat;
 
@@ -55,6 +56,10 @@ public class Product {
     @Size(max = 10)
     @Column(name = "FLOOR")
     private String floor;
+
+    @Size(max = 10)
+    @Column(name = "PICK_STORAGE")
+    private String pickStorage;
 
     @Column(name = "CREATED_ON")
     private Date createdOn;
