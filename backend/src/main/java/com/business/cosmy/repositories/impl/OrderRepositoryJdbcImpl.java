@@ -840,8 +840,8 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				+ "D.CHECK_STOCK_ON = GETDATE() "
 				+ "FROM CMY_DEMAND_ORDER_D D "
 				+ "LEFT JOIN CM_MAS_PRODUCTS PD ON PD.PRODUCT_ID  = D.PRODUCT_ID "
-				+ "LEFT JOIN CM_MAS_BUSINESS MB ON MB.PRODCUT_TYPE_ID = PD.PRODUCT_TYPE_ID "
-				+ "WHERE D.ORDER_NO = ? AND D.STYLE = ? AND D.COLOR = ? AND MB.BUS_NAME IN (" + inSql + ")";
+				+ "LEFT JOIN CM_MAS_PRODGRP_CODE PC ON PC.PRODUCT_TYPE_ID = PC.PRODUCT_TYPE_ID AND PC.PRODGRP_CODE = LEFT(PD.PRODUCT_NAME , 3 ) "
+				+ "WHERE D.ORDER_NO = ? AND D.STYLE = ? AND D.COLOR = ? AND PC.BUS_NAME IN (" + inSql + ")";
 
 		List<Object> params = new ArrayList<>();
 		params.add(empId);
