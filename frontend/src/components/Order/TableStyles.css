@@ -91,6 +91,11 @@
     color: #003F51 !important;
 }
 
-
+.table-cell-show-sap-track {
+    font: 600 16px NotoSansThai !important;
+    padding: 10px 24px !important;
+    border-bottom: none !important;
+    color: #003F51 !important;
+}
 
 

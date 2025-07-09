@@ -22,7 +22,7 @@ import { useDispatch } from "react-redux";
 import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 
 function formatNumberWithThousandsSeparator(number) {
-  return new Intl.NumberFormat('en-US').format(number); 
+    return new Intl.NumberFormat('en-US').format(number);
 }
 
 const OrderDetail = ({ orderData }) => {
@@ -342,13 +342,26 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData }) => {
                             <TableRow>
                                 <TableCell
                                     style={{ paddingBottom: 0, paddingTop: 0, border: "none" }}
-                                    colSpan={6}
+                                    colSpan={9}
                                 >
                                     <Box sx={{ margin: -2, mb: 1 }}>
                                         <Table aria-label="simple table" sx={{ mt: 3 }}>
                                             <TableBody>
                                                 <Box sx={{ padding: 1 }}>
                                                     <Typography sx={{ color: '#254151', font: '600 18px NotoSansThai', textAlign: 'left' }}>ส่วนลด {discount.discountRate} %</Typography>
+                                                </Box>
+                                                <Box sx={{ margin: -2, mb: 1 }}>
+                                                    <Table aria-label="simple table" sx={{ width: '100%', mt: 2 }}>
+                                                        <TableBody>
+                                                            <TableRow sx={{ backgroundColor: '#eff4f5', borderBottom: '3px solid #68939F' }}>
+                                                                <TableCell className="table-cell-show-sap-track" sx={{ textAlign: 'left', paddingLeft: '8px' }}>
+                                                                    PO: {discount.refId}
+                                                                </TableCell>
+                                                                <TableCell className="table-cell-show-sap-no-body" sx={{ textAlign: 'left' }}>
+                                                                </TableCell>
+                                                            </TableRow>
+                                                        </TableBody>
+                                                    </Table>
                                                 </Box>
                                             </TableBody>
                                         </Table>
@@ -415,9 +428,11 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData }) => {
                                                                 <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{item.priceExcVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                                                                 <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}> <span style={{ color: "red" }}>{((item.priceExcVat * discount.discountRate) / 100).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')} </span></TableCell>
                                                                 <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}> {(item.priceExcVat - ((item.priceExcVat * discount.discountRate) / 100)).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
-                                                                <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}> <span style={{ color: "green" }}>
-                                                                    {(item.qty * (item.priceExcVat - ((item.priceExcVat * discount.discountRate) / 100))).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
-                                                                </span></TableCell>
+                                                                <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>
+                                                                    <span style={{ color: "green" }}>
+                                                                        {(item.qty * (item.priceExcVat - ((item.priceExcVat * discount.discountRate) / 100))).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
+                                                                    </span>
+                                                                </TableCell>
                                                             </TableRow>
 
                                                             <TableRow >
@@ -456,6 +471,7 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData }) => {
                                                         </React.Fragment>
                                                     )
                                                     )}
+                                                    <TableCell className="table-cell-line-body" colSpan={9} />
                                                     {detailIndex === product.productDetails.length - 1 && (
                                                         <>
                                                             <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
@@ -529,7 +545,7 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData }) => {
 };
 
 const OrderDetailStepCreateSalesOrder = ({ discountData }) => {
-console.log(discountData)
+    console.log(discountData)
     return (
         <Table stickyHeader aria-label="sticky table" sx={{ width: '100%', tableLayout: 'fixed' }}>
             <TableHead>
@@ -559,7 +575,7 @@ console.log(discountData)
                                         <Table aria-label="simple table" sx={{ width: '100%', mt: 2 }}>
                                             <TableBody>
                                                 <Box sx={{ padding: 1 }}>
-                                                    <Typography sx={{  paddingLeft: '12px' ,color: '#254151', font: '600 16px NotoSansThai', textAlign: 'left' }}>ส่วนลด {discount.discountRate} %</Typography>
+                                                    <Typography sx={{ paddingLeft: '12px', color: '#254151', font: '600 16px NotoSansThai', textAlign: 'left' }}>ส่วนลด {discount.discountRate} %</Typography>
                                                 </Box>
                                                 <TableRow sx={{ backgroundColor: '#eff4f5', borderBottom: '3px solid #68939F' }}>
                                                     <TableCell className="table-cell-show-sap-no-body" sx={{ textAlign: 'left' }}>
@@ -797,7 +813,7 @@ const TrackStatusOrderDetail = (props) => {
             dispatch(unLoading());
         }
     }, [props.orderData, props.discountData, props.stepId]);
- 
+
     return (
         <Grid item lg={12}>
             <TableContainer component={Card} sx={{

@@ -360,7 +360,8 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	@Override
 	public List<DiscountRateOrder> findByOrderNo(String orderNo) {
 		String baseSql = "SELECT DISTINCT DISCOUNT_RATE " + "FROM CMY_DEMAND_ORDER_D_RATE  "
-				+ "WHERE ORDER_NO = ? AND CHECK_STOCK = '1' AND DISCOUNT_RATE IS NOT NULL ";
+				+ "WHERE ORDER_NO = ? AND CHECK_STOCK = '1' AND DISCOUNT_RATE IS NOT NULL "
+				+ "ORDER BY DISCOUNT_RATE";
 
 		List<DiscountRateOrder> rateList = new ArrayList<>();
 		try {
