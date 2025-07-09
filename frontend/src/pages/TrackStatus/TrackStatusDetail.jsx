@@ -95,8 +95,9 @@ const TrackStatusDetail = () => {
                     return;
                 }
             });
-            setDiscountData(result);
             setOrderData(result);
+            setDiscountData(result);
+            setDiscountSummary(result.discountSummary);
         }
         else if (stepId == process.env.REACT_APP_STEP_CREATE_SALES_ORDER || stepId == process.env.REACT_APP_STEP_CREATE_BILL || stepId == process.env.REACT_APP_STEP_APPROVE_ORDER) {
             let result = await OrderService.getSalesOrderDetailDiscountRateCal(orderNo).catch((error) => {
@@ -206,7 +207,7 @@ const TrackStatusDetail = () => {
                     </Box>
                     <Typography fontSize={16} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography><Typography fontSize={14} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>
                 </TableContainer>
-                <TrackStatusSummary orderData={orderData} discountData={discountData} stepId={stepId} discountSummary={discountSummary}/>
+                <TrackStatusSummary orderData={orderData} discountData={discountData} stepId={stepId} discountSummary={discountSummary} />
                 <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
                     <Button
                         variant="contained"

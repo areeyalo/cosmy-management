@@ -49,10 +49,14 @@ const ProductQuantityCheck = () => {
     }, []);
 
     useEffect(() => {
+
         if (listBusName.length > 0 && role == 'Business') {
-        getOrderByBusNameData();
-        }else{
-        getOrderData()
+            getOrderByBusNameData();
+        }
+        else if (listBusName.length = 0 || role == '') {
+
+        } else {
+            getOrderData()
         }
     }, [pageNo, rowsPerPage, listBusName]);
 
@@ -108,7 +112,7 @@ const ProductQuantityCheck = () => {
             hour: '2-digit',
             minute: '2-digit',
             second: '2-digit',
-            hour12: false,  
+            hour12: false,
         });
 
         return {
@@ -134,7 +138,7 @@ const ProductQuantityCheck = () => {
                     sx={{ color: "primary.main", padding: "1rem" }}
                 >
                     <Link underline="hover" color="inherit" href="#">
-                       Manage Orders
+                        Manage Orders
                     </Link>
                     <Typography color="primary.main">ตรวจสอบปริมาณสินค้า</Typography>
                 </Breadcrumbs>
@@ -153,7 +157,7 @@ const ProductQuantityCheck = () => {
                             marginTop: "1rem",
                         }}
                     >
-                      เมนูตรวจสอบปริมาณสินค้า
+                        เมนูตรวจสอบปริมาณสินค้า
                     </Typography>
                     <br></br>
                     <Table aria-label="simple table" >
@@ -169,63 +173,63 @@ const ProductQuantityCheck = () => {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                        {orderData.length > 0 ? (
-                            orderData.map((order, index) => {
-                                const { formattedDate, formattedTime } = formatDateTime(order.orderDate);
+                            {orderData.length > 0 ? (
+                                orderData.map((order, index) => {
+                                    const { formattedDate, formattedTime } = formatDateTime(order.orderDate);
 
-                                return (
-                                    <TableRow
-                                        key={order.orderNo}
-                                        sx={{
-                                            backgroundColor: index % 2 === 0 ? '#F5F5F5' : '#FFFFFF',
-                                            "&:last-child td, &:last-child th": { border: 0 }
-                                        }}
-                                    >
-                                        <TableCell className="table-cell-body-check-stock" align="left">{index + 1}</TableCell>
-                                        <TableCell className="table-cell-body-check-stock" align="left">{order.orderNo}</TableCell>
-                                        <TableCell className="table-cell-body-check-stock" align="right">{formatNumberWithThousandsSeparator(order.reqQty)}</TableCell>
-                                        <TableCell className="table-cell-body-check-stock" align="right" sx={{ color: order.overReqQty > 0 ? 'red' : 'inherit' }}>{formatNumberWithThousandsSeparator(order.overReqQty)}</TableCell>
-                                        <TableCell className="table-cell-body-check-stock" align="center">
-                                            <div>{formattedDate}</div>
-                                            <div>{formattedTime}</div>
-                                        </TableCell>
-
-                                        <TableCell className="table-cell-body-check-stock" align="center">
-                                            <Box
-                                                sx={{
-                                                    borderRadius: 50,
-                                                    bgcolor: "#E6B100",
-                                                    color: 'secondary.contrastText',
-                                                    textAlign: 'center',
-                                                    width: 'auto',
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                    justifyContent: 'center',
-                                                    p: 1
-                                                }}
-                                            >
-                                            รอตรวจสอบปริมาณสินค้า
-                                            </Box>
-                                        </TableCell>
-
-                                        <TableCell className="table-cell-body-check-stock" align="center"><Button
+                                    return (
+                                        <TableRow
+                                            key={order.orderNo}
                                             sx={{
-                                                color: "#E6B100"
+                                                backgroundColor: index % 2 === 0 ? '#F5F5F5' : '#FFFFFF',
+                                                "&:last-child td, &:last-child th": { border: 0 }
                                             }}
-                                        href={`quantity-check/detail/${order.orderNo}`}
                                         >
-                                            <FilePresentIcon />
-                                        </Button></TableCell>
-                                    </TableRow>
-                                );
-                            })
-                        ) : (
-                            <TableRow>
-                            <TableCell className="table-cell-body-check-stock" colSpan={7}>
-                              <Alert severity="warning">Order Not Found.</Alert>
-                            </TableCell>
-                          </TableRow>
-                        )}
+                                            <TableCell className="table-cell-body-check-stock" align="left">{index + 1}</TableCell>
+                                            <TableCell className="table-cell-body-check-stock" align="left">{order.orderNo}</TableCell>
+                                            <TableCell className="table-cell-body-check-stock" align="right">{formatNumberWithThousandsSeparator(order.reqQty)}</TableCell>
+                                            <TableCell className="table-cell-body-check-stock" align="right" sx={{ color: order.overReqQty > 0 ? 'red' : 'inherit' }}>{formatNumberWithThousandsSeparator(order.overReqQty)}</TableCell>
+                                            <TableCell className="table-cell-body-check-stock" align="center">
+                                                <div>{formattedDate}</div>
+                                                <div>{formattedTime}</div>
+                                            </TableCell>
+
+                                            <TableCell className="table-cell-body-check-stock" align="center">
+                                                <Box
+                                                    sx={{
+                                                        borderRadius: 50,
+                                                        bgcolor: "#E6B100",
+                                                        color: 'secondary.contrastText',
+                                                        textAlign: 'center',
+                                                        width: 'auto',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        p: 1
+                                                    }}
+                                                >
+                                                    รอตรวจสอบปริมาณสินค้า
+                                                </Box>
+                                            </TableCell>
+
+                                            <TableCell className="table-cell-body-check-stock" align="center"><Button
+                                                sx={{
+                                                    color: "#E6B100"
+                                                }}
+                                                href={`quantity-check/detail/${order.orderNo}`}
+                                            >
+                                                <FilePresentIcon />
+                                            </Button></TableCell>
+                                        </TableRow>
+                                    );
+                                })
+                            ) : (
+                                <TableRow>
+                                    <TableCell className="table-cell-body-check-stock" colSpan={7}>
+                                        <Alert severity="warning">Order Not Found.</Alert>
+                                    </TableCell>
+                                </TableRow>
+                            )}
 
                         </TableBody>
                     </Table>

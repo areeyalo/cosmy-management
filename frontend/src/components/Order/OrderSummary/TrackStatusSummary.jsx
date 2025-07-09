@@ -19,7 +19,7 @@ import { useDispatch } from "react-redux";
 import { showLoading, unLoading } from "../../../redux/action/loadingAction";
 
 function formatNumberWithThousandsSeparator(number) {
-  return new Intl.NumberFormat('en-US').format(number); 
+    return new Intl.NumberFormat('en-US').format(number);
 }
 
 const OrderDetail = ({ orderData }) => {
@@ -81,13 +81,13 @@ const OrderDetail = ({ orderData }) => {
                         <Box sx={{ justifyContent: 'flex-end' }}>
                             <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai' }} align='right'>
                                 {orderData?.products
-                                    ?formatNumberWithThousandsSeparator(
+                                    ? formatNumberWithThousandsSeparator(
                                         orderData.products
-                                        .reduce((totalQty, product) => totalQty + product.productDetails.reduce((subTotalQty, detail) =>
-                                            subTotalQty + detail.items.reduce((itemQtyTotal, item) => itemQtyTotal + item.reqQty, 0)
-                                            , 0)
-                                            , 0)
-                                            )
+                                            .reduce((totalQty, product) => totalQty + product.productDetails.reduce((subTotalQty, detail) =>
+                                                subTotalQty + detail.items.reduce((itemQtyTotal, item) => itemQtyTotal + item.reqQty, 0)
+                                                , 0)
+                                                , 0)
+                                    )
                                     : '0'}
                             </Typography>
                             <Typography sx={{ color: '#003F51', font: 'bold 16px NotoSansThai', mt: 1 }} align='right'>
@@ -203,7 +203,7 @@ const OrderDetailStepConfirmOrder = ({ orderData }) => {
     );
 }
 
-const OrderDetailStepCalculateDiscountRate = ({ discountData }) => {
+const OrderDetailStepCalculateDiscountRate = ({ discountData, discountDataSummary }) => {
 
     const totalAmount = discountData?.discountData
         ? discountData.discountData.reduce((discountTotal, discount) => {
@@ -220,7 +220,7 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData }) => {
         }, 0)
         : 0;
 
-    const totalQty  = discountData?.discountData
+    const totalQty = discountData?.discountData
         ? discountData.discountData.reduce((discountTotal, discount) => {
             const productTotalQty = discount.products.reduce((total, product) => {
                 let productQty = 0;
@@ -235,17 +235,10 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData }) => {
         }, 0)
         : 0;
 
-
-    const discountSummary = discountData
-        ? discountData.discountData.map((discount) => {
+    const discountSummary = discountDataSummary
+        ? discountDataSummary.map((discount) => {
             const discountRate = discount.discountRate;
-            const totalDiscount = discount.products.reduce((sum, product) => {
-                return sum + product.productDetails.reduce((detailSum, detail) => {
-                    return detailSum + detail.itemRate.reduce((itemSum, item) => {
-                        return itemSum + (item.priceExcVat * discountRate / 100) * item.qty;
-                    }, 0);
-                }, 0);
-            }, 0);
+            const totalDiscount = discount.discPrice;
 
             return { discountRate, totalDiscount };
         })
@@ -281,7 +274,10 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData }) => {
                                         <Table aria-label="simple table" sx={{ mt: 2, mb: 1 }}>
                                             <TableBody>
                                                 <Box sx={{ padding: 1 }}>
-                                                    <Typography sx={{ color: 'red', font: '600 16px NotoSansThai', textAlign: 'left' }}>ส่วนลด {discount.discountRate} %</Typography>
+                                                    <Typography sx={{ color: 'red', font: '600 15px NotoSansThai', textAlign: 'left' }}>
+                                                        <span style={{ color: 'navy' }}> PO : {discount.refId}, </span>
+                                                        ส่วนลด {discount.discountRate} %
+                                                    </Typography>
                                                 </Box>
                                             </TableBody>
                                         </Table>
@@ -421,7 +417,8 @@ const OrderDetailStepCreateSalesOrder = ({ discountData, discountDataSummary }) 
                                         <Table aria-label="simple table" sx={{ mt: 2, mb: 1 }}>
                                             <TableBody>
                                                 <Box sx={{ padding: 1 }}>
-                                                    <Typography sx={{ color: 'red', font: '600 14px NotoSansThai', textAlign: 'left' }}>  <span style={{ color: 'navy' }}> SO : {discount.salesNo}, </span>
+                                                    <Typography sx={{ color: 'red', font: '600 14px NotoSansThai', textAlign: 'left' }}>
+                                                        <span style={{ color: 'navy' }}> SO : {discount.salesNo}, </span>
                                                         ส่วนลด {discount.discountRate} %</Typography>
                                                 </Box>
                                             </TableBody>
@@ -542,7 +539,7 @@ const OrderDetailSortByStep = ({ orderData, discountData, stepId, discountDataSu
     } else if (stepId === process.env.REACT_APP_STEP_CONFIRM_ORDER) {
         return <OrderDetailStepConfirmOrder orderData={orderData} />;
     } else if (stepId === process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE) {
-        return <OrderDetailStepCalculateDiscountRate discountData={discountData} />;
+        return <OrderDetailStepCalculateDiscountRate discountData={discountData} discountDataSummary={discountDataSummary} />;
     } else if (
         stepId === process.env.REACT_APP_STEP_CREATE_SALES_ORDER ||
         stepId === process.env.REACT_APP_STEP_CREATE_BILL ||
@@ -554,6 +551,7 @@ const OrderDetailSortByStep = ({ orderData, discountData, stepId, discountDataSu
 };
 
 const TrackStatusSummary = (props) => {
+
     const dispatch = useDispatch();
     const [orderData, setOrderData] = useState(null);
     const [discountData, setDiscountData] = useState(null);
