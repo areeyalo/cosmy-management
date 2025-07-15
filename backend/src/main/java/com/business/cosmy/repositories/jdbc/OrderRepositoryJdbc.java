@@ -46,8 +46,6 @@ public interface OrderRepositoryJdbc {
 
 	void updateStatusCheckQtyByOrderNo(String orderNo);
 
-	void updateStatusCalDiscountByOrderNo(String orderNo);
-
 	List<DiscountRateOrder> findTempByOrderNo(String orderNo);
 
 	List<DiscountRateOrder> findByOrderNo(String orderNo);
@@ -116,10 +114,6 @@ public interface OrderRepositoryJdbc {
 
 	int deleteOrderRateByOrderNo(String orderNo);
 
-	int insertToTempDiscountRate(int contractId);
-
-	int deleteTempDiscountRateByContractId(int contractId);
-
 	int updateActiveDiscountRateByContractId(int contractId);
 
 	List<OrderSAPInfo> findOrderSAPInfomationByOrderNo(String orderNo);
@@ -139,14 +133,6 @@ public interface OrderRepositoryJdbc {
 	List<SaleOrderPrintPackingDTO> findSummaryReportOrderNo(String orderno);
 
 	int updateStepFlow(int stepId, String orderNo, String empId);
-
-	int updateCalDiscountRate(String orderNo);
-
-	int updateCalTotalOrder();
-
-	List<Product> findProductByOrderNoAndCheckQty(String orderNo);
-
-	int deleteByOrderNoAndContractId(String orderNo, int contractId);
 
 	TotalOrderWaitCreateSales getCountTotalOrderDataWaitCreateSales();
 

@@ -91,14 +91,12 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 					"), " +
 					"DemandData AS ( " +
 					"SELECT H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], D.CUP, D.[SIZE], D.COLOR, " +
-					"COALESCE(D.ORDER_AMT_INCVAT, 0) AS PRICE, C.CUP_SAP, C.SIZE_SAP " +
+					"COALESCE(D.ORDER_AMT_INCVAT, 0) AS PRICE, D.CUP_SAP, D.SIZE_SAP " +
 					"FROM CMY_DEMAND_ORDER_H H " +
 					"LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO " +
-					"LEFT JOIN CM_MAS_CUP_SIZES C ON D.CUP = C.CUP AND D.[SIZE] = C.[SIZE] AND C.PRODUCT_ID = D.PRODUCT_ID "
-					+
 					"WHERE H.STEP_ID = ? AND H.STATUS_ID = 'A' " +
 					"GROUP BY H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], D.CUP, D.[SIZE], D.COLOR, " +
-					"C.CUP_SAP, C.SIZE_SAP, D.ORDER_AMT_INCVAT " +
+					"D.CUP_SAP, D.SIZE_SAP, D.ORDER_AMT_INCVAT " +
 					"), " +
 					"OrderData AS ( " +
 					"SELECT DISTINCT D.ORDER_NO, D.ORDER_DATE, D.CUP, D.[STYLE], D.SIZE, D.COLOR, S.ITEM_STYLE, D.PRICE, "
@@ -119,8 +117,6 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 			countSql = "SELECT COUNT(DISTINCT H.ORDER_NO) " +
 					"FROM CMY_DEMAND_ORDER_H H " +
 					"LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO " +
-					"LEFT JOIN CM_MAS_CUP_SIZES C ON D.CUP = C.CUP AND D.[SIZE] = C.[SIZE] AND C.PRODUCT_ID = D.PRODUCT_ID "
-					+
 					"WHERE H.STEP_ID = ? AND H.STATUS_ID = 'A'";
 
 			params.add(stepId);
@@ -287,18 +283,16 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 
 				"DemandData AS ( " +
 				" SELECT H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], D.CUP, D.[SIZE], D.COLOR, " +
-				"        C.CUP_SAP, C.SIZE_SAP, D.PRICE_EXCVAT AS PRICE, D.PRODUCT_ID, D.D_ORDER_ID, D.SEQ_NO, " +
+				"        D.CUP_SAP, D.SIZE_SAP, D.PRICE_EXCVAT AS PRICE, D.PRODUCT_ID, D.D_ORDER_ID, D.SEQ_NO, " +
 				"        CASE WHEN D.CHECK_STOCK_BY IS NULL THEN NULL " +
 				"             ELSE CONCAT(TU.EMP_NAME, ' ', TU.EMP_SURNAME) END AS CHECK_STOCK_BY, " +
 				"        D.CHECK_STOCK_ON " +
 				" FROM CMY_DEMAND_ORDER_H H " +
 				" LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO " +
-				" LEFT JOIN CM_MAS_CUP_SIZES C ON D.CUP = C.CUP AND D.[SIZE] = C.[SIZE] AND C.PRODUCT_ID = D.PRODUCT_ID "
-				+
 				" LEFT JOIN CM_TWC_USERS TU ON TU.EMP_ID = D.CHECK_STOCK_BY " +
 				" WHERE (H.STEP_ID < 35 AND H.STATUS_ID = 'A') OR (H.STEP_ID = 99 AND H.STATUS_ID = 'D') " +
 				" GROUP BY H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], D.CUP, D.[SIZE], D.COLOR, " +
-				"          C.CUP_SAP, C.SIZE_SAP, D.PRICE_EXCVAT, D.PRODUCT_ID, D.D_ORDER_ID, D.SEQ_NO, " +
+				"          D.CUP_SAP, D.SIZE_SAP, D.PRICE_EXCVAT, D.PRODUCT_ID, D.D_ORDER_ID, D.SEQ_NO, " +
 				"          TU.EMP_NAME, TU.EMP_SURNAME, D.CHECK_STOCK_BY, D.CHECK_STOCK_ON ) " +
 
 				"SELECT D.D_ORDER_ID, D.SEQ_NO, D.CUP, D.SIZE, D.CUP_SAP, D.SIZE_SAP, D.REQ_QTY, D.PRICE, " +
@@ -338,12 +332,6 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	}
 
 	@Override
-	public void updateStatusCalDiscountByOrderNo(String orderNo) {
-		String sql = "UPDATE COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H SET STEP_ID = 24 WHERE ORDER_NO = ?";
-		jdbcTemplate.update(sql, orderNo);
-	}
-
-	@Override
 	public List<DiscountRateOrder> findTempByOrderNo(String orderNo) {
 		String baseSql = "SELECT DISTINCT DISCOUNT_RATE " + "FROM TEMP_CMY_DEMAND_ORDER_D_RATE  "
 				+ "WHERE ORDER_NO = ? AND CHECK_STOCK = '1' ";
@@ -360,8 +348,8 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	@Override
 	public List<DiscountRateOrder> findByOrderNo(String orderNo) {
 		String baseSql = "SELECT DISTINCT DISCOUNT_RATE " + "FROM CMY_DEMAND_ORDER_D_RATE  "
-				+ "WHERE ORDER_NO = ? AND CHECK_STOCK = '1' AND DISCOUNT_RATE IS NOT NULL "
-				+ "ORDER BY DISCOUNT_RATE";
+                + "WHERE ORDER_NO = ? AND CHECK_STOCK = '1' AND DISCOUNT_RATE IS NOT NULL "
+                + "ORDER BY DISCOUNT_RATE";
 
 		List<DiscountRateOrder> rateList = new ArrayList<>();
 		try {
@@ -767,44 +755,6 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 		}
 	}
 
-	@Override
-	public int updateCalDiscountRate(String orderNo) {
-		String sql = "UPDATE CMY_DEMAND_ORDER_D_RATE "
-				+ "SET CMY_DEMAND_ORDER_D_RATE.DISCOUNT_RATE = TEMP.DISCOUNT_RATE, "
-				+ "CMY_DEMAND_ORDER_D_RATE.DISCOUNT_ON = TEMP.DISCOUNT_ON, "
-				+ "CMY_DEMAND_ORDER_D_RATE.DISCOUNT_BY = TEMP.DISCOUNT_BY "
-				+ "FROM CMY_DEMAND_ORDER_D_RATE "
-				+ "INNER JOIN TEMP_CMY_DEMAND_ORDER_D_RATE TEMP ON CMY_DEMAND_ORDER_D_RATE.ROW_ID = TEMP.ROW_ID "
-				+ "WHERE CMY_DEMAND_ORDER_D_RATE.ORDER_NO = ?";
-
-		try {
-			return jdbcTemplate.update(sql, orderNo);
-		} catch (Exception e) {
-			System.out.println("Error updating discount rate: " + e.getMessage());
-			return 0;
-		}
-	}
-
-	@Override
-	public int updateCalTotalOrder() {
-		String sql = "INSERT INTO CM_TOTAL_DISCOUNTED ("
-				+ "DISC_ID, LOT_NO, ORDER_NO,TOTAL_QTY,DISC_PER_RATE,CREATED_ON,CREATED_BY,CONTRACT_ID ) "
-				+ "SELECT DISC_ID,LOT_NO,ORDER_NO,TOTAL_QTY,DISC_PER_RATE,CREATED_ON,CREATED_BY,CONTRACT_ID "
-				+ "FROM TEMP_CM_TOTAL_DISCOUNTED AS temp "
-				+ "WHERE NOT EXISTS ( "
-				+ "SELECT 1 "
-				+ "FROM CM_TOTAL_DISCOUNTED AS main "
-				+ "WHERE main.ORDER_NO = temp.ORDER_NO "
-				+ "AND main.CONTRACT_ID = temp.CONTRACT_ID "
-				+ "AND main.LOT_NO = temp.LOT_NO )";
-		try {
-			return jdbcTemplate.update(sql);
-		} catch (Exception e) {
-			System.out.println("Error updating total orders: " + e.getMessage());
-			return 0;
-		}
-	}
-
 	// ดั้งเดิม
 	@Override
 	public int updateOrderDetailbyOrderNoAndEmpId(String orderNo, List<String> busName, String empId) {
@@ -871,15 +821,14 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				+ "FROM dbo.CM_ITEM_SKU_ORIGINAL " + "GROUP BY LEFT(item_code, 10), " + "SUBSTRING(item_code, 7, 1), "
 				+ "SUBSTRING(item_code, 9, 2), " + "LEFT(item_code, 6), " + "SUBSTRING(item_code, 8, 1) " + "), "
 				+ "DemandData AS ( "
-				+ "SELECT H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], D.CUP, D.[SIZE], D.COLOR, (D.REQ_QTY * C.PRICE_EXCVAT) AS PRICE, "
-				+ "C.CUP_SAP, C.SIZE_SAP " + "FROM CMY_DEMAND_ORDER_H H "
+				+ "SELECT H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], D.CUP, D.[SIZE], D.COLOR, (D.REQ_QTY * D.PRICE_EXCVAT) AS PRICE, "
+				+ "D.CUP_SAP, D.SIZE_SAP " + "FROM CMY_DEMAND_ORDER_H H "
 				+ "LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO "
-				+ "LEFT JOIN CM_MAS_CUP_SIZES C ON D.CUP = C.CUP AND D.[SIZE] = C.[SIZE] AND C.PRODUCT_ID = D.PRODUCT_ID "
 				+ "LEFT JOIN CM_MAS_PRODUCTS PD ON PD.PRODUCT_ID = D.PRODUCT_ID "
 				+ "LEFT JOIN CM_MAS_PRODUCT_TYPE PY ON PY.PRODUCT_TYPE_ID = PD.PRODUCT_TYPE_ID "
 				+ "LEFT JOIN CM_MAS_BUSINESS MB ON MB.PRODCUT_TYPE_ID = PY.PRODUCT_TYPE_ID "
 				+ "WHERE H.STATUS_ID = 'A' AND MB.BUS_NAME IN (" + inSql + ") AND D.CHECK_STOCK_BY IS NULL "
-				+ "GROUP BY H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], D.CUP, D.[SIZE], D.COLOR, C.CUP_SAP, C.SIZE_SAP, C.PRICE_EXCVAT "
+				+ "GROUP BY H.ORDER_NO, H.ORDER_DATE, D.REQ_QTY, H.STEP_ID, D.[STYLE], D.CUP, D.[SIZE], D.COLOR, D.CUP_SAP, D.SIZE_SAP, D.PRICE_EXCVAT "
 				+ "), "
 				+ "OrderData AS (SELECT DISTINCT D.ORDER_NO, D.ORDER_DATE, D.CUP, D.[STYLE], D.SIZE, D.COLOR, S.ITEM_STYLE, D.PRICE, "
 				+ "S.ITEM_CUP, S.ITEM_SIZE, S.ITEM_COLOR, D.REQ_QTY, S.STOCK_QTY_BGK5, S.STOCK_QTY_G, D.STEP_ID, "
@@ -906,7 +855,6 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 
 		String countSql = "SELECT COUNT(DISTINCT H.ORDER_NO) " + "FROM CMY_DEMAND_ORDER_H H "
 				+ "LEFT JOIN CMY_DEMAND_ORDER_D D ON D.ORDER_NO = H.ORDER_NO "
-				+ "LEFT JOIN CM_MAS_CUP_SIZES C ON D.CUP = C.CUP AND D.[SIZE] = C.[SIZE] AND C.PRODUCT_ID = D.PRODUCT_ID "
 				+ "LEFT JOIN CM_MAS_PRODUCTS PD ON PD.PRODUCT_ID = D.PRODUCT_ID "
 				+ "LEFT JOIN CM_MAS_PRODUCT_TYPE PY ON PY.PRODUCT_TYPE_ID = PD.PRODUCT_TYPE_ID "
 				+ "LEFT JOIN CM_MAS_BUSINESS MB ON MB.PRODCUT_TYPE_ID = PY.PRODUCT_TYPE_ID "
@@ -992,11 +940,9 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 		String inSql = String.join(",", Collections.nCopies(busNames.size(), "?"));
 
 		String sql = "WITH DEMAND_DATA AS ( " +
-				"   SELECT D.STYLE, CS.CUP_SAP, CS.SIZE_SAP, D.COLOR, D.REQ_QTY " +
+				"   SELECT D.STYLE, D.CUP_SAP, D.SIZE_SAP, D.COLOR, D.REQ_QTY " +
 				"   FROM CMY_DEMAND_ORDER_D D " +
 				"   LEFT JOIN CM_MAS_PRODUCTS PD ON PD.PRODUCT_ID = D.PRODUCT_ID " +
-				"   LEFT JOIN CM_MAS_CUP_SIZES CS ON CS.PRODUCT_ID = D.PRODUCT_ID AND CS.CUP = D.CUP AND CS.SIZE = D.SIZE "
-				+
 				"   LEFT JOIN CM_MAS_PRODUCT_TYPE PT ON PT.PRODUCT_TYPE_ID = PD.PRODUCT_TYPE_ID " +
 				"   LEFT JOIN CM_MAS_PRODGRP_CODE PC ON PC.PRODGRP_CODE = LEFT(PD.PRODUCT_NAME, 3) " +
 				"       AND PC.PRODUCT_TYPE_ID = PD.PRODUCT_TYPE_ID " +
@@ -1046,11 +992,9 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 		String inSql = String.join(",", Collections.nCopies(busNames.size(), "?"));
 
 		String sql = "WITH DEMAND_DATA AS ( " +
-				"   SELECT D.STYLE, CS.CUP_SAP, CS.SIZE_SAP, D.COLOR, D.REQ_QTY " +
+				"   SELECT D.STYLE, D.CUP_SAP, D.SIZE_SAP, D.COLOR, D.REQ_QTY " +
 				"   FROM CMY_DEMAND_ORDER_D D " +
 				"   LEFT JOIN CM_MAS_PRODUCTS PD ON PD.PRODUCT_ID = D.PRODUCT_ID " +
-				"   LEFT JOIN CM_MAS_CUP_SIZES CS ON CS.PRODUCT_ID = D.PRODUCT_ID AND CS.CUP = D.CUP AND CS.SIZE = D.SIZE "
-				+
 				"   LEFT JOIN CM_MAS_PRODUCT_TYPE PT ON PT.PRODUCT_TYPE_ID = PD.PRODUCT_TYPE_ID " +
 				"   LEFT JOIN CM_MAS_PRODGRP_CODE PC ON PC.PRODGRP_CODE = LEFT(PD.PRODUCT_NAME, 3) " +
 				"       AND PC.PRODUCT_TYPE_ID = PD.PRODUCT_TYPE_ID " +
@@ -1100,39 +1044,6 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	}
 
 	@Override
-	public int insertToTempDiscountRate(int contractId) {
-
-		String selectQuery = "SELECT DISC_ID, LOT_NO, DISC_SEQ_ID, DISC_SEQ_CYCLE, CONTRACT_ID, DISC_MIN_ITEM_QTY, "
-				+ "DISC_MAX_ITEM_QTY, DISC_PER_RATE ,ACTIVE "
-				+ "FROM CM_MAS_DISCOUNTRATES WHERE CONTRACT_ID = ?";
-
-		String insertQuery = "INSERT INTO TEMP_CM_MAS_DISCOUNTRATES (DISC_ID, LOT_NO, DISC_SEQ_ID,  "
-				+ "DISC_SEQ_CYCLE, CONTRACT_ID, DISC_MIN_ITEM_QTY, DISC_MAX_ITEM_QTY,DISC_PER_RATE,ACTIVE )  "
-				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-		List<Map<String, Object>> rows = jdbcTemplate.queryForList(selectQuery, contractId);
-
-		int insertCount = 0;
-
-		for (Map<String, Object> row : rows) {
-
-			insertCount += jdbcTemplate.update(insertQuery, row.get("DISC_ID"), row.get("LOT_NO"),
-					row.get("DISC_SEQ_ID"), row.get("DISC_SEQ_CYCLE"), row.get("CONTRACT_ID"),
-					row.get("DISC_MIN_ITEM_QTY"),
-					row.get("DISC_MAX_ITEM_QTY"), row.get("DISC_PER_RATE"), row.get("ACTIVE"));
-		}
-
-		return insertCount;
-	}
-
-	@Override
-	public int deleteTempDiscountRateByContractId(int contractId) {
-		String sql = "DELETE FROM COSMY_ONLINE.dbo.TEMP_CM_MAS_DISCOUNTRATES " + "WHERE CONTRACT_ID = ? ";
-
-		return jdbcTemplate.update(sql, contractId);
-	}
-
-	@Override
 	public int updateActiveDiscountRateByContractId(int contractId) {
 		String sql = "UPDATE CM_MAS_DISCOUNTRATES "
 				+ "SET CM_MAS_DISCOUNTRATES.ACTIVE = TEMP_CM_MAS_DISCOUNTRATES.ACTIVE"
@@ -1147,22 +1058,6 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 			System.out.println("Error update Discount rate : " + e.getMessage());
 			return 0;
 		}
-	}
-
-	@Override
-	public List<Product> findProductByOrderNoAndCheckQty(String orderNo) {
-		// TODO Auto-generated method stub
-		// ทำขึ้นมาเฉยๆ เพื่อไม่ให้ throw
-		List<Product> list = new ArrayList<>();
-		return list;
-		// throw new UnsupportedOperationException("Unimplemented method
-		// 'findProductByOrderNoAndCheckQty'");
-	}
-
-	@Override
-	public int deleteByOrderNoAndContractId(String orderNo, int contractId) {
-		// TODO Auto-generated method stub
-		throw new UnsupportedOperationException("Unimplemented method 'deleteByOrderNoAndContractId'");
 	}
 
 	public List<OrderSAPInfo> findOrderSAPInfomationByOrderNo(String orderNo) {
