@@ -855,47 +855,6 @@ public class OrderService {
 		return response;
 	}
 
-	public int cancelCalculateDiscountRate(String orderNo, String createdBy) {
-		int response = 0;
-		try {
-			int contractId = orderRepositoryJdbc.findContractId(orderNo);
-			orderRepositoryJdbc.deleteByOrderNoAndContractId(orderNo, contractId);
-			response = orderRepositoryJdbc.deleteOrderRateByOrderNo(orderNo);
-
-		} catch (DataAccessException e) {
-
-			System.out.println("Database access error: " + e.getMessage());
-			databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 500, e.getMessage(), createdBy);
-		} catch (Exception e) {
-
-			System.out.println("An error occurred: " + e.getMessage());
-			databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 500, e.getMessage(), createdBy);
-		}
-		databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 200, response, createdBy);
-		return response;
-	}
-
-	public int updateCalDiscountRate(String orderNo, String createdBy) {
-		int response = 0;
-		try {
-			response = orderRepositoryJdbc.updateCalDiscountRate(orderNo);
-
-			orderRepositoryJdbc.updateCalTotalOrder();
-			orderRepositoryJdbc.updateStatusCalDiscountByOrderNo(orderNo);
-
-		} catch (DataAccessException e) {
-
-			System.out.println("Database access error: " + e.getMessage());
-			databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), createdBy);
-		} catch (Exception e) {
-
-			System.out.println("An error occurred: " + e.getMessage());
-			databaseLogger.log("Update Discount", "/order/update discount", orderNo, 500, e.getMessage(), createdBy);
-		}
-		databaseLogger.log("Cancel Discount", "/order/Canceldiscount", orderNo, 200, response, createdBy);
-		return response;
-	}
-
 	// ดั้งเดิม
 	public ResponseDTO checkStock(String orderNo, List<String> busName, String empId) {
 		ResponseDTO response = new ResponseDTO();
