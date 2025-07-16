@@ -114,7 +114,7 @@
 	<group name="Group1">
 		<groupExpression><![CDATA[$F{orderno}]]></groupExpression>
 		<groupHeader>
-			<band height="132">
+			<band height="121">
 				<staticText>
 					<reportElement x="10" y="2" width="70" height="30" uuid="484a7e1c-9891-4465-aa92-0abebbaa54a5"/>
 					<textElement>
@@ -144,7 +144,7 @@
 					<text><![CDATA[ชื่อลูกค้า :]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="215" y="36" width="58" height="30" uuid="e22eaf47-c991-4ee2-8293-d3f3b72a51a0"/>
+					<reportElement x="248" y="36" width="58" height="30" uuid="e22eaf47-c991-4ee2-8293-d3f3b72a51a0"/>
 					<textElement>
 						<font fontName="TH SarabunPSK" size="18" isBold="true"/>
 					</textElement>
@@ -158,21 +158,21 @@
 					<textFieldExpression><![CDATA[$F{orderno}]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement x="92" y="38" width="38" height="30" uuid="776fe364-d78e-443a-a02b-07114c8beaeb"/>
+					<reportElement x="92" y="38" width="67" height="28" uuid="776fe364-d78e-443a-a02b-07114c8beaeb"/>
 					<textElement>
 						<font fontName="TH SarabunPSK" size="18"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{custname}]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement x="129" y="38" width="40" height="30" uuid="60c21460-6a0f-40c5-8a4a-10d1115ada60"/>
+					<reportElement x="159" y="38" width="81" height="28" uuid="60c21460-6a0f-40c5-8a4a-10d1115ada60"/>
 					<textElement>
 						<font fontName="TH SarabunPSK" size="18"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{custsurename}]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement x="92" y="70" width="454" height="60" uuid="0e3ce672-8e98-4af5-83fb-15e7a243c131"/>
+					<reportElement x="92" y="70" width="454" height="50" uuid="0e3ce672-8e98-4af5-83fb-15e7a243c131"/>
 					<textElement>
 						<font fontName="TH SarabunPSK" size="18"/>
 					</textElement>
@@ -181,7 +181,7 @@
 + ($F{shipprovince}.equals("-") ? "" : $F{shipprovince} )]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement x="282" y="36" width="119" height="30" uuid="efe43ae2-d566-4626-b56a-5cfe01dfc05d"/>
+					<reportElement x="306" y="36" width="119" height="30" uuid="efe43ae2-d566-4626-b56a-5cfe01dfc05d"/>
 					<textElement>
 						<font fontName="TH SarabunPSK" size="18"/>
 					</textElement>
@@ -268,7 +268,7 @@
 					</textElement>
 					<text><![CDATA[รวมเงินทั้งสิ้น]]></text>
 				</staticText>
-				<textField>
+				<textField pattern="#,##0">
 					<reportElement x="371" y="0" width="68" height="30" uuid="8e358005-7090-4a87-bba1-7fb5160c690e"/>
 					<textElement textAlignment="Right">
 						<font fontName="TH SarabunPSK" size="18"/>
@@ -276,7 +276,7 @@
 					<textFieldExpression><![CDATA[$V{qty1}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00">
-					<reportElement x="480" y="0" width="54" height="30" uuid="69bba0dc-a696-4897-b37b-005ae356f59f"/>
+					<reportElement x="460" y="0" width="74" height="30" uuid="69bba0dc-a696-4897-b37b-005ae356f59f"/>
 					<textElement textAlignment="Right">
 						<font fontName="TH SarabunPSK" size="18"/>
 					</textElement>
@@ -286,14 +286,14 @@
 					<reportElement x="0" y="265" width="100" height="1" uuid="f4b1c0d3-ea8f-402e-b69f-00a5d1262ec9"/>
 				</break>
 				<textField pattern="#,##0.00">
-					<reportElement x="484" y="35" width="50" height="30" uuid="13a1a20c-f114-4286-a3b4-f2ad1327deda"/>
+					<reportElement x="460" y="35" width="74" height="30" uuid="13a1a20c-f114-4286-a3b4-f2ad1327deda"/>
 					<textElement textAlignment="Right">
 						<font fontName="TH SarabunPSK" size="18"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{vat_amount1}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00">
-					<reportElement x="481" y="70" width="54" height="30" uuid="e9a418c4-953a-48aa-90c6-e4329d1b3f80"/>
+					<reportElement x="460" y="70" width="74" height="30" uuid="e9a418c4-953a-48aa-90c6-e4329d1b3f80"/>
 					<textElement textAlignment="Right">
 						<font fontName="TH SarabunPSK" size="18"/>
 					</textElement>
@@ -397,8 +397,8 @@
 					</textElement>
 					<textFieldExpression><![CDATA[$F{billingno}]]></textFieldExpression>
 				</textField>
-				<textField>
-					<reportElement x="389" y="-1" width="50" height="25" uuid="38e09adc-29ea-4b76-a957-dbe06b4e9393">
+				<textField pattern="#,##0">
+					<reportElement x="371" y="-1" width="68" height="25" uuid="38e09adc-29ea-4b76-a957-dbe06b4e9393">
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					</reportElement>
 					<textElement textAlignment="Right">
@@ -407,7 +407,7 @@
 					<textFieldExpression><![CDATA[$F{qty}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00">
-					<reportElement x="479" y="-1" width="54" height="25" uuid="a0a8f2d5-36cb-4eec-9af2-b5642dd1a69a">
+					<reportElement x="460" y="-1" width="74" height="25" uuid="a0a8f2d5-36cb-4eec-9af2-b5642dd1a69a">
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					</reportElement>
 					<textElement textAlignment="Right">

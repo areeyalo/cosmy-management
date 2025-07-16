@@ -1262,10 +1262,10 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 												        MIN(H.BILLING_DATE) AS billingdate
 						  FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H H
 						  JOIN COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_D D ON H.ORDER_NO = D.ORDER_NO AND H.SALES_ID = D.SALES_ID
-						  JOIN COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO AND DH.STEP_ID >= 50 AND DH.STEP_ID != 99
+						  JOIN COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO 
 						  JOIN COSMY_ONLINE.dbo.CM_MAS_PRODUCTS P ON LEFT(D.MATERIAL, 6) = P.PRODUCT_NAME
 						  WHERE CONVERT(DATE, H.BILLING_DATE) BETWEEN ? AND ?
-						   AND H.SALES_ORDER_NO LIKE ?
+						   AND H.SALES_ORDER_NO LIKE ? AND DH.STEP_ID >= 50 AND DH.STEP_ID != 99
 						  GROUP BY H.ORDER_NO
 						  ORDER BY H.ORDER_NO DESC
 						  OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
@@ -1294,10 +1294,10 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 
 												    FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H H
 												    JOIN COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_D D ON H.ORDER_NO = D.ORDER_NO AND H.SALES_ID = D.SALES_ID
-												    JOIN COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO AND DH.STEP_ID >= 50 AND DH.STEP_ID != 99
+												    JOIN COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO 
 												    JOIN COSMY_ONLINE.dbo.CM_MAS_PRODUCTS P ON LEFT(D.MATERIAL, 6) = P.PRODUCT_NAME
 												    WHERE CONVERT(DATE, H.BILLING_DATE) BETWEEN ? AND ?
-												    AND H.ORDER_NO LIKE ?
+												    AND H.ORDER_NO LIKE ? AND DH.STEP_ID >= 50 AND DH.STEP_ID != 99
 												    GROUP BY H.ORDER_NO
 												    ORDER BY H.ORDER_NO DESC
 												    OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
@@ -1323,6 +1323,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 
 		return orderList;
 	}
+
 
 	@Override
 	public long countPackingItems(String startDate, String endDate, String search) {
@@ -1380,93 +1381,110 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	@Override
 	public List<SaleOrderPrintPackingDTO> findByOrderNoAndBillingDate(String orderno) {
 
-		String sSql = "WITH numberedrows AS ( " +
-				"    SELECT  " +
-				"        order_no AS orderno, " +
-				"        sales_order_no AS salesorderno, " +
-				"        productcode, " +
-				"        sizecolors, " +
-				"        qty, " +
-				"        billing_date, " +
-				"        building, " +
+		String sSql = "WITH numberedrows AS (  " +
+				"    SELECT   " +
+				"        order_no AS orderno,  " +
+				"        sales_order_no AS salesorderno,  " +
+				"        productcode,  " +
+				"        sizecolors,  " +
+				"        qty,  " +
+				"        billing_date,  " +
+				"        building,  " +
 				"        floor, " +
-				"        FLOOR((ROW_NUMBER() OVER ( " +
-				"            PARTITION BY order_no, sales_order_no, productcode  " +
-				"            ORDER BY sizecolors " +
-				"        ) - 1) / 4) AS row_num, " +
-				"        ROW_NUMBER() OVER ( " +
-				"            PARTITION BY order_no, sales_order_no, productcode  " +
-				"            ORDER BY sizecolors " +
-				"        ) AS sort_num " +
-				"    FROM ( " +
-				"        SELECT   " +
-				"            h.order_no, " +
-				"            h.sales_order_no, " +
-				"            LEFT(d.material, 7) AS productcode, " +
+				"        lot, " +
+				"        storage, " +
+				"        stge_loc, " +
+				"        FLOOR((ROW_NUMBER() OVER (  " +
+				"            PARTITION BY order_no, sales_order_no, productcode,lot   " +
+				"            ORDER BY sizecolors  " +
+				"        ) - 1) / 4) AS row_num,  " +
+				"        ROW_NUMBER() OVER (  " +
+				"            PARTITION BY order_no, sales_order_no, productcode,lot " +
+				"            ORDER BY sizecolors  " +
+				"        ) AS sort_num  " +
+				"    FROM (  " +
+				"        SELECT    " +
+				"            h.order_no,  " +
+				"            h.sales_order_no,  " +
+				"            LEFT(d.material, 6) AS productcode, " +
+				"            SUBSTRING(d.material, 11, 13) AS lot, " +
 				"            SUBSTRING(d.material, 8, 3) AS sizecolors, " +
-				"            SUM(d.CUM_CF_QTY) AS qty,   " +
-				"            CAST(h.billing_date AS DATE ) AS billing_date, " +
-				"            p.building AS building, " +
-				"            p.floor AS floor " +
-				"        FROM cosmy_online.dbo.cm_sap_sales_order_h h  " +
-				"        JOIN cosmy_online.dbo.cm_sap_sales_order_d d  " +
-				"            ON h.order_no = d.order_no AND h.sales_id = d.sales_id  " +
-				"        JOIN cosmy_online.dbo.cmy_demand_order_h dh  " +
-				"            ON h.order_no = dh.order_no AND dh.step_id >= 50 AND dh.step_id != 99  " +
-				"        JOIN cosmy_online.dbo.cm_mas_products p  " +
-				"            ON LEFT(d.material, 6) = p.product_name  " +
-				"        WHERE h.order_no = ? " +
-				"        GROUP BY h.order_no, h.sales_order_no, LEFT(d.material, 7), SUBSTRING(d.material, 8, 3),p.building,p.floor,h.billing_date "
-				+
-				"    ) AS subquery1 " +
+				"            SUM(d.CUM_CF_QTY) AS qty,  " +
+				"            CAST(h.billing_date AS DATE ) AS billing_date,  " +
+				"            p.building AS building,  " +
+				"            p.floor AS floor, " +
+				"            p.pick_storage AS storage, " +
+				"            d.stge_loc AS stge_loc " +
+				"        FROM cosmy_online.dbo.cm_sap_sales_order_h h   " +
+				"        LEFT JOIN cosmy_online.dbo.cm_sap_sales_order_d d   " +
+				"            ON h.order_no = d.order_no AND h.sales_id = d.sales_id   " +
+				"        INNER JOIN cosmy_online.dbo.cmy_demand_order_h dh   " +
+				"            ON h.order_no = dh.order_no   " +
+				"        INNER JOIN cosmy_online.dbo.cm_mas_products p   " +
+				"            ON LEFT(d.material, 6) = p.product_name   " +
+				"        WHERE dh.step_id >= 50 AND dh.step_id != 99 AND h.order_no = ? " +
+				"        GROUP BY h.order_no, h.sales_order_no, LEFT(d.material, 6), " +
+				"                 SUBSTRING(d.material, 8, 3), SUBSTRING(d.material, 11, 13), " +
+				"                 p.building, p.floor, h.billing_date, p.pick_storage, d.stge_loc  " +
+				"    ) AS subquery1  " +
 				"), " +
-				"groupeddata AS ( " +
-				"    SELECT  " +
-				"        orderno, " +
-				"        salesorderno, " +
-				"        productcode, " +
+				"groupeddata AS (  " +
+				"    SELECT   " +
+				"        orderno,  " +
+				"        salesorderno,  " +
+				"        productcode,  " +
+				"        building,  " +
+				"        floor, " +
+				"        storage, " +
+				"        lot, " +
+				"        stge_loc, " +
+				"        billing_date AS billingdate,    " +
+				"        (sort_num - 1) / 4 AS sortrow,  " +
+				"        MAX(CASE WHEN (sort_num - 1) % 4 = 0 THEN CONCAT(sizecolors, ' / ', qty) END) AS col1,   " +
+				"        MAX(CASE WHEN (sort_num - 1) % 4 = 1 THEN CONCAT(sizecolors, ' / ', qty) END) AS col2,   " +
+				"        MAX(CASE WHEN (sort_num - 1) % 4 = 2 THEN CONCAT(sizecolors, ' / ', qty) END) AS col3,   " +
+				"        MAX(CASE WHEN (sort_num - 1) % 4 = 3 THEN CONCAT(sizecolors, ' / ', qty) END) AS col4,   " +
+				"        SUM(qty) AS total_qty,  " +
+				"        FORMAT(GETDATE(), 'dd/MM/yyyy HH:mm:ss', 'th-TH') AS timestamp  " +
+				"    FROM numberedrows  " +
+				"    GROUP BY   " +
+				"        orderno,  " +
+				"        salesorderno,  " +
+				"        productcode,  " +
+				"        billing_date,  " +
 				"        building, " +
 				"        floor, " +
-				"        billing_date AS billingdate,   " +
-				"        (sort_num - 1) / 4 AS sortrow, " +
-				"        MAX(CASE WHEN (sort_num - 1) % 4 = 0 THEN CONCAT(sizecolors, ' / ', qty) END) AS col1,  " +
-				"        MAX(CASE WHEN (sort_num - 1) % 4 = 1 THEN CONCAT(sizecolors, ' / ', qty) END) AS col2,  " +
-				"        MAX(CASE WHEN (sort_num - 1) % 4 = 2 THEN CONCAT(sizecolors, ' / ', qty) END) AS col3,  " +
-				"        MAX(CASE WHEN (sort_num - 1) % 4 = 3 THEN CONCAT(sizecolors, ' / ', qty) END) AS col4,  " +
-				"        SUM(qty) AS total_qty, " +
-				"        FORMAT(GETDATE(), 'dd/MM/yyyy HH:mm:ss', 'th-TH') AS timestamp " +
-				"    FROM numberedrows " +
-				"    GROUP BY  " +
-				"        orderno, " +
-				"        salesorderno, " +
-				"        productcode, " +
-				"        billing_date, " +
-				"        building, " +
-				"        floor, " +
-				"        (sort_num - 1) / 4 " +
-				") " +
-				"SELECT  " +
-				"    orderno, " +
-				"    salesorderno, " +
+				"        lot, " +
+				"        stge_loc, " +
+				"        storage, " +
+				"        (sort_num - 1) / 4  " +
+				")  " +
+				"SELECT   " +
+				"    orderno,  " +
+				"    salesorderno,  " +
 				"    productcode, " +
-				"    ISNULL(col1, '') AS col1, " +
-				"    ISNULL(col2, '') AS col2, " +
-				"    ISNULL(col3, '') AS col3, " +
+				"    ISNULL(lot, '-') AS lot, " +
+				"    ISNULL(stge_loc, '-') AS stge_loc, " +
+				"    ISNULL(col1, '') AS col1,  " +
+				"    ISNULL(col2, '') AS col2,  " +
+				"    ISNULL(col3, '') AS col3,  " +
 				"    ISNULL(col4, '') AS col4, " +
 				"    sortrow, " +
-				"    CASE  " +
-				"        WHEN sortrow = 0 THEN SUM(total_qty) OVER (PARTITION BY orderno, salesorderno, productcode) " +
-				"        ELSE NULL " +
-				"    END AS qty, " +
-				"    ISNULL(building, '-') AS building, " +
+				"    CASE   " +
+				"        WHEN sortrow = 0 THEN SUM(total_qty) OVER (PARTITION BY orderno, salesorderno, productcode,lot)  "
+				+
+				"        ELSE NULL  " +
+				"    END AS qty,  " +
+				"    ISNULL(building, '-') AS building,  " +
 				"    ISNULL(floor, '-') AS floor, " +
-				"    FORMAT(CONVERT(DATE, billingdate, 103), 'dd/MM/yyyy', 'th-TH') AS billingdate, " +
-				"    FORMAT(GETDATE(), 'dd/MM/yyyy HH:mm:ss', 'th-TH') AS timestamp " +
-				"FROM groupeddata " +
-				"ORDER BY  " +
-				"    orderno ASC, " +
-				"    salesorderno ASC, " +
-				"    productcode ASC, " +
+				"    ISNULL(storage, '-') AS storage,  " +
+				"    FORMAT(CONVERT(DATE, billingdate, 103), 'dd/MM/yyyy', 'th-TH') AS billingdate,  " +
+				"    FORMAT(GETDATE(), 'dd/MM/yyyy HH:mm:ss', 'th-TH') AS timestamp  " +
+				"FROM groupeddata  " +
+				"ORDER BY   " +
+				"    orderno ASC,  " +
+				"    salesorderno ASC,  " +
+				"    productcode ASC,  " +
 				"    sortrow ASC;";
 
 		List<Object> params = new ArrayList<>();
@@ -1484,7 +1502,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 		return response;
 	}
 
-	@Override
+@Override
 	public List<SaleOrderPrintPackingDTO> findSummaryReportOrderNo(String orderno) {
 
 		String sSql = "SELECT " +
@@ -1507,14 +1525,14 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				"JOIN cosmy_online.dbo.cm_sap_sales_order_d d " +
 				"  ON h.order_no = d.order_no AND h.sales_id = d.sales_id " +
 				"JOIN cosmy_online.dbo.cmy_demand_order_h dh " +
-				"  ON h.order_no = dh.order_no AND dh.step_id >= 50 AND dh.step_id != 99 " +
+				"  ON h.order_no = dh.order_no  " +
 				"JOIN cosmy_online.dbo.cm_mas_customers c " +
 				"  ON dh.customer_id = c.customer_id " +
 				"JOIN cosmy_online.dbo.cm_mas_company cp " +
 				"  ON cp.company_id = c.company_id " +
 				"JOIN cosmy_online.dbo.cm_shipping_address ad " +
 				"  ON ad.company_id = cp.company_id " +
-				"WHERE h.order_no = ? " +
+				"WHERE dh.step_id >= 50 AND dh.step_id != 99 AND h.order_no = ? " +
 				"GROUP BY " +
 				"  h.order_no, h.sales_order_no, h.delivery_no, h.billing_no, h.tot_amount, " +
 				"  h.billing_date, c.cust_name, c.cust_surname, cp.company_name, ad.ship_address,ad.ship_district,ad.ship_province ";

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Created with Jaspersoft Studio version 6.16.0.final using JasperReports Library version 6.16.0-48579d909b7943b64690c65c71e07e0b80981928  -->
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="PrintPackingReport" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="d0d5c46d-a54c-4f59-8c37-c1f5e5ed4639">
-	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="COSMY_ONLINE"/>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="PrintPackingReportEdit" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="d0d5c46d-a54c-4f59-8c37-c1f5e5ed4639">
 	<property name="com.jaspersoft.studio.unit." value="pixel"/>
 	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
 	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
@@ -12,6 +11,7 @@
 	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
 	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
 	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Cosmy.jrdax"/>
 	<queryString>
 		<![CDATA[]]>
 	</queryString>
@@ -26,6 +26,14 @@
 	<field name="productcode" class="java.lang.String">
 		<property name="com.jaspersoft.studio.field.name" value="productcode"/>
 		<property name="com.jaspersoft.studio.field.label" value="productcode"/>
+	</field>
+	<field name="lot" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="lot"/>
+		<property name="com.jaspersoft.studio.field.label" value="lot"/>
+	</field>
+	<field name="stge_loc" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="stge_loc"/>
+		<property name="com.jaspersoft.studio.field.label" value="stge_loc"/>
 	</field>
 	<field name="col1" class="java.lang.String">
 		<property name="com.jaspersoft.studio.field.name" value="col1"/>
@@ -59,6 +67,10 @@
 		<property name="com.jaspersoft.studio.field.name" value="floor"/>
 		<property name="com.jaspersoft.studio.field.label" value="floor"/>
 	</field>
+	<field name="storage" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="storage"/>
+		<property name="com.jaspersoft.studio.field.label" value="storage"/>
+	</field>
 	<field name="billingdate" class="java.lang.String">
 		<property name="com.jaspersoft.studio.field.name" value="billingdate"/>
 		<property name="com.jaspersoft.studio.field.label" value="billingdate"/>
@@ -88,33 +100,33 @@
 		<groupExpression><![CDATA[$F{salesorderno}]]></groupExpression>
 	</group>
 	<group name="Group2" isStartNewPage="true" keepTogether="true">
-		<groupExpression><![CDATA[$F{salesorderno} + $F{building} + $F{floor}]]></groupExpression>
+		<groupExpression><![CDATA[$F{building} + $F{floor} + $F{storage}]]></groupExpression>
 		<groupHeader>
-			<band height="124">
+			<band height="132">
 				<staticText>
-					<reportElement x="209" y="40" width="80" height="30" uuid="9489a5f8-6fe4-4c75-9424-bcea82e61e8b"/>
-					<textElement>
-						<font fontName="TH SarabunPSK" size="18" isBold="true"/>
+					<reportElement x="206" y="40" width="80" height="30" uuid="9489a5f8-6fe4-4c75-9424-bcea82e61e8b"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="14" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Sales Order :]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="10" y="70" width="80" height="30" uuid="c511efe9-3e86-42f5-98d8-f8ec8b119aa5"/>
-					<textElement>
-						<font fontName="TH SarabunPSK" size="18" isBold="true"/>
+					<reportElement x="2" y="70" width="65" height="30" uuid="c511efe9-3e86-42f5-98d8-f8ec8b119aa5"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="14" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Order No :]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="10" y="100" width="60" height="24" uuid="0044c6ba-be89-4782-9c2d-9b25cf7342e4"/>
-					<textElement>
+					<reportElement x="170" y="100" width="60" height="24" uuid="0044c6ba-be89-4782-9c2d-9b25cf7342e4"/>
+					<textElement verticalAlignment="Middle">
 						<font fontName="TH SarabunPSK" size="18" isBold="true"/>
 					</textElement>
 					<text><![CDATA[อาคาร   : ]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="159" y="101" width="37" height="23" uuid="c9cebeae-fdae-4b84-9719-7df75dca2e4e"/>
-					<textElement>
+					<reportElement x="310" y="100" width="37" height="24" uuid="c9cebeae-fdae-4b84-9719-7df75dca2e4e"/>
+					<textElement verticalAlignment="Middle">
 						<font fontName="TH SarabunPSK" size="18" isBold="true"/>
 					</textElement>
 					<text><![CDATA[ชั้น   : ]]></text>
@@ -126,61 +138,75 @@
 					</jr:barbecue>
 				</componentElement>
 				<textField>
-					<reportElement x="289" y="40" width="146" height="30" uuid="74160e47-e627-498b-a78c-dd76f5f26b34"/>
-					<textElement>
-						<font fontName="TH SarabunPSK" size="18"/>
+					<reportElement x="286" y="40" width="146" height="30" uuid="74160e47-e627-498b-a78c-dd76f5f26b34"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="14"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{salesorderno}]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement x="90" y="70" width="90" height="28" uuid="14f3f317-d49e-417b-9b44-7dbc07a36c0d"/>
-					<textElement>
-						<font fontName="TH SarabunPSK" size="18"/>
+					<reportElement x="67" y="70" width="83" height="28" uuid="14f3f317-d49e-417b-9b44-7dbc07a36c0d"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="14"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{orderno}]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement x="74" y="102" width="74" height="22" uuid="d35bf6cf-00dd-4bd4-8a97-d9397c8634ec"/>
-					<textElement>
+					<reportElement x="230" y="100" width="74" height="24" uuid="d35bf6cf-00dd-4bd4-8a97-d9397c8634ec"/>
+					<textElement verticalAlignment="Middle">
 						<font fontName="TH SarabunPSK" size="18"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{building}]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement x="204" y="102" width="56" height="22" uuid="9c51318c-5043-4997-9907-fc3e90984fde"/>
-					<textElement>
+					<reportElement x="347" y="100" width="56" height="24" uuid="9c51318c-5043-4997-9907-fc3e90984fde"/>
+					<textElement verticalAlignment="Middle">
 						<font fontName="TH SarabunPSK" size="18"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{floor}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="2" y="100" width="65" height="24" uuid="c4fbfb31-40a0-40e2-9449-d889385d96a1"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="14" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Storage :]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="67" y="100" width="83" height="24" uuid="57f79468-f19f-4b9a-95fd-cab7ffdea77c"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="14"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{storage}]]></textFieldExpression>
 				</textField>
 			</band>
 		</groupHeader>
 		<groupFooter>
 			<band height="96">
 				<staticText>
-					<reportElement x="20" y="11" width="60" height="30" uuid="cde37c6e-84d8-4a9d-9f15-7ba233913903"/>
-					<textElement>
+					<reportElement x="30" y="10" width="60" height="30" uuid="cde37c6e-84d8-4a9d-9f15-7ba233913903"/>
+					<textElement verticalAlignment="Middle">
 						<font fontName="TH SarabunPSK" size="18" isBold="true"/>
 					</textElement>
 					<text><![CDATA[ผู้เบิกสินค้า]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="472" y="11" width="60" height="30" uuid="fa7100a4-f681-40e4-9dc6-19ef58f4c022"/>
-					<textElement>
+					<reportElement x="465" y="11" width="60" height="30" uuid="fa7100a4-f681-40e4-9dc6-19ef58f4c022"/>
+					<textElement verticalAlignment="Middle">
 						<font fontName="TH SarabunPSK" size="18" isBold="true"/>
 					</textElement>
 					<text><![CDATA[ผู้รับสินค้า]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="12" y="51" width="77" height="24" uuid="8d587d2a-f410-4c47-a213-4d5375ce006b"/>
-					<textElement>
+					<reportElement x="22" y="50" width="77" height="24" uuid="8d587d2a-f410-4c47-a213-4d5375ce006b"/>
+					<textElement verticalAlignment="Middle">
 						<font fontName="TH SarabunPSK" size="14" isBold="false"/>
 					</textElement>
 					<text><![CDATA[................................]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="245" y="11" width="88" height="30" uuid="59d889db-f318-4436-bc9e-da9e60b9fd40"/>
-					<textElement>
+					<reportElement x="238" y="11" width="88" height="30" uuid="59d889db-f318-4436-bc9e-da9e60b9fd40"/>
+					<textElement verticalAlignment="Middle">
 						<font fontName="TH SarabunPSK" size="18" isBold="true"/>
 					</textElement>
 					<text><![CDATA[ผู้ตรวจสอบสินค้า]]></text>
@@ -189,15 +215,15 @@
 					<reportElement x="0" y="81" width="76" height="1" uuid="cba45d11-b392-494f-a32a-dea1710453aa"/>
 				</break>
 				<staticText>
-					<reportElement x="250" y="51" width="75" height="24" uuid="ba66b6e0-c2f5-4ff9-9f7d-36c5468559bc"/>
-					<textElement>
+					<reportElement x="243" y="51" width="75" height="24" uuid="ba66b6e0-c2f5-4ff9-9f7d-36c5468559bc"/>
+					<textElement verticalAlignment="Middle">
 						<font fontName="TH SarabunPSK" size="14" isBold="false"/>
 					</textElement>
 					<text><![CDATA[................................]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="462" y="51" width="80" height="24" uuid="327da9bc-6dd2-4e5f-80f6-ed8180aa507f"/>
-					<textElement>
+					<reportElement x="455" y="51" width="80" height="24" uuid="327da9bc-6dd2-4e5f-80f6-ed8180aa507f"/>
+					<textElement verticalAlignment="Middle">
 						<font fontName="TH SarabunPSK" size="14" isBold="false"/>
 					</textElement>
 					<text><![CDATA[................................]]></text>
@@ -208,9 +234,9 @@
 	<group name="Group3" isReprintHeaderOnEachPage="true" keepTogether="true">
 		<groupExpression><![CDATA[$F{floor}]]></groupExpression>
 		<groupHeader>
-			<band height="47">
+			<band height="32">
 				<line>
-					<reportElement x="0" y="10" width="555" height="1" uuid="1ca09e6d-5749-44b4-b308-f2056f4b958a">
+					<reportElement x="0" y="2" width="555" height="1" uuid="1ca09e6d-5749-44b4-b308-f2056f4b958a">
 						<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
 					</reportElement>
 					<graphicElement>
@@ -218,50 +244,64 @@
 					</graphicElement>
 				</line>
 				<staticText>
-					<reportElement x="20" y="15" width="100" height="22" uuid="00b4b005-fc4d-4333-a9be-29f382755b1e"/>
-					<textElement verticalAlignment="Middle">
-						<font fontName="TH SarabunPSK" size="18" isBold="true"/>
+					<reportElement x="0" y="5" width="70" height="22" uuid="00b4b005-fc4d-4333-a9be-29f382755b1e"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="11" isBold="true"/>
 					</textElement>
-					<text><![CDATA[PRODUCT-CODE]]></text>
+					<text><![CDATA[STORAGE]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="175" y="15" width="104" height="22" uuid="51c0af1a-0a39-4b4f-9460-efe4fd47152d"/>
-					<textElement verticalAlignment="Middle">
-						<font fontName="TH SarabunPSK" size="18" isBold="true"/>
+					<reportElement x="70" y="5" width="63" height="22" uuid="51c0af1a-0a39-4b4f-9460-efe4fd47152d"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="11" isBold="true"/>
 					</textElement>
-					<text><![CDATA[SIZE COLORS/QTY]]></text>
+					<text><![CDATA[LOT]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="497" y="15" width="38" height="23" uuid="de12a4e7-120e-42f5-b261-f4155344d13a"/>
+					<reportElement x="510" y="5" width="38" height="23" uuid="de12a4e7-120e-42f5-b261-f4155344d13a"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
-						<font fontName="TH SarabunPSK" size="18" isBold="true"/>
+						<font fontName="SansSerif" size="11" isBold="true"/>
 					</textElement>
 					<text><![CDATA[QTY]]></text>
 				</staticText>
 				<line>
-					<reportElement x="1" y="42" width="555" height="1" uuid="9f8b192d-c0fb-4889-8be9-4a618fcd6e09">
+					<reportElement x="1" y="30" width="555" height="1" uuid="9f8b192d-c0fb-4889-8be9-4a618fcd6e09">
 						<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
 					</reportElement>
 					<graphicElement>
 						<pen lineWidth="0.5"/>
 					</graphicElement>
 				</line>
+				<staticText>
+					<reportElement x="132" y="5" width="90" height="22" uuid="8f90d1fe-2d4d-4966-a111-769a6fbae3c8"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="11" isBold="true"/>
+					</textElement>
+					<text><![CDATA[STYLE]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="222" y="5" width="288" height="22" uuid="3d6138b2-c003-446f-8ea1-89a6f1f9960e"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="11" isBold="true"/>
+					</textElement>
+					<text><![CDATA[CODE/QTY]]></text>
+				</staticText>
 			</band>
 		</groupHeader>
 		<groupFooter>
-			<band height="44">
+			<band height="156">
 				<staticText>
-					<reportElement x="10" y="10" width="85" height="30" uuid="8b220f31-5f5d-4bf2-b86d-93f2b571170d">
+					<reportElement x="2" y="1" width="85" height="30" uuid="8b220f31-5f5d-4bf2-b86d-93f2b571170d">
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					</reportElement>
-					<textElement>
+					<textElement verticalAlignment="Middle">
 						<font fontName="TH SarabunPSK" size="18" isBold="true"/>
 					</textElement>
 					<text><![CDATA[ยอดรวมทั้งหมด]]></text>
 				</staticText>
-				<textField>
-					<reportElement x="498" y="10" width="37" height="30" uuid="2db2821e-fc18-42fe-bff7-8a8261f4f098"/>
-					<textElement textAlignment="Right">
+				<textField pattern="#,##0">
+					<reportElement x="510" y="1" width="38" height="30" uuid="2db2821e-fc18-42fe-bff7-8a8261f4f098"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="TH SarabunPSK" size="18" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{qty1}]]></textFieldExpression>
@@ -271,21 +311,6 @@
 	</group>
 	<group name="Group4">
 		<groupExpression><![CDATA[$F{productcode}]]></groupExpression>
-		<groupFooter>
-			<band>
-				<line>
-					<reportElement stretchType="RelativeToTallestObject" x="0" y="-6" width="556" height="1" isPrintWhenDetailOverflows="true" uuid="a5961c94-f972-474f-bf72-80684f372d6c">
-						<property name="com.jaspersoft.studio.unit.y" value="pixel"/>
-						<property name="com.jaspersoft.studio.unit.x" value="px"/>
-						<property name="com.jaspersoft.studio.unit.width" value="px"/>
-						<printWhenExpression><![CDATA[$F{sortrow}.longValue() == $V{sortrowmax}]]></printWhenExpression>
-					</reportElement>
-					<graphicElement>
-						<pen lineWidth="0.5"/>
-					</graphicElement>
-				</line>
-			</band>
-		</groupFooter>
 	</group>
 	<background>
 		<band splitType="Stretch"/>
@@ -293,85 +318,130 @@
 	<pageHeader>
 		<band height="30" splitType="Stretch">
 			<textField>
-				<reportElement x="414" y="0" width="138" height="30" uuid="49972279-c8c7-4755-94e9-ab1e75149115"/>
-				<textElement>
-					<font fontName="TH SarabunPSK" size="18"/>
+				<reportElement x="418" y="0" width="138" height="30" uuid="49972279-c8c7-4755-94e9-ab1e75149115"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="10"/>
 				</textElement>
 				<textFieldExpression><![CDATA["Billing Date :" + " " +$F{billingdate}]]></textFieldExpression>
 			</textField>
 		</band>
 	</pageHeader>
 	<detail>
-		<band height="38">
+		<band height="33">
 			<textField>
-				<reportElement x="404" y="2" width="72" height="24" uuid="47729ced-4dea-42a7-99b1-b0b5e6a8d527"/>
-				<textElement>
-					<font fontName="TH SarabunPSK" size="18"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{col4}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement x="20" y="2" width="100" height="25" printWhenGroupChanges="Group1" uuid="909295c3-b584-4267-9290-f63404afcaae"/>
-				<textElement>
+				<reportElement x="133" y="1" width="90" height="25" printWhenGroupChanges="Group1" uuid="909295c3-b584-4267-9290-f63404afcaae"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="TH SarabunPSK" size="18"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{sortrow} == 0 ? $F{productcode} : ""]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="334" y="2" width="70" height="25" uuid="9e891641-3087-46b8-9dfa-a3fb24b924dd"/>
-				<textElement>
+				<reportElement x="372" y="2" width="65" height="25" uuid="9e891641-3087-46b8-9dfa-a3fb24b924dd">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="TH SarabunPSK" size="18"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{col3}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="175" y="2" width="80" height="25" uuid="4b706310-60ab-423c-9b69-2132867f56a9"/>
-				<textElement>
+				<reportElement x="227" y="2" width="65" height="25" uuid="4b706310-60ab-423c-9b69-2132867f56a9">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="TH SarabunPSK" size="18"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{col1}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="255" y="2" width="80" height="25" uuid="1c89b1d3-aa40-4494-96d8-8ab18605823e"/>
-				<textElement>
+				<reportElement x="299" y="2" width="65" height="25" uuid="1c89b1d3-aa40-4494-96d8-8ab18605823e">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="TH SarabunPSK" size="18"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{col2}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="498" y="2" width="37" height="24" uuid="5369db45-e87b-482a-8a00-1e2c543bf430"/>
-				<textElement textAlignment="Right">
+			<textField pattern="#,##0">
+				<reportElement x="510" y="2" width="38" height="25" uuid="5369db45-e87b-482a-8a00-1e2c543bf430"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="TH SarabunPSK" size="18"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{sortrow} == 0 ? $F{qty} : ""]]></textFieldExpression>
 			</textField>
+			<textField>
+				<reportElement x="445" y="2" width="65" height="25" uuid="47729ced-4dea-42a7-99b1-b0b5e6a8d527">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="TH SarabunPSK" size="18"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{col4}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement isPrintRepeatedValues="false" x="0" y="1" width="70" height="25" isPrintInFirstWholeBand="true" uuid="725249e4-e38d-42a2-9e04-960396c5261f">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="TH SarabunPSK" size="18"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{stge_loc} == null || $F{stge_loc}.trim().isEmpty() ? "-" : $F{stge_loc}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="70" y="1" width="62" height="25" uuid="4e8326ff-895c-4b8d-9d35-1a670a310a1d">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="TH SarabunPSK" size="18"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{lot} == null || $F{lot}.trim().isEmpty()) ? "-" : $F{lot}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="70" y="-30" width="1" height="59" uuid="e610e2cb-fedc-4574-9a32-5dfe43e5dde1">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+			</line>
+			<line>
+				<reportElement x="132" y="-30" width="1" height="59" uuid="dc9bf87c-dff7-41f6-9900-084186e193cf">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+			</line>
+			<line>
+				<reportElement stretchType="RelativeToTallestObject" x="0" y="29" width="556" height="1" isPrintWhenDetailOverflows="true" uuid="a5961c94-f972-474f-bf72-80684f372d6c">
+					<property name="com.jaspersoft.studio.unit.y" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<printWhenExpression><![CDATA[$F{sortrow}.longValue() == $V{sortrowmax}]]></printWhenExpression>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="222" y="-30" width="1" height="59" uuid="b327f0a7-a7b0-4db9-841f-964138c9365d">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+			</line>
 		</band>
 	</detail>
 	<pageFooter>
-		<band height="57" splitType="Stretch">
+		<band height="41" splitType="Stretch">
 			<textField>
-				<reportElement x="14" y="0" width="214" height="30" uuid="8eb49d01-c1a8-4c49-a563-1caa8812f647"/>
-				<textElement>
-					<font fontName="TH SarabunPSK" size="18"/>
+				<reportElement x="0" y="0" width="214" height="30" uuid="8eb49d01-c1a8-4c49-a563-1caa8812f647"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA["Printed Date" + " " +$F{timestamp}]]></textFieldExpression>
 			</textField>
 			<break>
-				<reportElement x="0" y="50" width="98" height="1" uuid="5c4a4d29-34f3-4c11-a42f-b1114ed683c6"/>
+				<reportElement x="0" y="40" width="97" height="1" uuid="5c4a4d29-34f3-4c11-a42f-b1114ed683c6"/>
 			</break>
 			<textField>
-				<reportElement x="434" y="0" width="70" height="30" printWhenGroupChanges="Group2" uuid="bb2ce96d-bdad-406b-9df6-58a86108b7ff"/>
-				<textElement textAlignment="Right">
-					<font fontName="TH SarabunPSK" size="18"/>
+				<reportElement x="485" y="0" width="70" height="30" printWhenGroupChanges="Group2" uuid="bb2ce96d-bdad-406b-9df6-58a86108b7ff"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
 				</textElement>
-				<textFieldExpression><![CDATA["Page " + $V{PAGE_NUMBER}]]></textFieldExpression>
-			</textField>
-			<textField evaluationTime="Group" evaluationGroup="Group2">
-				<reportElement mode="Transparent" x="504" y="0" width="59" height="30" printWhenGroupChanges="Group2" uuid="e4bc0d9e-571e-4192-8fdd-45dc2ec18b45"/>
-				<textElement textAlignment="Left">
-					<font fontName="TH SarabunPSK" size="18"/>
-				</textElement>
-				<textFieldExpression><![CDATA[" of " +$V{PAGE_NUMBER}]]></textFieldExpression>
+				<textFieldExpression><![CDATA["Page " + $V{PAGE_NUMBER} + " of " +$V{PAGE_NUMBER}]]></textFieldExpression>
 			</textField>
 		</band>
 	</pageFooter>

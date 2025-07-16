@@ -69,6 +69,16 @@ public class SaleOrderPrintPackingDTO {
 
     @JsonProperty("building")
     private String building;
+
+    @JsonProperty("storage")
+    private String storage;
+
+    @JsonProperty("lot")
+    private String lot;
+
+    @JsonProperty("stge_loc")
+    private String stge_loc;
+
     @JsonProperty("sortrow")
     private Long sortrow;
 
