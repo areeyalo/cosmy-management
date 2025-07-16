@@ -126,6 +126,7 @@ public class OrderService {
 		response.setCustName(opData.getCustName());
 		response.setCustSurname(opData.getCustSurname());
 		response.setOrderDate(opData.getOrderDate());
+		response.setShipNo(opData.getShipNo());
 		response.setShipAddress(opData.getShipAddress());
 		response.setShipDistrict(opData.getShipDistrict());
 		response.setShipProvince(opData.getShipProvince());
@@ -233,6 +234,7 @@ public class OrderService {
 		response.setCustName(opData.getCustName());
 		response.setCustSurname(opData.getCustSurname());
 		response.setOrderDate(opData.getOrderDate());
+		response.setShipNo(opData.getShipNo());
 		response.setShipAddress(opData.getShipAddress());
 		response.setShipDistrict(opData.getShipDistrict());
 		response.setShipProvince(opData.getShipProvince());
@@ -331,6 +333,7 @@ public class OrderService {
 		response.setCustName(opData.getCustName());
 		response.setCustSurname(opData.getCustSurname());
 		response.setOrderDate(opData.getOrderDate());
+		response.setShipNo(opData.getShipNo());
 		response.setShipAddress(opData.getShipAddress());
 		response.setShipDistrict(opData.getShipDistrict());
 		response.setShipProvince(opData.getShipProvince());
@@ -423,6 +426,7 @@ public class OrderService {
 		response.setCustName(opData.getCustName());
 		response.setCustSurname(opData.getCustSurname());
 		response.setOrderDate(opData.getOrderDate());
+		response.setShipNo(opData.getShipNo());
 		response.setShipAddress(opData.getShipAddress());
 		response.setShipDistrict(opData.getShipDistrict());
 		response.setShipProvince(opData.getShipProvince());
@@ -558,6 +562,7 @@ public class OrderService {
 		response.setCustName(opData.getCustName());
 		response.setCustSurname(opData.getCustSurname());
 		response.setOrderDate(opData.getOrderDate());
+		response.setShipNo(opData.getShipNo());
 		response.setShipAddress(opData.getShipAddress());
 		response.setShipDistrict(opData.getShipDistrict());
 		response.setShipProvince(opData.getShipProvince());
@@ -695,6 +700,7 @@ public class OrderService {
 		response.setCustName(opData.getCustName());
 		response.setCustSurname(opData.getCustSurname());
 		response.setOrderDate(opData.getOrderDate());
+		response.setShipNo(opData.getShipNo());
 		response.setShipAddress(opData.getShipAddress());
 		response.setShipDistrict(opData.getShipDistrict());
 		response.setShipProvince(opData.getShipProvince());
@@ -1018,6 +1024,7 @@ public class OrderService {
 		response.setCustName(opData.getCustName());
 		response.setCustSurname(opData.getCustSurname());
 		response.setOrderDate(opData.getOrderDate());
+		response.setShipNo(opData.getShipNo());
 		response.setShipAddress(opData.getShipAddress());
 		response.setShipDistrict(opData.getShipDistrict());
 		response.setShipProvince(opData.getShipProvince());

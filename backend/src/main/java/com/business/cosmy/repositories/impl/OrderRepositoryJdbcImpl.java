@@ -137,7 +137,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 
 	@Override
 	public OrderProfile findOrderProfileByOrderNo(String orderNo) {
-		String baseSql = "SELECT H.ORDER_NO ,M.CUSTOMER_ID ,M.CUST_NAME , M.CUST_SURNAME , SA.SHIP_ADDRESS , SA.SHIP_DISTRICT , "
+		String baseSql = "SELECT H.ORDER_NO ,M.CUSTOMER_ID ,M.CUST_NAME , M.CUST_SURNAME , SA.SHIP_NO, SA.SHIP_ADDRESS , SA.SHIP_DISTRICT , "
 				+ "SA.SHIP_PROVINCE , SA.SHIP_POSTCODE , SA.SHIP_PHONE , H.ORDER_DATE, H.STEP_ID AS stepId , "
 				+ "CASE "
 				+ "    WHEN H.STEP_ID IN (22, 24, 32, 35, 38) THEN H.STEP_ID "

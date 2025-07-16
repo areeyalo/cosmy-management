@@ -15,6 +15,7 @@ public class OrderProfile {
 	private Integer customerId;
 	private String custName;
 	private String custSurname;
+	private String shipNo;
 	private String shipAddress;
 	private String shipDistrict;
 	private String shipProvince;
