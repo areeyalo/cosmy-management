@@ -34,6 +34,7 @@ import { useDispatch } from "react-redux";
 import moment from 'moment';
 import Swal from "sweetalert2";
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import AlertService from "../../services/AlertService";
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { enGB } from 'date-fns/locale';
@@ -266,6 +267,22 @@ const TrackStatus = () => {
     }
 
   }, [rows]);
+
+    const handleDownloadQuotationReport = async (orderno) => {
+    try {
+      const response = await TrackStatusService.downloadQuotationReport(orderno);
+      const url = window.URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `QuotationReport_${orderno}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      console.error("Download failed:", error);
+      alert("ไม่สามารถดาวน์โหลดเอกสารได้");
+    }
+  };
 
   return (
     <Grid
@@ -568,6 +585,18 @@ const TrackStatus = () => {
                             color: "white",
                             backgroundColor: "#A1A1A1",
                             padding: "2px"
+                          }}
+                           onClick={() => {
+
+                            
+                              const hasStep50 = row.stepIds.some(data => Number(data.step_id) === 50);
+                              if (hasStep50) {
+                                handleDownloadQuotationReport(row.orderNo);
+                              } else {
+                                AlertService.showMessageError("ไม่สามารถดาวน์โหลดเอกสารได้ เนื่องจากยังไม่ได้รับการอนุมัติ ");
+
+                              }
+                           
                           }}
                         >
                           <FilePresentIcon />

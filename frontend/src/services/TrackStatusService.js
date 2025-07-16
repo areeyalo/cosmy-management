@@ -35,9 +35,16 @@ const getStepIdGroup = async () => {
   }
 }
 
+const downloadQuotationReport = async (orderno) => {
+  return await axios.get(`${baseURL}/api/trackstatus/printQuotationReport/orderno/${orderno}`, {
+    responseType: "blob",
+  });
+};
+
 const TrackStatusService = {
   findByCustomerId,
-  getStepIdGroup
+  getStepIdGroup,
+  downloadQuotationReport
 };
 
 export default TrackStatusService;

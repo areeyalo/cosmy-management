@@ -308,11 +308,11 @@ const PrintPackingList = () => {
                                 </StyledTableCell>
                                 <StyledTableCell align="left">#</StyledTableCell>
                                 <StyledTableCell align="center">Order No</StyledTableCell>
-                                <StyledTableCell align="left">Sales Order</StyledTableCell>
+                                <StyledTableCell align="center">Sales Order</StyledTableCell>
                                 <StyledTableCell align="right">Qty</StyledTableCell>
 
                                 <StyledTableCell align="center">Billing Date</StyledTableCell>
-                                <StyledTableCell align="right">SummaryReport</StyledTableCell>
+                                <StyledTableCell align="center">SummaryReport</StyledTableCell>
                                 <StyledTableCell align="center">PackingReport</StyledTableCell>
 
                             </TableRow>
@@ -347,8 +347,8 @@ const PrintPackingList = () => {
 
 
                                                 <StyledTableCell align="left">{index + 1}</StyledTableCell>
-                                                <StyledTableCell align="left">{order.orderno}</StyledTableCell>
-                                                <StyledTableCell align="left">{order.salesorderno}</StyledTableCell>
+                                                <StyledTableCell align="center">{order.orderno}</StyledTableCell>
+                                                <StyledTableCell align="center">{order.salesorderno}</StyledTableCell>
                                                 <StyledTableCell align="right">
                                                     {order.qty != null ? order.qty.toLocaleString() : ''}
                                                 </StyledTableCell>

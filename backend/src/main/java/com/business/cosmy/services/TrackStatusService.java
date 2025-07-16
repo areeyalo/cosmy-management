@@ -1,8 +1,12 @@
 package com.business.cosmy.services;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,10 +16,12 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ResourceUtils;
 
 import com.business.cosmy.dto.CartItem;
 import com.business.cosmy.dto.CartItemDiscountRate;
 import com.business.cosmy.dto.DiscountRateOrder;
+import com.business.cosmy.dto.OrderNoPrintQuotationReportDTO;
 import com.business.cosmy.dto.OrderProfile;
 import com.business.cosmy.dto.Product;
 import com.business.cosmy.dto.ProductDetail;
@@ -31,6 +37,17 @@ import com.business.cosmy.repositories.jdbc.OrderRepositoryJdbc;
 
 import com.business.cosmy.repositories.jdbc.TrackStatusRepositoryJdbc;
 import com.business.cosmy.utils.DatabaseLogger;
+
+import jakarta.servlet.http.HttpServletResponse;
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JasperCompileManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
+import net.sf.jasperreports.engine.export.JRPdfExporter;
+import net.sf.jasperreports.export.SimpleExporterInput;
+import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
 
 
 @Service
@@ -100,4 +117,55 @@ public class TrackStatusService {
 		return trackStatusRepositoryJdbc.getStepIdGroup();
 	}
 
+	  public void generateQuotationReport(HttpServletResponse response, String orderno) throws JRException, IOException {
+        JasperPrint jasperPrint = null;
+        try {
+            // 1. Compile Subreport 2 
+            List<OrderNoPrintQuotationReportDTO> subReportData2 = trackStatusRepositoryJdbc
+                    .PrintQuotationNoItemsReportByOrderNo(orderno);
+            File subReportFile2 = ResourceUtils.getFile("classpath:QuotationDetailReport2.jrxml");
+            JasperReport subReport2 = JasperCompileManager.compileReport(subReportFile2.getAbsolutePath());
+            JRBeanCollectionDataSource subDataSource2 = new JRBeanCollectionDataSource(subReportData2);
+
+            // 2. Compile Subreport 1
+            List<OrderNoPrintQuotationReportDTO> subReportData = trackStatusRepositoryJdbc
+                    .PrintQuotationReportByOrderNo(orderno);
+            File subReportFile = ResourceUtils.getFile("classpath:QuotationDetailReport.jrxml");
+            JasperReport subReport = JasperCompileManager.compileReport(subReportFile.getAbsolutePath());
+            JRBeanCollectionDataSource subDataSource = new JRBeanCollectionDataSource(subReportData);
+
+            // 3. Main report data and compile
+            List<OrderNoPrintQuotationReportDTO> mainReportData = trackStatusRepositoryJdbc
+                    .PrintQuotationPageReportByOrderNo(orderno);
+            File mainReportFile = ResourceUtils.getFile("classpath:MainQuotationReport.jrxml");
+            JasperReport mainReport = JasperCompileManager.compileReport(mainReportFile.getAbsolutePath());
+            JRBeanCollectionDataSource mainDataSource = new JRBeanCollectionDataSource(mainReportData);
+
+            
+            Map<String, Object> parameters = new HashMap<>();
+
+        
+            parameters.put("subReport", subReport); 
+            parameters.put("subDatasource", subDataSource); 
+
+            parameters.put("subReport2", subReport2); 
+            parameters.put("subDatasource2", subDataSource2); 
+
+            parameters.put("orderno", orderno);
+            parameters.put("net.sf.jasperreports.awt.ignore.missing.font", "true");
+            parameters.put("net.sf.jasperreports.export.ignore.pagination", "true");
+            parameters.put("net.sf.jasperreports.default.font.name", "TH SarabunPSK");
+
+            jasperPrint = JasperFillManager.fillReport(mainReport, parameters, mainDataSource);
+
+            JRPdfExporter exporter = new JRPdfExporter();
+            exporter.setExporterInput(new SimpleExporterInput(jasperPrint));
+            exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(response.getOutputStream()));
+            exporter.exportReport();
+
+        } catch (IOException | JRException e) {
+            e.printStackTrace();
+            throw e;
+        }
+    }
 }

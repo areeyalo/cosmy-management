@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.20.6.final using JasperReports Library version 6.20.6-5c96b6aa8a39ac1dc6b6bea4b81168e16dd39231  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="MainQuotationReport" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="8db8875e-c1ec-4465-a1b2-f4e6cd8499fc">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="COSMY_ONLINE"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="subDatasource" class="net.sf.jasperreports.engine.data.JRBeanCollectionDataSource"/>
+	<parameter name="subReport" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="subDatasource2" class="net.sf.jasperreports.engine.data.JRBeanCollectionDataSource"/>
+	<parameter name="subReport2" class="net.sf.jasperreports.engine.JasperReport"/>
+	<queryString>
+		<![CDATA[]]>
+	</queryString>
+	<field name="orderno" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="orderno"/>
+		<property name="com.jaspersoft.studio.field.label" value="orderno"/>
+	</field>
+	<field name="billing_date" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="billing_date"/>
+		<property name="com.jaspersoft.studio.field.label" value="billing_date"/>
+	</field>
+	<field name="billing_no" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="billing_no"/>
+		<property name="com.jaspersoft.studio.field.label" value="billing_no"/>
+	</field>
+	<field name="style" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="style"/>
+		<property name="com.jaspersoft.studio.field.label" value="style"/>
+	</field>
+	<field name="discount_rate" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="discount_rate"/>
+		<property name="com.jaspersoft.studio.field.label" value="discount_rate"/>
+	</field>
+	<field name="price_incvat" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="price_incvat"/>
+		<property name="com.jaspersoft.studio.field.label" value="price_incvat"/>
+	</field>
+	<field name="amount_incvat" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="amount_incvat"/>
+		<property name="com.jaspersoft.studio.field.label" value="amount_incvat"/>
+	</field>
+	<field name="total_cf_qty" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="total_cf_qty"/>
+		<property name="com.jaspersoft.studio.field.label" value="total_cf_qty"/>
+	</field>
+	<field name="total_qty_discount" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="total_qty_discount"/>
+		<property name="com.jaspersoft.studio.field.label" value="total_qty_discount"/>
+	</field>
+	<sortField name="orderno"/>
+	<variable name="sum_qty" class="java.lang.Integer" resetType="Group" resetGroup="Group2" calculation="Sum">
+		<variableExpression><![CDATA[$F{total_cf_qty}]]></variableExpression>
+	</variable>
+	<variable name="sum_totalqty" class="java.lang.Integer" resetType="Group" resetGroup="Group1" calculation="Sum">
+		<variableExpression><![CDATA[$F{total_cf_qty}]]></variableExpression>
+	</variable>
+	<variable name="price_incvat1" class="java.math.BigDecimal" resetType="Group" resetGroup="Group2" calculation="Sum">
+		<variableExpression><![CDATA[$F{price_incvat}]]></variableExpression>
+	</variable>
+	<variable name="amount_incvat1" class="java.math.BigDecimal" resetType="Group" resetGroup="Group2" calculation="Sum">
+		<variableExpression><![CDATA[$F{amount_incvat}]]></variableExpression>
+	</variable>
+	<variable name="sumqty_discount" class="java.lang.Integer" resetType="Group" resetGroup="Group2" calculation="Sum">
+		<variableExpression><![CDATA[$F{total_qty_discount}]]></variableExpression>
+	</variable>
+	<group name="Group1">
+		<groupExpression><![CDATA[$F{orderno}]]></groupExpression>
+		<groupHeader>
+			<band height="252">
+				<staticText>
+					<reportElement x="4" y="150" width="400" height="30" uuid="1b8b13ff-b783-4067-9293-6d323f49bd2d"/>
+					<textElement textAlignment="Left">
+						<font fontName="TH SarabunPSK" size="16" isBold="true"/>
+					</textElement>
+					<text><![CDATA[เรียน กรรมการผู้จัดการ บริษัท คอสมี่ อินเตอร์เนชั่นแนล จำกัด]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="21" y="185" width="528" height="30" uuid="de64c822-d668-4d45-8adb-aaa88183fd8b"/>
+					<textElement textAlignment="Left">
+						<font fontName="TH SarabunPSK" size="16" isBold="true"/>
+					</textElement>
+					<text><![CDATA[ตามที่คณะกรรมการสินค้า ได้พิจารณาสินค้าทั้งหมดนี้แล้ว บริษัท ไทยวาโก้ จำกัด (มหาชน) จึงขอเสนอราคาสินค้า ดังนี้]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="4" y="115" width="130" height="30" uuid="592b722f-fd9e-45f5-b7b5-510c452381ef"/>
+					<textElement textAlignment="Left">
+						<font fontName="TH SarabunPSK" size="16" isBold="true"/>
+					</textElement>
+					<text><![CDATA[เรื่อง เสนอราคาสินค้า]]></text>
+				</staticText>
+				<line>
+					<reportElement x="-2" y="221" width="555" height="1" uuid="cd86abde-e86e-48ca-b7fd-1b128a9253e1">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="-2" y="247" width="555" height="1" uuid="1c9e794c-4b42-4e4c-bbcf-53a32e8af76e">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<image>
+					<reportElement x="230" y="0" width="100" height="100" uuid="58fd85d9-aabf-4f64-b3d0-7036c1673eea">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<imageExpression><![CDATA["img/logo BW-02.png"]]></imageExpression>
+				</image>
+				<staticText>
+					<reportElement x="197" y="229" width="50" height="16" uuid="120fdd53-733c-4e2e-83ee-0bd436b89de0"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="TH SarabunPSK" size="14" isBold="true"/>
+					</textElement>
+					<text><![CDATA[รายการ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1" y="229" width="54" height="16" uuid="c8b063e1-b03f-4858-bbd3-b53af6e73ab2">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="TH SarabunPSK" size="14" isBold="true"/>
+					</textElement>
+					<text><![CDATA[ORDER NO]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="55" y="229" width="62" height="16" uuid="32976a8d-4ed0-47a8-bfbd-324d1522d88f"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="TH SarabunPSK" size="14" isBold="true"/>
+					</textElement>
+					<text><![CDATA[วันที่บิล]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="457" y="229" width="91" height="16" uuid="eabc8453-4cd3-4002-8254-cb2c895e639f"/>
+					<textElement textAlignment="Right">
+						<font fontName="TH SarabunPSK" size="14" isBold="true"/>
+					</textElement>
+					<text><![CDATA[มูลค่าขาย(รวม Vat)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="117" y="229" width="80" height="16" uuid="cbb26e53-34aa-42b8-85af-dd1f0eae3582"/>
+					<textElement textAlignment="Center">
+						<font fontName="TH SarabunPSK" size="14" isBold="true"/>
+					</textElement>
+					<text><![CDATA[เลขที่บิล (Billing)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="307" y="229" width="96" height="16" uuid="ef6f8987-5a76-425f-b4fc-b7032520e6ea"/>
+					<textElement textAlignment="Right">
+						<font fontName="TH SarabunPSK" size="14" isBold="true"/>
+					</textElement>
+					<text><![CDATA[มูลค่าปลีก(รวม Vat)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="403" y="229" width="54" height="16" uuid="f5033e14-286a-4db4-8b53-bf6f01edc761"/>
+					<textElement textAlignment="Right">
+						<font fontName="TH SarabunPSK" size="14" isBold="true"/>
+					</textElement>
+					<text><![CDATA[ส่วนลด]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="247" y="229" width="60" height="16" uuid="b23fee49-24a5-436a-bb15-a16967b36114">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="TH SarabunPSK" size="14" isBold="true"/>
+					</textElement>
+					<text><![CDATA[จำนวน (ตัว)]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="283">
+				<staticText>
+					<reportElement x="386" y="150" width="180" height="50" uuid="6c55e45a-00e2-4d9d-afc2-da568f1a667f"/>
+					<textElement textAlignment="Center">
+						<font fontName="TH SarabunPSK" size="14" isBold="true"/>
+					</textElement>
+					<text><![CDATA[ขอแสดงความนับถือ
+คุณกัลยา โลหะวิจารณ์
+ผู้อำนวยการฝ่ายงานแผนการผลิต WACOAL]]></text>
+				</staticText>
+				<subreport>
+					<reportElement x="-20" y="220" width="586" height="61" isRemoveLineWhenBlank="true" uuid="1d02fbee-2774-4bcd-a803-7856b450f4e9"/>
+					<dataSourceExpression><![CDATA[$P{subDatasource}]]></dataSourceExpression>
+					<subreportExpression><![CDATA[$P{subReport}]]></subreportExpression>
+				</subreport>
+				<break>
+					<reportElement x="0" y="210" width="98" height="1" uuid="3672a25c-de49-4fb9-acc6-cb6051d7dc50"/>
+				</break>
+			</band>
+		</groupFooter>
+	</group>
+	<group name="Group2">
+		<groupExpression><![CDATA[$F{billing_no}]]></groupExpression>
+		<groupFooter>
+			<band height="46">
+				<textField>
+					<reportElement x="40" y="20" width="188" height="23" uuid="c64d385b-01a0-42f7-8985-031d1ded7bb6"/>
+					<textElement textAlignment="Right">
+						<font fontName="TH SarabunPSK" size="14" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["สะสมจำนวนตัว " + "   " +  $F{discount_rate} + " % "   + "   =   "  + $V{sumqty_discount} + " ตัว  "]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0">
+					<reportElement x="250" y="-2" width="60" height="20" uuid="5d511741-9393-4cdb-8c78-598aac58d4eb"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{sum_qty}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="200" y="-2" width="50" height="20" uuid="bb2565b5-fb74-4af1-bf13-dca281fa35e8"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[TOTAL]]></text>
+				</staticText>
+				<textField pattern="#,##0.00">
+					<reportElement x="310" y="-2" width="96" height="20" uuid="faea58a1-622d-4c14-b80e-3f2bfdae594c"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{price_incvat1}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00">
+					<reportElement x="460" y="-2" width="91" height="20" uuid="e6f9484a-fdcd-41b8-844f-18a0a0620650"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{amount_incvat1}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="30">
+			<line>
+				<reportElement x="0" y="27" width="555" height="1" uuid="73439170-563a-4304-824f-8fb937af2539">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<textField pattern="#,##0.00">
+				<reportElement x="460" y="3" width="91" height="22" uuid="7d9bf8c7-b99d-4163-bd25-25cec5473dea"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{amount_incvat}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement isPrintRepeatedValues="false" x="58" y="3" width="62" height="22" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" uuid="d1871ca0-f800-4011-a135-bc3053e38e9f"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{billing_date}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0">
+				<reportElement x="250" y="3" width="60" height="22" uuid="636c9dc5-0bbe-4f74-a9a4-dffb53d1860a"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{total_cf_qty}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement isPrintRepeatedValues="false" x="4" y="3" width="54" height="22" isRemoveLineWhenBlank="true" uuid="88dc18c1-edcf-4aa8-ad1e-a4c51164e977"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{orderno}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement isPrintRepeatedValues="false" x="120" y="3" width="80" height="22" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" uuid="67b175d2-ec30-459b-8f1a-1c391986713d"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{billing_no}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="200" y="3" width="50" height="22" uuid="65bb4fe7-7721-4e8d-be88-ed7de1a32d7c"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{style}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="406" y="3" width="54" height="22" uuid="fd215c6b-bf4f-4257-9491-94a6e785664e"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{discount_rate} + "%"]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement x="310" y="3" width="96" height="22" uuid="681ef4e4-4a4a-45bc-a820-76f2020afc28"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{price_incvat}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="50">
+			<textField evaluationTime="Page">
+				<reportElement x="430" y="15" width="100" height="20" uuid="0d8c4c3a-bb77-4cbb-90a3-3d4867644151"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Page  "+ $V{PAGE_NUMBER} + " of "]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Master">
+				<reportElement x="530" y="15" width="36" height="20" uuid="199fdad5-83d5-490e-ac36-175aaaae58c2"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" "+$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<break>
+				<reportElement x="0" y="45" width="100" height="1" uuid="0cd8614d-bdbb-4636-8ca0-c69b32addac7"/>
+			</break>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="58">
+			<subreport>
+				<reportElement x="-20" y="9" width="586" height="49" isRemoveLineWhenBlank="true" uuid="90812c4f-f7ad-4ddc-9f5b-3f402c5b84ee"/>
+				<dataSourceExpression><![CDATA[$P{subDatasource2}]]></dataSourceExpression>
+				<subreportExpression><![CDATA[$P{subReport2}]]></subreportExpression>
+			</subreport>
+		</band>
+	</summary>
+</jasperReport>
