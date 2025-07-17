@@ -35,7 +35,7 @@ const MainRoutes = {
   children: [
     {
       path: "main",
-      element: <MainPageDefault />,
+      element: <TrackStatus />,
     },
     {
       path: "profile",
