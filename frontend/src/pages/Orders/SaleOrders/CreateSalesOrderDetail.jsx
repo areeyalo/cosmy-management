@@ -7,6 +7,7 @@ import {
     Link,
     TableContainer,
     Paper,
+    Card,
     Box,
     Modal,
     Table,
@@ -412,35 +413,44 @@ const CreateSalesOrdersDetail = () => {
                         </Table>
 
                         :
+                        <Grid item lg={12}>
+                            <TableContainer component={Card} sx={{
+                                border: "1rem solid transparent", 
+                                maxHeight: 'calc(60vh)', 
+                                overflowY: 'auto', 
+                                position: "relative",
+                                boxSizing: "border-box"
+                            }}>
+                                <Table aria-label="simple table" className="tbShowError">
+                                    <TableHead>
+                                        <TableRow>
+                                            <TableCell className="table-cell-head-error" align="center">Order No.</TableCell>
+                                            <TableCell className="table-cell-head-error" align="center">Error Message</TableCell>
+                                        </TableRow>
+                                    </TableHead>
+                                    <TableBody>
+                                        {salesOrderReturn.map((sales, salesIndex) => {
+                                            return (
+                                                <React.Fragment key={salesIndex}>
+                                                    <TableRow>
+                                                        <TableCell className="table-cell-body-error" sx={{ textAlign: 'center' }}> {sales.orderNo}
+                                                        </TableCell>
+                                                        <TableCell className="table-cell-body-error">
+                                                            {sales.errorText.map((detail, detailIndex) => {
+                                                                return (
+                                                                    <div>{detailIndex + 1} {detail}</div>
+                                                                );
+                                                            })}
+                                                        </TableCell>
+                                                    </TableRow>
+                                                </React.Fragment>
+                                            );
+                                        })}
 
-                        <Table aria-label="simple table" className="tbShowError">
-                            <TableHead>
-                                <TableRow>
-                                    <TableCell className="table-cell-head-error" align="center">Order No.</TableCell>
-                                    <TableCell className="table-cell-head-error" align="center">Error Message</TableCell>
-                                </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {salesOrderReturn.map((sales, salesIndex) => {
-                                    return (
-                                        <React.Fragment key={salesIndex}>
-                                            <TableRow>
-                                                <TableCell className="table-cell-body-error" sx={{ textAlign: 'center' }}> {sales.orderNo}
-                                                </TableCell>
-                                                <TableCell className="table-cell-body-error">
-                                                    {sales.errorText.map((detail, detailIndex) => {
-                                                        return (
-                                                            <div>{detailIndex + 1} {detail}</div>
-                                                        );
-                                                    })}
-                                                </TableCell>
-                                            </TableRow>
-                                        </React.Fragment>
-                                    );
-                                })}
-
-                            </TableBody>
-                        </Table>
+                                    </TableBody>
+                                </Table>
+                            </TableContainer>
+                        </Grid>
                     }
                 </Box>
             </Modal>

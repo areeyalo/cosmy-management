@@ -178,11 +178,11 @@ const calculateDiscountRate = (orderNo, createdBy) => {
 }
 
 
-const PrintPackingList = async (startDate, endDate, search,pageNo,rowsPerPage) => {
+const PrintPackingList = async (startDate, endDate, search, pageNo, rowsPerPage) => {
 
   return await axios
     .get(`${baseURL}/api/order/printpacking?`, {
-      params: { search, startDate, endDate,pageNo, rowsPerPage},
+      params: { search, startDate, endDate, pageNo, rowsPerPage },
       headers: headers
     })
     .then((response) => {
@@ -308,6 +308,7 @@ const getOrderSAPInfo = (orderNo) => {
 }
 
 const testRunSalesOrder = async (body, empId) => {
+  axios.defaults.timeout = 100000;
   return await axios
     .post(`${baseURL}/api/salesorder/create/testRun?empId=${empId}`, body, { headers: headers })
     .then((response) => {
@@ -320,6 +321,7 @@ const testRunSalesOrder = async (body, empId) => {
 };
 
 const createSalesOrder = async (body, empId) => {
+  axios.defaults.timeout = 100000;
   return await axios
     .post(`${baseURL}/api/salesorder/create/actualRun?empId=${empId}`, body, { headers: headers })
     .then((response) => {
@@ -344,6 +346,7 @@ const getCountTotalOrderData = async () => {
 };
 
 const getDocFlow = async (body, empId) => {
+  axios.defaults.timeout = 100000;
   return await axios
     .post(`${baseURL}/api/docflow/updatebill?empId=${empId}`, body, { headers: headers })
     .then((response) => {
