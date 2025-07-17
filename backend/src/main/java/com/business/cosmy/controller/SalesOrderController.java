@@ -116,6 +116,9 @@ public class SalesOrderController {
 										+ rt_err.getRemark()
 										+ " Require " + (int) rt_err.getShortage();
 								err_txt.add(desc_err);
+							} else if (!rt_err.getMatnr().equals("")) {
+								String desc_err = rt_err.getMatnr() + " - " + rt_err.getRemark();
+								err_txt.add(desc_err);
 							} else {
 								String desc_err = rt_err.getRemark();
 								err_txt.add(desc_err);
@@ -221,6 +224,9 @@ public class SalesOrderController {
 								String desc_err = rt_err.getMatnr() + " in " + rt_err.getLgort() + " "
 										+ rt_err.getRemark()
 										+ " Require " + (int) rt_err.getShortage();
+								err_txt.add(desc_err);
+							} else if (!rt_err.getMatnr().equals("")) {
+								String desc_err = rt_err.getMatnr() + " - " + rt_err.getRemark();
 								err_txt.add(desc_err);
 							} else {
 								String desc_err = rt_err.getRemark();
