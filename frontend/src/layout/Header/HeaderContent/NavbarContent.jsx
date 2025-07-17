@@ -277,7 +277,7 @@ const NavbarContent = (props) => {
           <Link href="/main">
             <img
               src={logoPath}
-              style={{ height: "38px" }}
+              style={{ height: "45px",marginTop:"5px"  }}
               alt="Cosmy Management"
             ></img>
           </Link>
@@ -298,8 +298,13 @@ const NavbarContent = (props) => {
               variant="subtitle1"
               sx={{ mr: "10px", textTransform: "capitalize", color: "primary.main" }}
             >
-              สวัสดี {username}
+              สวัสดี {username} 
+               <br></br>
+            <Typography sx={{color:"#8b8a8a", fontSize: "12px", fontWeight: "50", textTransform: "uppercase"}}>
+              {localStorage.getItem("role")} 
             </Typography>
+            </Typography>
+           
             <Avatar size="sm"></Avatar>
           </ButtonBase>
 
@@ -313,7 +318,7 @@ const NavbarContent = (props) => {
           >
             <MenuItem>
               <FormGroup>
-                <Button>Profile</Button>
+                {/* <Button>Profile</Button> */}
                 <Button onClick={handleLogout}>Log Out</Button>
               </FormGroup>
             </MenuItem>
