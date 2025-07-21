@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Created with Jaspersoft Studio version 6.16.0.final using JasperReports Library version 6.16.0-48579d909b7943b64690c65c71e07e0b80981928  -->
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="PrintPackingReportEdit" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="d0d5c46d-a54c-4f59-8c37-c1f5e5ed4639">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="PrintPackingReport" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="d0d5c46d-a54c-4f59-8c37-c1f5e5ed4639">
 	<property name="com.jaspersoft.studio.unit." value="pixel"/>
 	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
 	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
@@ -11,7 +11,7 @@
 	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
 	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
 	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
-	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Cosmy.jrdax"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="COSMY_ONLINE"/>
 	<queryString>
 		<![CDATA[]]>
 	</queryString>
@@ -92,33 +92,34 @@
 		<variableExpression><![CDATA[$F{sortrow}.equals($V{sortrowmax}) ? $F{qty} : $V{totalcolsum}]]></variableExpression>
 		<initialValueExpression><![CDATA[0]]></initialValueExpression>
 	</variable>
-	<variable name="sumtotal" class="java.lang.String" calculation="Sum"/>
-	<variable name="Grouptotalpages" class="java.lang.String" resetType="Group" resetGroup="Group2">
+	<variable name="GroupTotalPages" class="java.lang.Integer" resetType="Group" resetGroup="Group2">
 		<variableExpression><![CDATA[$V{PAGE_NUMBER}]]></variableExpression>
 	</variable>
 	<group name="Group1">
 		<groupExpression><![CDATA[$F{salesorderno}]]></groupExpression>
 	</group>
-	<group name="Group2" isStartNewPage="true" keepTogether="true">
+	<group name="Group2" isStartNewPage="true" isResetPageNumber="true">
 		<groupExpression><![CDATA[$F{building} + $F{floor} + $F{storage}]]></groupExpression>
 		<groupHeader>
 			<band height="132">
 				<staticText>
-					<reportElement x="206" y="40" width="80" height="30" uuid="9489a5f8-6fe4-4c75-9424-bcea82e61e8b"/>
+					<reportElement x="206" y="40" width="100" height="30" uuid="9489a5f8-6fe4-4c75-9424-bcea82e61e8b">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
 					<textElement verticalAlignment="Middle">
 						<font fontName="SansSerif" size="14" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Sales Order :]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="2" y="70" width="65" height="30" uuid="c511efe9-3e86-42f5-98d8-f8ec8b119aa5"/>
+					<reportElement x="2" y="70" width="85" height="30" uuid="c511efe9-3e86-42f5-98d8-f8ec8b119aa5"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="SansSerif" size="14" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Order No :]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="170" y="100" width="60" height="24" uuid="0044c6ba-be89-4782-9c2d-9b25cf7342e4"/>
+					<reportElement x="175" y="100" width="60" height="24" uuid="0044c6ba-be89-4782-9c2d-9b25cf7342e4"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="TH SarabunPSK" size="18" isBold="true"/>
 					</textElement>
@@ -138,21 +139,21 @@
 					</jr:barbecue>
 				</componentElement>
 				<textField>
-					<reportElement x="286" y="40" width="146" height="30" uuid="74160e47-e627-498b-a78c-dd76f5f26b34"/>
+					<reportElement x="306" y="40" width="154" height="30" uuid="74160e47-e627-498b-a78c-dd76f5f26b34"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="SansSerif" size="14"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{salesorderno}]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement x="67" y="70" width="83" height="28" uuid="14f3f317-d49e-417b-9b44-7dbc07a36c0d"/>
+					<reportElement x="87" y="71" width="93" height="28" uuid="14f3f317-d49e-417b-9b44-7dbc07a36c0d"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="SansSerif" size="14"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{orderno}]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement x="230" y="100" width="74" height="24" uuid="d35bf6cf-00dd-4bd4-8a97-d9397c8634ec"/>
+					<reportElement x="235" y="100" width="74" height="24" uuid="d35bf6cf-00dd-4bd4-8a97-d9397c8634ec"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="TH SarabunPSK" size="18"/>
 					</textElement>
@@ -166,14 +167,14 @@
 					<textFieldExpression><![CDATA[$F{floor}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement x="2" y="100" width="65" height="24" uuid="c4fbfb31-40a0-40e2-9449-d889385d96a1"/>
+					<reportElement x="2" y="100" width="85" height="24" uuid="c4fbfb31-40a0-40e2-9449-d889385d96a1"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="SansSerif" size="14" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Storage :]]></text>
 				</staticText>
 				<textField>
-					<reportElement x="67" y="100" width="83" height="24" uuid="57f79468-f19f-4b9a-95fd-cab7ffdea77c"/>
+					<reportElement x="87" y="100" width="83" height="24" uuid="57f79468-f19f-4b9a-95fd-cab7ffdea77c"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="SansSerif" size="14"/>
 					</textElement>
@@ -289,7 +290,7 @@
 			</band>
 		</groupHeader>
 		<groupFooter>
-			<band height="156">
+			<band height="127">
 				<staticText>
 					<reportElement x="2" y="1" width="85" height="30" uuid="8b220f31-5f5d-4bf2-b86d-93f2b571170d">
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -299,7 +300,7 @@
 					</textElement>
 					<text><![CDATA[ยอดรวมทั้งหมด]]></text>
 				</staticText>
-				<textField pattern="#,##0">
+				<textField>
 					<reportElement x="510" y="1" width="38" height="30" uuid="2db2821e-fc18-42fe-bff7-8a8261f4f098"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="TH SarabunPSK" size="18" isBold="true"/>
@@ -362,7 +363,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{col2}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0">
+			<textField>
 				<reportElement x="510" y="2" width="38" height="25" uuid="5369db45-e87b-482a-8a00-1e2c543bf430"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="TH SarabunPSK" size="18"/>
@@ -394,7 +395,7 @@
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="TH SarabunPSK" size="18"/>
 				</textElement>
-				<textFieldExpression><![CDATA[($F{lot} == null || $F{lot}.trim().isEmpty()) ? "-" : $F{lot}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{sortrow} == 0 ? ($F{lot} == null || $F{lot}.trim().isEmpty() ? "-" : $F{lot}) : ""]]></textFieldExpression>
 			</textField>
 			<line>
 				<reportElement x="70" y="-30" width="1" height="59" uuid="e610e2cb-fedc-4574-9a32-5dfe43e5dde1">
@@ -425,7 +426,7 @@
 		</band>
 	</detail>
 	<pageFooter>
-		<band height="41" splitType="Stretch">
+		<band height="51" splitType="Stretch">
 			<textField>
 				<reportElement x="0" y="0" width="214" height="30" uuid="8eb49d01-c1a8-4c49-a563-1caa8812f647"/>
 				<textElement verticalAlignment="Middle">
@@ -437,11 +438,27 @@
 				<reportElement x="0" y="40" width="97" height="1" uuid="5c4a4d29-34f3-4c11-a42f-b1114ed683c6"/>
 			</break>
 			<textField>
-				<reportElement x="485" y="0" width="70" height="30" printWhenGroupChanges="Group2" uuid="bb2ce96d-bdad-406b-9df6-58a86108b7ff"/>
+				<reportElement x="420" y="0" width="100" height="20" printWhenGroupChanges="Group2" uuid="bb2ce96d-bdad-406b-9df6-58a86108b7ff">
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="SansSerif" size="7"/>
 				</textElement>
-				<textFieldExpression><![CDATA["Page " + $V{PAGE_NUMBER} + " of " +$V{PAGE_NUMBER}]]></textFieldExpression>
+				<textFieldExpression><![CDATA["Page " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Group" evaluationGroup="Group2">
+				<reportElement x="520" y="0" width="36" height="20" printWhenGroupChanges="Group2" uuid="bb2ce96d-bdad-406b-9df6-58a86108b7ff">
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" of " +$V{PAGE_NUMBER}]]></textFieldExpression>
 			</textField>
 		</band>
 	</pageFooter>

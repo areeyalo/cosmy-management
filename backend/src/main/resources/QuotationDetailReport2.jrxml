@@ -139,7 +139,7 @@
 	<variable name="sumtotal_amount1" class="java.math.BigDecimal" resetType="Group" resetGroup="Group1" calculation="Sum">
 		<variableExpression><![CDATA[$F{total_amount}]]></variableExpression>
 	</variable>
-	<group name="Group1">
+	<group name="Group1" isReprintHeaderOnEachPage="true">
 		<groupExpression><![CDATA[$F{orderno}]]></groupExpression>
 		<groupHeader>
 			<band height="126">

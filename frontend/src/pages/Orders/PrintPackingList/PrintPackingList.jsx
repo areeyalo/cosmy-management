@@ -40,6 +40,7 @@ import { enGB } from 'date-fns/locale';
 import CloseIcon from '@mui/icons-material/Close';
 
 
+
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
         fontWeight: "bold",
@@ -126,6 +127,7 @@ const PrintPackingList = () => {
     };
 
     const handleDownloadPrintPacking = async (orderno) => {
+        dispatch(showLoading());
         try {
             const response = await OrderService.downloadPackingReport(orderno);
             const url = window.URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
@@ -139,10 +141,13 @@ const PrintPackingList = () => {
             console.error("Download failed:", error);
             alert("ไม่สามารถดาวน์โหลดเอกสารได้");
         }
+        
+        dispatch(unLoading());
     };
 
 
     const handlePreview = async (orderno) => {
+        dispatch(showLoading());
         try {
             const response = await OrderService.previewPackingReport(orderno);
             const pdfBlob = new Blob([response.data], { type: "application/pdf" });
@@ -152,8 +157,10 @@ const PrintPackingList = () => {
         } catch (error) {
             console.error("Error fetching PDF preview:", error);
         }
+         dispatch(unLoading());
     };
     const handleDownloadSummaryReport = async (orderno) => {
+         dispatch(showLoading());
         try {
             const response = await OrderService.downloadSummaryReport(orderno);
             const url = window.URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
@@ -167,6 +174,7 @@ const PrintPackingList = () => {
             console.error("Download failed:", error);
             alert("ไม่สามารถดาวน์โหลดเอกสารได้");
         }
+        dispatch(unLoading());
     };
     const handleChangePage = (event, newPage) => {
         dispatch(showLoading());

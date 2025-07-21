@@ -1484,8 +1484,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				"ORDER BY   " +
 				"    orderno ASC,  " +
 				"    salesorderno ASC,  " +
-				"    productcode ASC,  " +
-				"    sortrow ASC;";
+				"    productcode ASC  " ;
 
 		List<Object> params = new ArrayList<>();
 		params.add(orderno);
@@ -1505,37 +1504,62 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 @Override
 	public List<SaleOrderPrintPackingDTO> findSummaryReportOrderNo(String orderno) {
 
-		String sSql = "SELECT " +
-				"  h.order_no AS orderno, " +
-				"  h.sales_order_no AS salesorderno, " +
-				"  h.delivery_no AS deliveryno, " +
-				"  h.billing_no AS billingno, " +
-				"  h.tot_amount AS totamount, " +
-				"  CAST(ROUND(h.tot_amount * 1.07, 2) AS DECIMAL(10,2)) AS total_inc_vat, " +
-				"  CAST(ROUND(h.tot_amount * 0.07, 2) AS DECIMAL(10,2)) AS vat_amount, " +
-				"  SUM(d.CUM_CF_QTY) AS qty, " +
-				"  FORMAT(CONVERT(DATE, h.billing_date, 103), 'dd/MM/yyyy', 'th-TH') AS billingdate, " +
-				"  c.cust_name AS custname, " +
-				"  c.cust_surname AS custsurename, " +
-				"  cp.company_name AS companyname, " +
-				"  ISNULL(ad.ship_address,'-') AS shipaddress, " +
-				"  ISNULL(ad.ship_district,'-') AS shipdistrict, " +
-				"  ISNULL(ad.ship_province,'-') AS shipprovince " +
-				"FROM cosmy_online.dbo.cm_sap_sales_order_h h " +
-				"JOIN cosmy_online.dbo.cm_sap_sales_order_d d " +
-				"  ON h.order_no = d.order_no AND h.sales_id = d.sales_id " +
-				"JOIN cosmy_online.dbo.cmy_demand_order_h dh " +
-				"  ON h.order_no = dh.order_no  " +
-				"JOIN cosmy_online.dbo.cm_mas_customers c " +
-				"  ON dh.customer_id = c.customer_id " +
-				"JOIN cosmy_online.dbo.cm_mas_company cp " +
-				"  ON cp.company_id = c.company_id " +
-				"JOIN cosmy_online.dbo.cm_shipping_address ad " +
-				"  ON ad.company_id = cp.company_id " +
-				"WHERE dh.step_id >= 50 AND dh.step_id != 99 AND h.order_no = ? " +
-				"GROUP BY " +
-				"  h.order_no, h.sales_order_no, h.delivery_no, h.billing_no, h.tot_amount, " +
-				"  h.billing_date, c.cust_name, c.cust_surname, cp.company_name, ad.ship_address,ad.ship_district,ad.ship_province ";
+		String sSql = 
+    "WITH BusinessStep AS ( " +
+    "    SELECT " +
+    "        dh.order_no, " +
+    "        sd.name AS name_business " +
+    "    FROM cosmy_online.dbo.cmy_demand_order_h dh " +
+    "    JOIN cosmy_online.dbo.log_step_data sd " +
+    "        ON dh.ORDER_ID = sd.ORDER_ID AND sd.step_id = 22 " +
+    "), " +
+    "ApprovedStep AS ( " +
+    "    SELECT " +
+    "        dh.order_no, " +
+    "        sd.name AS name_approved " +
+    "    FROM cosmy_online.dbo.cmy_demand_order_h dh " +
+    "    JOIN cosmy_online.dbo.log_step_data sd " +
+    "        ON dh.ORDER_ID = sd.ORDER_ID AND sd.step_id >= 50 AND sd.step_id != 99 " +
+    ") " +
+    "SELECT " +
+    "    h.order_no AS orderno, " +
+    "    h.sales_order_no AS salesorderno, " +
+    "    h.delivery_no AS deliveryno, " +
+    "    h.billing_no AS billingno, " +
+    "    h.tot_amount AS totamount, " +
+    "    CAST(ROUND(h.tot_amount * 1.07, 2) AS DECIMAL(10,2)) AS total_inc_vat, " +
+    "    CAST(ROUND(h.tot_amount * 0.07, 2) AS DECIMAL(10,2)) AS vat_amount, " +
+    "    SUM(d.CUM_CF_QTY) AS qty, " +
+    "    FORMAT(CONVERT(DATE, h.billing_date, 103), 'dd/MM/yyyy', 'th-TH') AS billingdate, " +
+    "    c.cust_name AS custname, " +
+    "    c.cust_surname AS custsurename, " +
+    "    cp.company_name AS companyname, " +
+    "    ISNULL(ad.ship_address,'-') AS shipaddress, " +
+    "    ISNULL(ad.ship_district,'-') AS shipdistrict, " +
+    "    ISNULL(ad.ship_province,'-') AS shipprovince, " +
+    "    bs.name_business, " +
+    "    aps.name_approved " +
+    "FROM cosmy_online.dbo.cm_sap_sales_order_h h " +
+    "LEFT JOIN cosmy_online.dbo.cm_sap_sales_order_d d " +
+    "    ON h.order_no = d.order_no AND h.sales_id = d.sales_id " +
+    "LEFT JOIN cosmy_online.dbo.cmy_demand_order_h dh " +
+    "    ON h.order_no = dh.order_no " +
+    "LEFT JOIN cosmy_online.dbo.cm_mas_customers c " +
+    "    ON c.customer_id = dh.customer_id " +
+    "LEFT JOIN cosmy_online.dbo.cm_mas_company cp " +
+    "    ON cp.company_id = c.company_id " +
+    "LEFT JOIN cosmy_online.dbo.cm_shipping_address ad " +
+    "    ON ad.company_id = cp.company_id " +
+    "LEFT JOIN BusinessStep bs " +
+    "    ON h.order_no = bs.order_no " +
+    "LEFT JOIN ApprovedStep aps " +
+    "    ON h.order_no = aps.order_no " +
+	"WHERE dh.step_id >= 50 AND dh.step_id != 99 AND h.order_no = ? " +
+    "GROUP BY " +
+    "    h.order_no, h.sales_order_no, h.delivery_no, h.billing_no, h.tot_amount, " +
+    "    h.billing_date, c.cust_name, c.cust_surname, cp.company_name, " +
+    "    ad.ship_address, ad.ship_district, ad.ship_province, " +
+    "    bs.name_business, aps.name_approved;";
 
 		List<Object> params = new ArrayList<>();
 		params.add(orderno);

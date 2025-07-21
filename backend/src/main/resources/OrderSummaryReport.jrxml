@@ -95,6 +95,14 @@
 		<property name="com.jaspersoft.studio.field.name" value="shipprovince"/>
 		<property name="com.jaspersoft.studio.field.label" value="shipprovince"/>
 	</field>
+	<field name="name_business" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="name_business"/>
+		<property name="com.jaspersoft.studio.field.label" value="name_business"/>
+	</field>
+	<field name="name_approved" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="name_approved"/>
+		<property name="com.jaspersoft.studio.field.label" value="name_approved"/>
+	</field>
 	<variable name="qty1" class="java.lang.Integer" resetType="Group" resetGroup="Group1" calculation="Sum">
 		<variableExpression><![CDATA[$F{qty}]]></variableExpression>
 	</variable>
@@ -171,14 +179,15 @@
 					</textElement>
 					<textFieldExpression><![CDATA[$F{custsurename}]]></textFieldExpression>
 				</textField>
-				<textField>
-					<reportElement x="92" y="70" width="454" height="50" uuid="0e3ce672-8e98-4af5-83fb-15e7a243c131"/>
+			<textField>
+					<reportElement x="92" y="70" width="442" height="50" uuid="0e3ce672-8e98-4af5-83fb-15e7a243c131"/>
 					<textElement>
 						<font fontName="TH SarabunPSK" size="18"/>
 					</textElement>
-					<textFieldExpression><![CDATA[($F{shipaddress}.equals("-") ? "" : $F{shipaddress} + " ")
-+ ($F{shipdistrict}.equals("-") ? "" : $F{shipdistrict} + " ")
-+ ($F{shipprovince}.equals("-") ? "" : $F{shipprovince} )]]></textFieldExpression>
+					<textFieldExpression><![CDATA[($F{shipaddress}.equals("-") && $F{shipdistrict}.equals("-") && $F{shipprovince}.equals("-")) ? "-" :
+($F{shipaddress}.equals("-") ? "" : $F{shipaddress} + " ") +
+($F{shipdistrict}.equals("-") ? "" : $F{shipdistrict} + " ") +
+($F{shipprovince}.equals("-") ? "" : $F{shipprovince})]]></textFieldExpression>
 				</textField>
 				<textField>
 					<reportElement x="306" y="36" width="119" height="30" uuid="efe43ae2-d566-4626-b56a-5cfe01dfc05d"/>
@@ -197,49 +206,7 @@
 			</band>
 		</groupHeader>
 		<groupFooter>
-			<band height="268">
-				<staticText>
-					<reportElement x="11" y="170" width="148" height="30" uuid="044f98c0-fe3d-4939-b5ae-5dffc6bb9a0c"/>
-					<textElement>
-						<font fontName="TH SarabunPSK" size="18" isBold="false"/>
-					</textElement>
-					<text><![CDATA[ผู้แจ้ง.........................................]]></text>
-				</staticText>
-				<staticText>
-					<reportElement x="11" y="230" width="148" height="30" uuid="35742e59-2b58-4a57-87ba-e7109f6e47a0"/>
-					<textElement>
-						<font fontName="TH SarabunPSK" size="18" isBold="false"/>
-					</textElement>
-					<text><![CDATA[หน่วยงาน.........................................]]></text>
-				</staticText>
-				<staticText>
-					<reportElement x="181" y="170" width="179" height="30" uuid="8521b96d-488b-497b-b602-dde9b59d6584"/>
-					<textElement>
-						<font fontName="TH SarabunPSK" size="18" isBold="false"/>
-					</textElement>
-					<text><![CDATA[ผู้ตรวจสอบ.........................................]]></text>
-				</staticText>
-				<staticText>
-					<reportElement x="181" y="230" width="179" height="30" uuid="73612faf-c959-48b0-86d0-6151181a6b31"/>
-					<textElement>
-						<font fontName="TH SarabunPSK" size="18" isBold="false"/>
-					</textElement>
-					<text><![CDATA[ผู้อนุมัติ.........................................]]></text>
-				</staticText>
-				<staticText>
-					<reportElement x="376" y="170" width="179" height="30" uuid="12e9397c-ac60-4ad3-83e4-68d31da53f2a"/>
-					<textElement>
-						<font fontName="TH SarabunPSK" size="18" isBold="false"/>
-					</textElement>
-					<text><![CDATA[บัญชีสต็อก.........................................]]></text>
-				</staticText>
-				<staticText>
-					<reportElement x="376" y="230" width="179" height="30" uuid="62120a85-74df-48eb-81d8-bbf8718aeaab"/>
-					<textElement>
-						<font fontName="TH SarabunPSK" size="18" isBold="false"/>
-					</textElement>
-					<text><![CDATA[ผู้ควบคุมสต็อก.........................................]]></text>
-				</staticText>
+			<band height="185">
 				<staticText>
 					<reportElement x="9" y="2" width="60" height="30" uuid="2727dc68-8bbd-4be0-9e5d-64f63780e3ee"/>
 					<textElement>
@@ -282,9 +249,6 @@
 					</textElement>
 					<textFieldExpression><![CDATA[$V{totamount1}]]></textFieldExpression>
 				</textField>
-				<break>
-					<reportElement x="0" y="265" width="100" height="1" uuid="f4b1c0d3-ea8f-402e-b69f-00a5d1262ec9"/>
-				</break>
 				<textField pattern="#,##0.00">
 					<reportElement x="460" y="35" width="74" height="30" uuid="13a1a20c-f114-4286-a3b4-f2ad1327deda"/>
 					<textElement textAlignment="Right">
@@ -299,6 +263,9 @@
 					</textElement>
 					<textFieldExpression><![CDATA[$V{total_inc_vat1}]]></textFieldExpression>
 				</textField>
+				<break>
+					<reportElement x="0" y="175" width="98" height="1" uuid="f4b1c0d3-ea8f-402e-b69f-00a5d1262ec9"/>
+				</break>
 			</band>
 		</groupFooter>
 	</group>
@@ -449,4 +416,52 @@
 			</staticText>
 		</band>
 	</pageHeader>
+	<pageFooter>
+		<band height="66">
+			<staticText>
+				<reportElement x="0" y="22" width="119" height="30" uuid="044f98c0-fe3d-4939-b5ae-5dffc6bb9a0c"/>
+				<textElement>
+					<font fontName="TH SarabunPSK" size="14" isBold="false"/>
+				</textElement>
+				<text><![CDATA[ผู้แจ้ง.........................................]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="123" y="22" width="139" height="30" uuid="12e9397c-ac60-4ad3-83e4-68d31da53f2a"/>
+				<textElement>
+					<font fontName="TH SarabunPSK" size="14" isBold="false"/>
+				</textElement>
+				<text><![CDATA[บัญชีสต็อก.........................................]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="266" y="22" width="130" height="30" uuid="73612faf-c959-48b0-86d0-6151181a6b31"/>
+				<textElement>
+					<font fontName="TH SarabunPSK" size="14" isBold="false"/>
+				</textElement>
+				<text><![CDATA[ผู้อนุมัติ.........................................]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="400" y="22" width="152" height="30" uuid="62120a85-74df-48eb-81d8-bbf8718aeaab"/>
+				<textElement>
+					<font fontName="TH SarabunPSK" size="14" isBold="false"/>
+				</textElement>
+				<text><![CDATA[ผู้ควบคุมสต็อก.........................................]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="21" y="10" width="90" height="20" uuid="882b09ab-ec88-4d40-a6a4-751996fb0873">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="TH SarabunPSK" size="14"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{name_business}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="295" y="10" width="90" height="20" uuid="9ffb89c8-31a3-4ffb-b0c1-9f68dfb9fd00"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="TH SarabunPSK" size="14"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{name_approved}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
 </jasperReport>

@@ -88,4 +88,9 @@ public class SaleOrderPrintPackingDTO {
     @JsonProperty("timestamp")
     private String timestamp;
 
+    @JsonProperty("name_business")
+    private String name_business;
+
+    @JsonProperty("name_approved")
+    private String name_approved;
 }

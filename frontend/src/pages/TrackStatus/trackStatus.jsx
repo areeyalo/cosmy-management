@@ -269,6 +269,7 @@ const TrackStatus = () => {
   }, [rows]);
 
     const handleDownloadQuotationReport = async (orderno) => {
+      dispatch(showLoading());
     try {
       const response = await TrackStatusService.downloadQuotationReport(orderno);
       const url = window.URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
@@ -282,6 +283,7 @@ const TrackStatus = () => {
       console.error("Download failed:", error);
       alert("ไม่สามารถดาวน์โหลดเอกสารได้");
     }
+     dispatch(unLoading());
   };
 
   return (
