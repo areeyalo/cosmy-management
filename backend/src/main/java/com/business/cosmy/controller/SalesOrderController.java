@@ -94,7 +94,7 @@ public class SalesOrderController {
 					// check ORDER_HEAD_DUP
 					if (res.getORDER_HEAD_DUP().size() > 0) {
 						for (OrderHeadDupDTO rt_err : res.getORDER_HEAD_DUP()) {
-							String desc_err = "This Order has Sales number already. (SO : " + rt_err.getVbeln() + ")";
+							String desc_err = "This order has been created sales number. (SO : " + rt_err.getVbeln() + ")";
 							err_txt.add(desc_err);
 						}
 					}
@@ -203,7 +203,7 @@ public class SalesOrderController {
 					// check ORDER_HEAD_DUP
 					if (res.getORDER_HEAD_DUP().size() > 0) {
 						for (OrderHeadDupDTO rt_err : res.getORDER_HEAD_DUP()) {
-							String desc_err = "This Order has Sales number already. (SO : " + rt_err.getVbeln() + ")";
+							String desc_err = "This order has been created sales number. (SO : " + rt_err.getVbeln() + ")";
 							err_txt.add(desc_err);
 						}
 					}

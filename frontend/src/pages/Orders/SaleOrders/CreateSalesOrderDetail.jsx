@@ -366,7 +366,7 @@ const CreateSalesOrdersDetail = () => {
                                     <TableCell className="table-cell-head" align="center">Sales Order</TableCell>
                                     <TableCell className="table-cell-head" align="center">Delivery No.</TableCell>
                                     <TableCell className="table-cell-head" align="center">Billing No.</TableCell>
-                                    <TableCell className="table-cell-head" align="center">Order Qty Req / Autual</TableCell>
+                                    <TableCell className="table-cell-head" align="center">Order Qty Req / Actual</TableCell>
                                     <TableCell className="table-cell-head" align="center">Amount</TableCell>
                                     <TableCell className="table-cell-head" align="center">Discount (%)</TableCell>
                                     <TableCell className="table-cell-head" align="center">Status</TableCell>
