@@ -33,7 +33,7 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 		this.jdbcTemplate = jdbcTemplate;
 	}
 
-		@Override
+	@Override
 	public TrackStatusResponse findByCustomerId(Pageable pageable, String search, String startDate, String endDate,
 			Integer filterId_group) {
 
@@ -192,13 +192,12 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 		return response;
 	}
 
-
 	public List<StepIdGroupDTO> getStepIdGroup() {
 		String sql = "SELECT STEP_ID_GROUP, STEP_ID_GROUP_NAME, SHOW_STEP_ID_GROUP FROM CM_MAS_STEP_GROUP";
 
 		return jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(StepIdGroupDTO.class));
 	}
-	
+
 	@Override
 	public List<OrderNoPrintQuotationReportDTO> PrintQuotationPageReportByOrderNo(String orderno) {
 
@@ -331,85 +330,103 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 	@Override
 	public List<OrderNoPrintQuotationReportDTO> PrintQuotationReportByOrderNo(String orderno) {
 
-		String sSql = "SELECT DISTINCT " +
-              "    dd.ORDER_NO AS orderno, " +
-              "    ISNULL(d.SALES_NUMBER,'-') AS salesorderno, " +
-              "    ISNULL(d.REF_ID,'-') AS ref_id, " +
-              "    ISNULL(pc.BUS_NAME, '-') AS bus_name, " +
-              "    ISNULL(mb.BUS_DESC, '-') AS bus_desc, " +
-              "    ISNULL(LEFT(d.MATERIAL, 6), dd.STYLE) AS style, " +
-              "    ISNULL(LEFT(d.MATERIAL, 10), dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR) AS items, " +
-              "    dd.REQ_QTY AS req_qty, " +
-              "    ISNULL(d.CUM_CF_QTY, 0) AS cf_qty, " +
-              "    ISNULL(h.DISCOUNT_RATE, 0) AS discount_rate, " +
-              "    ISNULL(h.TOT_QTY,'-') AS tot_qty, " +
-              "    ISNULL(h.BILLING_NO,'-') AS billing_no, " +
-              "    CASE " +
-              "        WHEN h.billing_date IS NULL THEN '-' " +
-              "        ELSE FORMAT(CONVERT(DATE, h.billing_date, 103), 'dd.MM.yyyy') " +
-              "    END AS billing_date, " +
-              "    dd.PRICE_INCVAT AS price, " +
-              "    dd.PRICE_EXCVAT AS price_excvat, " +
-              "    CASE " +
-              "        WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0 " +
-              "        ELSE dd.PRICE_EXCVAT * d.CUM_CF_QTY " +
-              "    END AS ex_amount, " +
-              "    CAST( " +
-              "        CASE " +
-              "            WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0 " +
-              "            ELSE ROUND((dd.PRICE_EXCVAT * d.CUM_CF_QTY) * (ISNULL(h.DISCOUNT_RATE, 0) / 100.0), 2) " +
-              "        END " +
-              "    AS DECIMAL(18, 2)) AS ex_discount, " +
-              "    CAST( " +
-              "        CASE " +
-              "            WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0 " +
-              "            ELSE ROUND( " +
-              "                (((dd.PRICE_EXCVAT * d.CUM_CF_QTY) - " +
-              "                  (dd.PRICE_EXCVAT * d.CUM_CF_QTY * ISNULL(h.DISCOUNT_RATE, 0) / 100.0)) * 1.07) " +
-              "                - " +
-              "                ( " +
-              "                    ((dd.PRICE_EXCVAT * d.CUM_CF_QTY) - " +
-              "                     (dd.PRICE_EXCVAT * d.CUM_CF_QTY * ISNULL(h.DISCOUNT_RATE, 0) / 100.0)) * 0.07 " +
-              "                ), " +
-              "            2) " +
-              "        END " +
-              "    AS DECIMAL(18, 2)) AS ex_net, " +
-              "    CAST( " +
-              "        CASE " +
-              "            WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0 " +
-              "            ELSE ( " +
-              "                ((dd.PRICE_EXCVAT * d.CUM_CF_QTY) - " +
-              "                 (dd.PRICE_EXCVAT * d.CUM_CF_QTY * ISNULL(h.DISCOUNT_RATE, 0) / 100.0)) " +
-              "                * 0.07 " +
-              "            ) " +
-              "        END " +
-              "    AS DECIMAL(18, 2)) AS vat, " +
-              "    CAST( " +
-              "        CASE " +
-              "            WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0 " +
-              "            ELSE ( " +
-              "                (dd.PRICE_EXCVAT * d.CUM_CF_QTY) " +
-              "                - (dd.PRICE_EXCVAT * d.CUM_CF_QTY * ISNULL(h.DISCOUNT_RATE, 0) / 100.0) " +
-              "            ) * 1.07 " +
-              "        END " +
-              "    AS DECIMAL(18, 2)) AS total_amount " +
-              "FROM cosmy_online.dbo.cmy_demand_order_d dd " +
-              "INNER JOIN cosmy_online.dbo.cmy_demand_order_h dh " +
-              "    ON dd.ORDER_NO = dh.ORDER_NO " +
-              "LEFT JOIN cosmy_online.dbo.cm_sap_sales_order_d d " +
-              "    ON d.order_no = dd.order_no " +
-              "    AND LEFT(d.MATERIAL, 10) = dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR " +
-              "LEFT JOIN cosmy_online.dbo.cm_sap_sales_order_h h " +
-              "    ON d.ORDER_NO = h.ORDER_NO " +
-              "    AND d.SALES_NUMBER = h.SALES_ORDER_NO " +
-              "LEFT JOIN cosmy_online.dbo.cm_mas_prodgrp_code pc " +
-              "    ON LEFT(d.MATERIAL, 3) = pc.PRODGRP_CODE " +
-              "LEFT JOIN cosmy_online.dbo.cm_mas_business mb " +
-              "    ON pc.BUS_NAME = mb.BUS_NAME " +
-              "WHERE dh.STEP_ID >= 50 " +
-              "    AND dh.STEP_ID != 99 " +
-              "    AND ISNULL(d.CUM_CF_QTY, 0) != 0 " +
-              "    AND dd.ORDER_NO = ?";
+				String sSql = "SELECT " +
+				"    orderno, " +
+				"    salesorderno, " +
+				"    ref_id, " +
+				"    bus_name, " +
+				"    bus_desc, " +
+				"    style, " +
+				"    items, " +
+				"    req_qty, " +
+				"    SUM(cf_qty) AS cf_qty, " +
+				"    billing_no, " +
+				"    billing_date, " +
+				"    discount_rate, " +
+				"    price, " +
+				"    price_excvat, " +
+				"    SUM(ex_amount) AS ex_amount, " +
+				"    SUM(ex_discount) AS ex_discount, " +
+				"    SUM(ex_net) AS ex_net, " +
+				"    SUM(vat) AS vat, " +
+				"    SUM(total_amount) AS total_amount " +
+				"FROM ( " +
+				"    SELECT DISTINCT " +
+				"        dd.ORDER_NO AS orderno, " +
+				"        ISNULL(d.SALES_NUMBER, '-') AS salesorderno, " +
+				"        ISNULL(d.REF_ID, '-') AS ref_id, " +
+				"        ISNULL(pc.BUS_NAME, '-') AS bus_name, " +
+				"        ISNULL(mb.BUS_DESC, '-') AS bus_desc, " +
+				"        ISNULL(LEFT(d.MATERIAL, 6), dd.STYLE) AS style, " +
+				"        ISNULL(LEFT(d.MATERIAL, 10), dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR) AS items, " +
+				"        dd.REQ_QTY AS req_qty, " +
+				"        ISNULL(d.CUM_CF_QTY, 0) AS cf_qty, " +
+				"        ISNULL(h.DISCOUNT_RATE, 0) AS discount_rate, " +
+				"        ISNULL(h.BILLING_NO, '-') AS billing_no, " +
+				"        ROW_NUMBER() OVER ( " +
+				"            PARTITION BY dd.ORDER_NO, d.SALES_NUMBER, d.REF_ID, LEFT(d.MATERIAL, 10), dd.PRICE_INCVAT "
+				+
+				"            ORDER BY dd.ORDER_NO " +
+				"        ) AS row_no, " +
+				"        CASE " +
+				"            WHEN h.billing_date IS NULL THEN '-' " +
+				"            ELSE FORMAT(CONVERT(DATE, h.billing_date, 103), 'dd.MM.yyyy') " +
+				"        END AS billing_date, " +
+				"        dd.PRICE_INCVAT AS price, " +
+				"        dd.PRICE_EXCVAT AS price_excvat, " +
+				"        CASE " +
+				"            WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0 " +
+				"            ELSE dd.PRICE_EXCVAT * d.CUM_CF_QTY " +
+				"        END AS ex_amount, " +
+				"        CAST( " +
+				"            CASE " +
+				"                WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0 " +
+				"                ELSE ROUND((dd.PRICE_EXCVAT * d.CUM_CF_QTY) * (ISNULL(h.DISCOUNT_RATE, 0) / 100.0), 2) "
+				+
+				"            END AS DECIMAL(18, 2)) AS ex_discount, " +
+				"        CAST( " +
+				"            CASE " +
+				"                WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0 " +
+				"                ELSE ROUND( " +
+				"                    (((dd.PRICE_EXCVAT * d.CUM_CF_QTY) - " +
+				"                      (dd.PRICE_EXCVAT * d.CUM_CF_QTY * ISNULL(h.DISCOUNT_RATE, 0) / 100.0)) * 1.07) - "
+				+
+				"                    (((dd.PRICE_EXCVAT * d.CUM_CF_QTY) - " +
+				"                      (dd.PRICE_EXCVAT * d.CUM_CF_QTY * ISNULL(h.DISCOUNT_RATE, 0) / 100.0)) * 0.07), "
+				+
+				"                2) " +
+				"            END AS DECIMAL(18, 2)) AS ex_net, " +
+				"        CAST( " +
+				"            CASE " +
+				"                WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0 " +
+				"                ELSE (((dd.PRICE_EXCVAT * d.CUM_CF_QTY) - " +
+				"                      (dd.PRICE_EXCVAT * d.CUM_CF_QTY * ISNULL(h.DISCOUNT_RATE, 0) / 100.0)) * 0.07) "
+				+
+				"            END AS DECIMAL(18, 2)) AS vat, " +
+				"        CAST( " +
+				"            CASE " +
+				"                WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0 " +
+				"                ELSE ((dd.PRICE_EXCVAT * d.CUM_CF_QTY) - " +
+				"                      (dd.PRICE_EXCVAT * d.CUM_CF_QTY * ISNULL(h.DISCOUNT_RATE, 0) / 100.0)) * 1.07 " +
+				"            END AS DECIMAL(18, 2)) AS total_amount " +
+				"    FROM cosmy_online.dbo.cmy_demand_order_d dd " +
+				"    INNER JOIN cosmy_online.dbo.cmy_demand_order_h dh ON dd.ORDER_NO = dh.ORDER_NO " +
+				"    LEFT JOIN cosmy_online.dbo.cm_sap_sales_order_d d ON d.order_no = dd.order_no " +
+				"        AND LEFT(d.MATERIAL, 10) = dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR " +
+				"    LEFT JOIN cosmy_online.dbo.cm_sap_sales_order_h h ON d.ORDER_NO = h.ORDER_NO " +
+				"        AND d.SALES_NUMBER = h.SALES_ORDER_NO " +
+				"    LEFT JOIN cosmy_online.dbo.cm_mas_prodgrp_code pc ON LEFT(d.MATERIAL, 3) = pc.PRODGRP_CODE " +
+				"    LEFT JOIN cosmy_online.dbo.cm_mas_business mb ON pc.BUS_NAME = mb.BUS_NAME " +
+				"    WHERE dh.STEP_ID >= 50 AND dh.STEP_ID != 99 " +
+				"        AND ISNULL(d.CUM_CF_QTY, 0) != 0 " +
+				"        AND dd.ORDER_NO = ? " +
+				") AS SubQueryAlias " +
+				"GROUP BY " +
+				"    orderno, salesorderno, ref_id, bus_name, bus_desc, " +
+				"    req_qty, discount_rate, style, items, " +
+				"    billing_no, billing_date, price, price_excvat " +
+				"ORDER BY " +
+				"    salesorderno ASC, style ASC, items ASC;";
 
 		List<Object> params = new ArrayList<>();
 		params.add(orderno);
@@ -429,85 +446,103 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 	@Override
 	public List<OrderNoPrintQuotationReportDTO> PrintQuotationNoItemsReportByOrderNo(String orderno) {
 
-		String sSql = "SELECT DISTINCT " +
-              "    dd.ORDER_NO AS orderno, " +
-              "    ISNULL(d.SALES_NUMBER,'-') AS salesorderno, " +
-              "    ISNULL(d.REF_ID,'-') AS ref_id, " +
-              "    ISNULL(pc.BUS_NAME, '-') AS bus_name, " +
-              "    ISNULL(mb.BUS_DESC, '-') AS bus_desc, " +
-              "    ISNULL(LEFT(d.MATERIAL, 6), dd.STYLE) AS style, " +
-              "    ISNULL(LEFT(d.MATERIAL, 10), dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR) AS items, " +
-              "    dd.REQ_QTY AS req_qty, " +
-              "    ISNULL(d.CUM_CF_QTY, 0) AS cf_qty, " +
-              "    ISNULL(h.DISCOUNT_RATE, 0) AS discount_rate, " +
-              "    ISNULL(h.TOT_QTY,'-') AS tot_qty, " +
-              "    ISNULL(h.BILLING_NO,'-') AS billing_no, " +
-              "    CASE " +
-              "        WHEN h.billing_date IS NULL THEN '-' " +
-              "        ELSE FORMAT(CONVERT(DATE, h.billing_date, 103), 'dd.MM.yyyy') " +
-              "    END AS billing_date, " +
-              "    dd.PRICE_INCVAT AS price, " +
-              "    dd.PRICE_EXCVAT AS price_excvat, " +
-              "    CASE " +
-              "        WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0 " +
-              "        ELSE dd.PRICE_EXCVAT * d.CUM_CF_QTY " +
-              "    END AS ex_amount, " +
-              "    CAST( " +
-              "        CASE " +
-              "            WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0 " +
-              "            ELSE ROUND((dd.PRICE_EXCVAT * d.CUM_CF_QTY) * (ISNULL(h.DISCOUNT_RATE, 0) / 100.0), 2) " +
-              "        END " +
-              "    AS DECIMAL(18, 2)) AS ex_discount, " +
-              "    CAST( " +
-              "        CASE " +
-              "            WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0 " +
-              "            ELSE ROUND( " +
-              "                (((dd.PRICE_EXCVAT * d.CUM_CF_QTY) - " +
-              "                  (dd.PRICE_EXCVAT * d.CUM_CF_QTY * ISNULL(h.DISCOUNT_RATE, 0) / 100.0)) * 1.07) " +
-              "                - " +
-              "                ( " +
-              "                    ((dd.PRICE_EXCVAT * d.CUM_CF_QTY) - " +
-              "                     (dd.PRICE_EXCVAT * d.CUM_CF_QTY * ISNULL(h.DISCOUNT_RATE, 0) / 100.0)) * 0.07 " +
-              "                ), " +
-              "            2) " +
-              "        END " +
-              "    AS DECIMAL(18, 2)) AS ex_net, " +
-              "    CAST( " +
-              "        CASE " +
-              "            WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0 " +
-              "            ELSE ( " +
-              "                ((dd.PRICE_EXCVAT * d.CUM_CF_QTY) - " +
-              "                 (dd.PRICE_EXCVAT * d.CUM_CF_QTY * ISNULL(h.DISCOUNT_RATE, 0) / 100.0)) " +
-              "                * 0.07 " +
-              "            ) " +
-              "        END " +
-              "    AS DECIMAL(18, 2)) AS vat, " +
-              "    CAST( " +
-              "        CASE " +
-              "            WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0 " +
-              "            ELSE ( " +
-              "                (dd.PRICE_EXCVAT * d.CUM_CF_QTY) " +
-              "                - (dd.PRICE_EXCVAT * d.CUM_CF_QTY * ISNULL(h.DISCOUNT_RATE, 0) / 100.0) " +
-              "            ) * 1.07 " +
-              "        END " +
-              "    AS DECIMAL(18, 2)) AS total_amount " +
-              "FROM cosmy_online.dbo.cmy_demand_order_d dd " +
-              "INNER JOIN cosmy_online.dbo.cmy_demand_order_h dh " +
-              "    ON dd.ORDER_NO = dh.ORDER_NO " +
-              "LEFT JOIN cosmy_online.dbo.cm_sap_sales_order_d d " +
-              "    ON d.order_no = dd.order_no " +
-              "    AND LEFT(d.MATERIAL, 10) = dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR " +
-              "LEFT JOIN cosmy_online.dbo.cm_sap_sales_order_h h " +
-              "    ON d.ORDER_NO = h.ORDER_NO " +
-              "    AND d.SALES_NUMBER = h.SALES_ORDER_NO " +
-              "LEFT JOIN cosmy_online.dbo.cm_mas_prodgrp_code pc " +
-              "    ON LEFT(d.MATERIAL, 3) = pc.PRODGRP_CODE " +
-              "LEFT JOIN cosmy_online.dbo.cm_mas_business mb " +
-              "    ON pc.BUS_NAME = mb.BUS_NAME " +
-              "WHERE dh.STEP_ID >= 50 " +
-              "    AND dh.STEP_ID != 99 " +
-              "    AND ISNULL(d.CUM_CF_QTY, 0) = 0 " + 
-              "    AND dd.ORDER_NO = ?";
+		String sSql = "SELECT " +
+				"    orderno, " +
+				"    salesorderno, " +
+				"    ref_id, " +
+				"    bus_name, " +
+				"    bus_desc, " +
+				"    style, " +
+				"    items, " +
+				"    req_qty, " +
+				"    SUM(cf_qty) AS cf_qty, " +
+				"    billing_no, " +
+				"    billing_date, " +
+				"    discount_rate, " +
+				"    price, " +
+				"    price_excvat, " +
+				"    SUM(ex_amount) AS ex_amount, " +
+				"    SUM(ex_discount) AS ex_discount, " +
+				"    SUM(ex_net) AS ex_net, " +
+				"    SUM(vat) AS vat, " +
+				"    SUM(total_amount) AS total_amount " +
+				"FROM ( " +
+				"    SELECT DISTINCT " +
+				"        dd.ORDER_NO AS orderno, " +
+				"        ISNULL(d.SALES_NUMBER, '-') AS salesorderno, " +
+				"        ISNULL(d.REF_ID, '-') AS ref_id, " +
+				"        ISNULL(pc.BUS_NAME, '-') AS bus_name, " +
+				"        ISNULL(mb.BUS_DESC, '-') AS bus_desc, " +
+				"        ISNULL(LEFT(d.MATERIAL, 6), dd.STYLE) AS style, " +
+				"        ISNULL(LEFT(d.MATERIAL, 10), dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR) AS items, " +
+				"        dd.REQ_QTY AS req_qty, " +
+				"        ISNULL(d.CUM_CF_QTY, 0) AS cf_qty, " +
+				"        ISNULL(h.DISCOUNT_RATE, 0) AS discount_rate, " +
+				"        ISNULL(h.BILLING_NO, '-') AS billing_no, " +
+				"        ROW_NUMBER() OVER ( " +
+				"            PARTITION BY dd.ORDER_NO, d.SALES_NUMBER, d.REF_ID, LEFT(d.MATERIAL, 10), dd.PRICE_INCVAT "
+				+
+				"            ORDER BY dd.ORDER_NO " +
+				"        ) AS row_no, " +
+				"        CASE " +
+				"            WHEN h.billing_date IS NULL THEN '-' " +
+				"            ELSE FORMAT(CONVERT(DATE, h.billing_date, 103), 'dd.MM.yyyy') " +
+				"        END AS billing_date, " +
+				"        dd.PRICE_INCVAT AS price, " +
+				"        dd.PRICE_EXCVAT AS price_excvat, " +
+				"        CASE " +
+				"            WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0 " +
+				"            ELSE dd.PRICE_EXCVAT * d.CUM_CF_QTY " +
+				"        END AS ex_amount, " +
+				"        CAST( " +
+				"            CASE " +
+				"                WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0 " +
+				"                ELSE ROUND((dd.PRICE_EXCVAT * d.CUM_CF_QTY) * (ISNULL(h.DISCOUNT_RATE, 0) / 100.0), 2) "
+				+
+				"            END AS DECIMAL(18, 2)) AS ex_discount, " +
+				"        CAST( " +
+				"            CASE " +
+				"                WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0 " +
+				"                ELSE ROUND( " +
+				"                    (((dd.PRICE_EXCVAT * d.CUM_CF_QTY) - " +
+				"                      (dd.PRICE_EXCVAT * d.CUM_CF_QTY * ISNULL(h.DISCOUNT_RATE, 0) / 100.0)) * 1.07) - "
+				+
+				"                    (((dd.PRICE_EXCVAT * d.CUM_CF_QTY) - " +
+				"                      (dd.PRICE_EXCVAT * d.CUM_CF_QTY * ISNULL(h.DISCOUNT_RATE, 0) / 100.0)) * 0.07), "
+				+
+				"                2) " +
+				"            END AS DECIMAL(18, 2)) AS ex_net, " +
+				"        CAST( " +
+				"            CASE " +
+				"                WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0 " +
+				"                ELSE (((dd.PRICE_EXCVAT * d.CUM_CF_QTY) - " +
+				"                      (dd.PRICE_EXCVAT * d.CUM_CF_QTY * ISNULL(h.DISCOUNT_RATE, 0) / 100.0)) * 0.07) "
+				+
+				"            END AS DECIMAL(18, 2)) AS vat, " +
+				"        CAST( " +
+				"            CASE " +
+				"                WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0 " +
+				"                ELSE ((dd.PRICE_EXCVAT * d.CUM_CF_QTY) - " +
+				"                      (dd.PRICE_EXCVAT * d.CUM_CF_QTY * ISNULL(h.DISCOUNT_RATE, 0) / 100.0)) * 1.07 " +
+				"            END AS DECIMAL(18, 2)) AS total_amount " +
+				"    FROM cosmy_online.dbo.cmy_demand_order_d dd " +
+				"    INNER JOIN cosmy_online.dbo.cmy_demand_order_h dh ON dd.ORDER_NO = dh.ORDER_NO " +
+				"    LEFT JOIN cosmy_online.dbo.cm_sap_sales_order_d d ON d.order_no = dd.order_no " +
+				"        AND LEFT(d.MATERIAL, 10) = dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR " +
+				"    LEFT JOIN cosmy_online.dbo.cm_sap_sales_order_h h ON d.ORDER_NO = h.ORDER_NO " +
+				"        AND d.SALES_NUMBER = h.SALES_ORDER_NO " +
+				"    LEFT JOIN cosmy_online.dbo.cm_mas_prodgrp_code pc ON LEFT(d.MATERIAL, 3) = pc.PRODGRP_CODE " +
+				"    LEFT JOIN cosmy_online.dbo.cm_mas_business mb ON pc.BUS_NAME = mb.BUS_NAME " +
+				"    WHERE dh.STEP_ID >= 50 AND dh.STEP_ID != 99 " +
+				"        AND ISNULL(d.CUM_CF_QTY, 0) = 0 " +
+				"        AND dd.ORDER_NO = ? " +
+				") AS SubQueryAlias " +
+				"GROUP BY " +
+				"    orderno, salesorderno, ref_id, bus_name, bus_desc, " +
+				"    req_qty, discount_rate, style, items, " +
+				"    billing_no, billing_date, price, price_excvat " +
+				"ORDER BY " +
+				"    salesorderno ASC, style ASC, items ASC;";
 
 		List<Object> params = new ArrayList<>();
 		params.add(orderno);

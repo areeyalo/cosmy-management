@@ -139,7 +139,8 @@
 	<variable name="sumtotal_amount1" class="java.math.BigDecimal" resetType="Group" resetGroup="Group1" calculation="Sum">
 		<variableExpression><![CDATA[$F{total_amount}]]></variableExpression>
 	</variable>
-	<group name="Group1">
+
+	<group name="Group1" isReprintHeaderOnEachPage="true">
 		<groupExpression><![CDATA[$F{salesorderno} + $F{bus_name}]]></groupExpression>
 		<groupHeader>
 			<band height="126">
@@ -308,7 +309,7 @@
 					<textFieldExpression><![CDATA[$F{billing_date}]]></textFieldExpression>
 				</textField>
 				<line>
-					<reportElement x="1" y="78" width="554" height="1" uuid="952600a4-456c-440a-b7fc-b03b449a4f45">
+					<reportElement x="1" y="78" width="554" height="1" isPrintInFirstWholeBand="true" uuid="952600a4-456c-440a-b7fc-b03b449a4f45">
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 					</reportElement>
 					<graphicElement>
@@ -425,9 +426,6 @@
 					</textElement>
 					<text><![CDATA[TOTAL]]></text>
 				</staticText>
-				<break>
-					<reportElement x="0" y="28" width="90" height="1" uuid="49ee545b-56be-4678-b77c-afa8a4c450cc"/>
-				</break>
 				<textField pattern="#,##0.00">
 					<reportElement mode="Opaque" x="443" y="1" width="52" height="21" backcolor="#92D14F" uuid="02b43499-a25b-4bd6-b24c-bfd231d56eb6">
 						<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
@@ -606,6 +604,9 @@
 						<pen lineWidth="0.5"/>
 					</graphicElement>
 				</line>
+				<break>
+					<reportElement x="0" y="30" width="98" height="1" uuid="1454c878-5787-4e7e-aaaa-8e11087d38a0"/>
+				</break>
 			</band>
 		</groupFooter>
 	</group>
@@ -828,9 +829,9 @@
 		<band splitType="Stretch"/>
 	</background>
 	<pageHeader>
-		<band height="52" splitType="Stretch">
+		<band height="43" splitType="Stretch">
 			<staticText>
-				<reportElement x="200" y="12" width="160" height="32" uuid="38e010ed-3d0e-4c90-bc36-9d95d259287d"/>
+				<reportElement x="200" y="5" width="160" height="32" uuid="38e010ed-3d0e-4c90-bc36-9d95d259287d"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="SansSerif" size="18" isBold="true"/>
 				</textElement>
@@ -956,7 +957,7 @@
 				<textFieldExpression><![CDATA[$F{total_amount}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement isPrintRepeatedValues="false" x="1" y="2" width="40" height="20" isRemoveLineWhenBlank="true" isPrintInFirstWholeBand="true" uuid="e7a7f646-edd1-41b4-aa8a-a55bd5dcacc7">
+				<reportElement isPrintRepeatedValues="false" x="1" y="2" width="40" height="20" isRemoveLineWhenBlank="true" uuid="e7a7f646-edd1-41b4-aa8a-a55bd5dcacc7">
 					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
 				</reportElement>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
