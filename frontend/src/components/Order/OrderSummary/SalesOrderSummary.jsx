@@ -151,7 +151,7 @@ const SalesOrderSummarry = (props) => {
                             <TableCell className="table-cell-body" sx={{ fontWeight: "600" }}>
                                 <Tooltip title="Amount : Gross Price Before Discount.">Amount</Tooltip>
                             </TableCell>
-                            <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>({formatNumberWithThousandsSeparator(totalQty)})</TableCell>
+                            <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>{formatNumberWithThousandsSeparator(totalQty)}</TableCell>
                             <TableCell className="table-cell-body" align="right">
                                 {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                             </TableCell>

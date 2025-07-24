@@ -1,5 +1,6 @@
 package com.business.cosmy.services;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,8 +15,10 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
 
-import com.business.cosmy.dto.delibill.DeliBillRequestDTO;
 import com.business.cosmy.dto.delibill.DocFlowResponseDTO;
+import com.business.cosmy.dto.salesOrder.SalesDocFlowRequestDTO;
+import com.business.cosmy.dto.salesOrder.SalesDocFlowResponseDTO;
+import com.business.cosmy.dto.delibill.DeliBillRequestDTO;
 import com.business.cosmy.utils.DatabaseLogger;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -64,6 +67,42 @@ public class SapDocFlowService {
 		} catch (HttpClientErrorException | HttpServerErrorException e) {
 
 			throw new Exception("Error occurred while get docflow : " + e.getResponseBodyAsString(), e);
+		}
+	}
+
+	public List<SalesDocFlowResponseDTO> getSalesDocFlow(List<SalesDocFlowRequestDTO> request) throws Exception {
+		String url = "https://twcapitest.wacoal.co.th/apicenter/v2/api/cosmybapi/getsalesdocflow";
+
+		String token = functionService.getActiveToken();
+
+		ObjectMapper objectMapper = new ObjectMapper();
+
+		String JSONString = objectMapper.writeValueAsString(request);
+
+		HttpHeaders headers = new HttpHeaders();
+		headers.setContentType(MediaType.APPLICATION_JSON);
+		headers.set("Authorization", "Bearer " + token);
+
+		HttpEntity<String> entity = new HttpEntity<>(JSONString, headers);
+
+		try {
+
+			ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+
+			if (response.getStatusCode() == HttpStatus.OK) {
+				SalesDocFlowResponseDTO sales_doc = new SalesDocFlowResponseDTO();
+				String responseBody = response.getBody();
+				ObjectMapper responseMapper = new ObjectMapper();
+				sales_doc = responseMapper.readValue(responseBody, SalesDocFlowResponseDTO.class);
+				List<SalesDocFlowResponseDTO> list_sales = new ArrayList<SalesDocFlowResponseDTO>();
+				list_sales.add(sales_doc);
+				return list_sales;
+			} else {
+				throw new Exception("Error occurred while get sales docflow : " + response.getBody());
+			}
+		} catch (HttpClientErrorException | HttpServerErrorException e) {
+
+			throw new Exception("Error occurred while get sales docflow : " + e.getResponseBodyAsString(), e);
 		}
 	}
 }

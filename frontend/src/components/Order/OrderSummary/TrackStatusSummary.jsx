@@ -182,7 +182,7 @@ const OrderDetailStepConfirmOrder = ({ orderData }) => {
                 )}
                 <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
                     <TableCell className="table-cell-body" sx={{ fontWeight: "600" }}>Amount (฿)</TableCell>
-                    <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>({formatNumberWithThousandsSeparator(totalQty)})</TableCell>
+                    <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>{formatNumberWithThousandsSeparator(totalQty)}</TableCell>
                     <TableCell className="table-cell-body" align="right">
                         {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                     </TableCell>
@@ -316,7 +316,7 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData, discountDataSummar
                 )}
                 <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
                     <TableCell className="table-cell-body" sx={{ fontWeight: "600" }}>Amount </TableCell>
-                    <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>({formatNumberWithThousandsSeparator(totalQty)})</TableCell>
+                    <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>{formatNumberWithThousandsSeparator(totalQty)}</TableCell>
                     <TableCell className="table-cell-body" align="right">
                         {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                     </TableCell>
@@ -463,7 +463,7 @@ const OrderDetailStepCreateSalesOrder = ({ discountData, discountDataSummary }) 
                     <TableCell className="table-cell-body" sx={{ fontWeight: "600" }}>
                         <Tooltip title="Amount : Gross Price Before Discount.">Amount</Tooltip>
                     </TableCell>
-                    <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>({formatNumberWithThousandsSeparator(totalQty)})</TableCell>
+                    <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>{formatNumberWithThousandsSeparator(totalQty)}</TableCell>
                     <TableCell className="table-cell-body" align="right">
                         {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                     </TableCell>

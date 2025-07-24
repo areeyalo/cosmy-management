@@ -175,41 +175,7 @@ const SalesOrderDetail = (props) => {
 
                                                                             <TableCell className="table-cell-body" colSpan={2} align='right'>{productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                                                                         </TableRow>
-                                                                        <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
-                                                                            <TableCell className="table-cell-body" colSpan={6} />
-                                                                            <TableCell className="table-cell-body" colSpan={2}>
-                                                                                <Typography sx={{ color: 'red', fontSize: '12px' }} fontWeight={600}>Discount {discount.discountRate} %</Typography>
-                                                                            </TableCell>
-
-                                                                            <TableCell className="table-cell-body" colSpan={2} align='right' sx={{ color: 'red', fontSize: '12px', whiteSpace: 'nowrap' }}> -{totalDiscount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
-                                                                        </TableRow>
-                                                                        <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
-                                                                            <TableCell className="table-cell-body" colSpan={6} />
-                                                                            <TableCell className="table-cell-body" colSpan={2}>
-                                                                                <Typography sx={{ color: '#254151', fontSize: '12px' }} fontWeight={600}>Net Amt Exc.Vat (฿)</Typography>
-                                                                            </TableCell>
-
-                                                                            <TableCell className="table-cell-body" colSpan={2} align='right'>{(productTotalAmount - totalDiscount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
-                                                                        </TableRow>
-                                                                        <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
-                                                                            <TableCell className="table-cell-body" colSpan={6} />
-                                                                            <TableCell className="table-cell-body" colSpan={2}>
-                                                                                <Typography sx={{ color: '#254151', fontSize: '12px' }} fontWeight={600}>Vat (7%)</Typography>
-                                                                            </TableCell>
-
-                                                                            <TableCell className="table-cell-body" colSpan={2} align='right'>{(totalTax).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
-                                                                        </TableRow>
-                                                                        <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
-                                                                            <TableCell className="table-cell-body" colSpan={6} />
-                                                                            <TableCell className="table-cell-body" colSpan={4} sx={{ borderTop: '3px solid #68939F' }} />
-                                                                        </TableRow>
-                                                                        <TableRow className="table-row" sx={{ backgroundColor: '#f0f0f0', borderTop: '3px solid #68939F' }}>
-                                                                            <TableCell className="table-cell-body" colSpan={6} />
-                                                                            <TableCell className="table-cell-body" colSpan={2}>
-                                                                                <Typography sx={{ color: 'green', fontSize: '12px' }} fontWeight={600}>Net Amt Inc.Vat (฿)</Typography>
-                                                                            </TableCell>
-                                                                            <TableCell className="table-cell-body" colSpan={2} align='right'><span style={{ color: 'green' }}>{(productTotalAmount - totalDiscount + totalTax).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</span></TableCell>
-                                                                        </TableRow>
+                                                                      
                                                                         <TableCell className="table-cell-body" colSpan={10} sx={{ borderTop: '3px solid #68939F' }} />
                                                                     </>
                                                                 )}

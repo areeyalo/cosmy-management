@@ -86,4 +86,16 @@ public class SapSalesOrderRepositoryJdbcImpl implements SapSalesOrderRepositoryJ
         return response;
     }
 
+    @Override
+    public int checkSalesDataExist(String orderNo, String refId, String salesNo) {
+        String sql = "SELECT COUNT(*) AS check_data FROM [dbo].[CM_SAP_SALES_ORDER_H] "
+                + "WHERE ORDER_NO = ? AND REF_ID = ? AND SALES_ORDER_NO = ? ";
+        try {
+            return jdbcTemplate.queryForObject(sql, Integer.class, orderNo, refId, salesNo);
+        } catch (DataAccessException e) {
+            System.out.println(e);
+            return 0;
+        }
+    }
+
 }

@@ -12,11 +12,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.business.cosmy.dto.delibill.DeliBillRequestDTO;
 import com.business.cosmy.dto.delibill.DeliBillResponseDTO;
 import com.business.cosmy.dto.delibill.ORDER_SHORTAGE_OUT;
 import com.business.cosmy.dto.delibill.return_bill;
 import com.business.cosmy.dto.delibill.return_deli;
+import com.business.cosmy.dto.delibill.DeliBillRequestDTO;
+import com.business.cosmy.dto.salesOrder.SalesDocFlowRequestDTO;
+import com.business.cosmy.dto.salesOrder.SalesDocFlowResponseDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderRequestDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.OrderHeadDupDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.OrderHeadOutDTO;
@@ -32,6 +34,7 @@ import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.services.DeliveryBillingService;
 import com.business.cosmy.services.OrderService;
 import com.business.cosmy.services.SalesOrderService;
+import com.business.cosmy.services.SapDocFlowService;
 import com.business.cosmy.services.StepService;
 
 import jakarta.transaction.Transactional;
@@ -52,6 +55,9 @@ public class SalesOrderController {
 
 	@Autowired
 	private StepService stepService;
+
+	@Autowired
+	private SapDocFlowService sapDocFlowService;
 
 	@PostMapping("/create/testRun")
 	public List<SalesResponseText> testRunCreateSalesOrder(@RequestBody OrderHead orhead,
@@ -91,12 +97,62 @@ public class SalesOrderController {
 
 					List<String> err_txt = new ArrayList<String>();
 
+					String sales_no = "";
 					// check ORDER_HEAD_DUP
 					if (res.getORDER_HEAD_DUP().size() > 0) {
 						for (OrderHeadDupDTO rt_err : res.getORDER_HEAD_DUP()) {
-							String desc_err = "This Order has Sales number already. (SO : " + rt_err.getVbeln() + ")";
+							String desc_err = "This order has been created sales number. (SO : " + rt_err.getVbeln()
+									+ ")";
+							sales_no = rt_err.getVbeln();
 							err_txt.add(desc_err);
 						}
+
+						// check table sap_sales_data is exist?
+						int sales_exist = salesOrderService.checkSalesDataExist(orhead.getOrderNo(), res.getORDER_NO(), sales_no);
+						if (sales_exist == 0) {
+
+							// 1. get sales docflow
+							SalesDocFlowRequestDTO sales_rq = new SalesDocFlowRequestDTO();
+							sales_rq.setOrd_no(res.getORDER_NO());
+							sales_rq.setSo_no(sales_no);
+
+							List<SalesDocFlowRequestDTO> list_rq = new ArrayList<>();
+							list_rq.add(sales_rq);
+
+							List<SalesDocFlowResponseDTO> list_res = sapDocFlowService.getSalesDocFlow(list_rq);
+
+							for (SalesDocFlowResponseDTO doc_res : list_res) {
+
+								String refId = "";
+								int saleId = 0;
+								// 1. insert sales head
+								if (doc_res.getORDER_HEAD_OUT().size() > 0) {
+									for (OrderHeadOutDTO h_out : doc_res.getORDER_HEAD_OUT()) {
+										txt.setSO(h_out.getVbeln());
+										refId = h_out.getRefId();
+
+										SapSalesOrderH saleh = insertSalesHead(res.getDISC_RATE(), h_out, empId);
+										saleId = saleh.getSalesId();
+										txt.setActualQty(saleh.getTotQty());
+										txt.setReqQty(saleh.getTotQty());
+										txt.setAmount(saleh.getTotAmount());
+									}
+								}
+
+								// 2. insert sales detail
+								if (doc_res.getORDER_ITEM_OUT().size() > 0) {
+									for (OrderItemOutDTO d_out : doc_res.getORDER_ITEM_OUT()) {
+										d_out.setOrder_no(doc_res.getORDER_HEAD_OUT().get(0).getWordno());
+										insertSalesDetail(saleId, d_out, refId, empId);
+									}
+								}
+
+								// 3. update step 30 (create sales order)
+								orderService.updateStepFlow(30, refId, empId);
+								stepService.insertLogStepData(orhead.getOrderId(), orhead.getOrderNo(), 30, empId);
+							}
+						}
+
 					}
 					// check ORDER_HEAD_ERR_OUT
 					if (res.getORDER_HEAD_ERR_OUT().size() > 0) {
@@ -203,7 +259,8 @@ public class SalesOrderController {
 					// check ORDER_HEAD_DUP
 					if (res.getORDER_HEAD_DUP().size() > 0) {
 						for (OrderHeadDupDTO rt_err : res.getORDER_HEAD_DUP()) {
-							String desc_err = "This Order has Sales number already. (SO : " + rt_err.getVbeln() + ")";
+							String desc_err = "This order has been created sales number. (SO : " + rt_err.getVbeln()
+									+ ")";
 							err_txt.add(desc_err);
 						}
 					}
@@ -362,7 +419,7 @@ public class SalesOrderController {
 			// 5. Update Step 35
 			if (create_delibill_err == 0) {
 				if (return_sales.size() == request.size()) {
-					int flag_bill = orderService.updateStepFlow(35, orhead.getOrderNo(), empId);
+					orderService.updateStepFlow(35, orhead.getOrderNo(), empId);
 					stepService.insertLogStepData(orhead.getOrderId(), orhead.getOrderNo(), 35, empId);
 					orderService.updateStockQty(orhead.getOrderNo());
 				}
@@ -436,8 +493,7 @@ public class SalesOrderController {
 			saled.setCreatedDate(d_out.getCreated_date());
 			saled.setCreatedTime(d_out.getCreated_time());
 
-			SapSalesOrderD saleadd = new SapSalesOrderD();
-			saleadd = salesOrderService.insertSalesDetail(saled, empId);
+			salesOrderService.insertSalesDetail(saled, empId);
 
 		} catch (Exception e) {
 			throw new CustomException("Cannot insert SalesH : " + e.getMessage());
