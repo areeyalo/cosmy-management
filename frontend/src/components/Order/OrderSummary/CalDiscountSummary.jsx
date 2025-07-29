@@ -43,10 +43,11 @@ const NoCalDiscount = ({ orderData }) => {
         }, 0)
         : 0;
 
-    const roundVatTo00 = (priceExcVat, vatRate = 1.07) => {
+    const roundVat = (priceExcVat, vatRate = 1.07) => {
         const value = priceExcVat * vatRate;
-        return (Math.round(value)).toFixed(2);
-    }
+        const rounded = Math.ceil(value); 
+        return rounded.toFixed(2);
+    };
 
     return (
         <Table cellSpacing="0" cellPadding="0">
@@ -92,7 +93,7 @@ const NoCalDiscount = ({ orderData }) => {
                 <br></br>
                 <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
                     <TableCell className="table-cell-body" sx={{ fontWeight: "600" }}>Amt Exc. Vat (฿)</TableCell>
-                    <TableCell className="table-cell-body" align="right" sx={{ fontWeight: "700", color: '#5200cc' }}>({formatNumberWithThousandsSeparator(totalQty)})</TableCell>
+                    <TableCell className="table-cell-body" align="right" sx={{ fontWeight: "700", color: '#5200cc' }}>{formatNumberWithThousandsSeparator(totalQty)}</TableCell>
                     <TableCell className="table-cell-body" align='right'> {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                 </TableRow>
                 <TableRow className="table-row" >
@@ -101,7 +102,7 @@ const NoCalDiscount = ({ orderData }) => {
                 </TableRow>
                 <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
                     <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}><span style={{ color: 'green' }}>Net Amt Inc.Vat (฿)</span></TableCell>
-                    <TableCell className="table-cell-body" align='right'><span style={{ color: 'green' }}>{roundVatTo00(totalAmount).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</span></TableCell>
+                    <TableCell className="table-cell-body" align='right'><span style={{ color: 'green' }}>{(totalAmount * 1.07).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</span></TableCell>
                 </TableRow>
             </TableBody>
         </Table>
@@ -152,10 +153,10 @@ const TestRunCalDiscount = ({ discountData, discountDataSummary }) => {
     const totalDiscountAmount = discountSummary.reduce((sum, discount) => sum + discount.totalDiscount, 0);
     const netAmount = totalAmount - totalDiscountAmount;
 
-    const roundVatTo00 = (priceExcVat, vatRate = 1.07) => {
+    const roundVat = (priceExcVat, vatRate = 1.07) => {
         const value = priceExcVat * vatRate;
-        return (Math.round(value)).toFixed(2);
-    }
+        return Math.ceil(value);  
+    };
 
     return (
         <Table cellSpacing="0" cellPadding="0">
@@ -222,7 +223,7 @@ const TestRunCalDiscount = ({ discountData, discountDataSummary }) => {
                 <br></br>
                 <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
                     <TableCell className="table-cell-body" sx={{ fontWeight: "600" }}>Amt Exc.Vat (฿)</TableCell>
-                    <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>({formatNumberWithThousandsSeparator(totalQty)})</TableCell>
+                    <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>{formatNumberWithThousandsSeparator(totalQty)}</TableCell>
                     <TableCell className="table-cell-body" align="right">
                         {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                     </TableCell>
@@ -248,7 +249,7 @@ const TestRunCalDiscount = ({ discountData, discountDataSummary }) => {
                 </TableRow>
                 <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
                     <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}><span style={{ color: "green" }} >Net Amt Inc.Vat (฿)</span></TableCell>
-                    <TableCell className="table-cell-body" align='right'> <span style={{ color: "green" }}> {roundVatTo00(netAmount).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</span></TableCell>
+                    <TableCell className="table-cell-body" align='right'> <span style={{ color: "green" }}>{(netAmount * 1.07).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</span></TableCell>
                 </TableRow>
             </TableBody>
         </Table>

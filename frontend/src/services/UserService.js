@@ -1,5 +1,4 @@
-import axios from "axios";
-const baseURL = process.env.REACT_APP_BASE_URL;
+import api from "./api";
 
 const headers = {
   "Content-Type": "application/json",
@@ -10,8 +9,8 @@ const headers = {
 };
 const getUserAll = async () => {
 
-  return await axios
-    .get(`${baseURL}/api/user/list`, { headers: headers })
+  return await api
+    .get(`/api/user/list`, { headers: headers })
     .then((response) => {
       return response.data;
     })
@@ -23,8 +22,8 @@ const getUserAll = async () => {
 
 const getUserAllSearch = async (pageNo, pageSize, search) => {
   //http://localhost:8082/api/user/list/query?pageNo=0&pageSize=10&sortBy=empId
-  return await axios
-      .get(`${baseURL}/api/user/list/query`, {
+  return await api
+      .get(`/api/user/list/query`, {
           params: { pageNo, pageSize, sortBy: 'empId', search },
           headers: headers
       })
@@ -38,8 +37,8 @@ const getUserAllSearch = async (pageNo, pageSize, search) => {
 };
 
 const getUserbyEmpId = async (empId)=> {
-  return await axios
-    .get(`${baseURL}/api/user/get?empId=${empId}`, { headers: headers })
+  return await api
+    .get(`/api/user/get?empId=${empId}`, { headers: headers })
     .then((response) => {
       return response.data;
     })
@@ -51,8 +50,8 @@ const getUserbyEmpId = async (empId)=> {
 
 
 const getRole = async ()=> {
-  return await axios
-    .get(`${baseURL}/api/user/role`, { headers: headers })
+  return await api
+    .get(`/api/user/role`, { headers: headers })
     .then((response) => {
       return response.data;
     })

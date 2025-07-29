@@ -1,5 +1,4 @@
-import axios from "axios";
-const baseURL = process.env.REACT_APP_BASE_URL;
+import api from "./api";
 const headers = {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": "*",
@@ -10,8 +9,8 @@ const headers = {
 
 const getListBusColorData = async (productCode) => {
   
-    return await axios
-        .get(`${baseURL}/api/buscolors/listbybus?productCode=${productCode}`, {
+    return await api
+        .get(`/api/buscolors/listbybus?productCode=${productCode}`, {
             headers: headers
         })
         .then((response) => {

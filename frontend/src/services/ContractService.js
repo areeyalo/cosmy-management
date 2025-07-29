@@ -1,5 +1,4 @@
-import axios from "axios";
-const baseURL = process.env.REACT_APP_BASE_URL;
+import api from "./api";
 const headers = {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": "*",
@@ -9,8 +8,8 @@ const headers = {
 };
 
 const getContractDataAll = async () => {
-    return await axios
-        .get(`${baseURL}/api/contract/list/all`, { headers: headers })
+    return await api
+        .get(`/api/contract/list/all`, { headers: headers })
         .then((response) => {
             return response.data;
         })
@@ -21,8 +20,8 @@ const getContractDataAll = async () => {
 };
 
 const getContractData = async (pageNo, pageSize, companyId) => {
-    return await axios
-        .get(`${baseURL}/api/contract/list`, { 
+    return await api
+        .get(`/api/contract/list`, { 
             params: { pageNo, pageSize, sortBy: 'companyId', companyId}, 
             headers: headers 
           })
@@ -36,8 +35,8 @@ const getContractData = async (pageNo, pageSize, companyId) => {
 };
 
 const saveOrUpdateContract = async (body,empId) => {
-    return await axios
-        .post(`${baseURL}/api/contract/saveorupdate?empId=${empId}`, body, { headers: headers })
+    return await api
+        .post(`/api/contract/saveorupdate?empId=${empId}`, body, { headers: headers })
         .then((response) => {
             return response.data;
         })
@@ -49,7 +48,7 @@ const saveOrUpdateContract = async (body,empId) => {
 
 const updateActive = async (body,empId) => {
     try {
-        const response = await axios.put(`${baseURL}/api/contract/update/contract?empId=${empId}`, body, { headers: headers });
+        const response = await api.put(`/api/contract/update/contract?empId=${empId}`, body, { headers: headers });
         return response.data;
     } catch (error) {
         if (error.response && error.response.data) {
@@ -63,8 +62,8 @@ const updateActive = async (body,empId) => {
 };
 
 const deleteContract = async (contractId,empId) => {
-    return await axios
-      .delete(`${baseURL}/api/contract/delete?contractId=${contractId}&empId=${empId}`, {
+    return await api
+      .delete(`/api/contract/delete?contractId=${contractId}&empId=${empId}`, {
         headers: headers,
       })
       .then((response) => {
@@ -77,8 +76,8 @@ const deleteContract = async (contractId,empId) => {
   };
 
   const getCheckDate = async (companyId, contractStart, contractEnd) => {
-    return await axios
-        .get(`${baseURL}/api/contract/checkdate?companyId=${companyId}&contractStart=${contractStart}&contractEnd=${contractEnd}`, { headers: headers })
+    return await api
+        .get(`/api/contract/checkdate?companyId=${companyId}&contractStart=${contractStart}&contractEnd=${contractEnd}`, { headers: headers })
         .then((response) => {
             return response.data;
         })
@@ -89,8 +88,8 @@ const deleteContract = async (contractId,empId) => {
 };
 
 const getCheckContract = async (orderNo, date) => {
-    return await axios
-        .get(`${baseURL}/api/contract/checkContract?orderNo=${orderNo}&date=${date}`, { headers: headers })
+    return await api
+        .get(`/api/contract/checkContract?orderNo=${orderNo}&date=${date}`, { headers: headers })
         .then((response) => {
             return response.data;
         })

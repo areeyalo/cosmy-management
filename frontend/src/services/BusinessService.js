@@ -1,5 +1,4 @@
-import axios from "axios";
-const baseURL = process.env.REACT_APP_BASE_URL;
+import api from "./api";
 const headers = {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": "*",
@@ -9,8 +8,8 @@ const headers = {
 };
 
 const getBusinessData = async (pageNo, pageSize, search) => {
-    return await axios
-        .get(`${baseURL}/api/business/list`, {
+    return await api
+        .get(`/api/business/list`, {
             params: { pageNo, pageSize, sortBy: 'sort', search },
             headers: headers
         })
@@ -24,8 +23,8 @@ const getBusinessData = async (pageNo, pageSize, search) => {
 
 
 const getBusinessAllData = async () => {
-    return await axios
-        .get(`${baseURL}/api/business/list/all`, { headers: headers })
+    return await api
+        .get(`/api/business/list/all`, { headers: headers })
         .then((response) => {
             return response.data;
         })

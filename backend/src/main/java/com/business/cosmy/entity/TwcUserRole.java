@@ -1,0 +1,45 @@
+package com.business.cosmy.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import lombok.Data;
+
+@Data
+@Entity
+@Table(name = "CM_TWC_USER_ROLE_LIST")
+public class TwcUserRole {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "ID")
+	private Integer Id;
+
+	@Column(name = "EMP_ID")
+	private String empId;
+
+	@Column(name = "ROLE_ID")
+	private Integer roleId;
+
+	@Column(name = "CREATED_ON")
+	private String createdOn;
+
+	@Column(name = "CREATED_BY")
+	private String createdBy;
+
+	@Column(name = "CHANGED_ON")
+	private String changedOn;
+
+	@Column(name = "CHANGED_BY")
+	private String changedBy;
+
+	@Column(name = "FLAG_DEL")
+	private Boolean flagDel;
+	
+    @Transient
+    private Roles role;
+}

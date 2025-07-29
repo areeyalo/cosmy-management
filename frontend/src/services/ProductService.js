@@ -1,5 +1,4 @@
-import axios from "axios";
-const baseURL = process.env.REACT_APP_BASE_URL;
+import api from "./api";
 const headers = {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": "*",
@@ -9,8 +8,8 @@ const headers = {
 };
 
 const getProductData = async (pageNo, pageSize, search) => {
-    return await axios
-        .get(`${baseURL}/api/product/list`, {
+    return await api
+        .get(`/api/product/list`, {
             params: { pageNo, pageSize, sortBy: 'productId', search },
             headers: headers
         })
@@ -24,8 +23,8 @@ const getProductData = async (pageNo, pageSize, search) => {
 };
 
 const getAllProductData = async () => {
-    return await axios
-        .get(`${baseURL}/api/product/list/alls`, { headers: headers })
+    return await api
+        .get(`/api/product/list/alls`, { headers: headers })
         .then((response) => {
             return response.data;
         })
@@ -36,8 +35,8 @@ const getAllProductData = async () => {
 };
 
 const getAllProductDataSortByName = async () => {
-    return await axios
-        .get(`${baseURL}/api/product/list/allsbyname`, { headers: headers })
+    return await api
+        .get(`/api/product/list/allsbyname`, { headers: headers })
         .then((response) => {
             return response.data;
         })
@@ -55,7 +54,7 @@ const saveOrUpdateFileProduct = async (body, empId) => {
     var json_arr = JSON.stringify(body.fileData);
     formData.append("fileData", json_arr);
 
-    return axios.post(`${baseURL}/api/product/saveorupdatefile`, formData, {
+    return api.post(`/api/product/saveorupdatefile`, formData, {
         headers: {
             "Content-Type": "multipart/form-data",
         },
@@ -70,8 +69,8 @@ const saveOrUpdateFileProduct = async (body, empId) => {
 
 const saveOrUpdateFormProduct = async (body, empId) => {
 
-    return await axios
-        .post(`${baseURL}/api/product/saveorupdateform?empId=${empId}`, body, { headers: headers })
+    return await api
+        .post(`/api/product/saveorupdateform?empId=${empId}`, body, { headers: headers })
         .then((response) => {
             return response.data;
         })
@@ -83,8 +82,8 @@ const saveOrUpdateFormProduct = async (body, empId) => {
 
 const updateFormProduct = async (body, empId) => {
 
-    return await axios
-        .post(`${baseURL}/api/product/updateform?empId=${empId}`, body, { headers: headers })
+    return await api
+        .post(`/api/product/updateform?empId=${empId}`, body, { headers: headers })
         .then((response) => {
             return response.data;
         })
@@ -96,7 +95,7 @@ const updateFormProduct = async (body, empId) => {
 
 const updateFlagDel = async (body, empId) => {
     try {
-        const response = await axios.put(`${baseURL}/api/product/update/setflagdel?empId=${empId}`, body, { headers: headers });
+        const response = await api.put(`/api/product/update/setflagdel?empId=${empId}`, body, { headers: headers });
         return response.data;
     } catch (error) {
         if (error.response && error.response.data) {
@@ -110,8 +109,8 @@ const updateFlagDel = async (body, empId) => {
 };
 
 const deleteProduct = async (productId, empId) => {
-    return await axios
-        .delete(`${baseURL}/api/product/delete?productId=${productId}&empId=${empId}`, {
+    return await api
+        .delete(`/api/product/delete?productId=${productId}&empId=${empId}`, {
             headers: headers,
         })
         .then((response) => {
@@ -125,8 +124,8 @@ const deleteProduct = async (productId, empId) => {
 
 
 const getNewCupSizes = async (productId, empId) => {
-    return await axios
-        .get(`${baseURL}/api/product/newcupsizes?productId=${productId}&empId=${empId}`, {
+    return await api
+        .get(`/api/product/newcupsizes?productId=${productId}&empId=${empId}`, {
             headers: headers,
         })
         .then((response) => {
@@ -139,7 +138,7 @@ const getNewCupSizes = async (productId, empId) => {
 };
 
 const getProductColors = async (productId) => {
-    return await axios.get(`${baseURL}/api/product/${productId}/colors`).then((response) => {
+    return await api.get(`/api/product/${productId}/colors`).then((response) => {
         console.log("API Response:", response); // ✅ ตรวจสอบ response
         return response.data;
     })
@@ -149,7 +148,7 @@ const getProductColors = async (productId) => {
 
 //main
 const saveOrUpdateProductColorFlagDel = async (productId, updateData) => {
-    return await axios.post(`${baseURL}/api/product/colorflagdel/saveOrUpdate?productId=${productId}`, updateData)
+    return await api.post(`/api/product/colorflagdel/saveOrUpdate?productId=${productId}`, updateData)
         .then((response) => {
             console.log("API Response SaveOrUpdateProductColorFlagDel:", response);
             return response.data;

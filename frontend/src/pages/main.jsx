@@ -10,9 +10,9 @@ const MainPage = () => {
   const accessToken = TokenService.getAccessToken();
 
   useEffect(()=>{
-
+    // console.log(accessToken)
     //check session
-    authendService.checkSession(accessToken);
+    // authendService.checkSession(accessToken);
   },[])
   return (
     <Typography>This is Main Page</Typography>

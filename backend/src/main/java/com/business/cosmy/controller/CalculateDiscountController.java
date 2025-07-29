@@ -32,9 +32,9 @@ public class CalculateDiscountController {
     }
     
     @DeleteMapping("/del/{orderNo}")
-    public ResponseEntity<ResponseDTO> clearCalculateDiscountRateTemp(@PathVariable String orderNo, @RequestParam String userId) {
+    public ResponseEntity<ResponseDTO> clearCalculateDiscountRateTemp(@PathVariable String orderNo) {
         try {
-        	ResponseDTO testRun = calDisService.clearTempData(orderNo, userId);
+        	ResponseDTO testRun = calDisService.clearTempData(orderNo);
             return ResponseEntity.ok(testRun); 
         } catch (Exception e) {
             return ResponseEntity.status(500).build(); 

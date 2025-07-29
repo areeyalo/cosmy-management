@@ -1,7 +1,7 @@
 // ==============================|| THEME CONFIG  ||============================== //
 
 const config = {
-    defaultPath: '/main',
+    defaultPath: '/',
     fontFamily: `'NotoSansThai', 'Prompt', sans-serif`,
     i18n: 'en',
     miniDrawer: false,

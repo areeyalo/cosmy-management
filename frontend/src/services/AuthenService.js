@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "./api";
 import TokenService from "./TokenService";
 const baseURL = process.env.REACT_APP_BASE_URL;
 
@@ -14,8 +14,8 @@ const login = async (username, password) => {
     username,
     password,
   };
-  return await axios
-    .post(`${baseURL}/api/auth/signin`, datas, { headers: headers })
+  return await api
+    .post(`/api/auth/signin`, datas, { headers: headers })
     .then((response) => {
       console.log(response);
       if (response.data.accessToken) {
@@ -48,8 +48,9 @@ const removeUserDetail = (data) => {
   localStorage.removeItem("empId");
 };
 
-const checkSession = (accessToken) => {
-  if (accessToken.length <= 0) {
+const checkSession = () => {
+  const accessToken = TokenService.getAccessToken();
+  if (!accessToken) {
     sessionStorage.setItem(
       "error_message",
       "You cannot access page. Please Login"

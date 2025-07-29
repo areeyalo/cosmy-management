@@ -43,6 +43,8 @@ import ApproveOrdersService from "../../services/ApproveOrdersService";
 import { useTheme } from '@mui/material/styles';
 import ErrorIcon from '@mui/icons-material/Error';
 import DisabledByDefaultIcon from '@mui/icons-material/DisabledByDefault';
+import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
+import AttachFileIcon from '@mui/icons-material/AttachFile';
 
 const TrackStatus = () => {
   const [rows, setRows] = useState([]);
@@ -268,8 +270,8 @@ const TrackStatus = () => {
 
   }, [rows]);
 
-    const handleDownloadQuotationReport = async (orderno) => {
-      dispatch(showLoading());
+  const handleDownloadQuotationReport = async (orderno) => {
+    dispatch(showLoading());
     try {
       const response = await TrackStatusService.downloadQuotationReport(orderno);
       const url = window.URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
@@ -283,7 +285,7 @@ const TrackStatus = () => {
       console.error("Download failed:", error);
       alert("ไม่สามารถดาวน์โหลดเอกสารได้");
     }
-     dispatch(unLoading());
+    dispatch(unLoading());
   };
 
   return (
@@ -384,15 +386,7 @@ const TrackStatus = () => {
                 label="Search Order No"
                 value={search}
                 onChange={(e) => handleSearch(e.target.value)}
-                variant="outlined" />
-              <Tooltip title='Export Excel File'>
-                <Button
-                >
-                  <img width="48" height="48" src="https://img.icons8.com/color/48/export-excel.png" alt="export-excel" />
-
-                </Button>
-              </Tooltip>
-
+                variant="outlined" />        
             </Box>
           </Box>
 
@@ -566,31 +560,43 @@ const TrackStatus = () => {
                       })}
 
                       <TableCell className="table-cell-body-approve" align="center">
-                        <Button
-                          sx={{
-                            width: '10px',
-                            height: '30px',
-                            color: "white",
-                            backgroundColor: "#E6B100",
-                            padding: "2px"
-                          }}
-                          href={`trackstatus/detail/${row.orderNo}/step/${row.stepId_group}`}
-                        >
-                          <FilePresentIcon />
-                        </Button>
+                        <Tooltip title="Order Detail">
+                          <Box
+                            onClick={() => {
+                              window.location.href = `trackstatus/detail/${row.orderNo}/step/${row.stepId_group}`;
+                            }}
+                            sx={{
+                              color: 'secondary.contrastText',
+                              backgroundColor: '#A4BFC6',
+                              px: 2,
+                              py: 1,
+                              cursor: 'pointer',
+                              display: 'flex',
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              borderRadius: 50,
+                              width: '20px',
+                              fontWeight: 'bold',
+                              fontFamily: 'NotoSansThai',
+                              '&:hover': {
+                                bgcolor: '#455559ff',
+                              },
+                              margin: '0 auto',
+                            }}
+                          >
+                            <InsertDriveFileIcon
+                              sx={{ color: "white", fontSize: "20px" }}
+                            />
+                          </Box>
+                        </Tooltip>
                       </TableCell>
                       <TableCell className="table-cell-body-approve" align="center">
-                        <Button
-                          sx={{
-                            width: '10px',
-                            height: '30px',
-                            color: "white",
-                            backgroundColor: "#A1A1A1",
-                            padding: "2px"
-                          }}
-                           onClick={() => {
 
-                            
+                        <Tooltip title="Quotation">
+                          <Box
+                            onClick={() => {
+
+
                               const hasStep50 = row.stepIds.some(data => Number(data.step_id) === 50);
                               if (hasStep50) {
                                 handleDownloadQuotationReport(row.orderNo);
@@ -598,11 +604,31 @@ const TrackStatus = () => {
                                 AlertService.showMessageError("ไม่สามารถดาวน์โหลดเอกสารได้ เนื่องจากยังไม่ได้รับการอนุมัติ ");
 
                               }
-                           
-                          }}
-                        >
-                          <FilePresentIcon />
-                        </Button>
+
+                            }}
+                            sx={{
+                              color: 'secondary.contrastText',
+                              backgroundColor: '#9F7768',
+                              px: 2,
+                              py: 1,
+                              cursor: 'pointer',
+                              display: 'flex',
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              borderRadius: 50,
+                              width: '20px',
+                              fontWeight: 'bold',
+                              fontFamily: 'NotoSansThai',
+                              '&:hover': {
+                                bgcolor: '#664c42ff',
+                              },
+                            }}
+                          >
+                            <AttachFileIcon
+                              sx={{ color: "white", fontSize: "20px" }}
+                            />
+                          </Box>
+                        </Tooltip>
                       </TableCell>
                     </TableRow>
                   );

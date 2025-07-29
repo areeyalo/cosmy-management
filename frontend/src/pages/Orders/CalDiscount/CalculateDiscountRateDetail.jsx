@@ -119,9 +119,6 @@ const CalculateDiscountRateDetail = () => {
                     }
                   });
             }else{
-  
-            await DiscountService.clearTempDiscountRate(orderNo, empId);
-            dispatch(unLoading());
 
             dispatch(showLoading());
             await DiscountService.testRunDiscountRate(orderNo, empId);

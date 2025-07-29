@@ -18,7 +18,12 @@ import {
   Toolbar,
   Typography,
   styled,
-  Link
+  Link,
+  Tooltip,
+  Modal,
+  Card,
+  CardActionArea,
+  CardContent
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import PersonIcon from "@mui/icons-material/Person";
@@ -55,6 +60,20 @@ import LoyaltyIcon from '@mui/icons-material/Loyalty';
 import PublishedWithChangesIcon from '@mui/icons-material/PublishedWithChanges';
 import TimelineIcon from '@mui/icons-material/Timeline';
 import DrawIcon from '@mui/icons-material/Draw';
+import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
+import LogoutIcon from '@mui/icons-material/Logout';
+
+const modalStyle = {
+  position: "absolute",
+  top: "50%",
+  left: "50%",
+  transform: "translate(-50%, -50%)",
+  width: 400,
+  bgcolor: "background.paper",
+  borderRadius: "15px",
+  boxShadow: 24,
+  p: 4,
+};
 
 const NavbarContent = (props) => {
   const [username, setUsername] = useState("");
@@ -63,7 +82,10 @@ const NavbarContent = (props) => {
   const [linkname, setLinkname] = useState("");
   const [menuData, setMenuData] = useState("");
   const dispatch = useDispatch();
-
+  const [listRole, setListRole] = useState(JSON.parse(localStorage.getItem("twcRoleList")));
+  const [open1, setOpen1] = useState(false);
+  const handleClose1 = () => setOpen1(false);
+  const handleOpen1 = () => setOpen1(true);
   const drawerWidth = 240;
   useEffect(() => {
     setLinkname(window.location.pathname);
@@ -260,6 +282,14 @@ const NavbarContent = (props) => {
       }
     };
   }
+
+  const handleSelectRole = (roleId, roleName) => {
+    localStorage.setItem("role", roleName); 
+    localStorage.setItem("roleId", roleId); 
+    window.location.reload();
+    getPageByRoleName(roleName);
+  }
+
   return (
     <Box sx={{ flexGrow: 3, mt: -1, ml: -1, width: "102%", boxShadow: 0 }}>
       <AppBar position="static" sx={{ boxShadow: 2, borderRadius: "0px" }}>
@@ -277,7 +307,7 @@ const NavbarContent = (props) => {
           <Link href="/main">
             <img
               src={logoPath}
-              style={{ height: "45px",marginTop:"5px"  }}
+              style={{ height: "45px", marginTop: "5px" }}
               alt="Cosmy Management"
             ></img>
           </Link>
@@ -292,19 +322,32 @@ const NavbarContent = (props) => {
           {/* <Typography variant="subtitle2">สวัสดี {username}</Typography> */}
 
           {/* Setting Part */}
-
+          {listRole.length > 1 && (
+            <Tooltip title='Switch Roles'>
+              <IconButton
+                size="large"
+                edge="start"
+                color="primary.main"
+                aria-label="menu"
+                onClick={handleOpen1}
+                sx={{ mr: 2 }}
+              >
+                <ManageAccountsIcon />
+              </IconButton>
+            </Tooltip>
+          )}
           <ButtonBase onClick={handleClick}>
             <Typography
               variant="subtitle1"
               sx={{ mr: "10px", textTransform: "capitalize", color: "primary.main" }}
             >
-              สวัสดี {username} 
-               <br></br>
-            <Typography sx={{color:"#8b8a8a", fontSize: "12px", fontWeight: "50", textTransform: "uppercase"}}>
-              {localStorage.getItem("role")} 
+              สวัสดี {username}
+              <br></br>
+              <Typography sx={{ color: "#8b8a8a", fontSize: "12px", fontWeight: "50", textTransform: "uppercase" }}>
+                {localStorage.getItem("role")}
+              </Typography>
             </Typography>
-            </Typography>
-           
+
             <Avatar size="sm"></Avatar>
           </ButtonBase>
 
@@ -419,6 +462,57 @@ const NavbarContent = (props) => {
       >
         <Outlet />
       </Box>
+      <Modal
+        open={open1}
+        onClose={handleClose1}
+        aria-labelledby="modal-modal-title"
+        aria-describedby="modal-modal-description"
+      >
+        <Box
+          sx={{
+            ...modalStyle,
+            width: 600,
+            maxHeight: '80vh',
+            overflowY: 'auto',
+            borderRadius: 2,
+            boxShadow: 24,
+            p: 4,
+          }}
+        >
+          <Typography
+            id="modal-modal-title"
+            variant="h6"
+            component="h2"
+            sx={{ mb: 3, fontWeight: 'bold', color: '#003F51' }}
+          >
+            เปลี่ยนสิทธิ์ผู้ใช้งาน
+          </Typography>
+
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+              gap: 2,
+            }}
+          >
+            {listRole.map((roles, idx) => (
+              <Card key={idx} sx={{ boxShadow: 3, borderRadius: 2 }}>
+                <CardActionArea onClick={() => handleSelectRole(roles.role.roleId, roles.role.roleName)}>
+                  <CardContent>
+                    <Typography
+                      variant="h6"
+                      component="div"
+                      sx={{ fontWeight: 'bold', color: '#003F51', textAlign: 'center' }}
+                    >
+                      {roles.role.roleName}
+                    </Typography>
+                  </CardContent>
+                </CardActionArea>
+              </Card>
+            ))}
+          </Box>
+        </Box>
+      </Modal>
     </Box>
   );
 };

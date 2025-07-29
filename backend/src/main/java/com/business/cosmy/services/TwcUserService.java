@@ -12,12 +12,15 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Service;
 
+import com.business.cosmy.dto.RoleListDTO;
 import com.business.cosmy.entity.Roles;
 import com.business.cosmy.entity.TwcUserBusiness;
+import com.business.cosmy.entity.TwcUserRole;
 import com.business.cosmy.entity.TwcUsers;
 import com.business.cosmy.repositories.TwcRoleRepository;
 import com.business.cosmy.repositories.TwcUserBusinessRepository;
 import com.business.cosmy.repositories.TwcUserRepository;
+import com.business.cosmy.repositories.TwcUserRoleRepository;
 import com.business.cosmy.repositories.jdbc.TwcUserRepositoryJdbc;
 
 import jakarta.persistence.EntityManager;
@@ -38,6 +41,9 @@ public class TwcUserService {
 
     @Autowired
     TwcRoleRepository twcRoleRepository;
+    
+    @Autowired
+    TwcUserRoleRepository twcUserRoleRepository;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -62,13 +68,16 @@ public class TwcUserService {
         for (TwcUsers user : users) {
             String empId = user.getEmpId();
             List<TwcUserBusiness> bus = twcUserBusinessRepository.findByEmpId(empId);
-            Roles role = twcRoleRepository.findRoleByRoleId(user.getRoleId());
+            List<TwcUserRole> twcUserRole = twcUserRoleRepository.findByEmpIdAndFlagDel(empId, false);
+            for(TwcUserRole twc : twcUserRole) {
+            	Roles roles = twcRoleRepository.findRoleByRoleId(twc.getRoleId());
+            	twc.setRole(roles);
+            }
             user.setBusinessList(bus);
-            user.setRole(role);
+            user.setTwcRoleList(twcUserRole);
         }
         return users;
     }
-
     @Modifying
     @Transactional
     public TwcUsers saveTwcUsers(TwcUsers entity) {

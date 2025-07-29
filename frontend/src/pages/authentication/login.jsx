@@ -15,6 +15,9 @@ import {
   Typography,
   styled,
   useTheme,
+  Modal,
+  CardActionArea,
+  CardContent
 } from "@mui/material";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import Swal from "sweetalert2";
@@ -60,10 +63,25 @@ const override = {
   left: "50%",
 };
 
+const modalStyle = {
+  position: "absolute",
+  top: "50%",
+  left: "50%",
+  transform: "translate(-50%, -50%)",
+  width: 400,
+  bgcolor: "background.paper",
+  borderRadius: "15px",
+  boxShadow: 24,
+  p: 4,
+};
+
 export default function LoginPage() {
   const dispatch = useDispatch();
-  const accessToken = TokenService.getAccessToken();
   const error_message = sessionStorage.getItem("error_message");
+  const [open1, setOpen1] = useState(false);
+  const handleClose1 = () => setOpen1(false);
+  const handleOpen1 = () => setOpen1(true);
+  const [listRole, setListRole] =  useState([]);
 
   const handleSubmit = async (event) => {
     dispatch(showLoading());
@@ -84,13 +102,12 @@ export default function LoginPage() {
         handleErrorResponse(error);
       });
     if (result) {
-      console.log(result);
       authendService.setUserDetail(result);
       //TokenService.setUser(result.nameTh);
       localStorage.setItem("empId", result.empId); 
-      localStorage.setItem("role", result.roleName); 
-      localStorage.setItem("roleId", result.roleId); 
       localStorage.setItem("listBusName", JSON.stringify(result.listBusName));
+      localStorage.setItem("twcRoleList", JSON.stringify(result.twcRoleList));
+      setListRole(JSON.parse(localStorage.getItem("twcRoleList")));
       TokenService.setAccessToken(result.accessToken);
       let access_token = result.accessToken;
       if (access_token == null || access_token.length == 0) {
@@ -107,8 +124,16 @@ export default function LoginPage() {
       } else {
         dispatch(unLoading());
         sessionStorage.removeItem("error_message");
-        //window.location.href = "/main";
+
+       if (Array.isArray(result.twcRoleList) && result.twcRoleList.length > 1) {
+        setListRole(result.twcRoleList); 
+        handleOpen1(); 
+      } else if (result.twcRoleList.length === 1) {
+        const { role  } = result.twcRoleList[0];
+        localStorage.setItem("role", role.roleName);
+        localStorage.setItem("roleId", role.roleId);
         window.location.href = "order/trackstatus";
+      }
       }
     }
   };
@@ -133,12 +158,18 @@ export default function LoginPage() {
     }
   }
 
-  useEffect(() => {
-    if (accessToken.length > 0) {
-      sessionStorage.removeItem("error_message");
-      window.location.href = "/main";
-    }
-  }, []);
+  // useEffect(() => {
+  //   if (accessToken.length > 0) {
+  //     sessionStorage.removeItem("error_message");
+  //     window.location.href = "/main";
+  //   }
+  // }, []);
+  const handleSelectRole = (roleId, twcRoleName) => {
+    localStorage.setItem("role", twcRoleName); 
+    localStorage.setItem("roleId", roleId); 
+    window.location.href = "order/trackstatus";
+  }
+
   return (
     <Grid container component="main" sx={{ height: "100vh" }}>
       <CssBaseline />
@@ -231,6 +262,57 @@ export default function LoginPage() {
           </Box>
         </Box>
       </Grid>
+        <Modal
+        open={open1}
+        onClose={handleClose1}
+        aria-labelledby="modal-modal-title"
+        aria-describedby="modal-modal-description"
+      >
+        <Box
+          sx={{
+            ...modalStyle,
+            width: 600,
+            maxHeight: '80vh',
+            overflowY: 'auto',
+            borderRadius: 2,
+            boxShadow: 24,
+            p: 4,
+          }}
+        >
+          <Typography
+            id="modal-modal-title"
+            variant="h6"
+            component="h2"
+            sx={{ mb: 3, fontWeight: 'bold', color: '#003F51' }}
+          >
+            กรุณาเลือกสิทธิ์การเข้าใช้งาน
+          </Typography>
+
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+              gap: 2,
+            }}
+          >
+            {listRole.map((roles, idx) => (
+              <Card key={idx} sx={{ boxShadow: 3, borderRadius: 2 }}>
+                <CardActionArea onClick={() => handleSelectRole(roles.role.roleId, roles.role.roleName)}>
+                  <CardContent>
+                    <Typography
+                      variant="h6"
+                      component="div"
+                      sx={{ fontWeight: 'bold', color: '#003F51', textAlign: 'center' }}
+                    >
+                      {roles.role.roleName}
+                    </Typography>
+                  </CardContent>
+                </CardActionArea>
+              </Card>
+            ))}
+          </Box>
+        </Box>
+      </Modal>
     </Grid>
   );
 }

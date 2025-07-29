@@ -11,6 +11,7 @@ import {
   Select,
   TextField,
   Typography,
+  ListItemText
 } from "@mui/material";
 import React, { useState } from "react";
 import UserService from "../../../../services/UserService";
@@ -39,7 +40,8 @@ const AddUsers = ({ GetUserData }) => {
   const [selectBusiness, setSelectBusiness] = useState([]);
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
-  const handleSubmit = () => {};
+  const handleSubmit = () => { };
+  const [selectRoleList, setSelectRoleList] = useState([]);
 
   const handleSearch = async () => {
     //check exist data
@@ -99,7 +101,6 @@ const AddUsers = ({ GetUserData }) => {
         return;
       }
     });
-    console.log(result);
     setRoles(result);
   };
 
@@ -108,13 +109,12 @@ const AddUsers = ({ GetUserData }) => {
       AlertService.showMessageError(error.message);
       return;
     });
-    console.log(result);
     setBusiness(result);
   };
 
   const handleSaveNewUser = async () => {
     //check validate
-    if (selectRole === "-1") {
+    if (selectRoleList.length === 0) {
       handleClose();
       AlertService.showMessageError("กรุณาเลือกสถานะในระบบ");
       return;
@@ -131,6 +131,17 @@ const AddUsers = ({ GetUserData }) => {
       };
       businessList.push(bus_data);
     });
+    let twcRoleList = [];
+    selectRoleList.map((row) => {
+      let role_data = {
+        empId: employee.empId,
+        roleId: row,
+        createdBy: localStorage.getItem("empId"),
+        createdOn: new Date(),
+        flagDel: 0,
+      };
+      twcRoleList.push(role_data);
+    });
     let datas = {
       empId: employee.empId,
       empName: employee.firstNameTh,
@@ -140,6 +151,7 @@ const AddUsers = ({ GetUserData }) => {
       roleId: selectRole,
       createdBy: localStorage.getItem("empId"),
       businessList: businessList,
+      twcRoleList: twcRoleList
     };
     let result = await EmployeeService.addUserData(datas).catch((error) => {
       AlertService.showMessageError(error.message);
@@ -151,6 +163,16 @@ const AddUsers = ({ GetUserData }) => {
       AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
     }
   };
+
+  const handleRoleListChange = (event) => {
+    const {
+      target: { value },
+    } = event;
+
+    const unique = [...new Set(value)];
+    setSelectRoleList(unique);
+  };
+
   return (
     <Paper sx={{ padding: "1rem" }}>
       <Typography
@@ -231,9 +253,7 @@ const AddUsers = ({ GetUserData }) => {
           <Typography variant="subtitle2">
             {employee.firstNameTh} {employee.surnameTh}
           </Typography>
-
           <br></br>
-
           <FormGroup>
             <InputLabel
               id="label-select-role"
@@ -243,17 +263,34 @@ const AddUsers = ({ GetUserData }) => {
               สถานะในระบบ
             </InputLabel>
             <Select
-              labelId="label-select-role"
-              id="select-role"
-              value={selectRole}
-              label="Role"
-              onChange={handleRoleChange}
+              labelId="label-multiple-role"
+              id="multiple-role"
+              multiple
+              value={selectRoleList}
+              onChange={handleRoleListChange}
               fullWidth
+              displayEmpty
+              renderValue={(selected) => {
+                if (!selected || selected.length === 0) {
+                  return 'กรุณาเลือก';
+                }
+                return selected
+                  .map((roleId) => {
+                    const role = roles.find((r) => r.roleId === roleId);
+                    return role?.roleName || "";
+                  })
+                  .join(", ");
+              }}
             >
-              <MenuItem value="-1">กรุณาเลือก</MenuItem>
-              {roles.map((row) => (
-                <MenuItem value={row.roleId}>{row.roleName}</MenuItem>
-              ))}
+              {roles.map((row) => {
+                const isSelected = selectRoleList.includes(row.roleId);
+                return (
+                  <MenuItem key={row.roleId} value={row.roleId}>
+                    <Checkbox checked={isSelected} />
+                    <ListItemText primary={row.roleName} />
+                  </MenuItem>
+                );
+              })}
             </Select>
           </FormGroup>
           <br></br>
