@@ -31,7 +31,7 @@ public class SapSalesOrderD {
     @Size(max = 50)
     @Column(name = "REF_ID")
     private String refId;
-    
+
     @Size(max = 50)
     @Column(name = "OPERATION")
     private String operation;
@@ -98,6 +98,15 @@ public class SapSalesOrderD {
 
     @Column(name = "NET_VALUE")
     private BigDecimal netValue;
+
+    @Column(name = "NET_PRICE")
+    private BigDecimal netprice;
+
+    @Column(name = "DISC_TOTAL")
+    private BigDecimal discTotal;
+
+    @Column(name = "DISC_PRICE")
+    private BigDecimal discPrice;
 
     @Column(name = "COST")
     private BigDecimal cost;

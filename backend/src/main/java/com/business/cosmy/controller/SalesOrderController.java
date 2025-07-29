@@ -108,7 +108,8 @@ public class SalesOrderController {
 						}
 
 						// check table sap_sales_data is exist?
-						int sales_exist = salesOrderService.checkSalesDataExist(orhead.getOrderNo(), res.getORDER_NO(), sales_no);
+						int sales_exist = salesOrderService.checkSalesDataExist(orhead.getOrderNo(), res.getORDER_NO(),
+								sales_no);
 						if (sales_exist == 0) {
 
 							// 1. get sales docflow
@@ -262,6 +263,54 @@ public class SalesOrderController {
 							String desc_err = "This order has been created sales number. (SO : " + rt_err.getVbeln()
 									+ ")";
 							err_txt.add(desc_err);
+						}
+
+						String sales_no = "";
+						// check table sap_sales_data is exist?
+						int sales_exist = salesOrderService.checkSalesDataExist(orhead.getOrderNo(), res.getORDER_NO(),
+								sales_no);
+						if (sales_exist == 0) {
+
+							// 1. get sales docflow
+							SalesDocFlowRequestDTO sales_rq = new SalesDocFlowRequestDTO();
+							sales_rq.setOrd_no(res.getORDER_NO());
+							sales_rq.setSo_no(sales_no);
+
+							List<SalesDocFlowRequestDTO> list_rq = new ArrayList<>();
+							list_rq.add(sales_rq);
+
+							List<SalesDocFlowResponseDTO> list_res = sapDocFlowService.getSalesDocFlow(list_rq);
+
+							for (SalesDocFlowResponseDTO doc_res : list_res) {
+
+								String refId = "";
+								int saleId = 0;
+								// 1. insert sales head
+								if (doc_res.getORDER_HEAD_OUT().size() > 0) {
+									for (OrderHeadOutDTO h_out : doc_res.getORDER_HEAD_OUT()) {
+										txt.setSO(h_out.getVbeln());
+										refId = h_out.getRefId();
+
+										SapSalesOrderH saleh = insertSalesHead(res.getDISC_RATE(), h_out, empId);
+										saleId = saleh.getSalesId();
+										txt.setActualQty(saleh.getTotQty());
+										txt.setReqQty(saleh.getTotQty());
+										txt.setAmount(saleh.getTotAmount());
+									}
+								}
+
+								// 2. insert sales detail
+								if (doc_res.getORDER_ITEM_OUT().size() > 0) {
+									for (OrderItemOutDTO d_out : doc_res.getORDER_ITEM_OUT()) {
+										d_out.setOrder_no(doc_res.getORDER_HEAD_OUT().get(0).getWordno());
+										insertSalesDetail(saleId, d_out, refId, empId);
+									}
+								}
+
+								// 3. update step 30 (create sales order)
+								orderService.updateStepFlow(30, refId, empId);
+								stepService.insertLogStepData(orhead.getOrderId(), orhead.getOrderNo(), 30, empId);
+							}
 						}
 					}
 					// check ORDER_HEAD_ERR_OUT
@@ -479,6 +528,9 @@ public class SalesOrderController {
 			saled.setDivision(d_out.getDivision());
 			saled.setCurrency(d_out.getCurrency());
 			saled.setNetValue(BigDecimal.valueOf(Double.valueOf(d_out.getNet_value())));
+			saled.setNetprice(BigDecimal.valueOf(Double.valueOf(d_out.getNet_price())));
+			saled.setDiscTotal(BigDecimal.valueOf(Double.valueOf(d_out.getDisc_total())));
+			saled.setDiscPrice(BigDecimal.valueOf(Double.valueOf(d_out.getDisc_price())));
 			saled.setCost(BigDecimal.valueOf(Double.valueOf(d_out.getCost())));
 			saled.setSubTotal(BigDecimal.valueOf(Double.valueOf(d_out.getSub_total())));
 			saled.setTaxAmount(BigDecimal.valueOf(Double.valueOf(d_out.getTax_amount())));
