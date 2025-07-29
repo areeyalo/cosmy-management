@@ -75,9 +75,11 @@ const UsersSetting = () => {
       rowsPerPage,
       searchQuery
     ).catch((error) => {
-      if (error) {
+      if (error?.status === 401) {
+        return null;
+      } else {
         AlertService.showMessageError(error.message);
-        return;
+        return null;
       }
     });
     // console.log(result);
@@ -97,8 +99,12 @@ const UsersSetting = () => {
     };
     let result = await EmployeeService.updateFlagDelEmployee(data).catch(
       (error) => {
-        AlertService.showMessageError(error.message);
-        return;
+        if (error?.status === 401) {
+          return null;
+        } else {
+          AlertService.showMessageError(error.message);
+          return null;
+        }
       }
     );
     if (result === "success") {
@@ -112,9 +118,11 @@ const UsersSetting = () => {
   };
   const getRoleData = async () => {
     let result = await UserService.getRole().catch((error) => {
-      if (error) {
+      if (error?.status === 401) {
+        return null;
+      } else {
         AlertService.showMessageError(error.message);
-        return;
+        return null;
       }
     });
     console.log(result);
@@ -183,9 +191,14 @@ const UsersSetting = () => {
         //start delete user
         let result = await EmployeeService.deleteEmployee(row.userId).catch(
           (error) => {
-            AlertService.showMessageErrorAPI(error);
-            return;
+            if (error?.status === 401) {
+              return null;
+            } else {
+              AlertService.showMessageErrorAPI(error);
+              return null;
+            }
           }
+
         );
         if (result === "success") {
           AlertService.showMessageSuccess("ลบข้อมูลสำเร็จ");
@@ -196,8 +209,12 @@ const UsersSetting = () => {
   };
   const getMasterBusiness = async () => {
     let result = await MasterService.getMasterBusiness().catch((error) => {
-      AlertService.showMessageError(error.message);
-      return;
+      if (error?.status === 401) {
+        return null;
+      } else {
+        AlertService.showMessageError(error.message);
+        return null;
+      }
     });
     setBusiness(result);
   };
@@ -248,8 +265,12 @@ const UsersSetting = () => {
       twcRoleList: twcRoleList
     };
     let result = await EmployeeService.updateUserData(datas).catch((error) => {
-      AlertService.showMessageError(error.message);
-      return;
+      if (error?.status === 401) {
+        return null;
+      } else {
+        AlertService.showMessageError(error.message);
+        return null;
+      }
     });
     if (result) {
       handleClose();

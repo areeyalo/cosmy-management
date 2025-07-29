@@ -96,10 +96,13 @@ const ColorHex = () => {
         rowsPerPage,
         searchQuery
       ).catch((error) => {
-        if (error) {
+        if (error?.status === 401) {
+          return null;
+        } else {
           AlertService.showMessageError(error.message);
-          return;
+          return null;
         }
+
       });
       setColorHexData(result.colorHexList);
       setTotalCount(result.total);
@@ -144,8 +147,13 @@ const ColorHex = () => {
 
     let result = await ColorHexService.saveOrUpdateColorHex(datas, empId).catch(
       (error) => {
-        AlertService.showMessageError(error.message);
-        return;
+        if (error?.status === 401) {
+          return null;
+        } else {
+          AlertService.showMessageError(error.message);
+          return null;
+        }
+
       }
     );
     if (result) {
@@ -193,8 +201,13 @@ const ColorHex = () => {
 
     let result = await ColorHexService.updateFlagDel(data, empId).catch(
       (error) => {
-        AlertService.showMessageError(error.message);
-        return;
+        if (error?.status === 401) {
+          return null;
+        } else {
+          AlertService.showMessageError(error.message);
+          return null;
+        }
+
       }
     );
     if (result === "success") {
@@ -224,8 +237,13 @@ const ColorHex = () => {
           colhex.colorId,
           empId
         ).catch((error) => {
-          AlertService.showMessageErrorAPI(error);
-          return;
+          if (error?.status === 401) {
+            return null;
+          } else {
+            AlertService.showMessageError(error.message);
+            return null;
+          }
+
         });
         if (result === "success") {
           Swal.fire({

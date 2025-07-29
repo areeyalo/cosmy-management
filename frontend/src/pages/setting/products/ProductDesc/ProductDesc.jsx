@@ -71,9 +71,11 @@ const ProuctDesc = () => {
         rowsPerPage,
         searchQuery
       ).catch((error) => {
-        if (error) {
+        if (error?.status === 401) {
+          return null;
+        } else {
           AlertService.showMessageError(error.message);
-          return;
+          return null;
         }
       });
 

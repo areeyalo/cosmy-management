@@ -110,8 +110,12 @@ const DiscountRateData = (props) => {
         }];
         let result = await DiscountService.saveOrUpdateDiscount(datas, empId).catch((error) => {
             handleClose();
-            AlertService.showMessageError(error.message);
-            return;
+            if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError(error.message);
+                return null;
+            }
         });
         if (result) {
             handleClose();
@@ -130,8 +134,12 @@ const DiscountRateData = (props) => {
         dispatch(showLoading());
         let result = await DiscountService.updateActive(data, empId).catch(
             (error) => {
-                AlertService.showMessageError(error.message);
-                return;
+                if (error?.status === 401) {
+                    return null;
+                } else {
+                    AlertService.showMessageError(error.message);
+                    return null;
+                }
             }
         );
         if (result === "success") {
@@ -159,21 +167,25 @@ const DiscountRateData = (props) => {
                 dispatch(showLoading());
                 let result = await DiscountService.deleteDiscount(row.discId, empId).catch(
                     (error) => {
-                        AlertService.showMessageErrorAPI(error);
-                        return;
+                        if (error?.status === 401) {
+                            return null;
+                        } else {
+                            AlertService.showMessageErrorAPI(error);
+                            return null;
+                        }
                     }
                 );
                 if (result === "success") {
-                     Swal.fire({
+                    Swal.fire({
                         title: "Success",
                         text: "ลบข้อมูลสำเร็จ",
                         icon: "success",
                         confirmButtonText: "OK",
-                      }).then((result) => {
+                    }).then((result) => {
                         if (result.isConfirmed) {
                             window.location.reload();
                         }
-                      });
+                    });
                 }
             }
             dispatch(unLoading());
@@ -183,7 +195,7 @@ const DiscountRateData = (props) => {
     const formatDateTime = (dateString) => {
         const date = new Date(dateString);
         if (isNaN(date)) return '-';
-    
+
         return date.toLocaleDateString('en-GB', {
             day: '2-digit',
             month: '2-digit',
@@ -213,14 +225,14 @@ const DiscountRateData = (props) => {
                 <StyledTableCell2 align="center">{formatDateTime(row.contractStart)}</StyledTableCell2>
                 <StyledTableCell2 align="center">{formatDateTime(row.contractEnd)}</StyledTableCell2>
             </TableRow>
-            <TableRow> 
+            <TableRow>
                 <TableCell
                     style={{ paddingBottom: 0, paddingTop: 0, border: "none" }}
                     colSpan={8}
                 >
                     <Collapse in={open} timeout="auto" unmountOnExit>
-                        <Box sx={{ margin: 1, mb:2 }}>
-                            <Typography variant="h6" fontWeight={600} fontSize = '16px' color="primary" mb={2}>รายการส่วนลด</Typography>
+                        <Box sx={{ margin: 1, mb: 2 }}>
+                            <Typography variant="h6" fontWeight={600} fontSize='16px' color="primary" mb={2}>รายการส่วนลด</Typography>
                             <Table size="small" aria-label="discount-rates">
                                 <TableHead>
                                     <TableRow>
@@ -237,9 +249,9 @@ const DiscountRateData = (props) => {
                                 </TableHead>
                                 <TableBody>
                                     {row.discountRate && row.discountRate.length > 0 ? (
-                                        row.discountRate.map((row,idx) => (
+                                        row.discountRate.map((row, idx) => (
                                             <TableRow key={row.discId}>
-                                                <StyledTableCell align="center">{idx+1}</StyledTableCell>
+                                                <StyledTableCell align="center">{idx + 1}</StyledTableCell>
                                                 <StyledTableCell align="center">{row.discSeqId}</StyledTableCell>
                                                 <StyledTableCell align="center">{row.discSeqCycle}</StyledTableCell>
                                                 <StyledTableCell align="center">{row.discMinItem}</StyledTableCell>

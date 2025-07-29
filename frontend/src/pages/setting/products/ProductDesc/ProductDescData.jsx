@@ -119,9 +119,11 @@ const ProductDescData = (props) => {
   const getProductData = async () => {
     dispatch(showLoading());
     let result = await ProductService.getProductData().catch((error) => {
-      if (error) {
+      if (error?.status === 401) {
+        return null;
+      } else {
         AlertService.showMessageError(error.message);
-        return;
+        return null;
       }
     });
     setProductData(result.productList);
@@ -137,9 +139,11 @@ const ProductDescData = (props) => {
   const getProductTypeData = async () => {
     dispatch(showLoading());
     let result = await ProductTypeService.getProductTypeAllData().catch((error) => {
-      if (error) {
+      if (error?.status === 401) {
+        return null;
+      } else {
         AlertService.showMessageError(error.message);
-        return;
+        return null;
       }
     });
     setProductTypeData(result);
@@ -158,9 +162,11 @@ const ProductDescData = (props) => {
   const getUnitData = async () => {
     dispatch(showLoading());
     let result = await UnitService.getUnitAllData().catch((error) => {
-      if (error) {
+      if (error?.status === 401) {
+        return null;
+      } else {
         AlertService.showMessageError(error.message);
-        return;
+        return null;
       }
     });
     setUnitData(result);
@@ -191,8 +197,12 @@ const ProductDescData = (props) => {
     dispatch(showLoading());
     let result = await ProductService.updateFormProduct(datas, empId).catch(
       (error) => {
-        AlertService.showMessageError(error.message);
-        return;
+        if (error?.status === 401) {
+          return null;
+        } else {
+          AlertService.showMessageError(error.message);
+          return null;
+        }
       }
     );
     if (result) {
@@ -247,8 +257,13 @@ const ProductDescData = (props) => {
           products.productId,
           empId
         ).catch((error) => {
-          AlertService.showMessageErrorAPI(error);
-          return;
+
+          if (error?.status === 401) {
+            return null;
+          } else {
+            AlertService.showMessageErrorAPI(error);
+            return null;
+          }
         });
         if (result === "success") {
           Swal.fire({
@@ -281,8 +296,12 @@ const ProductDescData = (props) => {
 
     let result = await ProductService.updateFlagDel(data, empId).catch(
       (error) => {
-        AlertService.showMessageError(error.message);
-        return;
+        if (error?.status === 401) {
+          return null;
+        } else {
+          AlertService.showMessageError(error.message);
+          return null;
+        }
       }
     );
     if (result === "success") {
@@ -312,8 +331,12 @@ const ProductDescData = (props) => {
           products.productId,
           empId
         ).catch((error) => {
-          AlertService.showMessageErrorAPI(error);
-          return;
+          if (error?.status === 401) {
+            return null;
+          } else {
+            AlertService.showMessageErrorAPI(error);
+            return null;
+          }
         });
         if (result === "success") {
           Swal.fire({

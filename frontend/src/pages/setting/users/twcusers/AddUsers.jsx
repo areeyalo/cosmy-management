@@ -50,7 +50,12 @@ const AddUsers = ({ GetUserData }) => {
       return;
     }
     let result = await UserService.getUserbyEmpId(empId).catch((error) => {
-      AlertService.showMessageError(error.message);
+      if (error?.status === 401) {
+        return null;
+      } else {
+        AlertService.showMessageError(error.message);
+        return null;
+      }
     });
 
     if (result.length > 0) {
@@ -60,8 +65,12 @@ const AddUsers = ({ GetUserData }) => {
       //not exist then > search api
       let employee = await EmployeeService.getEmployeebyId(empId).catch(
         (error) => {
-          console.log(error);
-          AlertService.showMessageError(error.message);
+          if (error?.status === 401) {
+            return null;
+          } else {
+            AlertService.showMessageError(error.message);
+            return null;
+          }
         }
       );
       if (employee != null) {
@@ -96,9 +105,11 @@ const AddUsers = ({ GetUserData }) => {
   };
   const getRoleData = async () => {
     let result = await UserService.getRole().catch((error) => {
-      if (error) {
+      if (error?.status === 401) {
+        return null;
+      } else {
         AlertService.showMessageError(error.message);
-        return;
+        return null;
       }
     });
     setRoles(result);
@@ -106,8 +117,12 @@ const AddUsers = ({ GetUserData }) => {
 
   const getMasterBusiness = async () => {
     let result = await MasterService.getMasterBusiness().catch((error) => {
-      AlertService.showMessageError(error.message);
-      return;
+      if (error?.status === 401) {
+        return null;
+      } else {
+        AlertService.showMessageError(error.message);
+        return null;
+      }
     });
     setBusiness(result);
   };
@@ -154,8 +169,12 @@ const AddUsers = ({ GetUserData }) => {
       twcRoleList: twcRoleList
     };
     let result = await EmployeeService.addUserData(datas).catch((error) => {
-      AlertService.showMessageError(error.message);
-      return;
+      if (error?.status === 401) {
+        return null;
+      } else {
+        AlertService.showMessageError(error.message);
+        return null;
+      }
     });
     if (result) {
       handleClose();

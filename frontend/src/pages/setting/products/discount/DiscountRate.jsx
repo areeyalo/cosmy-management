@@ -42,8 +42,12 @@ const DiscountRate = () => {
   const getDiscountData = async () => {
     dispatch(showLoading());
     let result = await DiscountService.getDiscountData().catch((error) => {
-      console.log(result);
-      AlertService.showMessageError(error.message);
+     if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError(error.message);
+                return null;
+            }
     });
     setDiscountData(result);
     dispatch(unLoading());

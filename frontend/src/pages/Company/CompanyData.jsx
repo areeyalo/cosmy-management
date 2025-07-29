@@ -331,7 +331,7 @@ const CompanyData = (props) => {
                         if (error?.status === 401) {
                             return null;
                         } else {
-                            AlertService.showMessageErrorAPI(error.message);
+                            AlertService.showMessageErrorAPI(error);
                             return null;
                         }
                     }
@@ -341,7 +341,7 @@ const CompanyData = (props) => {
                         if (error?.status === 401) {
                             return null;
                         } else {
-                            AlertService.showMessageErrorAPI(error.message);
+                            AlertService.showMessageErrorAPI(error);
                             return null;
                         }
                     }
