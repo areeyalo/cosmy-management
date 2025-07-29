@@ -43,14 +43,24 @@ const ApproveOrderDetail = () => {
     dispatch(showLoading());
     let result = await OrderService.getSalesOrderDetailDiscountRateCal(orderNo).catch((error) => {
       if (error) {
-        AlertService.showMessageError(error.message);
-        return;
+        if (error?.status === 401) {
+          return null;
+        } else {
+          AlertService.showMessageError(error.message);
+          return null;
+        }
       }
     });
+    if (result) {
+      setDiscountData(result);
+      setDiscountSummary(result.discountSummary);
+      setOrderDate(result.orderDate);
+    } else {
+      setDiscountData([]);
+      setDiscountSummary([]);
+      setOrderDate([]);
+    }
 
-    setDiscountData(result);
-    setDiscountSummary(result.discountSummary);
-    setOrderDate(result.orderDate);
     dispatch(unLoading());
   };
 
@@ -110,10 +120,13 @@ const ApproveOrderDetail = () => {
           });
           dispatch(unLoading());
         } catch (err) {
-          console.error("Error fetching confirm discount rate:", err);
-          Swal.fire("Failed to fetch confirm discount rate", "", "error");
           dispatch(unLoading());
-          return;
+          if (err?.status === 401) {
+            return null;
+          } else {
+            AlertService.showMessageError(err.message);
+            return null;
+          }
         }
       } else if (result.isDenied) {
         Swal.fire("Order was not confirm", "", "info");
@@ -147,7 +160,7 @@ const ApproveOrderDetail = () => {
       <Grid item lg={1} >
       </Grid>
       <Grid item lg={8} md={12} sm={12} xs={12} mb={2}>
-        <SalesOrderDetail discountData={discountData}/>
+        <SalesOrderDetail discountData={discountData} />
       </Grid>
       <Grid item lg={3} md={12} sm={12} xs={12}>
         <TableContainer
@@ -178,7 +191,7 @@ const ApproveOrderDetail = () => {
           <Typography fontSize={12} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง {formattedDate} {formattedTime}</Typography>
         </TableContainer>
 
-        <SalesOrderSummary discountData={discountData} discountSummary={discountSummary}/>
+        <SalesOrderSummary discountData={discountData} discountSummary={discountSummary} />
 
         <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
           <Button

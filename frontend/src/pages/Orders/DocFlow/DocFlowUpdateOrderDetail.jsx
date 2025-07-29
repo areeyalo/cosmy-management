@@ -63,11 +63,26 @@ const DocFlowUpdateOrderDetail = () => {
     const getSalesOrderDetailDiscountRateCal = async (orderNo) => {
         dispatch(showLoading());
         await OrderService.getSalesOrderDetailDiscountRateCal(orderNo).then((res => {
-            setDiscountData(res);
-            setOrderDate(res.orderDate);
-            setDiscountSummary(res.discountSummary);
-            setStepId(res.stepId);
-        }))
+            if (res) {
+                setDiscountData(res);
+                setOrderDate(res.orderDate);
+                setDiscountSummary(res.discountSummary);
+                setStepId(res.stepId);
+            } else {
+                setDiscountData(null);
+                setOrderDate(null);
+                setDiscountSummary(null);
+                setStepId(null);
+            }
+
+        })).catch((error) => {
+            if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError(error.message);
+                return null;
+            }
+        });
         dispatch(unLoading());
     };
 
@@ -118,13 +133,18 @@ const DocFlowUpdateOrderDetail = () => {
     const getOrderWaitCreateSales = async () => {
         dispatch(showLoading());
         let result = await OrderService.getOrderSAPInfo(orderNo).catch((error) => {
-            if (error) {
+            if (error?.status === 401) {
+                return null;
+            } else {
                 AlertService.showMessageError(error.message);
-                return;
+                return null;
             }
         });
-
-        setSalesOrderData(result);
+        if (result) {
+            setSalesOrderData(result);
+        } else {
+            setSalesOrderData([]);
+        }
         dispatch(unLoading());
     };
 
@@ -139,8 +159,12 @@ const DocFlowUpdateOrderDetail = () => {
 
         let result = await OrderService.getDocFlow(datas, empId).catch((error) => {
             dispatch(unLoading());
-            AlertService.showMessageError(error.message);
-            return;
+            if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError(error.message);
+                return null;
+            }
         });
         setSalesOrderReturn(result);
         result.map((rtn) => {

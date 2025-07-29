@@ -72,11 +72,13 @@ const ApproveOrders = () => {
     let result = await OrderService.getOrderData(stepId, pageNo, rowsPerPage).catch((error) => {
       if (error) {
         AlertService.showMessageError(error.message);
-        return;
+        return null;
       }
     });
+  if (result && result.orderList) {
     setOrderData(result.orderList);
     setTotalCount(result.total);
+  }
     dispatch(unLoading());
   };
 

@@ -43,13 +43,20 @@ const CalculateDiscountRate = () => {
     const getOrderData = async (stepId, pageNo, rowsPerPage) => {
         dispatch(showLoading());
         let result = await OrderService.getOrderData(stepId, pageNo, rowsPerPage).catch((error) => {
-            if (error) {
+            if (error?.status === 401) {
+                return null;
+            } else {
                 AlertService.showMessageError(error.message);
-                return;
+                return null;
             }
         });
-        setOrderData(result.orderList);
-        setTotalCount(result.total);
+        if (result) {
+            setOrderData(result.orderList);
+            setTotalCount(result.total);
+        } else {
+            setOrderData([]);
+            setTotalCount(0);
+        }
         dispatch(unLoading());
     };
 
@@ -79,7 +86,7 @@ const CalculateDiscountRate = () => {
             hour: '2-digit',
             minute: '2-digit',
             second: '2-digit',
-            hour12: false,  
+            hour12: false,
         });
 
         return {
@@ -105,7 +112,7 @@ const CalculateDiscountRate = () => {
                     sx={{ color: "primary.main", padding: "1rem" }}
                 >
                     <Link underline="hover" color="inherit" href="#">
-                       Manage Orders
+                        Manage Orders
                     </Link>
                     <Typography color="primary.main">คำนวณส่วนลด</Typography>
                 </Breadcrumbs>
@@ -126,7 +133,7 @@ const CalculateDiscountRate = () => {
                     >
                         หน้าจอเมนูคำนวณส่วนลด
                     </Typography>
-                    <br></br>  
+                    <br></br>
                     <Table aria-label="simple table" >
                         <TableHead>
                             <TableRow>
@@ -140,63 +147,63 @@ const CalculateDiscountRate = () => {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                        {orderData.length > 0 ? (
-                            orderData.map((order, index) => {
-                                const { formattedDate, formattedTime } = formatDateTime(order.orderDate);
+                            {orderData.length > 0 ? (
+                                orderData.map((order, index) => {
+                                    const { formattedDate, formattedTime } = formatDateTime(order.orderDate);
 
-                                return (
-                                    <TableRow
-                                        key={order.orderNo}
-                                        sx={{
-                                            backgroundColor: index % 2 === 0 ? '#F5F5F5' : '#FFFFFF',
-                                            "&:last-child td, &:last-child th": { border: 0 }
-                                        }}
-                                    >
-                                        <TableCell className="table-cell-body-cal" align="left">{index + 1}</TableCell>
-                                        <TableCell className="table-cell-body-cal" align="left">{order.orderNo}</TableCell>
-                                        <TableCell className="table-cell-body-cal" align="right">{formatNumberWithThousandsSeparator(order.reqQty)}</TableCell>
-                                        <TableCell className="table-cell-body-cal" align="right">{order.totalPrice.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
-                                        <TableCell className="table-cell-body-cal" align="center">
-                                            <div>{formattedDate}</div>
-                                            <div>{formattedTime}</div>
-                                        </TableCell>
-
-                                        <TableCell className="table-cell-body-cal" align="center">
-                                            <Box
-                                                sx={{
-                                                    borderRadius: 50,
-                                                    bgcolor: "#E6B100",
-                                                    color: 'secondary.contrastText',
-                                                    textAlign: 'center',
-                                                    width: 'auto',
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                    justifyContent: 'center',
-                                                    p: 1
-                                                }}
-                                            >
-                                                รอคำนวณส่วนลด
-                                            </Box>
-                                        </TableCell>
-
-                                        <TableCell className="table-cell-body-cal" align="center"><Button
+                                    return (
+                                        <TableRow
+                                            key={order.orderNo}
                                             sx={{
-                                                color: "#E6B100"
+                                                backgroundColor: index % 2 === 0 ? '#F5F5F5' : '#FFFFFF',
+                                                "&:last-child td, &:last-child th": { border: 0 }
                                             }}
-                                        href={`calculate-discount/detail/${order.orderNo}`}
                                         >
-                                            <FilePresentIcon />
-                                        </Button></TableCell>
-                                    </TableRow>
-                                );
-                            })
-                        ) : (
-                            <TableRow>
-                            <TableCell className="table-cell-body-cal" colSpan={7}>
-                              <Alert severity="warning">Order Not Found.</Alert>
-                            </TableCell>
-                          </TableRow>
-                        )}
+                                            <TableCell className="table-cell-body-cal" align="left">{index + 1}</TableCell>
+                                            <TableCell className="table-cell-body-cal" align="left">{order.orderNo}</TableCell>
+                                            <TableCell className="table-cell-body-cal" align="right">{formatNumberWithThousandsSeparator(order.reqQty)}</TableCell>
+                                            <TableCell className="table-cell-body-cal" align="right">{order.totalPrice.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
+                                            <TableCell className="table-cell-body-cal" align="center">
+                                                <div>{formattedDate}</div>
+                                                <div>{formattedTime}</div>
+                                            </TableCell>
+
+                                            <TableCell className="table-cell-body-cal" align="center">
+                                                <Box
+                                                    sx={{
+                                                        borderRadius: 50,
+                                                        bgcolor: "#E6B100",
+                                                        color: 'secondary.contrastText',
+                                                        textAlign: 'center',
+                                                        width: 'auto',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        p: 1
+                                                    }}
+                                                >
+                                                    รอคำนวณส่วนลด
+                                                </Box>
+                                            </TableCell>
+
+                                            <TableCell className="table-cell-body-cal" align="center"><Button
+                                                sx={{
+                                                    color: "#E6B100"
+                                                }}
+                                                href={`calculate-discount/detail/${order.orderNo}`}
+                                            >
+                                                <FilePresentIcon />
+                                            </Button></TableCell>
+                                        </TableRow>
+                                    );
+                                })
+                            ) : (
+                                <TableRow>
+                                    <TableCell className="table-cell-body-cal" colSpan={7}>
+                                        <Alert severity="warning">Order Not Found.</Alert>
+                                    </TableCell>
+                                </TableRow>
+                            )}
 
                         </TableBody>
                     </Table>

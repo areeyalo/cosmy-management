@@ -46,13 +46,18 @@ const Company = () => {
   const getCompanyData = async () => {
     dispatch(showLoading());
     let result = await CompanyService.getCompanyData().catch((error) => {
-      if (error) {
+      if (error?.status === 401) {
+        return null;
+      } else {
         AlertService.showMessageError(error.message);
-        return;
+        return null;
       }
     });
-
-    setCompanyData(result);
+    if (result) {
+      setCompanyData(result);
+    } else {
+      setCompanyData([]);
+    }
     dispatch(unLoading());
   };
 
@@ -133,7 +138,6 @@ const Company = () => {
             </TableBody>
           </Table>
         </TableContainer>
-
       </Grid>
     </Grid>
   );

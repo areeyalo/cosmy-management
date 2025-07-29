@@ -37,7 +37,7 @@ import useScrollTrigger from "@mui/material/useScrollTrigger";
 import AutoGraphIcon from "@mui/icons-material/AutoGraph";
 import Avatar from "../../../components/@extends/Avatar";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
-import { Outlet } from "react-router-dom";
+import { Outlet, useNavigate  } from "react-router-dom";
 import authendService from "../../../services/AuthenService";
 import PaidIcon from '@mui/icons-material/Paid';
 import StoreIcon from '@mui/icons-material/Store';
@@ -61,7 +61,6 @@ import PublishedWithChangesIcon from '@mui/icons-material/PublishedWithChanges';
 import TimelineIcon from '@mui/icons-material/Timeline';
 import DrawIcon from '@mui/icons-material/Draw';
 import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
-import LogoutIcon from '@mui/icons-material/Logout';
 
 const modalStyle = {
   position: "absolute",
@@ -87,6 +86,7 @@ const NavbarContent = (props) => {
   const handleClose1 = () => setOpen1(false);
   const handleOpen1 = () => setOpen1(true);
   const drawerWidth = 240;
+
   useEffect(() => {
     setLinkname(window.location.pathname);
     setUsername(localStorage.getItem("nameTh"));
@@ -104,16 +104,18 @@ const NavbarContent = (props) => {
 
   const getPageByRoleName = async (role) => {  // Corrected typo here
     dispatch(showLoading());
-    try {
-      const result = await PageService.getPageByRoleName(role);
+      let result = await PageService.getPageByRoleName(role).catch((error) => {
+        if (error?.status === 401) {
+            return null;
+        } else {
+            AlertService.showMessageError(error.message);
+            return null;
+        }
+        });
       if (result) {
         setMenuData(result);
       }
-    } catch (error) {
-      AlertService.showMessageError(error.message);
-    } finally {
       dispatch(unLoading());
-    }
   };
 
   const handleDrawerOpen = () => {
@@ -422,7 +424,7 @@ const NavbarContent = (props) => {
                   .sort((a, b) => a.lineNo - b.lineNo)
                   .map((page, pageIndex) => (
                     <ListItem key={page.lineNo} disablePadding sx={{ "&:hover": { color: "primary.main" } }}>
-                      <ListItemButton
+                     <ListItemButton
                         href={page.pagePath}
                         sx={{
                           backgroundColor: linkname === page.pagePath ? "primary.main" : "white",

@@ -26,8 +26,6 @@ import {
   Box,
   Link
 } from "@mui/material";
-import FilePresentIcon from '@mui/icons-material/FilePresent';
-import { tableCellClasses } from "@mui/material/TableCell";
 import TrackStatusService from "../../services/TrackStatusService";
 import { showLoading, unLoading } from "../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
@@ -48,8 +46,6 @@ import AttachFileIcon from '@mui/icons-material/AttachFile';
 
 const TrackStatus = () => {
   const [rows, setRows] = useState([]);
-
-  const [orderData, setOrderData] = useState([]);
   const [pageNo, setPageNo] = useState(0);
   const [total, setTotal] = useState(0);
   const [search, setSearch] = useState("");
@@ -595,8 +591,6 @@ const TrackStatus = () => {
                         <Tooltip title="Quotation">
                           <Box
                             onClick={() => {
-
-
                               const hasStep50 = row.stepIds.some(data => Number(data.step_id) === 50);
                               if (hasStep50) {
                                 handleDownloadQuotationReport(row.orderNo);

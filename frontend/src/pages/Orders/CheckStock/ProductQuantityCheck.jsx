@@ -63,26 +63,40 @@ const ProductQuantityCheck = () => {
     const getOrderByBusNameData = async () => {
         dispatch(showLoading());
         let result = await OrderService.getOrderByBusNameData(pageNo, rowsPerPage, stepId, listBusName).catch((error) => {
-            if (error) {
-                AlertService.showMessageError(error.message);
-                return;
-            }
+        if (error?.status === 401) {
+            return null;
+        } else {
+            AlertService.showMessageError(error.message);
+            return null;
+        }
         });
+        if (result) { 
         setOrderData(result.orderList);
         setTotalCount(result.total);
+        } else {
+            setOrderData([]); 
+            setTotalCount(0);
+        }
         dispatch(unLoading());
     };
 
     const getOrderData = async () => {
         dispatch(showLoading());
         let result = await OrderService.getOrderData(stepId, pageNo, rowsPerPage).catch((error) => {
-            if (error) {
-                AlertService.showMessageError(error.message);
-                return;
-            }
+        if (error?.status === 401) {
+            return null;
+        } else {
+            AlertService.showMessageError(error.message);
+            return null;
+        }
         });
-        setOrderData(result.orderList);
-        setTotalCount(result.total);
+        if (result) { 
+            setOrderData(result.orderList);
+            setTotalCount(result.total);
+        } else {
+            setOrderData([]); 
+            setTotalCount(0);
+        }
         dispatch(unLoading());
     };
 

@@ -72,43 +72,71 @@ const TrackStatusDetail = () => {
         dispatch(showLoading());
         if (stepId == process.env.REACT_APP_STEP_PENDING || stepId == process.env.REACT_APP_STEP_RECEIVED || stepId == process.env.REACT_APP_STEP_CANCEL) {
             let result = await OrderService.getOrderDataDetail(orderNo).catch((error) => {
-                if (error) {
+                if (error?.status === 401) {
+                    return null;
+                } else {
                     AlertService.showMessageError(error.message);
-                    return;
+                    return null;
                 }
             });
-            setOrderData(result);
+            if (result) {
+                setOrderData(result);
+            } else {
+                setOrderData([]);
+            }
         }
         else if (stepId == process.env.REACT_APP_STEP_CONFIRM_ORDER) {
             let result = await OrderService.getOrderDetailDiscountRateNoCal(orderNo).catch((error) => {
-                if (error) {
+                if (error?.status === 401) {
+                    return null;
+                } else {
                     AlertService.showMessageError(error.message);
-                    return;
+                    return null;
                 }
             });
-            setOrderData(result);
+            if (result) {
+                setOrderData(result);
+            } else {
+                setOrderData([]);
+            }
         }
         else if (stepId == process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE) {
             let result = await OrderService.getOrderDetailDiscountRateCal(orderNo).catch((error) => {
-                if (error) {
+                if (error?.status === 401) {
+                    return null;
+                } else {
                     AlertService.showMessageError(error.message);
-                    return;
+                    return null;
                 }
             });
-            setOrderData(result);
-            setDiscountData(result);
-            setDiscountSummary(result.discountSummary);
+            if (result) {
+                setOrderData(result);
+                setDiscountData(result.discountData);
+                setDiscountSummary(result.discountSummary);
+            } else {
+                setOrderData([]);
+                setDiscountData([]);
+                setDiscountSummary([]);
+            }
         }
         else if (stepId == process.env.REACT_APP_STEP_CREATE_SALES_ORDER || stepId == process.env.REACT_APP_STEP_CREATE_BILL || stepId == process.env.REACT_APP_STEP_APPROVE_ORDER) {
             let result = await OrderService.getSalesOrderDetailDiscountRateCal(orderNo).catch((error) => {
-                if (error) {
+                if (error?.status === 401) {
+                    return null;
+                } else {
                     AlertService.showMessageError(error.message);
-                    return;
+                    return null;
                 }
             });
-            setOrderData(result);
-            setDiscountData(result.discountData);
-            setDiscountSummary(result.discountSummary);
+            if (result) {
+                setOrderData(result);
+                setDiscountData(result.discountData);
+                setDiscountSummary(result.discountSummary);
+            } else {
+                setOrderData([]);
+                setDiscountData([]);
+                setDiscountSummary([]);
+            }
         }
         dispatch(unLoading());
     };

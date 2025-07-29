@@ -43,13 +43,20 @@ const DocFlowUpdateOrders = () => {
     const getOrderData = async (stepId, pageNo, rowsPerPage) => {
         dispatch(showLoading());
         let result = await OrderService.getOrderData(stepId, pageNo, rowsPerPage).catch((error) => {
-            if (error) {
+            if (error?.status === 401) {
+                return null;
+            } else {
                 AlertService.showMessageError(error.message);
-                return;
+                return null;
             }
         });
-        setOrderData(result.orderList);
-        setTotalCount(result.total);
+        if (result) {
+            setOrderData(result.orderList);
+            setTotalCount(result.total);
+        } else {
+            setOrderData([]);
+            setTotalCount(0);
+        }
         dispatch(unLoading());
     };
 

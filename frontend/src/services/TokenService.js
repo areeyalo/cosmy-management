@@ -21,6 +21,7 @@ const getAccessToken = () => {
   console.log(accessToken)
 
   const user = getUser();
+  console.log("User from storage:", user);
   return user?.accessToken || null;
 };
 
@@ -37,13 +38,14 @@ const clearLocalStorage = () => {
   localStorage.clear();
 };
 
+
 const TokenService = {
   setUser,
   getUser,
   getAccessToken,
   setAccessToken,
   removeUser,
-  clearLocalStorage,
+  clearLocalStorage, 
 };
 
 export default TokenService;

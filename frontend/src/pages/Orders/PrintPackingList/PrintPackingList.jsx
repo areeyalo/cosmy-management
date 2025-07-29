@@ -120,7 +120,12 @@ const PrintPackingList = () => {
             setTotalCount(result.totalCount);
 
         } catch (error) {
-            AlertService.showMessageError(error.message);
+            if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError(error.message);
+                return null;
+            }
         }
 
         dispatch(unLoading());
@@ -141,7 +146,7 @@ const PrintPackingList = () => {
             console.error("Download failed:", error);
             alert("ไม่สามารถดาวน์โหลดเอกสารได้");
         }
-        
+
         dispatch(unLoading());
     };
 
@@ -155,12 +160,17 @@ const PrintPackingList = () => {
             setPdfPreviewUrl(pdfUrl);
             setIsPreviewOpen(true);
         } catch (error) {
-            console.error("Error fetching PDF preview:", error);
+            if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError(error.message);
+                return null;
+            }
         }
-         dispatch(unLoading());
+        dispatch(unLoading());
     };
     const handleDownloadSummaryReport = async (orderno) => {
-         dispatch(showLoading());
+        dispatch(showLoading());
         try {
             const response = await OrderService.downloadSummaryReport(orderno);
             const url = window.URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
@@ -171,8 +181,13 @@ const PrintPackingList = () => {
             link.click();
             link.remove();
         } catch (error) {
-            console.error("Download failed:", error);
-            alert("ไม่สามารถดาวน์โหลดเอกสารได้");
+
+            if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError("ไม่สามารถดาวน์โหลดเอกสารได้");
+                return null;
+            }
         }
         dispatch(unLoading());
     };

@@ -40,7 +40,7 @@ const AddCustomer = () => {
 
     const dispatch = useDispatch();
     const navigate = useNavigate();
-    
+
     useEffect(() => {
         setEmpId(localStorage.getItem("empId"));
     }, []);
@@ -57,36 +57,48 @@ const AddCustomer = () => {
     const getCompanyData = async () => {
         dispatch(showLoading());
         let result = await CompanyService.getCompanyAllData().catch((error) => {
-            if (error) {
+            if (error?.status === 401) {
+                return null;
+            } else {
                 AlertService.showMessageError(error.message);
-                return;
+                return null;
             }
         });
-        setCompanyData(result);
+        if (result) {
+            setCompanyData(result);
+        } else {
+            setCompanyData([]);
+        }
         dispatch(unLoading());
     };
 
     const getRoleCustsData = async () => {
         dispatch(showLoading());
         let result = await CustomerService.getRoleCustsData().catch((error) => {
-            if (error) {
+            if (error?.status === 401) {
+                return null;
+            } else {
                 AlertService.showMessageError(error.message);
-                return;
+                return null;
             }
         });
-        setRolesData(result);
+        if (result) {
+            setRolesData(result);
+        } else {
+            setRolesData([]);
+        }
         dispatch(unLoading());
     };
 
     const handleCheckUsername = async (username) => {
         const isValidUsername = /^[A-Za-z0-9]+$/.test(username);
-    
+
         if (!username) {
             setUsernameError("กรุณากรอก username");
             setUsernameSuccess(false);
             return;
         }
-        
+
         if (!isValidUsername) {
             setUsernameError("กรุณากรอกเฉพาะตัวอักษรภาษาอังกฤษและตัวเลข");
             setUsernameSuccess(false);
@@ -103,9 +115,13 @@ const AddCustomer = () => {
                 setUsernameSuccess(false);
             }
         } catch (error) {
-            console.error(error);
-            setUsernameError("Error checking username.");
-            setUsernameSuccess(false);
+            if (error?.status === 401) {
+                return null;
+            } else {
+                setUsernameError("Error checking username.");
+                setUsernameSuccess(false);
+                return null;
+            }
         }
     };
 
@@ -131,8 +147,12 @@ const AddCustomer = () => {
             createdBy: empId
         };
         let result = await CustomerService.saveOrUpdateCustomer(datas, empId).catch((error) => {
-            AlertService.showMessageError(error.message);
-            return;
+            if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError(error.message);
+                return null;
+            }
         });
         if (result) {
             AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");

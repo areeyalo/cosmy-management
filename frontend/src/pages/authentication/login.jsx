@@ -85,7 +85,7 @@ export default function LoginPage() {
 
   const handleSubmit = async (event) => {
     dispatch(showLoading());
-
+TokenService.removeUser();
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     let username = data.get("username");

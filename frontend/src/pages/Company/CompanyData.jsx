@@ -115,9 +115,11 @@ const CompanyData = (props) => {
 
     const getShippingAddressData = async () => {
         let resultShip = await ShippingAddressService.getShippingData().catch((error) => {
-            if (error) {
+            if (error?.status === 401) {
+                return null;
+            } else {
                 AlertService.showMessageError(error.message);
-                return
+                return null;
             }
         });
         setShippingAddressData(resultShip.shipNo);
@@ -125,9 +127,11 @@ const CompanyData = (props) => {
 
     const getCompanyData = async () => {
         let resultCom = await CompanyService.getCompanyData().catch((error) => {
-            if (error) {
+            if (error?.status === 401) {
+                return null;
+            } else {
                 AlertService.showMessageError(error.message);
-                return;
+                return null;
             }
         });
         setCompanyData(resultCom.parentCompany);
@@ -155,7 +159,12 @@ const CompanyData = (props) => {
         let result1 =
             await CompanyService.saveOrUpdateCompany(datas1, empId).catch((error) => {
 
-                AlertService.showMessageError(error.message);
+                if (error?.status === 401) {
+                    return null;
+                } else {
+                    AlertService.showMessageError(error.message);
+                    return null;
+                }
                 return;
             });
 
@@ -175,7 +184,12 @@ const CompanyData = (props) => {
 
         let result2 = await ShippingAddressService.saveOrUpdateShippingAddress(datas2, empId).catch((error) => {
 
-            AlertService.showMessageError(error.message);
+            if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError(error.message);
+                return null;
+            }
             return;
         });
 
@@ -256,9 +270,12 @@ const CompanyData = (props) => {
 
         let result =
             await CompanyService.saveOrUpdateCompany(dataSub, empId).catch((error) => {
-
-                AlertService.showMessageError(error.message);
-                return;
+                if (error?.status === 401) {
+                    return null;
+                } else {
+                    AlertService.showMessageError(error.message);
+                    return null;
+                }
             });
 
         handleCloseSub();
@@ -277,8 +294,12 @@ const CompanyData = (props) => {
         dispatch(showLoading());
         let result = await CompanyService.updateFlagDel(data, empId).catch(
             (error) => {
-                AlertService.showMessageError(error.message);
-                return;
+                if (error?.status === 401) {
+                    return null;
+                } else {
+                    AlertService.showMessageError(error.message);
+                    return null;
+                }
             }
         );
 
@@ -307,14 +328,22 @@ const CompanyData = (props) => {
                 dispatch(showLoading());
                 let result1 = await CompanyService.deleteCompany(com.companyId, empId).catch(
                     (error) => {
-                        AlertService.showMessageErrorAPI(error);
-                        return;
+                        if (error?.status === 401) {
+                            return null;
+                        } else {
+                            AlertService.showMessageErrorAPI(error.message);
+                            return null;
+                        }
                     }
                 );
                 let result2 = await ShippingAddressService.deleteShipping(com.companyId, empId).catch(
                     (error) => {
-                        AlertService.showMessageErrorAPI(error);
-                        return;
+                        if (error?.status === 401) {
+                            return null;
+                        } else {
+                            AlertService.showMessageErrorAPI(error.message);
+                            return null;
+                        }
                     }
                 );
                 if (result1 && result2 === "success") {
@@ -334,11 +363,9 @@ const CompanyData = (props) => {
         return value.replace(/[^0-9-]/g, "");
     };
 
-
     const formatPostCode = (value) => {
         return value.replace(/[^0-9]/g, "");
     }
-
 
     return (
         <React.Fragment>
