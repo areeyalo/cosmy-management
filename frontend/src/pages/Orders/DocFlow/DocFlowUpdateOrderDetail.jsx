@@ -40,7 +40,7 @@ const modalStyle = {
 const DocFlowUpdateOrderDetail = () => {
     const { orderNo } = useParams();
     const [discountData, setDiscountData] = useState(null);
-    const [discountSummary, setDiscountSummary] = useState(null);
+    const [displaySummaryData, setDisplaySummaryData] = useState(null);
     const [stepId, setStepId] = useState("");
     const [orderDate, setOrderDate] = useState("");
     const dispatch = useDispatch();
@@ -63,18 +63,10 @@ const DocFlowUpdateOrderDetail = () => {
     const getSalesOrderDetailDiscountRateCal = async (orderNo) => {
         dispatch(showLoading());
         await OrderService.getSalesOrderDetailDiscountRateCal(orderNo).then((res => {
-            if (res) {
-                setDiscountData(res);
-                setOrderDate(res.orderDate);
-                setDiscountSummary(res.discountSummary);
-                setStepId(res.stepId);
-            } else {
-                setDiscountData(null);
-                setOrderDate(null);
-                setDiscountSummary(null);
-                setStepId(null);
-            }
-
+            setDiscountData(res);
+            setOrderDate(res.orderDate);
+            setDisplaySummaryData(res.displaySummaryData);
+            setStepId(res.stepId);
         })).catch((error) => {
             if (error?.status === 401) {
                 return null;
@@ -237,7 +229,7 @@ const DocFlowUpdateOrderDetail = () => {
                     <Typography fontSize={12} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง {formattedDate} {formattedTime}</Typography>
                 </TableContainer>
 
-                <SalesOrderSummary discountData={discountData} discountSummary={discountSummary} />
+                <SalesOrderSummary discountData={discountData} displaySummaryData={displaySummaryData} />
 
                 {(stepId == process.env.REACT_APP_STEP_CREATE_SALES_ORDER || stepId == process.env.REACT_APP_STEP_CREATE_DELIVERY) && (
                     <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>

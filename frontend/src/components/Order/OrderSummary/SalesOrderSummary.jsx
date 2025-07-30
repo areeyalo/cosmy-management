@@ -16,21 +16,21 @@ import { styled } from "@mui/material/styles";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 
 function formatNumberWithThousandsSeparator(number) {
-  return new Intl.NumberFormat('en-US').format(number); 
+    return new Intl.NumberFormat('en-US').format(number);
 }
 
 const SalesOrderSummarry = (props) => {
 
     const [discountData, setDiscountData] = useState(props.discountData);
-    const [discountDataSummary, setDiscountDataSummary] = useState(props.discountSummary);
+    const [displaySummaryData, setDisplaySummaryData] = useState(props.displaySummaryData);
 
     useEffect(() => {
         setDiscountData(props.discountData);
     }, [props.discountData]);
 
     useEffect(() => {
-        setDiscountDataSummary(props.discountSummary);
-    }, [props.discountSummary]);
+        setDisplaySummaryData(props.displaySummaryData);
+    }, [props.displaySummaryData]);
 
     const totalAmount = discountData?.discountData
         ? discountData.discountData.reduce((discountTotal, discount) => {
@@ -38,7 +38,8 @@ const SalesOrderSummarry = (props) => {
                 let productAmount = 0;
                 product.productDetails.forEach((detail) => {
                     detail.itemRate.forEach((item) => {
-                        productAmount += item.priceSapExcVat * item.qty;
+                        //productAmount += item.priceSapExcVat * item.qty;
+                        productAmount += item.totalSap;
                     });
                 });
                 return total + productAmount;
@@ -62,19 +63,29 @@ const SalesOrderSummarry = (props) => {
         }, 0)
         : 0;
 
-    const discountSummary = discountDataSummary
-        ? discountDataSummary.map((discount) => {
+    const discountSummary = displaySummaryData
+        ? displaySummaryData.map((discount) => {
+
             const discountRate = discount.discountRate;
-            const totalDiscount = discount.discPrice;
+            const totalDiscount = discount.discTotal;
 
             return { discountRate, totalDiscount };
         })
         : [];
 
-    const totalDiscountAmount = discountSummary.reduce((sum, discount) => sum + discount.totalDiscount, 0);
-    const netAmount = totalAmount - totalDiscountAmount;
-    const totalTax = (totalAmount - totalDiscountAmount) * 0.07;
-    const netAmountIn = netAmount + totalTax;
+    const totalTax = displaySummaryData
+        ? displaySummaryData.reduce((taxTotal, obj) => {
+            return taxTotal + obj.vatTotal;
+        }, 0)
+        : 0;
+
+    const totalNetExcVat = displaySummaryData
+        ? displaySummaryData.reduce((totalNetExcVatTotal, obj) => {
+            return totalNetExcVatTotal + obj.netAmtExcTotal;
+        }, 0)
+        : 0;
+
+    const totalNetIncVat = totalNetExcVat + totalTax;
 
     return (
         <Grid item xs={12} md={12} lg={12} xl={12}>
@@ -128,7 +139,7 @@ const SalesOrderSummarry = (props) => {
                                             });
 
                                             return product.productDetails.map((details, detailsIdx) => (
-                                                <TableRow key={`${productIdx}-${detailsIdx}`} sx={{ borderBottom: 'none', paddingTop: 10, marginTop: 20 }}>
+                                                <TableRow key={`${productIdx}-${detailsIdx}`} sx={{ borderBottom: 'none', paddingTop: '3px', marginTop: 20 }}>
                                                     {detailsIdx === product.productDetails.length - 1 && (
                                                         <>
                                                             <TableCell className="table-cell-body" align="left">{product.productName}</TableCell>
@@ -151,36 +162,41 @@ const SalesOrderSummarry = (props) => {
                             <TableCell className="table-cell-body" sx={{ fontWeight: "600" }}>
                                 <Tooltip title="Amount : Gross Price Before Discount.">Amount</Tooltip>
                             </TableCell>
-                            <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>({formatNumberWithThousandsSeparator(totalQty)})</TableCell>
+                            <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>{formatNumberWithThousandsSeparator(totalQty)}</TableCell>
                             <TableCell className="table-cell-body" align="right">
                                 {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                             </TableCell>
                         </TableRow>
+
                         {discountSummary.map((discount) => (
                             <TableRow className="table-row" key={discount.discountRate}>
                                 <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>
                                     <Tooltip title="Discount : Discount Of Rate."><span style={{ color: "red" }}>Discount {discount.discountRate}%</span></Tooltip>
                                 </TableCell>
                                 <TableCell className="table-cell-body" align="right">
-                                    <span style={{ color: "red" }}> - {discount.totalDiscount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</span>
+                                    <span style={{ color: "red" }}>{discount.totalDiscount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</span>
                                 </TableCell>
                             </TableRow>
                         ))}
+
+                        <TableRow className="table-row">
+                            <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>Vat (7%)</TableCell>
+                            <TableCell className="table-cell-body" align='right'>{totalTax.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
+                        </TableRow>
+
                         <TableRow className="table-row">
                             <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>
                                 <Tooltip title="Net Amt Exc : Net Amount Exclude Vat7%.">Net Amt Exc. Vat</Tooltip>
                             </TableCell>
-                            <TableCell className="table-cell-body" align='right'>{netAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
+                            <TableCell className="table-cell-body" align='right'>{totalNetExcVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                         </TableRow>
-                        <TableRow className="table-row">
-                            <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>Vat (7%)</TableCell>
-                            <TableCell className="table-cell-body" align='right'>{(totalTax).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
-                        </TableRow>
-                        <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
-                            <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>
+
+                        <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F', paddingTop: '5px !important' }}>
+                            <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600", paddingTop: '5px !important' }}>
                                 <Tooltip title="Net Amt Inc : Net Amount Include Vat7%."><span style={{ color: "green" }} >Net Amt Inc.Vat</span></Tooltip></TableCell>
-                            <TableCell className="table-cell-body" align='right'> <span style={{ color: "green" }} > {(netAmountIn).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</span></TableCell>
+                            <TableCell className="table-cell-body" align='right'> <span style={{ color: "green" }} > {totalNetIncVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</span></TableCell>
                         </TableRow>
+
                     </TableBody>
                 </Table>
             </TableContainer>

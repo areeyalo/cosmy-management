@@ -24,7 +24,7 @@ const ApproveOrderDetail = () => {
   const { orderNo } = useParams();
   const dispatch = useDispatch();
   const [discountData, setDiscountData] = useState(null);
-  const [discountSummary, setDiscountSummary] = useState(null);
+  const [displaySummaryData, setDisplaySummaryData] = useState(null);
   const [orderDate, setOrderDate] = useState("");
   const [custData, setCustData] = useState("");
   const [stepId, setStepId] = useState("");
@@ -61,6 +61,9 @@ const ApproveOrderDetail = () => {
       setOrderDate([]);
     }
 
+    setDiscountData(result);
+    setDisplaySummaryData(result.displaySummaryData);
+    setOrderDate(result.orderDate);
     dispatch(unLoading());
   };
 
@@ -191,7 +194,7 @@ const ApproveOrderDetail = () => {
           <Typography fontSize={12} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง {formattedDate} {formattedTime}</Typography>
         </TableContainer>
 
-        <SalesOrderSummary discountData={discountData} discountSummary={discountSummary} />
+        <SalesOrderSummary discountData={discountData} displaySummaryData={displaySummaryData}/>
 
         <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
           <Button

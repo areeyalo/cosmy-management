@@ -15,4 +15,6 @@ public interface SapSalesOrderRepositoryJdbc {
     SapSalesOrderH findSalesDataByRefIdAndDiscountRate(String RefId, Integer discountRate);
     
     List<SapSalesOrderH> findOrderDataForGetDocFlow(String orderNo);
+
+    int checkSalesDataExist(String orderNo, String refId, String salesNo);
 }

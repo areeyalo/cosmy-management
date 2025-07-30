@@ -182,7 +182,7 @@ const OrderDetailStepConfirmOrder = ({ orderData }) => {
                 )}
                 <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
                     <TableCell className="table-cell-body" sx={{ fontWeight: "600" }}>Amount (฿)</TableCell>
-                    <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>({formatNumberWithThousandsSeparator(totalQty)})</TableCell>
+                    <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>{formatNumberWithThousandsSeparator(totalQty)}</TableCell>
                     <TableCell className="table-cell-body" align="right">
                         {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                     </TableCell>
@@ -203,7 +203,7 @@ const OrderDetailStepConfirmOrder = ({ orderData }) => {
     );
 }
 
-const OrderDetailStepCalculateDiscountRate = ({ discountData, discountDataSummary }) => {
+const OrderDetailStepCalculateDiscountRate = ({ discountData, displaySummaryData }) => {
 
     const totalAmount = discountData?.discountData
         ? discountData.discountData.reduce((discountTotal, discount) => {
@@ -235,8 +235,8 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData, discountDataSummar
         }, 0)
         : 0;
 
-    const discountSummary = discountDataSummary
-        ? discountDataSummary.map((discount) => {
+    const displaySummary = displaySummaryData
+        ? displaySummaryData.map((discount) => {
             const discountRate = discount.discountRate;
             const totalDiscount = discount.discPrice;
 
@@ -244,7 +244,7 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData, discountDataSummar
         })
         : [];
 
-    const totalDiscountAmount = discountSummary.reduce((sum, discount) => sum + discount.totalDiscount, 0);
+    const totalDiscountAmount = displaySummary.reduce((sum, discount) => sum + discount.totalDiscount, 0);
     const netAmount = totalAmount - totalDiscountAmount;
 
     const roundVatTo00 = (priceExcVat, vatRate = 1.07) => {
@@ -316,12 +316,12 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData, discountDataSummar
                 )}
                 <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
                     <TableCell className="table-cell-body" sx={{ fontWeight: "600" }}>Amount </TableCell>
-                    <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>({formatNumberWithThousandsSeparator(totalQty)})</TableCell>
+                    <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>{formatNumberWithThousandsSeparator(totalQty)}</TableCell>
                     <TableCell className="table-cell-body" align="right">
                         {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                     </TableCell>
                 </TableRow>
-                {discountSummary.map((discount) => (
+                {displaySummary.map((discount) => (
                     <TableRow className="table-row" key={discount.discountRate}>
                         <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>
                             <span style={{ color: "red" }}>Discount {discount.discountRate}%</span>
@@ -349,7 +349,7 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData, discountDataSummar
     );
 };
 
-const OrderDetailStepCreateSalesOrder = ({ discountData, discountDataSummary }) => {
+const OrderDetailStepCreateSalesOrder = ({ discountData, displaySummaryData }) => {
 
     const totalAmount = discountData
         ? discountData.reduce((discountTotal, discount) => {
@@ -381,8 +381,8 @@ const OrderDetailStepCreateSalesOrder = ({ discountData, discountDataSummary }) 
         }, 0)
         : 0;
 
-    const discountSummary = discountDataSummary
-        ? discountDataSummary.map((discount) => {
+    const displaySummary = displaySummaryData
+        ? displaySummaryData.map((discount) => {
             const discountRate = discount.discountRate;
             const totalDiscount = discount.discPrice;
 
@@ -390,10 +390,20 @@ const OrderDetailStepCreateSalesOrder = ({ discountData, discountDataSummary }) 
         })
         : [];
 
-    const totalDiscountAmount = discountSummary.reduce((sum, discount) => sum + discount.totalDiscount, 0);
-    const netAmount = totalAmount - totalDiscountAmount;
-    const totalTax = (totalAmount - totalDiscountAmount) * 0.07;
-    const netAmountIn = netAmount + totalTax;
+    const totalTax = displaySummaryData
+        ? displaySummaryData.reduce((taxTotal, obj) => {
+            return taxTotal + obj.vatTotal;
+        }, 0)
+        : 0;
+
+    const totalNetExcVat = displaySummaryData
+        ? displaySummaryData.reduce((totalNetExcVatTotal, obj) => {
+            return totalNetExcVatTotal + obj.netAmtExcTotal;
+        }, 0)
+        : 0;
+
+    const totalNetIncVat = totalNetExcVat + totalTax;
+
     return (
         <Table cellSpacing="0" cellPadding="0">
             <TableHead>
@@ -463,18 +473,18 @@ const OrderDetailStepCreateSalesOrder = ({ discountData, discountDataSummary }) 
                     <TableCell className="table-cell-body" sx={{ fontWeight: "600" }}>
                         <Tooltip title="Amount : Gross Price Before Discount.">Amount</Tooltip>
                     </TableCell>
-                    <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>({formatNumberWithThousandsSeparator(totalQty)})</TableCell>
+                    <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>{formatNumberWithThousandsSeparator(totalQty)}</TableCell>
                     <TableCell className="table-cell-body" align="right">
                         {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                     </TableCell>
                 </TableRow>
-                {discountSummary.map((discount) => (
+                {displaySummary.map((discount) => (
                     <TableRow className="table-row" key={discount.discountRate}>
                         <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>
                             <Tooltip title="Discount : Discount Of Rate."><span style={{ color: "red" }}>Discount {discount.discountRate}%</span></Tooltip>
                         </TableCell>
                         <TableCell className="table-cell-body" align="right">
-                            <span style={{ color: "red" }}> - {discount.totalDiscount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</span>
+                            <span style={{ color: "red" }}>{discount.totalDiscount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</span>
                         </TableCell>
                     </TableRow>
                 ))}
@@ -482,23 +492,23 @@ const OrderDetailStepCreateSalesOrder = ({ discountData, discountDataSummary }) 
                     <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>
                         <Tooltip title="Net Amt Exc : Net Amount Exclude Vat7%.">Net Amt Exc. Vat</Tooltip>
                     </TableCell>
-                    <TableCell className="table-cell-body" align='right'>{netAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
+                    <TableCell className="table-cell-body" align='right'>{totalNetExcVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                 </TableRow>
                 <TableRow className="table-row">
                     <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>Vat (7%)</TableCell>
-                    <TableCell className="table-cell-body" align='right'>{(totalTax).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
+                    <TableCell className="table-cell-body" align='right'>{totalTax.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                 </TableRow>
-                <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
-                    <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>
+                <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F', paddingTop: '5px !important' }}>
+                    <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600", paddingTop: '5px !important' }}>
                         <Tooltip title="Net Amt Inc : Net Amount Include Vat7%."><span style={{ color: "green" }} >Net Amt Inc.Vat</span></Tooltip></TableCell>
-                    <TableCell className="table-cell-body" align='right'> <span style={{ color: "green" }} > {(netAmountIn).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</span></TableCell>
+                    <TableCell className="table-cell-body" align='right'> <span style={{ color: "green" }} > {totalNetIncVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</span></TableCell>
                 </TableRow>
             </TableBody>
         </Table>
     );
 };
 
-const OrderDetailSortByStep = ({ orderData, discountData, stepId, discountDataSummary }) => {
+const OrderDetailSortByStep = ({ orderData, discountData, stepId, displaySummaryData }) => {
 
     const dispatch = useDispatch();
 
@@ -539,13 +549,13 @@ const OrderDetailSortByStep = ({ orderData, discountData, stepId, discountDataSu
     } else if (stepId === process.env.REACT_APP_STEP_CONFIRM_ORDER) {
         return <OrderDetailStepConfirmOrder orderData={orderData} />;
     } else if (stepId === process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE) {
-        return <OrderDetailStepCalculateDiscountRate discountData={discountData} discountDataSummary={discountDataSummary} />;
+        return <OrderDetailStepCalculateDiscountRate discountData={discountData} displaySummaryData={displaySummaryData} />;
     } else if (
         stepId === process.env.REACT_APP_STEP_CREATE_SALES_ORDER ||
         stepId === process.env.REACT_APP_STEP_CREATE_BILL ||
         stepId === process.env.REACT_APP_STEP_APPROVE_ORDER
     ) {
-        return <OrderDetailStepCreateSalesOrder discountData={discountData} discountDataSummary={discountDataSummary} />;
+        return <OrderDetailStepCreateSalesOrder discountData={discountData} displaySummaryData={displaySummaryData} />;
     }
     return <div>ไม่พบขั้นตอนที่กำหนด</div>;
 };
@@ -555,7 +565,7 @@ const TrackStatusSummary = (props) => {
     const dispatch = useDispatch();
     const [orderData, setOrderData] = useState(null);
     const [discountData, setDiscountData] = useState(null);
-    const [discountDataSummary, setDiscountDataSummary] = useState(null);
+    const [displaySummaryData, setDisplaySummaryData] = useState(null);
 
     const [stepId, setStepId] = useState(null);
 
@@ -567,11 +577,11 @@ const TrackStatusSummary = (props) => {
 
             setOrderData(props.orderData || null);
             setDiscountData(props.discountData || null);
-            setDiscountDataSummary(props.discountSummary || null);
+            setDisplaySummaryData(props.displaySummaryData || null);
             setStepId(props.stepId);
             dispatch(unLoading());
         }
-    }, [props.orderData, props.discountData, props.discountSummary, props.stepId]);
+    }, [props.orderData, props.discountData, props.displaySummaryData, props.stepId]);
 
     return (
         <Grid item xs={12} md={12} lg={12} xl={12}>
@@ -579,7 +589,7 @@ const TrackStatusSummary = (props) => {
                 border: "1rem solid transparent", height: 'calc(53vh)', overflowY: 'auto', position: "relative",
                 boxSizing: "border-box", marginTop: "1rem"
             }}>
-                <OrderDetailSortByStep orderData={orderData} discountData={discountData} stepId={stepId} discountDataSummary={discountDataSummary} />
+                <OrderDetailSortByStep orderData={orderData} discountData={discountData} stepId={stepId} displaySummaryData={displaySummaryData} />
             </TableContainer>
         </Grid>
     );

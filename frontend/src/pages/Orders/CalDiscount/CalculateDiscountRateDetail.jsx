@@ -25,7 +25,7 @@ const CalculateDiscountRateDetail = () => {
     const { orderNo } = useParams();
     const [orderData, setOrderData] = useState("");
     const [discountData, setDiscountData] = useState(null);
-    const [discountSummary, setDiscountSummary] = useState(null);
+    const [displaySummaryData, setDisplaySummaryData] = useState(null);
     const [stepId, setStepId] = useState("");
     const [orderDate, setOrderDate] = useState("");
     const dispatch = useDispatch();
@@ -132,12 +132,12 @@ const CalculateDiscountRateDetail = () => {
                     await DiscountService.testRunDiscountRate(orderNo, empId);
                     dispatch(unLoading());
 
-                    dispatch(showLoading());
-                    const discountData = await OrderService.getTempOrderDetailDiscountRateCal(orderNo);
-                    setDiscountData(discountData);
-                    setDiscountSummary(discountData.discountSummary);
-                    setStepId(discountData.stepId);
-                }
+            dispatch(showLoading());
+            const discountData = await OrderService.getTempOrderDetailDiscountRateCal(orderNo);
+            setDiscountData(discountData);
+            setDisplaySummaryData(discountData.displaySummary);
+            setStepId(discountData.stepId);
+            }
             }
             dispatch(unLoading());
         } catch (error) {
@@ -267,7 +267,7 @@ const CalculateDiscountRateDetail = () => {
                     <Typography fontSize={16} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography>
                     <Typography fontSize={14} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>
                 </TableContainer>
-                <CalDiscountSummary orderData={orderData} discountData={discountData} discountSummary={discountSummary} />
+                <CalDiscountSummary orderData={orderData} discountData={discountData} displaySummaryData={displaySummaryData}/>
                 {!discountData && (
                     <>
                         <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={1}>

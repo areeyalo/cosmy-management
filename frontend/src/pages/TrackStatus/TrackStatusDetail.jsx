@@ -27,7 +27,7 @@ const TrackStatusDetail = () => {
     const [discountData, setDiscountData] = useState(null);
     const dispatch = useDispatch();
     const [stepIdGroupMap, setStepIdGroupMap] = useState({});
-    const [discountSummary, setDiscountSummary] = useState(null);
+    const [displaySummaryData, setDisplaySummaryData] = useState(null);
 
     useEffect(() => {
         const fetchStepIdGroups = async () => {
@@ -109,15 +109,9 @@ const TrackStatusDetail = () => {
                     return null;
                 }
             });
-            if (result) {
-                setOrderData(result);
-                setDiscountData(result.discountData);
-                setDiscountSummary(result.discountSummary);
-            } else {
-                setOrderData([]);
-                setDiscountData([]);
-                setDiscountSummary([]);
-            }
+            setOrderData(result);
+            setDiscountData(result);
+            setDisplaySummaryData(result.displaySummaryData);
         }
         else if (stepId == process.env.REACT_APP_STEP_CREATE_SALES_ORDER || stepId == process.env.REACT_APP_STEP_CREATE_BILL || stepId == process.env.REACT_APP_STEP_APPROVE_ORDER) {
             let result = await OrderService.getSalesOrderDetailDiscountRateCal(orderNo).catch((error) => {
@@ -128,15 +122,9 @@ const TrackStatusDetail = () => {
                     return null;
                 }
             });
-            if (result) {
-                setOrderData(result);
-                setDiscountData(result.discountData);
-                setDiscountSummary(result.discountSummary);
-            } else {
-                setOrderData([]);
-                setDiscountData([]);
-                setDiscountSummary([]);
-            }
+            setOrderData(result);
+            setDiscountData(result.discountData);
+            setDisplaySummaryData(result.displaySummaryData);
         }
         dispatch(unLoading());
     };
@@ -235,7 +223,7 @@ const TrackStatusDetail = () => {
                     </Box>
                     <Typography fontSize={16} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography><Typography fontSize={14} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>
                 </TableContainer>
-                <TrackStatusSummary orderData={orderData} discountData={discountData} stepId={stepId} discountSummary={discountSummary} />
+                <TrackStatusSummary orderData={orderData} discountData={discountData} stepId={stepId} displaySummaryData={displaySummaryData} />
                 <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
                     <Button
                         variant="contained"

@@ -48,7 +48,7 @@ function formatNumberWithThousandsSeparator(number) {
 const CreateSalesOrdersDetail = () => {
     const { orderNo, stepId } = useParams();
     const [discountData, setDiscountData] = useState(null);
-    const [discountSummary, setDiscountSummary] = useState(null);
+    const [displaySummaryData, setDisplaySummaryData] = useState(null);
     const [orderDate, setOrderDate] = useState("");
     const dispatch = useDispatch();
     const navigate = useNavigate();
@@ -82,7 +82,7 @@ const CreateSalesOrdersDetail = () => {
             });
 
             setDiscountData(result);
-            setDiscountSummary(result.discountSummary)
+            setDisplaySummaryData(result.displaySummaryData)
             setOrderDate(result.orderDate);
         }
         else if (stepId == process.env.REACT_APP_STEP_CREATE_SALES_ORDER || stepId == process.env.REACT_APP_STEP_CREATE_BILL || stepId == process.env.REACT_APP_STEP_APPROVE_ORDER) {
@@ -93,7 +93,7 @@ const CreateSalesOrdersDetail = () => {
                 }
             });
             setDiscountData(result);
-            setDiscountSummary(result.discountSummary);
+            setDisplaySummaryData(result.displaySummaryData);
             setOrderDate(result.orderDate);
         }
         dispatch(unLoading());
@@ -279,7 +279,7 @@ const CreateSalesOrdersDetail = () => {
                 </TableContainer>
                 {stepId == process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE && (
                     <>
-                        <CalDiscountSummary discountData={discountData} discountSummary={discountSummary} />
+                        <CalDiscountSummary discountData={discountData} displaySummaryData={displaySummaryData} />
                         <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
                             <Button
                                 variant="contained"
@@ -295,7 +295,7 @@ const CreateSalesOrdersDetail = () => {
                 )}
                 {(stepId == process.env.REACT_APP_STEP_CREATE_SALES_ORDER || stepId == process.env.REACT_APP_STEP_CREATE_BILL) && (
                     <>
-                        <SalesOrderSummary discountData={discountData} discountSummary={discountSummary} stepId={stepId} />
+                        <SalesOrderSummary discountData={discountData} displaySummaryData={displaySummaryData} stepId={stepId} />
                         <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2} mb={2}>
                             <Button
                                 variant="contained"
