@@ -92,7 +92,7 @@ const NoCalDiscount = ({ orderData }) => {
                 <br></br>
                 <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
                     <TableCell className="table-cell-body" sx={{ fontWeight: "600" }}>Amt Exc. Vat (฿)</TableCell>
-                    <TableCell className="table-cell-body" align="right" sx={{ fontWeight: "700", color: '#5200cc' }}>({formatNumberWithThousandsSeparator(totalQty)})</TableCell>
+                    <TableCell className="table-cell-body" align="right" sx={{ fontWeight: "700", color: '#5200cc' }}>{formatNumberWithThousandsSeparator(totalQty)}</TableCell>
                     <TableCell className="table-cell-body" align='right'> {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                 </TableRow>
                 <TableRow className="table-row" >
@@ -108,7 +108,7 @@ const NoCalDiscount = ({ orderData }) => {
     );
 };
 
-const TestRunCalDiscount = ({ discountData, discountDataSummary }) => {
+const TestRunCalDiscount = ({ discountData, displaySummaryData }) => {
 
     const totalAmount = discountData?.discountData
         ? discountData.discountData.reduce((discountTotal, discount) => {
@@ -140,8 +140,8 @@ const TestRunCalDiscount = ({ discountData, discountDataSummary }) => {
         }, 0)
         : 0;
 
-    const discountSummary = discountDataSummary
-        ? discountDataSummary.map((discount) => {
+    const displaySummary = displaySummaryData
+        ? displaySummaryData.map((discount) => {
             const discountRate = discount.discountRate;
             const totalDiscount = discount.discPrice;
 
@@ -149,7 +149,7 @@ const TestRunCalDiscount = ({ discountData, discountDataSummary }) => {
         })
         : [];
 
-    const totalDiscountAmount = discountSummary.reduce((sum, discount) => sum + discount.totalDiscount, 0);
+    const totalDiscountAmount = displaySummary.reduce((sum, discount) => sum + discount.totalDiscount, 0);
     const netAmount = totalAmount - totalDiscountAmount;
 
     const roundVatTo00 = (priceExcVat, vatRate = 1.07) => {
@@ -222,12 +222,12 @@ const TestRunCalDiscount = ({ discountData, discountDataSummary }) => {
                 <br></br>
                 <TableRow className="table-row" sx={{ borderTop: '3px solid #68939F' }}>
                     <TableCell className="table-cell-body" sx={{ fontWeight: "600" }}>Amt Exc.Vat (฿)</TableCell>
-                    <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>({formatNumberWithThousandsSeparator(totalQty)})</TableCell>
+                    <TableCell className="table-cell-body" align="right" sx={{ color: '#5200cc' }}>{formatNumberWithThousandsSeparator(totalQty)}</TableCell>
                     <TableCell className="table-cell-body" align="right">
                         {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                     </TableCell>
                 </TableRow>
-                {discountSummary.map((discount) => (
+                {displaySummaryData.map((discount) => (
                     <TableRow className="table-row" key={discount.discountRate}>
                         <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>
                             <span style={{ color: "red" }}>Discount {discount.discountRate}%</span>
@@ -255,20 +255,20 @@ const TestRunCalDiscount = ({ discountData, discountDataSummary }) => {
     );
 };
 
-const OrderCalDiscountSummary = ({ orderData, discountData, discountSummary }) => {
+const OrderCalDisplaySummary = ({ orderData, discountData, displaySummaryData }) => {
     if (orderData && !discountData) {
         return <NoCalDiscount orderData={orderData} />;
     }
-    else if (discountData && discountSummary) {
-        return <TestRunCalDiscount discountData={discountData} discountDataSummary={discountSummary} />;
+    else if (discountData && displaySummaryData) {
+        return <TestRunCalDiscount discountData={discountData} displaySummaryData={displaySummaryData} />;
     }
 };
 
-const CalDiscountSummary = (props) => {
+const CalDisplaySummary = (props) => {
 
     const [orderData, setOrderData] = useState(props.orderData);
     const [discountData, setDiscountData] = useState(props.discountData);
-    const [discountDataSummary, setDiscountDataSummary] = useState(props.discountSummary);
+    const [displaySummaryData, setDisplaySummaryData] = useState(props.displaySummaryData);
 
     useEffect(() => {
         setOrderData(props.orderData);
@@ -278,8 +278,8 @@ const CalDiscountSummary = (props) => {
         setDiscountData(props.discountData);
     }, [props.discountData]);
     useEffect(() => {
-        setDiscountDataSummary(props.discountSummary);
-    }, [props.discountSummary]);
+        setDisplaySummaryData(props.displaySummaryData);
+    }, [props.displaySummary]);
 
     return (
         <Grid item xs={12} md={12} lg={12} xl={12}>
@@ -287,10 +287,10 @@ const CalDiscountSummary = (props) => {
                 border: "1rem solid transparent", height: 'calc(53vh)', overflowY: 'auto', position: "relative",
                 boxSizing: "border-box", marginTop: "1rem"
             }}>
-                <OrderCalDiscountSummary orderData={orderData} discountData={discountData} discountSummary={discountDataSummary} />
+                <OrderCalDisplaySummary orderData={orderData} discountData={discountData} displaySummaryData={displaySummaryData} />
             </TableContainer>
         </Grid>
     );
 };
 
-export default CalDiscountSummary;
+export default CalDisplaySummary;

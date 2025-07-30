@@ -1,6 +1,9 @@
 package com.business.cosmy.services;
 
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -22,7 +25,7 @@ import org.springframework.util.ResourceUtils;
 import com.business.cosmy.dto.CartItem;
 import com.business.cosmy.dto.CartItemDiscountRate;
 import com.business.cosmy.dto.DiscountRateOrder;
-import com.business.cosmy.dto.DiscountRateSummary;
+import com.business.cosmy.dto.DisplaySummary;
 import com.business.cosmy.dto.OrderDTO;
 import com.business.cosmy.dto.OrderProfile;
 import com.business.cosmy.dto.OrderRateDTO;
@@ -436,11 +439,11 @@ public class OrderService {
 
 		List<DiscountRateOrder> rate = orderRepositoryJdbc.findTempByOrderNo(orderNo);
 		List<DiscountRateOrder> rateList = new ArrayList<>();
-		List<DiscountRateSummary> rateSum = new ArrayList<>();
+		List<DisplaySummary> rateSum = new ArrayList<>();
 
 		for (DiscountRateOrder rateRes : rate) {
 
-			DiscountRateSummary sum = new DiscountRateSummary();
+			DisplaySummary sum = new DisplaySummary();
 			sum.setDiscountRate(rateRes.getDiscountRate().intValue());
 			Double totalDiscPerRate = 0.0;
 
@@ -549,7 +552,7 @@ public class OrderService {
 			rateSum.add(sum);
 		}
 		response.setDiscountData(rateList);
-		response.setDiscountSummary(rateSum);
+		response.setDisplaySummaryData(rateSum);
 		return response;
 	}
 
@@ -573,11 +576,11 @@ public class OrderService {
 
 		List<DiscountRateOrder> rate = orderRepositoryJdbc.findByOrderNo(orderNo);
 		List<DiscountRateOrder> rateList = new ArrayList<>();
-		List<DiscountRateSummary> rateSum = new ArrayList<>();
+		List<DisplaySummary> rateSum = new ArrayList<>();
 
 		for (DiscountRateOrder rateRes : rate) {
 
-			DiscountRateSummary sum = new DiscountRateSummary();
+			DisplaySummary sum = new DisplaySummary();
 			sum.setDiscountRate(rateRes.getDiscountRate().intValue());
 			Double totalDiscPerRate = 0.0;
 
@@ -686,7 +689,7 @@ public class OrderService {
 			rateSum.add(sum);
 		}
 		response.setDiscountData(rateList);
-		response.setDiscountSummary(rateSum);
+		response.setDisplaySummaryData(rateSum);
 
 		return response;
 	}
@@ -711,13 +714,16 @@ public class OrderService {
 
 		List<DiscountRateOrder> rate = orderRepositoryJdbc.findByOrderNo(orderNo);
 		List<DiscountRateOrder> rateList = new ArrayList<>();
-		List<DiscountRateSummary> rateSum = new ArrayList<>();
+		List<DisplaySummary> showSum = new ArrayList<>();
 
 		for (DiscountRateOrder rateRes : rate) {
 
-			DiscountRateSummary sum = new DiscountRateSummary();
+			DisplaySummary sum = new DisplaySummary();
 			sum.setDiscountRate(rateRes.getDiscountRate().intValue());
-			Double totalDiscPerRate = 0.0;
+			Double totalDisc = 0.0;
+			Double totalDiscPerUnit = 0.0;
+			Double totalVat = 0.0;
+			Double totalAmtExc = 0.0;
 
 			List<String> listRefId = orderRepositoryJdbc.findRefIdByOrderNoAndDiscountRate(orderNo,
 					rateRes.getDiscountRate());
@@ -782,11 +788,16 @@ public class OrderService {
 								item.setPriceExcVat(imDetail.getPriceExcVat());
 								item.setPriceIncVat(imDetail.getPriceIncVat());
 								item.setPriceSap(imDetail.getPriceSap());
+								item.setNetPrice(imDetail.getNetPrice());
 								item.setTotalPrice(imDetail.getTotalPrice());
 								item.setTotalSap(imDetail.getTotalSap());
 								item.setDiscountPrice(imDetail.getDiscountPrice());
+								item.setDiscountTotal(imDetail.getDiscountTotal());
 
-								totalDiscPerRate += ((imDetail.getTotalSap() * rateRes.getDiscountRate()) / 100.00);
+								totalDiscPerUnit += imDetail.getDiscountPrice();
+								totalDisc += imDetail.getDiscountTotal();
+								totalVat += imDetail.getVatValue();
+								totalAmtExc += imDetail.getPriceSap();
 
 								List<StockItem> stockList = new ArrayList<>();
 								List<StockItem> stockData = orderRepositoryJdbc
@@ -822,11 +833,17 @@ public class OrderService {
 				discountRate.setProducts(productList);
 				rateList.add(discountRate);
 			}
-			sum.setDiscPrice(totalDiscPerRate);
-			rateSum.add(sum);
+
+			sum.setDiscPrice(totalDiscPerUnit);
+			sum.setDiscTotal(totalDisc);
+			sum.setVatTotal(totalVat);
+			sum.setNetAmtExcTotal(totalAmtExc);
+			sum.setNetAmtIncTotal(totalAmtExc + totalVat);
+
+			showSum.add(sum);
 		}
 		response.setDiscountData(rateList);
-		response.setDiscountSummary(rateSum);
+		response.setDisplaySummaryData(showSum);
 		return response;
 	}
 

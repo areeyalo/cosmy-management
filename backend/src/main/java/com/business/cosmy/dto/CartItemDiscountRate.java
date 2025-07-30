@@ -16,10 +16,13 @@ public class CartItemDiscountRate {
     private Double priceExcVat;
     private Double priceSapExcVat;
     private Double priceSap;
+    private Double netPrice;
     private Double priceIncVat;
     private Double discountPrice;
+    private Double discountTotal;
     private Double totalPrice;
     private Double totalSap;
+    private Double vatValue;
     private String checkStock;
     List<StockItem> stockItem;
 

@@ -148,4 +148,8 @@ public class SalesOrderService {
         return sapSalesOrderRepositoryJdbc.findOrderDataForGetDocFlow(orderNo);
      }
 
+    public int checkSalesDataExist(String orderNo, String refId, String salesNo) {
+        return sapSalesOrderRepositoryJdbc.checkSalesDataExist(orderNo, refId, salesNo);
+    }
+
 }
