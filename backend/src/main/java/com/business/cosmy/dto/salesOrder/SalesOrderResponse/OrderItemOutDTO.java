@@ -58,6 +58,15 @@ public class OrderItemOutDTO {
     @JsonProperty("NET_VALUE")
     private Double net_value;
 
+    @JsonProperty("NET_PRICE")
+    private Double net_price;
+
+    @JsonProperty("DISC_TOTAL")
+    private Double disc_total;
+
+    @JsonProperty("DISC_PRICE")
+    private Double disc_price;
+
     @JsonProperty("COST")
     private Double cost;
 
