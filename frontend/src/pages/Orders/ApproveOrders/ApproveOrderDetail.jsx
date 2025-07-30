@@ -53,11 +53,11 @@ const ApproveOrderDetail = () => {
     });
     if (result) {
       setDiscountData(result);
-      setDiscountSummary(result.discountSummary);
+      setDisplaySummaryData(result.discountSummary);
       setOrderDate(result.orderDate);
     } else {
       setDiscountData([]);
-      setDiscountSummary([]);
+      setDisplaySummaryData([]);
       setOrderDate([]);
     }
 
