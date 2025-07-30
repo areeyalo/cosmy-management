@@ -3,6 +3,7 @@ package com.business.cosmy.dto;
 import java.util.List;
 
 import com.business.cosmy.entity.TwcUserBusiness;
+import com.business.cosmy.entity.TwcUserRole;
 
 import lombok.Data;
 
@@ -19,4 +20,6 @@ public class AuthenUserDTO {
     private String roleName;
     private String accessToken;
     List<TwcUserBusiness> listBusName;
+    List<RoleListDTO> listRole;
+	List<TwcUserRole> twcRoleList;
 }

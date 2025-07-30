@@ -1,5 +1,4 @@
-import axios from "axios";
-const baseURL = process.env.REACT_APP_BASE_URL;
+import api from "./api";
 const headers = {
   "Content-Type": "application/json",
   "Access-Control-Allow-Origin": "*",
@@ -9,8 +8,8 @@ const headers = {
 };
 
 const getDiscountData = async () => {
-  return await axios
-    .get(`${baseURL}/api/discount/get`, { headers: headers })
+  return await api
+    .get(`/api/discount/get`, { headers: headers })
     .then((response) => {
       return response.data;
     })
@@ -21,8 +20,8 @@ const getDiscountData = async () => {
 };
 
 const saveOrUpdateDiscount = async (body, empId) => {
-  return await axios
-    .post(`${baseURL}/api/discount/saveorupdate?empId=${empId}`, body, { headers: headers })
+  return await api
+    .post(`/api/discount/saveorupdate?empId=${empId}`, body, { headers: headers })
     .then((response) => {
       return response.data;
     })
@@ -33,8 +32,8 @@ const saveOrUpdateDiscount = async (body, empId) => {
 };
 
 const updateActive = async (body, empId) => {
-  return await axios
-    .put(`${baseURL}/api/discount/update/discount?empId=${empId}`, body, { headers: headers })
+  return await api
+    .put(`/api/discount/update/discount?empId=${empId}`, body, { headers: headers })
     .then((response) => {
       return response.data;
     })
@@ -45,8 +44,8 @@ const updateActive = async (body, empId) => {
 };
 
 const deleteDiscount = async (discId, empId) => {
-  return await axios
-    .delete(`${baseURL}/api/discount/delete?discId=${discId}&empId=${empId}`, {
+  return await api
+    .delete(`/api/discount/delete?discId=${discId}&empId=${empId}`, {
       headers: headers,
     })
     .then((response) => {
@@ -59,8 +58,8 @@ const deleteDiscount = async (discId, empId) => {
 };
 
 const getByContractId = async (contractId) => {
-  return await axios
-    .get(`${baseURL}/api/discount/get/contractId/${contractId}`, { headers: headers })
+  return await api
+    .get(`/api/discount/get/contractId/${contractId}`, { headers: headers })
     .then((response) => {
       return response.data;
     })
@@ -71,8 +70,8 @@ const getByContractId = async (contractId) => {
 };
 
 const testRunDiscountRate = async (orderNo, empId) => {
-  return await axios
-    .put(`${baseURL}/api/cal/discount/${orderNo}?userId=${empId}`, { headers: headers })
+  return await api
+    .put(`/api/cal/discount/${orderNo}?userId=${empId}`, { headers: headers })
     .then((response) => {
       return response.data;
     })
@@ -83,8 +82,8 @@ const testRunDiscountRate = async (orderNo, empId) => {
 };
 
 const clearTempDiscountRate = async (orderNo, empId) => {
-  return await axios
-    .delete(`${baseURL}/api/cal/discount/del/${orderNo}?userId=${empId}`, { headers: headers })
+  return await api
+    .delete(`/api/cal/discount/del/${orderNo}?userId=${empId}`, { headers: headers })
     .then((response) => {
       return response.data;
     })
@@ -95,8 +94,8 @@ const clearTempDiscountRate = async (orderNo, empId) => {
 };
 
 const saveDiscountRate = async (orderNo, empId) => {
-  return await axios
-    .put(`${baseURL}/api/cal/discount/${orderNo}/update/cal/discount?userId=${empId}`, { headers: headers })
+  return await api
+    .put(`/api/cal/discount/${orderNo}/update/cal/discount?userId=${empId}`, { headers: headers })
     .then((response) => {
       return response.data;
     })
@@ -107,8 +106,8 @@ const saveDiscountRate = async (orderNo, empId) => {
 };
 
 const checkItemDiscount = async (orderNo) => {
-  return await axios
-    .get(`${baseURL}/api/discount/check/total/item/discount?orderNo=${orderNo}`, { headers: headers })
+  return await api
+    .get(`/api/discount/check/total/item/discount?orderNo=${orderNo}`, { headers: headers })
     .then((response) => {
       return response.data;
     })

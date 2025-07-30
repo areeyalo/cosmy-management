@@ -5,6 +5,8 @@ import java.util.List;
 
 import org.hibernate.annotations.Filter;
 
+import com.business.cosmy.dto.RoleListDTO;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -43,9 +45,6 @@ public class TwcUsers {
 	@Column(name = "EMP_SURNAME_EN")
 	private String empSurnameEn;
 
-	@Column(name = "ROLE_ID")
-	private Integer roleId;
-
 	@Column(name = "FLAG_DEL")
 	private Integer flagDel;
 
@@ -65,8 +64,8 @@ public class TwcUsers {
 	@JoinColumn(name = "EMP_ID", referencedColumnName = "EMP_ID")
 	@Filter(name = "filterFlag")
 	private List<TwcUserBusiness> businessList;
-
-    @Transient
-    private Roles role;
     
+	@OneToMany(cascade = CascadeType.ALL)
+	@JoinColumn(name = "EMP_ID", referencedColumnName = "EMP_ID")
+	private List<TwcUserRole> twcRoleList;
 }

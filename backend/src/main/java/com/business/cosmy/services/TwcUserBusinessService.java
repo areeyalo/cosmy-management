@@ -8,8 +8,10 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Service;
 
 import com.business.cosmy.entity.TwcUserBusiness;
+import com.business.cosmy.entity.TwcUserRole;
 import com.business.cosmy.entity.TwcUsers;
 import com.business.cosmy.repositories.TwcUserBusinessRepository;
+import com.business.cosmy.repositories.TwcUserRoleRepository;
 
 import jakarta.transaction.Transactional;
 
@@ -18,6 +20,9 @@ public class TwcUserBusinessService {
 
     @Autowired
     TwcUserBusinessRepository twcUserBusinessRepository;
+    
+    @Autowired
+    TwcUserRoleRepository twcUserRoleRepository;
 
     public List<TwcUserBusiness> findByEmpId(String empId) {
         List<TwcUserBusiness> bus = twcUserBusinessRepository.findByEmpId(empId);
@@ -43,5 +48,20 @@ public class TwcUserBusinessService {
 		List<TwcUserBusiness> bus = twcUserBusinessRepository.findByEmpIdAndFlagDel(empId, false);
         return bus;
 	}
+	
+    @Transactional
+    public Integer deleteRolesByEmpId(String empId) {
+        return twcUserRoleRepository.deleteByEmpId(empId);
+    }
+    
+    @Modifying
+    @Transactional
+    public List<TwcUserRole> saveTwcUserRole(List<TwcUserRole> entities) {
+        List<TwcUserRole> result = new ArrayList<TwcUserRole>();
+        for(TwcUserRole entity : entities ){
+            result.add(twcUserRoleRepository.save(entity));
+        }
+        return result;
+    }
 
 }

@@ -66,7 +66,7 @@ const ColorUsage = () => {
     const [colorCode, setColorCode] = useState([]);
     const [flagDel, setFlagDel] = useState([]);
 
-    const [empId, setEmpId] =useState("");
+    const [empId, setEmpId] = useState("");
     useEffect(() => {
         setEmpId(localStorage.getItem("empId"));
     }, []);
@@ -92,8 +92,12 @@ const ColorUsage = () => {
                 setProductData([]); // Ensure it's always an array
             }
         } catch (error) {
-            AlertService.showMessageError(error.message);
-            setProductData([]); // Prevent undefined state
+            if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError(error.message);
+                return null;
+            }
         }
         dispatch(unLoading());
     };
@@ -137,7 +141,12 @@ const ColorUsage = () => {
             );
 
         } catch (error) {
-            AlertService.showMessageError(error.message);
+            if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError(error.message);
+                return null;
+            }
         }
         dispatch(unLoading());
     };
@@ -159,9 +168,9 @@ const ColorUsage = () => {
 
     const formatTimestamp = (timestamp) => {
         const date = new Date(timestamp);
-        return new Date(date.getTime() + 7 * 60 * 60 * 1000) 
+        return new Date(date.getTime() + 7 * 60 * 60 * 1000)
             .toISOString()
-            //.split('.')[0]; // ตัด milliseconds ออก
+        //.split('.')[0]; // ตัด milliseconds ออก
     };
 
     //update color
@@ -181,7 +190,7 @@ const ColorUsage = () => {
                     colorCode: color.colorSap,
                     inactive: colorUsage[color.colorSap] ? "1" : "",
                     created_By: empId,
-                    created_On: formatTimestamp(new Date ())
+                    created_On: formatTimestamp(new Date())
                 }))
 
 
@@ -200,10 +209,14 @@ const ColorUsage = () => {
 
         } catch (error) {
             dispatch(unLoading());
-            AlertService.showMessageError("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
-            setTimeout(() => {
-                window.location.reload();
-            }, 1500);
+            if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1500);
+            }
         }
 
         dispatch(unLoading());

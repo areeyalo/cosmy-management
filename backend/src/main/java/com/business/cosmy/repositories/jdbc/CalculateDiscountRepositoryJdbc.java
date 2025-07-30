@@ -6,13 +6,9 @@ public interface CalculateDiscountRepositoryJdbc {
 	
 	int insertTotalDiscountToTemp(Integer contractId, String userId);
 	
-	int insertDiscountToTemp(Integer contractId, String userId);
+	void deleteTempDRate(String orderNo);
 	
-	void deleteTempDRate(String orderNo, String userId);
-	
-	void deleteTempTotalDiscount(Integer contractId, String userId);
-	
-	void deleteTempDiscount(Integer contractId, String userId);
+	void deleteTempTotalDiscount(Integer contractId);
 	
     int testRunCalDiscountRate(Integer contractId, String orderNo, String userId);
     

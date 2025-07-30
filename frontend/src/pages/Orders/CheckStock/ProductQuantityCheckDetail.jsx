@@ -50,9 +50,11 @@ const ProductQuantityCheckDetail = () => {
         dispatch(showLoading());
         const busNamesArray = listBusName.map(item => item.busName);
         let result = await OrderService.getOrderDataDetailNotConfirmByBusName(orderNo, busNamesArray).catch((error) => {
-            if (error) {
+            if (error?.status === 401) {
+                return null;
+            } else {
                 AlertService.showMessageError(error.message);
-                return;
+                return null;
             }
         });
 
@@ -67,14 +69,17 @@ const ProductQuantityCheckDetail = () => {
     const getOrderDataDetail = async (orderNo) => {
         dispatch(showLoading());
         let result = await OrderService.getOrderDataDetail(orderNo).catch((error) => {
-            if (error) {
+            if (error?.status === 401) {
+                return null;
+            } else {
                 AlertService.showMessageError(error.message);
-                return;
+                return null;
             }
         });
-
-        setOrderData(result);
-        setStepId(result.stepId);
+        if (result) {
+            setOrderData(result);
+            setStepId(result.stepId);
+        }
         dispatch(unLoading());
     };
 
@@ -140,10 +145,13 @@ const ProductQuantityCheckDetail = () => {
                         });
                     }
                 } catch (err) {
-                    console.error("Error update stock: ", err);
-                    Swal.fire("Failed to update stock ", "", "error");
                     dispatch(unLoading());
-                    return;
+                    if (err?.status === 401) {
+                        return null;
+                    } else {
+                        AlertService.showMessageError(err.message);
+                        return null;
+                    }
                 }
             }
         });
@@ -199,9 +207,13 @@ const ProductQuantityCheckDetail = () => {
                         }
                     });
                 } catch (err) {
-                    console.error("Error confirm check stock: ", err);
-                    Swal.fire("Failed to confirm check stock ", "", "error");
                     dispatch(unLoading());
+                    if (err?.status === 401) {
+                        return null;
+                    } else {
+                        AlertService.showMessageError(err.message);
+                        return null;
+                    }
                 }
             }
         });
@@ -242,8 +254,12 @@ const ProductQuantityCheckDetail = () => {
                             }
                         } catch (err) {
                             dispatch(unLoading());
-                            console.error("Error confirm check stock: ", err);
-                            Swal.fire("Failed to confirm check stock ", "", "error");
+                            if (err?.status === 401) {
+                                return null;
+                            } else {
+                                AlertService.showMessageError(err.message);
+                                return null;
+                            }
                         }
                     }
                 });
@@ -256,7 +272,12 @@ const ProductQuantityCheckDetail = () => {
             }
         } catch (error) {
             dispatch(unLoading());
-            AlertService.showMessageError(error.message);
+            if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError(error.message);
+                return null;
+            }
         }
     };
 

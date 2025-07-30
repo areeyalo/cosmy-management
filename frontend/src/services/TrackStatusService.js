@@ -1,5 +1,4 @@
-import axios from 'axios';
-const baseURL = process.env.REACT_APP_BASE_URL;
+import api from "./api";
 const headers = {
   "Content-Type": "application/json",
   "Access-Control-Allow-Origin": "*",
@@ -9,8 +8,8 @@ const headers = {
 };
 
 const findByCustomerId = async (pageNo, pageSize, search, startDate, endDate, filterId_group) => {
-  return await axios
-    .get(`${baseURL}/api/trackstatus/trackStatus`, {
+  return await api
+    .get(`/api/trackstatus/trackStatus`, {
       params: { pageNo, pageSize, sortBy: 'orderDate,stepId_group', search, startDate, endDate, filterId_group },
       headers: headers
     })
@@ -25,9 +24,9 @@ const findByCustomerId = async (pageNo, pageSize, search, startDate, endDate, fi
 }
 
 const getStepIdGroup = async () => {
-  const url = `${baseURL}/api/trackstatus/stepIdGroup`;
+  const url = `/api/trackstatus/stepIdGroup`;
   try {
-    const response = await axios.get(url);
+    const response = await api.get(url);
     return response.data;
   } catch (error) {
     console.error("Error fetching stepIdGroup:", error);
@@ -36,7 +35,7 @@ const getStepIdGroup = async () => {
 }
 
 const downloadQuotationReport = async (orderno) => {
-  return await axios.get(`${baseURL}/api/trackstatus/printQuotationReport/orderno/${orderno}`, {
+  return await api.get(`/api/trackstatus/printQuotationReport/orderno/${orderno}`, {
     responseType: "blob",
   });
 };

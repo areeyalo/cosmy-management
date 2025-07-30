@@ -1,5 +1,4 @@
-import axios from "axios";
-const baseURL = process.env.REACT_APP_BASE_URL;
+import api from "./api";
 const headers = {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": "*",
@@ -9,8 +8,8 @@ const headers = {
 };
 
 const getUnitData = async (pageNo, pageSize, search) => {
-    return await axios
-        .get(`${baseURL}/api/unit/list`, {
+    return await api
+        .get(`/api/unit/list`, {
             params: { pageNo, pageSize, sortBy: 'sort', search },
             headers: headers
         })
@@ -25,8 +24,8 @@ const getUnitData = async (pageNo, pageSize, search) => {
 
 
 const getUnitAllData = async () => {
-    return await axios
-        .get(`${baseURL}/api/unit/list/all`, { headers: headers })
+    return await api
+        .get(`/api/unit/list/all`, { headers: headers })
         .then((response) => {
             return response.data;
         })

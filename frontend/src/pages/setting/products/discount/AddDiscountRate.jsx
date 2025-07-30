@@ -38,14 +38,18 @@ const AddDiscountRate = () => {
     const getContractDataAll = async () => {
         dispatch(showLoading());
         let result = await ContractService.getContractDataAll().catch((error) => {
-            if (error) {
-                dispatch(unLoading());
+            if (error?.status === 401) {
+                return null;
+            } else {
                 AlertService.showMessageError(error.message);
-                return;
+                return null;
             }
         });
-        setContractData(result);
-        console.log(result);
+        if (result) {
+            setContractData(result);
+        } else {
+            setContractData([]);
+        }
         dispatch(unLoading());
     };
 
@@ -98,7 +102,12 @@ const AddDiscountRate = () => {
                     ]);
                 }
             } catch (error) {
-                console.error('Error checking data:', error);
+                if (error?.status === 401) {
+                    return null;
+                } else {
+                    AlertService.showMessageError(error.message);
+                    return null;
+                }
             }
         }
     };
@@ -216,7 +225,12 @@ const AddDiscountRate = () => {
             AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
             window.location.reload();
         } catch (error) {
-            AlertService.showMessageError(error.message);
+            if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError(error.message);
+                return null;
+            }
         }
         dispatch(unLoading());
     };
@@ -225,7 +239,7 @@ const AddDiscountRate = () => {
     const formatDateTime = (dateString) => {
         const date = new Date(dateString);
         if (isNaN(date)) return '-';
-    
+
         return date.toLocaleDateString('th-TH', {
             day: '2-digit',
             month: '2-digit',
@@ -250,7 +264,7 @@ const AddDiscountRate = () => {
                     marginTop: "1rem",
                 }}
             >
-               จัดการข้อมูลส่วนลด
+                จัดการข้อมูลส่วนลด
             </Typography>
             <Typography
                 variant="subtitle"

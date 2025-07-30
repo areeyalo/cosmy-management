@@ -122,41 +122,53 @@ const Customer = () => {
     const getRoleCustsData = async () => {
         dispatch(showLoading());
         let result = await CustomerService.getRoleCustsData().catch((error) => {
-            if (error) {
+            if (error?.status === 401) {
+                return null;
+            } else {
                 AlertService.showMessageError(error.message);
-                return;
+                return null;
             }
         });
-        setRolesData(result);
+        if (result) {
+            setRolesData(result);
+        } else {
+            setRolesData([]);
+        }
         dispatch(unLoading());
     };
 
     const getCompanyData = async () => {
         dispatch(showLoading());
         let result = await CompanyService.getCompanyAllData().catch((error) => {
-            if (error) {
+            if (error?.status === 401) {
+                return null;
+            } else {
                 AlertService.showMessageError(error.message);
-                return;
+                return null;
             }
         });
-        setCompanyData(result);
+        if (result) {
+            setCompanyData(result);
+        } else {
+            setCompanyData([]);
+        }
         dispatch(unLoading());
     };
 
     const getCustomerData = async (pageNo, rowsPerPage, searchQuery) => {
         dispatch(showLoading());
         let result = await CustomerService.getCustomerData(pageNo, rowsPerPage, searchQuery).catch((error) => {
-            if (error) {
+            if (error?.status === 401) {
+                return null;
+            } else {
                 AlertService.showMessageError(error.message);
-                dispatch(unLoading());
-                return;
+                return null;
             }
         });
 
         if (result) {
             setCustomerData(result.customerList || []);
             setTotalCount(result.total || 0);
-            console.log(result);
         }
 
         dispatch(unLoading());
@@ -216,8 +228,12 @@ const Customer = () => {
         console.log(datas)
         let result = await CustomerService.saveOrUpdateCustomer(datas, empId).catch((error) => {
             handleClose();
-            AlertService.showMessageError(error.message);
-            return;
+            if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError(error.message);
+                return null;
+            }
         });
         if (result) {
             handleClose();
@@ -237,8 +253,12 @@ const Customer = () => {
         dispatch(showLoading());
         let result = await CustomerService.updateFlagDel(data, empId).catch(
             (error) => {
-                AlertService.showMessageError(error.message);
-                return;
+                if (error?.status === 401) {
+                    return null;
+                } else {
+                    AlertService.showMessageError(error.message);
+                    return null;
+                }
             }
         );
         if (result === "success") {
@@ -266,8 +286,12 @@ const Customer = () => {
                 dispatch(showLoading());
                 let result = await CustomerService.deleteCustomer(row.username, empId).catch(
                     (error) => {
-                        AlertService.showMessageErrorAPI(error);
-                        return;
+                        if (error?.status === 401) {
+                            return null;
+                        } else {
+                            AlertService.showMessageError(error.message);
+                            return null;
+                        }
                     }
                 );
                 if (result === "success") {
@@ -281,13 +305,13 @@ const Customer = () => {
 
     const handleCheckUsername = async (username) => {
         const isValidUsername = /^[A-Za-z0-9]+$/.test(username);
-    
+
         if (!username) {
             setUsernameError("กรุณากรอก username");
             setUsernameSuccess(false);
             return;
         }
-        
+
         if (!isValidUsername) {
             setUsernameError("กรุณากรอกเฉพาะตัวอักษรภาษาอังกฤษและตัวเลข");
             setUsernameSuccess(false);
@@ -304,13 +328,16 @@ const Customer = () => {
                 setUsernameSuccess(false);
             }
         } catch (error) {
-            console.error(error);
-            setUsernameError("Error checking username.");
-            setUsernameSuccess(false);
+            if (error?.status === 401) {
+                return null;
+            } else {
+                setUsernameError("Error checking username.");
+                setUsernameSuccess(false);
+                return null;
+            }
         }
     };
 
-    console.log(username)
     return (
         <Grid
             container
@@ -382,8 +409,8 @@ const Customer = () => {
                                     <StyledTableCell align="center">{row.username}</StyledTableCell>
                                     <StyledTableCell align="center">{row.email}</StyledTableCell>
                                     <StyledTableCell align="center">
-                                       <div>{row.companyName} </div> 
-                                       <div>({row.customerSap})</div> 
+                                        <div>{row.companyName} </div>
+                                        <div>({row.customerSap})</div>
                                     </StyledTableCell>
                                     <StyledTableCell align="center">{row.role}</StyledTableCell>
                                     <StyledTableCell align="center">

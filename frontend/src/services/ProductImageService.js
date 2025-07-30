@@ -1,5 +1,4 @@
-import axios from "axios";
-const baseURL = process.env.REACT_APP_BASE_URL;
+import api from "./api";
 const headers = {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": "*",
@@ -9,8 +8,8 @@ const headers = {
 };
 
 const getProductImageData = async (pageNo, pageSize, search) => {
-    return await axios
-        .get(`${baseURL}/api/productimage/list`, {
+    return await api
+        .get(`/api/productimage/list`, {
             params: { pageNo, pageSize, sortBy: 'fileName', search },
             headers: headers
         })
@@ -33,7 +32,7 @@ const saveOrUpdateProductImage = async (body, empId) => {
         formData.append("file", body.objFile[0][i], body.objFile[0][i].name);
     }
  
-    return axios.post(`${baseURL}/api/productimage/saveorupdate`, formData, {
+    return api.post(`/api/productimage/saveorupdate`, formData, {
         headers: {
             "Content-Type": "multipart/form-data",
         },
@@ -53,8 +52,8 @@ const updateFlagHeadProductImage = async (body, empId) => {
     formData.append("imageId", body.imageId);
     formData.append("imageNo", body.imageNo);
 
-    return axios
-        .post(`${baseURL}/api/productimage/updateimagehead?empId=${empId}`, formData, { headers: headers })
+    return api
+        .post(`/api/productimage/updateimagehead?empId=${empId}`, formData, { headers: headers })
         .then((response) => {
             return response.data;
         }).catch((error) => {
@@ -66,7 +65,7 @@ const updateFlagHeadProductImage = async (body, empId) => {
 
 const updateFlagDel = async (body, empId) => {
     try {
-        const response = await axios.put(`${baseURL}/api/productimage/update/setflagdel?empId=${empId}`, body, { headers: headers });
+        const response = await api.put(`/api/productimage/update/setflagdel?empId=${empId}`, body, { headers: headers });
         return response.data;
     } catch (error) {
         if (error.response && error.response.data) {
@@ -80,8 +79,8 @@ const updateFlagDel = async (body, empId) => {
 };
 
 const deleteProductImage = async (imageId, empId) => {
-    return await axios
-        .delete(`${baseURL}/api/productimage/delete?imageId=${imageId}&empId=${empId}`, {
+    return await api
+        .delete(`/api/productimage/delete?imageId=${imageId}&empId=${empId}`, {
             headers: headers,
         })
         .then((response) => {
@@ -94,8 +93,8 @@ const deleteProductImage = async (imageId, empId) => {
 };
 
 const deleteProductImageAll = async (productId, empId) => {
-    return await axios
-        .delete(`${baseURL}/api/productimage/deleteall?productId=${productId}&empId=${empId}`, {
+    return await api
+        .delete(`/api/productimage/deleteall?productId=${productId}&empId=${empId}`, {
             headers: headers,
         })
         .then((response) => {

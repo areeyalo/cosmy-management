@@ -1,5 +1,4 @@
-import axios from "axios";
-const baseURL = process.env.REACT_APP_BASE_URL;
+import api from "./api";
 const headers = {
   "Content-Type": "application/json",
   "Access-Control-Allow-Origin": "*",
@@ -17,7 +16,7 @@ const getDashboard = async (orderDate, orderEndDate) => {
     if (orderEndDate) {
       params.orderEndDate = orderEndDate;
     }
-    const response = await axios.get(`${baseURL}/api/dashboard/get/list`, {
+    const response = await api.get(`/api/dashboard/get/list`, {
       headers,
       params, 
     });
@@ -38,7 +37,7 @@ const getTopProduct = async (orderDate, orderEndDate) => {
     if (orderEndDate) {
       params.orderEndDate = orderEndDate;
     }
-    const response = await axios.get(`${baseURL}/api/dashboard/get/list/top/product`, {
+    const response = await api.get(`/api/dashboard/get/list/top/product`, {
       headers,
       params, 
     });
@@ -59,7 +58,7 @@ const getTopStyle = async (orderDate, orderEndDate) => {
     if (orderEndDate) {
       params.orderEndDate = orderEndDate;
     }
-    const response = await axios.get(`${baseURL}/api/dashboard/get/list/top/style`, {
+    const response = await api.get(`/api/dashboard/get/list/top/style`, {
       headers,
       params, 
     });
@@ -80,7 +79,7 @@ const getTopSku = async (orderDate, orderEndDate) => {
     if (orderEndDate) {
       params.orderEndDate = orderEndDate;
     }
-    const response = await axios.get(`${baseURL}/api/dashboard/get/list/top/sku`, {
+    const response = await api.get(`/api/dashboard/get/list/top/sku`, {
       headers,
       params, 
     });
@@ -101,7 +100,7 @@ const getTotalProductType = async (orderDate, orderEndDate) => {
     if (orderEndDate) {
       params.orderEndDate = orderEndDate;
     }
-    const response = await axios.get(`${baseURL}/api/dashboard/get/list/producttype`, {
+    const response = await api.get(`/api/dashboard/get/list/producttype`, {
       headers,
       params, 
     });

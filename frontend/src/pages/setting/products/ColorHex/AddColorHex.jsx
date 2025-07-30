@@ -69,8 +69,13 @@ const AddColorHex = () => {
         };
         let result = await ColorHexService.saveOrUpdateColorHex(datas, empId).catch((error) => {
             dispatch(unLoading());
-            AlertService.showMessageError(error.message);
-            return;
+              if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError(error.message);
+                return null;
+            }
+
         });
         if (result) {
             dispatch(unLoading());

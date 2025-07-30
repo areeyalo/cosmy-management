@@ -138,7 +138,6 @@ const MainRoutes = {
       path: "setting/color",
       element: <ColorUsage />
     },
-
   ],
 };
 

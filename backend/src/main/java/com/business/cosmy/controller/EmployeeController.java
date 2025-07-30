@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.business.cosmy.dto.EmployeeDTO;
 import com.business.cosmy.entity.TwcUserBusiness;
+import com.business.cosmy.entity.TwcUserRole;
 import com.business.cosmy.entity.TwcUsers;
 import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.services.EmployeeService;
@@ -38,6 +39,7 @@ public class EmployeeController {
 
     @Autowired
     TwcUserBusinessService twcUserBusinessService;
+   
 
     @GetMapping("/empId")
     public ResponseEntity<?> getMethodName(@RequestParam String empId) throws CustomException {
@@ -86,10 +88,13 @@ public class EmployeeController {
         try {
             // delete business list
             Integer totalRow = twcUserBusinessService.deleteByEmpId(user.getEmpId());
+            // delete role list
+            Integer role = twcUserBusinessService.deleteRolesByEmpId(user.getEmpId());
+            // Save Business
             List<TwcUserBusiness> result = twcUserBusinessService.saveTwcBusiness(user.getBusinessList());
+            // Save Roles
+            List<TwcUserRole> roleList = twcUserBusinessService.saveTwcUserRole(user.getTwcRoleList());
             // Update data
-            LocalDateTime ldt = LocalDateTime.now();
-            twcUserService.updateTwcUserData(user.getRoleId(), ldt, user.getUpdatedBy(), user.getUserId());
             return ResponseEntity.ok("success");
         } catch (Exception e) {
             throw new CustomException("Cannot Update Employee Data : " + e.getMessage());

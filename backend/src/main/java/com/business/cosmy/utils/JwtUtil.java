@@ -54,23 +54,27 @@ public class JwtUtil {
 		return Jwts.parser().setSigningKey(jwtSecret).parseClaimsJws(token).getBody().getSubject();
 	}
 
-	public boolean validateJwtToken(String authToken) {
-		try {
-			logger.info("Validating JWT token: {}", authToken); // Log the token for debugging
-			Jwts.parser().setSigningKey(jwtSecret).parseClaimsJws(authToken);
-			return true;
-		} catch (SignatureException e) {
-			logger.error("Invalid JWT signature: {}", e.getMessage());
-		} catch (MalformedJwtException e) {
-			logger.error("Invalid JWT token: {}", e.getMessage());
-		} catch (ExpiredJwtException e) {
-			logger.error("JWT token is expired: {}", e.getMessage());
-		} catch (UnsupportedJwtException e) {
-			logger.error("JWT token is unsupported: {}", e.getMessage());
-		} catch (IllegalArgumentException e) {
-			logger.error("JWT claims string is empty: {}", e.getMessage());
-		}
-
-		return false;
+//	public boolean validateJwtToken(String authToken) {
+//		try {
+//			logger.info("Validating JWT token: {}", authToken); // Log the token for debugging
+//			Jwts.parser().setSigningKey(jwtSecret).parseClaimsJws(authToken);
+//			return true;
+//		} catch (SignatureException e) {
+//			logger.error("Invalid JWT signature: {}", e.getMessage());
+//		} catch (MalformedJwtException e) {
+//			logger.error("Invalid JWT token: {}", e.getMessage());
+//		} catch (ExpiredJwtException e) {
+//			logger.error("JWT token is expired: {}", e.getMessage());
+//		} catch (UnsupportedJwtException e) {
+//			logger.error("JWT token is unsupported: {}", e.getMessage());
+//		} catch (IllegalArgumentException e) {
+//			logger.error("JWT claims string is empty: {}", e.getMessage());
+//		}
+//
+//		return false;
+//	}
+	public void validateJwtToken(String authToken) throws ExpiredJwtException, SignatureException, MalformedJwtException, UnsupportedJwtException, IllegalArgumentException {
+	    // จับที่AuthTokenFilter แทน
+	    Jwts.parser().setSigningKey(jwtSecret).parseClaimsJws(authToken);
 	}
 }

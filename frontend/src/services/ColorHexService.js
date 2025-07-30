@@ -1,5 +1,4 @@
-import axios from "axios";
-const baseURL = process.env.REACT_APP_BASE_URL;
+import api from "./api";
 const headers = {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": "*",
@@ -9,8 +8,8 @@ const headers = {
 };
 
 const getColorHexData = async (pageNo, pageSize, search) => {
-    return await axios
-        .get(`${baseURL}/api/colorhex/list`, {
+    return await api
+        .get(`/api/colorhex/list`, {
             params: { pageNo, pageSize, sortBy: 'colorId', search },
             headers: headers
         })
@@ -24,8 +23,8 @@ const getColorHexData = async (pageNo, pageSize, search) => {
 };
 
 const getAllColorHexData = async () => {
-    return await axios
-        .get(`${baseURL}/api/colorhex/list/all`, { headers: headers })
+    return await api
+        .get(`/api/colorhex/list/all`, { headers: headers })
         .then((response) => {
             return response.data;
         })
@@ -35,8 +34,8 @@ const getAllColorHexData = async () => {
 };
 
 const saveOrUpdateColorHex = async (body, empId) => {
-    return await axios
-        .post(`${baseURL}/api/colorhex/saveorupdate?empId=${empId}`, body, { headers: headers })
+    return await api
+        .post(`/api/colorhex/saveorupdate?empId=${empId}`, body, { headers: headers })
         .then((response) => {
             return response.data;
         })
@@ -48,7 +47,7 @@ const saveOrUpdateColorHex = async (body, empId) => {
 
 const updateFlagDel = async (body, empId) => {
     try {
-        const response = await axios.put(`${baseURL}/api/colorhex/update/setflagdel?empId=${empId}`, body, { headers: headers });
+        const response = await api.put(`/api/colorhex/update/setflagdel?empId=${empId}`, body, { headers: headers });
         return response.data;
     } catch (error) {
         if (error.response && error.response.data) {
@@ -62,8 +61,8 @@ const updateFlagDel = async (body, empId) => {
 };
 
 const deleteColorHex = async (colorId, empId) => {
-    return await axios
-        .delete(`${baseURL}/api/colorhex/delete?colorId=${colorId}&empId=${empId}`, {
+    return await api
+        .delete(`/api/colorhex/delete?colorId=${colorId}&empId=${empId}`, {
             headers: headers,
         })
         .then((response) => {
