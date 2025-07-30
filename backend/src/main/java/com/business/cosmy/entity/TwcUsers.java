@@ -45,9 +45,6 @@ public class TwcUsers {
 	@Column(name = "EMP_SURNAME_EN")
 	private String empSurnameEn;
 
-	@Column(name = "ROLE_ID")
-	private Integer roleId;
-
 	@Column(name = "FLAG_DEL")
 	private Integer flagDel;
 

@@ -95,8 +95,6 @@ public class EmployeeController {
             // Save Roles
             List<TwcUserRole> roleList = twcUserBusinessService.saveTwcUserRole(user.getTwcRoleList());
             // Update data
-            LocalDateTime ldt = LocalDateTime.now();
-            twcUserService.updateTwcUserData(user.getRoleId(), ldt, user.getUpdatedBy(), user.getUserId());
             return ResponseEntity.ok("success");
         } catch (Exception e) {
             throw new CustomException("Cannot Update Employee Data : " + e.getMessage());

@@ -90,12 +90,6 @@ public class TwcUserService {
         twcUserRepository.updateFlagDel(flagDel, userId);
     }
 
-    @Modifying
-    @Transactional
-    public void updateTwcUserData(Integer roleId, LocalDateTime ldt, String updatedBy, Integer userId) {
-        twcUserRepository.updateTwcUserData(roleId, ldt, updatedBy, userId);
-    }
-
     public void deleteTwcUsers(Integer userId) {
         twcUserRepository.deleteById(userId);
     }

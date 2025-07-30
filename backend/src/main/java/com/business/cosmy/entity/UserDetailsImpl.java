@@ -28,18 +28,15 @@ public class UserDetailsImpl implements UserDetails {
 
     private String memberId;
 
-    private Integer roleId;
-
     private Collection<? extends GrantedAuthority> authorities;
 
-    public UserDetailsImpl(String empId, String username, String surname, Integer roleId) {
+    public UserDetailsImpl(String empId, String username, String surname) {
         this.empId = empId;
         this.username = username;
         //this.email = email;
         //this.password = password;
         // this.memberId = memberId;
         this.surname = surname;
-        this.roleId = roleId;
     }
 
     public static UserDetailsImpl build(TwcUsers user) {
@@ -47,8 +44,7 @@ public class UserDetailsImpl implements UserDetails {
         return new UserDetailsImpl(
                 user.getEmpId(),
                 user.getEmpNameEn(),
-                user.getEmpSurnameEn(),
-                user.getRoleId());
+                user.getEmpSurnameEn());
     }
 
     @Override
