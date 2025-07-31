@@ -18,6 +18,7 @@ import {
   TablePagination,
   TextField,
   Typography,
+  ListItemText
 } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import Table from "@mui/material/Table";
@@ -56,6 +57,7 @@ const UsersSetting = () => {
   const [open, setOpen] = useState(false);
   const [roles, setRoles] = useState([]);
   const [selectRole, setSelectRole] = useState("-1");
+  const [selectRoleList, setSelectRoleList] = useState([]);
   const [business, setBusiness] = useState([]);
 
   const [pageNo, setPageNo] = useState(0);
@@ -73,9 +75,11 @@ const UsersSetting = () => {
       rowsPerPage,
       searchQuery
     ).catch((error) => {
-      if (error) {
+      if (error?.status === 401) {
+        return null;
+      } else {
         AlertService.showMessageError(error.message);
-        return;
+        return null;
       }
     });
     // console.log(result);
@@ -95,8 +99,12 @@ const UsersSetting = () => {
     };
     let result = await EmployeeService.updateFlagDelEmployee(data).catch(
       (error) => {
-        AlertService.showMessageError(error.message);
-        return;
+        if (error?.status === 401) {
+          return null;
+        } else {
+          AlertService.showMessageError(error.message);
+          return null;
+        }
       }
     );
     if (result === "success") {
@@ -110,9 +118,11 @@ const UsersSetting = () => {
   };
   const getRoleData = async () => {
     let result = await UserService.getRole().catch((error) => {
-      if (error) {
+      if (error?.status === 401) {
+        return null;
+      } else {
         AlertService.showMessageError(error.message);
-        return;
+        return null;
       }
     });
     console.log(result);
@@ -127,14 +137,16 @@ const UsersSetting = () => {
     console.log(row);
     dispatch(showLoading());
     setCurrentUser(row);
-    setSelectRole(row.role.roleId);
+    setSelectRole(1);
     //assign business
     let busList = row.businessList;
     let busArr = [];
     busList.map((row) => {
       busArr.push(row.busName);
     });
-    console.log(busArr);
+    //assign role
+    let roleList = row.twcRoleList.map((r) => r.roleId); // ใช้แค่ roleId
+    setSelectRoleList(roleList);
     setCurrentBusiness(busArr);
     getRoleData();
     handleOpen();
@@ -179,9 +191,14 @@ const UsersSetting = () => {
         //start delete user
         let result = await EmployeeService.deleteEmployee(row.userId).catch(
           (error) => {
-            AlertService.showMessageErrorAPI(error);
-            return;
+            if (error?.status === 401) {
+              return null;
+            } else {
+              AlertService.showMessageErrorAPI(error);
+              return null;
+            }
           }
+
         );
         if (result === "success") {
           AlertService.showMessageSuccess("ลบข้อมูลสำเร็จ");
@@ -192,8 +209,12 @@ const UsersSetting = () => {
   };
   const getMasterBusiness = async () => {
     let result = await MasterService.getMasterBusiness().catch((error) => {
-      AlertService.showMessageError(error.message);
-      return;
+      if (error?.status === 401) {
+        return null;
+      } else {
+        AlertService.showMessageError(error.message);
+        return null;
+      }
     });
     setBusiness(result);
   };
@@ -217,6 +238,19 @@ const UsersSetting = () => {
       };
       businessList.push(bus_data);
     });
+
+    console.log(selectRoleList)
+    let twcRoleList = [];
+    selectRoleList.map((row) => {
+      let role_data = {
+        empId: currentUser.empId,
+        roleId: row,
+        createdBy: localStorage.getItem("empId"),
+        createdOn: new Date(),
+        flagDel: 0,
+      };
+      twcRoleList.push(role_data);
+    });
     let datas = {
       userId: currentUser.userId,
       empId: currentUser.empId,
@@ -228,10 +262,15 @@ const UsersSetting = () => {
       updatedBy: localStorage.getItem("empId"),
       updatedOn: new Date(),
       businessList: businessList,
+      twcRoleList: twcRoleList
     };
     let result = await EmployeeService.updateUserData(datas).catch((error) => {
-      AlertService.showMessageError(error.message);
-      return;
+      if (error?.status === 401) {
+        return null;
+      } else {
+        AlertService.showMessageError(error.message);
+        return null;
+      }
     });
     if (result) {
       handleClose();
@@ -256,6 +295,16 @@ const UsersSetting = () => {
   useEffect(() => {
     GetUserData(pageNo, rowsPerPage, searchQuery);
   }, [pageNo, rowsPerPage, searchQuery]);
+
+  const handleRoleListChange = (event) => {
+    const {
+      target: { value },
+    } = event;
+
+    const unique = [...new Set(value)];
+    setSelectRoleList(unique);
+  };
+
   return (
     <Grid
       container
@@ -268,7 +317,7 @@ const UsersSetting = () => {
       justifyContent="center"
     >
       {/* <SideBarLayout productGroupId={productGroup} onItemClicked={handleItemClick} /> */}
-      <Grid item lg={8} md={12} sm={12} xs={12} p={1}>
+      <Grid item lg={9} md={12} sm={12} xs={12} p={1}>
         <Breadcrumbs
           aria-label="breadcrumb"
           sx={{ color: "primary.main", padding: "1rem" }}
@@ -330,18 +379,18 @@ const UsersSetting = () => {
           <Table aria-label="simple table">
             <TableHead>
               <TableRow>
-                <TableCell align="center">รหัสพนักงาน</TableCell>
-                <TableCell align="center">ชื่อ-นามสกุล</TableCell>
-                <TableCell align="center">สถานะในระบบ</TableCell>
-                <TableCell align="center">ธุรกิจ</TableCell>
-                <TableCell align="center">แก้ไข</TableCell>
-                <TableCell align="center">เปิดการใช้งาน</TableCell>
-                <TableCell align="center">ลบ</TableCell>
+                <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'center' }}>รหัสพนักงาน</TableCell>
+                <TableCell className="table-cell-head" sx={{ width: '20%', textAlign: 'center' }}>ชื่อ-นามสกุล</TableCell>
+                <TableCell className="table-cell-head" sx={{ width: '20%', textAlign: 'center' }}>สถานะในระบบ</TableCell>
+                <TableCell className="table-cell-head" sx={{ width: '30%', textAlign: 'center' }}>ธุรกิจ</TableCell>
+                <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'center' }}>แก้ไข</TableCell>
+                <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'center' }}>เปิดการใช้งาน</TableCell>
+                <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'center' }}>ลบ</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {users !== null && users.length > 0 ? (
-                users.map((row,index) => (
+                users.map((row, index) => (
                   <TableRow
                     key={row.empId}
                     sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
@@ -350,7 +399,16 @@ const UsersSetting = () => {
                     <TableCell align="center">
                       {row.empName} {row.empSurname}
                     </TableCell>
-                    <TableCell align="center">{row.role.roleName}</TableCell>
+                    {/* <TableCell align="center">{row.role.roleName}</TableCell> */}
+                    <TableCell align="center">
+                      {row.twcRoleList.map((role) => (
+                        <Chip
+                          label={role.role?.roleName}
+                          color="secondary"
+                          sx={{ margin: "2px", height: "28px" }}
+                        ></Chip>
+                      ))}
+                    </TableCell>
                     <TableCell align="center">
                       {row.businessList.map((bus) => (
                         <Chip
@@ -394,7 +452,7 @@ const UsersSetting = () => {
               )}
             </TableBody>
           </Table>
-        
+
           <TablePagination
             rowsPerPageOptions={[10, 15, 20]}
             component="div"
@@ -430,7 +488,6 @@ const UsersSetting = () => {
             </Typography>
 
             <br></br>
-
             <FormGroup>
               <InputLabel
                 id="label-select-role"
@@ -440,19 +497,37 @@ const UsersSetting = () => {
                 สถานะในระบบ
               </InputLabel>
               <Select
-                labelId="label-select-role"
-                id="select-role"
-                value={selectRole}
-                label="Role"
-                onChange={handleRoleChange}
+                labelId="label-multiple-role"
+                id="multiple-role"
+                multiple
+                value={selectRoleList}
+                onChange={handleRoleListChange}
                 fullWidth
+                displayEmpty
+                renderValue={(selected) => {
+                  if (!selected || selected.length === 0) {
+                    return 'กรุณาเลือก';
+                  }
+                  return selected
+                    .map((roleId) => {
+                      const role = roles.find((r) => r.roleId === roleId);
+                      return role?.roleName || "";
+                    })
+                    .join(", ");
+                }}
               >
-                <MenuItem value="-1">กรุณาเลือก</MenuItem>
-                {roles.map((row) => (
-                  <MenuItem value={row.roleId}>{row.roleName}</MenuItem>
-                ))}
+                {roles.map((row) => {
+                  const isSelected = selectRoleList.includes(row.roleId);
+                  return (
+                    <MenuItem key={row.roleId} value={row.roleId}>
+                      <Checkbox checked={isSelected} />
+                      <ListItemText primary={row.roleName} />
+                    </MenuItem>
+                  );
+                })}
               </Select>
             </FormGroup>
+
             <br></br>
             <Typography variant="subtitle1" sx={{ color: "#5757ce" }}>
               หน่วยงานธุรกิจที่รับผิดชอบ

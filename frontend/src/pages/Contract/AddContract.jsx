@@ -56,13 +56,18 @@ const AddContract = () => {
     const getCompanyData = async () => {
         dispatch(showLoading());
         let result = await CompanyService.getCompanyData().catch((error) => {
-            if (error) {
+            if (error?.status === 401) {
+                return null;
+            } else {
                 AlertService.showMessageError(error.message);
-                return;
+                return null;
             }
         });
-        console.log(result);
-        setCompanyData(result);
+        if (result) {
+            setCompanyData(result);
+        } else {
+            setCompanyData([]);
+        }
         dispatch(unLoading());
     };
 
@@ -83,8 +88,12 @@ const AddContract = () => {
             };
             dispatch(showLoading());
             let result = await ContractService.saveOrUpdateContract(datas, empId).catch((error) => {
-                AlertService.showMessageError(error.message);
-                return;
+                if (error?.status === 401) {
+                    return null;
+                } else {
+                    AlertService.showMessageError(error.message);
+                    return null;
+                }
             });
             if (result) {
                 AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
@@ -154,8 +163,8 @@ const AddContract = () => {
                                 ))}
                             </Select>
                             {isSubmitted && selectedCompany === '-1' && (
-                            <FormHelperText error>กรุณาเลือกลักษณะบริษัท</FormHelperText>
-                        )}
+                                <FormHelperText error>กรุณาเลือกลักษณะบริษัท</FormHelperText>
+                            )}
                         </FormGroup>
                     </Box>
                 </Grid>
@@ -163,7 +172,7 @@ const AddContract = () => {
                 <Grid item xs={4} md={4}>
                     <Box p={2} component="form">
                         <FormGroup>
-                            <InputLabel id="label-select-company" variant="subtitle1"  required> 
+                            <InputLabel id="label-select-company" variant="subtitle1" required>
                                 วันที่เริ่มต้น
                             </InputLabel>
                             <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enGB}>
@@ -177,8 +186,8 @@ const AddContract = () => {
                                 />
                             </LocalizationProvider>
                             {isSubmitted && !startDate && (
-                            <FormHelperText error>กรุณาเลือกวันที่เริ่มต้น</FormHelperText>
-                        )}
+                                <FormHelperText error>กรุณาเลือกวันที่เริ่มต้น</FormHelperText>
+                            )}
                         </FormGroup>
                     </Box>
                 </Grid>
@@ -200,8 +209,8 @@ const AddContract = () => {
                                 />
                             </LocalizationProvider>
                             {isSubmitted && !endDate && (
-                            <FormHelperText error>กรุณาเลือกวันที่สิ้นสุด</FormHelperText>
-                        )}
+                                <FormHelperText error>กรุณาเลือกวันที่สิ้นสุด</FormHelperText>
+                            )}
                         </FormGroup>
                     </Box>
                 </Grid>

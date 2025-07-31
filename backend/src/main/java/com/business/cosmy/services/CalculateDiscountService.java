@@ -43,7 +43,7 @@ public class CalculateDiscountService {
 		ResponseDTO response = new ResponseDTO();
 		try {
 			// Clear Temp Data
-			clearTempData(orderNo, userId);
+			clearTempData(orderNo);
 
 			calRepository.insertDRateToTemp(orderNo, userId);
 
@@ -56,7 +56,6 @@ public class CalculateDiscountService {
 					calRepository.insertTotalDiscountToTemp(contractId, userId);
 
 				}
-				calRepository.insertDiscountToTemp(contractId, userId);
 			} else {
 				response.setMessage("The contract has expired. Or No The contract");
 				response.setTotalSuccess(0);
@@ -78,15 +77,14 @@ public class CalculateDiscountService {
 		return response;
 	}
 
-	public ResponseDTO clearTempData(String orderNo, String userId) {
+	public ResponseDTO clearTempData(String orderNo) {
 		ResponseDTO response = new ResponseDTO();
 
 		try {
 			int contractId = orderRepositoryJdbc.findContractId(orderNo);
 
-			calRepository.deleteTempDRate(orderNo, userId);
-			calRepository.deleteTempTotalDiscount(contractId, userId);
-			calRepository.deleteTempDiscount(contractId, userId);
+			calRepository.deleteTempDRate(orderNo);
+			calRepository.deleteTempTotalDiscount(contractId);
 
 			response.setTotalSuccess(1);
 			response.setMessage("Clear Temp Data Order : " + orderNo);

@@ -133,9 +133,11 @@ const AddProuctImage = () => {
     const getProductData = async () => {
         dispatch(showLoading());
         let result = await ProductService.getAllProductDataSortByName().catch((error) => {
-            if (error) {
+            if (error?.status === 401) {
+                return null;
+            } else {
                 AlertService.showMessageError(error.message);
-                return;
+                return null;
             }
         });
         setProductData(result);
@@ -169,8 +171,12 @@ const AddProuctImage = () => {
 
         let result = await ProductImageService.saveOrUpdateProductImage(datas, empId).catch((error) => {
             dispatch(unLoading());
-            AlertService.showMessageError(error.message);
-            return;
+            if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError(error.message);
+                return null;
+            }
         });
         if (result) {
             dispatch(unLoading());

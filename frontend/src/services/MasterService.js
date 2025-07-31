@@ -1,5 +1,4 @@
-import axios from "axios";
-const baseURL = process.env.REACT_APP_BASE_URL;
+import api from "./api";
 
 const headers = {
     "Content-Type": "application/json",
@@ -10,8 +9,8 @@ const headers = {
   };
 const getMasterBusiness = async ()=>{
     
-      return await axios
-        .get(`${baseURL}/api/business/listmaster`, { headers: headers })
+      return await api
+        .get(`/api/business/listmaster`, { headers: headers })
         .then((response) => {
           return response.data;
         })

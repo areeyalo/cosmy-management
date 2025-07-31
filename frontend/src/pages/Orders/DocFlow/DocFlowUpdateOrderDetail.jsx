@@ -67,7 +67,14 @@ const DocFlowUpdateOrderDetail = () => {
             setOrderDate(res.orderDate);
             setDisplaySummaryData(res.displaySummaryData);
             setStepId(res.stepId);
-        }))
+        })).catch((error) => {
+            if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError(error.message);
+                return null;
+            }
+        });
         dispatch(unLoading());
     };
 
@@ -118,13 +125,18 @@ const DocFlowUpdateOrderDetail = () => {
     const getOrderWaitCreateSales = async () => {
         dispatch(showLoading());
         let result = await OrderService.getOrderSAPInfo(orderNo).catch((error) => {
-            if (error) {
+            if (error?.status === 401) {
+                return null;
+            } else {
                 AlertService.showMessageError(error.message);
-                return;
+                return null;
             }
         });
-
-        setSalesOrderData(result);
+        if (result) {
+            setSalesOrderData(result);
+        } else {
+            setSalesOrderData([]);
+        }
         dispatch(unLoading());
     };
 
@@ -139,8 +151,12 @@ const DocFlowUpdateOrderDetail = () => {
 
         let result = await OrderService.getDocFlow(datas, empId).catch((error) => {
             dispatch(unLoading());
-            AlertService.showMessageError(error.message);
-            return;
+            if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError(error.message);
+                return null;
+            }
         });
         setSalesOrderReturn(result);
         result.map((rtn) => {

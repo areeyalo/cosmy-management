@@ -104,9 +104,11 @@ const AddProuctDesc = () => {
     const getProductTypeData = async () => {
         dispatch(showLoading());
         let result = await ProductTypeService.getProductTypeAllData().catch((error) => {
-            if (error) {
+            if (error?.status === 401) {
+                return null;
+            } else {
                 AlertService.showMessageError(error.message);
-                return;
+                return null;
             }
         });
         setProductTypeData(result);
@@ -120,9 +122,11 @@ const AddProuctDesc = () => {
     const getBusinessData = async () => {
         dispatch(showLoading());
         let result = await BusinessService.getBusinessAllData().catch((error) => {
-            if (error) {
+            if (error?.status === 401) {
+                return null;
+            } else {
                 AlertService.showMessageError(error.message);
-                return;
+                return null;
             }
         });
         setBusinessData(result);
@@ -132,9 +136,11 @@ const AddProuctDesc = () => {
     const getUnitData = async () => {
         dispatch(showLoading());
         let result = await UnitService.getUnitAllData().catch((error) => {
-            if (error) {
+            if (error?.status === 401) {
+                return null;
+            } else {
                 AlertService.showMessageError(error.message);
-                return;
+                return null;
             }
         });
         setUnitData(result);
@@ -172,7 +178,12 @@ const AddProuctDesc = () => {
 
         let result = await ProductService.saveOrUpdateFormProduct(datas, empId).catch((error) => {
             dispatch(unLoading());
-            AlertService.showMessageError(error.message);
+            if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError(error.message);
+                return null;
+            }
             return;
         });
         if (result) {
@@ -207,7 +218,12 @@ const AddProuctDesc = () => {
 
             let result = await ProductService.saveOrUpdateFileProduct(datas, empId).catch((error) => {
                 dispatch(unLoading());
-                AlertService.showMessageError(error.message);
+                if (error?.status === 401) {
+                    return null;
+                } else {
+                    AlertService.showMessageError(error.message);
+                    return null;
+                }
                 return;
             });
             if (result) {

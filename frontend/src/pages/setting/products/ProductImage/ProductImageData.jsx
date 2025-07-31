@@ -77,7 +77,7 @@ const StyledTableCell2 = styled(TableCell)(({ theme }) => ({
 }));
 
 const ProductImageData = (props) => {
- 
+
   const [productData, setProductData] = useState([]);
   const [selectedProduct, setSelectedProduct] = React.useState("-1");
 
@@ -120,9 +120,11 @@ const ProductImageData = (props) => {
   const getProductData = async () => {
     dispatch(showLoading());
     let result = await ProductService.getAllProductData().catch((error) => {
-      if (error) {
+      if (error?.status === 401) {
+        return null;
+      } else {
         AlertService.showMessageError(error.message);
-        return;
+        return null;
       }
     });
     setProductData(result);
@@ -157,8 +159,12 @@ const ProductImageData = (props) => {
 
     let result = await ProductImageService.updateFlagHeadProductImage(datas, empId).catch(
       (error) => {
-        AlertService.showMessageError(error.message);
-        return;
+        if (error?.status === 401) {
+          return null;
+        } else {
+          AlertService.showMessageError(error.message);
+          return null;
+        }
       }
     );
     if (result) {
@@ -209,8 +215,12 @@ const ProductImageData = (props) => {
 
     let result = await ProductImageService.updateFlagDel(data, empId).catch(
       (error) => {
-        AlertService.showMessageError(error.message);
-        return;
+        if (error?.status === 401) {
+          return null;
+        } else {
+          AlertService.showMessageError(error.message);
+          return null;
+        }
       }
     );
     if (result === "success") {
@@ -241,8 +251,12 @@ const ProductImageData = (props) => {
           images.colorCode,
           empId
         ).catch((error) => {
-          AlertService.showMessageErrorAPI(error);
-          return;
+          if (error?.status === 401) {
+            return null;
+          } else {
+            AlertService.showMessageErrorAPI(error);
+            return null;
+          }
         });
         if (result === "success") {
           Swal.fire({
@@ -278,8 +292,12 @@ const ProductImageData = (props) => {
           images.imageId,
           empId
         ).catch((error) => {
-          AlertService.showMessageErrorAPI(error);
-          return;
+          if (error?.status === 401) {
+            return null;
+          } else {
+            AlertService.showMessageErrorAPI(error);
+            return null;
+          }
         });
         if (result === "success") {
           Swal.fire({

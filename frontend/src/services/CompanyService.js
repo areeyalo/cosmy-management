@@ -1,5 +1,4 @@
-import axios from "axios";
-const baseURL = process.env.REACT_APP_BASE_URL;
+import api from "./api";
 const headers = {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": "*",
@@ -9,8 +8,8 @@ const headers = {
 };
 
 const getCompanyAllData = async () => {
-    return await axios
-        .get(`${baseURL}/api/company/list/all`, { headers: headers })
+    return await api
+        .get(`/api/company/list/all`, { headers: headers })
         .then((response) => {
             return response.data;
         })
@@ -21,8 +20,8 @@ const getCompanyAllData = async () => {
 };
 
 const getCompanyData = async () => {
-    return await axios
-        .get(`${baseURL}/api/company/list`, { headers: headers })
+    return await api
+        .get(`/api/company/list`, { headers: headers })
         .then((response) => {
             return response.data;
         })
@@ -33,8 +32,8 @@ const getCompanyData = async () => {
 };
 
 const getParentCompanyData = async () => {
-    return await axios
-        .get(`${baseURL}/api/company/list/parent/company`, { headers: headers })
+    return await api
+        .get(`/api/company/list/parent/company`, { headers: headers })
         .then((response) => {
             return response.data;
         })
@@ -45,8 +44,8 @@ const getParentCompanyData = async () => {
 };
 
 const saveOrUpdateCompany = async (body, empId) => {
-    return await axios
-        .post(`${baseURL}/api/company/saveorupdate?empId=${empId}`, body, { headers: headers })
+    return await api
+        .post(`/api/company/saveorupdate?empId=${empId}`, body, { headers: headers })
         .then((response) => {
             return response.data;
         })
@@ -58,7 +57,7 @@ const saveOrUpdateCompany = async (body, empId) => {
 
 const updateFlagDel = async (body, empId) => {
     try {
-        const response = await axios.put(`${baseURL}/api/company/update/company?empId=${empId}`, body, { headers: headers });
+        const response = await api.put(`/api/company/update/company?empId=${empId}`, body, { headers: headers });
         return response.data;
     } catch (error) {
         if (error.response && error.response.data) {
@@ -72,8 +71,8 @@ const updateFlagDel = async (body, empId) => {
 };
 
 const deleteCompany = async (companyId, empId) => {
-    return await axios
-        .delete(`${baseURL}/api/company/delete?companyId=${companyId}&empId=${empId}`, {
+    return await api
+        .delete(`/api/company/delete?companyId=${companyId}&empId=${empId}`, {
             headers: headers,
         })
         .then((response) => {

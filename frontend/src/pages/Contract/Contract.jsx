@@ -110,9 +110,11 @@ const Contract = () => {
     const getCompanyData = async () => {
         dispatch(showLoading());
         let result = await CompanyService.getCompanyData().catch((error) => {
-            if (error) {
+            if (error?.status === 401) {
+                return null;
+            } else {
                 AlertService.showMessageError(error.message);
-                return;
+                return null;
             }
         });
         console.log(result);
@@ -125,18 +127,22 @@ const Contract = () => {
         dispatch(showLoading());
         if (selectCompanyId != "-1") {
             let result = await ContractService.getContractData(pageNo, rowsPerPage, selectCompanyId).catch((error) => {
-                if (error) {
+                if (error?.status === 401) {
+                    return null;
+                } else {
                     AlertService.showMessageError(error.message);
-                    return;
+                    return null;
                 }
             });
             serContractData(result.contractList || []);
             setTotalCount(result.total || 0);
         } else {
             let result = await ContractService.getContractData(pageNo, rowsPerPage, "").catch((error) => {
-                if (error) {
+                if (error?.status === 401) {
+                    return null;
+                } else {
                     AlertService.showMessageError(error.message);
-                    return;
+                    return null;
                 }
             });
             serContractData(result.contractList || []);
@@ -203,8 +209,12 @@ const Contract = () => {
                 AlertService.showMessageError("ระยะเวลาตรงกับสัญญาที่มีอยู่ของบริษัท : " + companyName);
             }
         } catch (error) {
-            AlertService.showMessageError(error.message);
-
+            if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError(error.message);
+                return null;
+            }
         } finally {
             handleClose();
             dispatch(unLoading());
@@ -221,8 +231,12 @@ const Contract = () => {
         dispatch(showLoading());
         let result = await ContractService.updateActive(data, empId).catch(
             (error) => {
-                AlertService.showMessageError(error.message);
-                return;
+                if (error?.status === 401) {
+                    return null;
+                } else {
+                    AlertService.showMessageError(error.message);
+                    return null;
+                }
             }
         );
         if (result === "success") {

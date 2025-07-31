@@ -81,7 +81,6 @@ const OrderDetail = ({ orderData }) => {
                                                                     </TableCell>
                                                                 </>
                                                             )}
-
                                                             <TableCell className="table-cell-body" sx={{ textAlign: 'center' }}>{item.cup}{item.size}({item.cupSap}{item.sizeSap})</TableCell>
                                                             <TableCell className="table-cell-body" sx={{ textAlign: 'center' }}>{item.price}</TableCell>
                                                             <TableCell className="table-cell-body" sx={{ textAlign: 'right' }}>{formatNumberWithThousandsSeparator(item.reqQty)}</TableCell>
@@ -487,7 +486,6 @@ const OrderDetailStepCalculateDiscountRate = ({ discountData }) => {
                                                                 <TableCell className="table-cell-body" colSpan={2}>
                                                                     <Typography sx={{ color: '#254151', fontSize: '12px' }} fontWeight={600}>Amount (฿)</Typography>
                                                                 </TableCell>
-
                                                                 <TableCell className="table-cell-body" align='right'>{productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                                                             </TableRow>
                                                             <TableCell className="table-cell-body" colSpan={9} sx={{ borderTop: '3px solid #68939F' }} />
@@ -659,7 +657,6 @@ const OrderDetailStepCreateSalesOrder = ({ discountData }) => {
 
                                                                 <TableCell className="table-cell-body" colSpan={2} align='right'>{productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
                                                             </TableRow>
-
                                                             <TableCell className="table-cell-body" colSpan={9} sx={{ borderTop: '3px solid #68939F' }} />
                                                         </>
                                                     )}

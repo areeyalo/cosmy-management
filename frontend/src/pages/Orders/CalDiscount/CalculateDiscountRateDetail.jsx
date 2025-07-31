@@ -42,15 +42,23 @@ const CalculateDiscountRateDetail = () => {
     const getOrderDetailDiscountRateNoCal = async (orderNo) => {
         dispatch(showLoading());
         let result = await OrderService.getOrderDetailDiscountRateNoCal(orderNo).catch((error) => {
-            if (error) {
+            if (error?.status === 401) {
+                return null;
+            } else {
                 AlertService.showMessageError(error.message);
-                return;
+                return null;
             }
         });
-        setStepId(result.stepId);
-        setOrderData(result);
-        setOrderDate(result.orderDate);
-        dispatch(unLoading()); 
+        if (result) {
+            setStepId(result.stepId);
+            setOrderData(result);
+            setOrderDate(result.orderDate);
+        } else {
+            setStepId(null);
+            setOrderData([]);
+            setOrderDate(null);
+        }
+        dispatch(unLoading());
     };
 
 
@@ -67,7 +75,7 @@ const CalculateDiscountRateDetail = () => {
             hour: '2-digit',
             minute: '2-digit',
             second: '2-digit',
-            hour12: false,  
+            hour12: false,
         });
 
         return {
@@ -90,42 +98,39 @@ const CalculateDiscountRateDetail = () => {
     const handleCalculateDiscount = async () => {
         try {
             dispatch(showLoading());
-            let date =  new Date();
+            let date = new Date();
             let formattedDate = moment(date).format("YYYY-MM-DD");
-            let check = await ContractService.getCheckContract(orderNo,formattedDate);
-            if(check.totalSuccess != 1){
-                 Swal.fire({
+            let check = await ContractService.getCheckContract(orderNo, formattedDate);
+            if (check.totalSuccess != 1) {
+                Swal.fire({
                     title: "แจ้งเตือน !",
                     text: "สัญญาของบริษัทนี้ได้สิ้นสุดลงแล้ว กรุณาเลื่อนสัญญาเพื่อใช้ในการคำนวณส่วนลดในออเดอร์นี้",
                     icon: "warning",
                     confirmButtonText: "OK",
-                  }).then((result) => {
+                }).then((result) => {
                     if (result.isConfirmed) {
-                      window.location.href =  `/setting/contracts`;
+                        window.location.href = `/setting/contracts`;
                     }
-                  });
-            }else{
+                });
+            } else {
 
-            let checkTotal = await DiscountService.checkItemDiscount(orderNo);    
-            if(checkTotal.totalSuccess != 1){
+                let checkTotal = await DiscountService.checkItemDiscount(orderNo);
+                if (checkTotal.totalSuccess != 1) {
                     Swal.fire({
-                    title: "แจ้งเตือน !",
-                    text: "รอบจำนวนสินค้าที่ใช้เป็นส่วนลดครบแล้วของบริษัทนี้ กรุณาเพิ่มรอบของจำนวนสินค้าเพื่อใช้ในการคำนวณส่วนลดในออเดอร์นี้",
-                    icon: "warning",
-                    confirmButtonText: "OK",
-                  }).then((result) => {
-                    if (result.isConfirmed) {
-                      window.location.href =  `/setting/discounts`;
-                    }
-                  });
-            }else{
-  
-            await DiscountService.clearTempDiscountRate(orderNo, empId);
-            dispatch(unLoading());
+                        title: "แจ้งเตือน !",
+                        text: "รอบจำนวนสินค้าที่ใช้เป็นส่วนลดครบแล้วของบริษัทนี้ กรุณาเพิ่มรอบของจำนวนสินค้าเพื่อใช้ในการคำนวณส่วนลดในออเดอร์นี้",
+                        icon: "warning",
+                        confirmButtonText: "OK",
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.href = `/setting/discounts`;
+                        }
+                    });
+                } else {
 
-            dispatch(showLoading());
-            await DiscountService.testRunDiscountRate(orderNo, empId);
-            dispatch(unLoading());
+                    dispatch(showLoading());
+                    await DiscountService.testRunDiscountRate(orderNo, empId);
+                    dispatch(unLoading());
 
             dispatch(showLoading());
             const discountData = await OrderService.getTempOrderDetailDiscountRateCal(orderNo);
@@ -136,13 +141,25 @@ const CalculateDiscountRateDetail = () => {
             }
             dispatch(unLoading());
         } catch (error) {
-            console.error("Error fetching discount data", error);
+            if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError(error.message);
+                return null;
+            }
         }
     };
 
     const handleCancel = async () => {
         dispatch(showLoading());
-        await DiscountService.clearTempDiscountRate(orderNo, empId);
+        await DiscountService.clearTempDiscountRate(orderNo, empId).catch((error) => {
+            if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError(error.message);
+                return null;
+            }
+        });
         setDiscountData(null);
         dispatch(unLoading());
     };
@@ -178,11 +195,15 @@ const CalculateDiscountRateDetail = () => {
                     }
                     dispatch(unLoading());
                 } catch (err) {
-                    console.error("Error fetching confirm discount rate:", err);
-                    Swal.fire("Failed to fetch confirm discount rate", "", "error");
                     dispatch(unLoading());
-                    return;
+                    if (err?.status === 401) {
+                        return null;
+                    } else {
+                        AlertService.showMessageError(err.message);
+                        return null;
+                    }
                 }
+
             } else if (result.isDenied) {
                 Swal.fire("Order was not confirm", "", "info");
             }

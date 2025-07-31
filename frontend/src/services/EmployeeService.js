@@ -1,5 +1,4 @@
-import axios from "axios";
-const baseURL = process.env.REACT_APP_BASE_URL;
+import api from "./api";
 
 const headers = {
   "Content-Type": "application/json",
@@ -9,8 +8,8 @@ const headers = {
   "Access-Control-Allow-Methods": "POST, GET, OPTIONS, PATCH, PUT, DELETE",
 };
 const getEmployeebyId = async (empId) => {
-  return await axios
-    .get(`${baseURL}/api/employee/empId?empId=${empId}`, { headers: headers })
+  return await api
+    .get(`/api/employee/empId?empId=${empId}`, { headers: headers })
     .then((response) => {
       return response.data;
     })
@@ -21,8 +20,8 @@ const getEmployeebyId = async (empId) => {
 };
 
 const addUserData = async (datas) => {
-  return await axios
-    .put(`${baseURL}/api/employee/add`, datas, { headers: headers })
+  return await api
+    .put(`/api/employee/add`, datas, { headers: headers })
     .then((response) => {
       return response.data;
     })
@@ -33,8 +32,8 @@ const addUserData = async (datas) => {
 };
 
 const updateFlagDelEmployee = async (datas) => {
-  return await axios
-    .put(`${baseURL}/api/employee/update`, datas, { headers: headers })
+  return await api
+    .put(`/api/employee/update`, datas, { headers: headers })
     .then((response) => {
       return response.data;
     })
@@ -44,8 +43,8 @@ const updateFlagDelEmployee = async (datas) => {
     });
 };
 const updateUserData = async (datas) => {
-  return await axios
-    .put(`${baseURL}/api/employee/updatedata`, datas, { headers: headers })
+  return await api
+    .put(`/api/employee/updatedata`, datas, { headers: headers })
     .then((response) => {
       return response.data;
     })
@@ -55,8 +54,8 @@ const updateUserData = async (datas) => {
     });
 };
 const deleteEmployee = async (userId) => {
-  return await axios
-    .delete(`${baseURL}/api/employee/delete?userId=${userId}`, {
+  return await api
+    .delete(`/api/employee/delete?userId=${userId}`, {
       headers: headers,
     })
     .then((response) => {

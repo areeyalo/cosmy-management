@@ -15,12 +15,16 @@ import org.springframework.web.bind.annotation.RestController;
 import com.business.cosmy.dto.AuthenUserDTO;
 import com.business.cosmy.dto.ErrorDTO;
 import com.business.cosmy.dto.LoginDTO;
+import com.business.cosmy.dto.RoleListDTO;
 import com.business.cosmy.entity.Roles;
 import com.business.cosmy.entity.TwcUserBusiness;
+import com.business.cosmy.entity.TwcUserRole;
 import com.business.cosmy.entity.TwcUsers;
 import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.repositories.TwcRoleRepository;
 import com.business.cosmy.repositories.TwcUserRepository;
+import com.business.cosmy.repositories.TwcUserRoleRepository;
+import com.business.cosmy.repositories.jdbc.TwcUserRepositoryJdbc;
 import com.business.cosmy.responses.JwtResponse;
 import com.business.cosmy.services.AdAuthorizeService;
 import com.business.cosmy.services.AuthenService;
@@ -50,6 +54,12 @@ public class AuthenController {
     
     @Autowired
     TwcRoleRepository twcRoleRepository;
+    
+    @Autowired
+    TwcUserRepositoryJdbc twcUserRepositoryJdbc;
+    
+    @Autowired
+    TwcUserRoleRepository twcUserRoleRepository;
 
     @PostMapping("/signin")
     public ResponseEntity<?> authen(@RequestBody LoginDTO login) throws CustomException {
@@ -84,11 +94,13 @@ public class AuthenController {
             List<TwcUsers> twcUsers = twcUserService.findByEmpIdAndFlagDel(user.getEmpId());
             List<TwcUserBusiness> listTwcBus = twcUserBusinessService.findByEmpIdAndFlagDel(user.getEmpId(),false);
             if(twcUsers.size() > 0){
-                TwcUsers twc = twcUsers.get(0);
-                user.setRoleId(twc.getRoleId());
                 
-                Roles role = twcRoleRepository.findRoleByRoleId(twc.getRoleId());
-                user.setRoleName(role.getRoleName());
+                List<TwcUserRole> twcUserRole = twcUserRoleRepository.findByEmpIdAndFlagDel(user.getEmpId(), false);
+                for(TwcUserRole twcrole : twcUserRole) {
+                	Roles roles = twcRoleRepository.findRoleByRoleId(twcrole.getRoleId());
+                	twcrole.setRole(roles);
+                }
+                user.setTwcRoleList(twcUserRole);
                 
                 List<TwcUserBusiness> twcBuses = new ArrayList<>();
                 for(TwcUserBusiness bus : listTwcBus) {

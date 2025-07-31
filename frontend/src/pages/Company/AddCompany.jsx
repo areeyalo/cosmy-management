@@ -52,18 +52,24 @@ const AddCompany = () => {
     const getParentCompanyData = async () => {
         dispatch(showLoading());
         let result = await CompanyService.getParentCompanyData().catch((error) => {
-            if (error) {
-                dispatch(unLoading());
+            if (error?.status === 401) {
+                return null;
+            } else {
                 AlertService.showMessageError(error.message);
-                return;
+                return null;
             }
         });
-        setParentCompany(result);
+        if (result) {
+            setParentCompany(result);
+        } else {
+            setParentCompany([]);
+        }
+
         dispatch(unLoading());
     };
 
-
     const fetchParentCompanyShippingAddress = async (parentCompany) => {
+        dispatch(showLoading());
         try {
             const parentShippingData = await ShippingAddressService.getShippingData(parentCompany);
             if (parentShippingData) {
@@ -74,8 +80,14 @@ const AddCompany = () => {
                 setShipPhone(parentShippingData.shipPhone);
             }
         } catch (error) {
-            console.error("Error fetching parent company shipping address: ", error.message);
+            if (error?.status === 401) {
+                return null;
+            } else {
+                AlertService.showMessageError(error.message);
+                return null;
+            }
         }
+        dispatch(unLoading());
     };
 
     const handleSaveNewCompany = async () => {
@@ -106,8 +118,12 @@ const AddCompany = () => {
         let result1 = await CompanyService.saveOrUpdateCompany(datas1, empId)
             .catch((error) => {
                 dispatch(unLoading());
-                AlertService.showMessageError(error.message);
-                return;
+                if (error?.status === 401) {
+                    return null;
+                } else {
+                    AlertService.showMessageError(error.message);
+                    return null;
+                }
             });
 
         if (result1 && result1.companyId) {
@@ -137,19 +153,19 @@ const AddCompany = () => {
                 let result2 = await ShippingAddressService.saveOrUpdateShippingAddress(datas2, empId)
                     .catch((error) => {
                         dispatch(unLoading());
-                        AlertService.showMessageError(error.message);
-                        return;
+                        if (error?.status === 401) {
+                            return null;
+                        } else {
+                            AlertService.showMessageError(error.message);
+                            return null;
+                        }
                     });
-
-
             }
-
         };
 
         dispatch(unLoading());
         AlertService.showMessageSuccess("เพิ่มข้อมูลสำเร็จแล้ว");
         window.location.reload();
-
     }
 
     const removeSpecialCharacters = (value) => {

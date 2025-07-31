@@ -27,7 +27,7 @@ import DocFlowUpdateOrders from "../pages/Orders/DocFlow/DocFlowUpdateOrders";
 import DocFlowUpdateOrdersDetail from "../pages/Orders/DocFlow/DocFlowUpdateOrderDetail";
 import PrintPackingList from "../pages/Orders/PrintPackingList/PrintPackingList";
 
-const MainPageDefault = Loadable(lazy(() => import("../pages/Main")));
+const MainPageDefault = Loadable(lazy(() => import("../pages/main")));
 
 const MainRoutes = {
   path: "/",
@@ -138,7 +138,6 @@ const MainRoutes = {
       path: "setting/color",
       element: <ColorUsage />
     },
-
   ],
 };
 

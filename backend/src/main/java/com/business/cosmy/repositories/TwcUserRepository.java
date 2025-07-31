@@ -15,18 +15,13 @@ import com.business.cosmy.entity.TwcUsers;
 
 public interface TwcUserRepository extends JpaRepository<TwcUsers, Integer> {
 
-    List<TwcUsers> findByEmpIdAndFlagDel(String empId, Integer flagDel);
+    List<TwcUsers> findListByEmpId(String empId);
 
     List<TwcUsers> findAll();
 
     @Modifying
     @Query("update TwcUsers u set u.flagDel = :flagDel where u.userId = :userId")
     void updateFlagDel(@Param(value = "flagDel") Integer flagDel, @Param(value = "userId") Integer userId);
-
-    @Modifying
-    @Query("update TwcUsers u set u.roleId = :roleId, u.updatedOn = :updatedOn , u.updatedBy = :updatedBy where u.userId = :userId")
-    void updateTwcUserData(@Param(value = "roleId") Integer roleId, @Param(value = "updatedOn") LocalDateTime updatedOn,
-            @Param(value = "updatedBy") String updatedBy, @Param(value = "userId") Integer userId);
 
     Optional<TwcUsers> findByEmpId(String empId);
     

@@ -1,5 +1,4 @@
-import axios from "axios";
-const baseURL = process.env.REACT_APP_BASE_URL;
+import api from "./api";
 const headers = {
   "Content-Type": "application/json",
   "Access-Control-Allow-Origin": "*",
@@ -9,8 +8,8 @@ const headers = {
 };
 
 const getCustomerData = async (pageNo, pageSize, search) => {
-  return await axios
-    .get(`${baseURL}/api/customer/list`, { 
+  return await api
+    .get(`/api/customer/list`, { 
       params: { pageNo, pageSize, sortBy: 'companyCode', search}, 
       headers: headers 
     })
@@ -24,8 +23,8 @@ const getCustomerData = async (pageNo, pageSize, search) => {
 };
 
 const getRoleCustsData = async () => {
-  return await axios
-    .get(`${baseURL}/api/customer/roles/list`, { headers: headers })
+  return await api
+    .get(`/api/customer/roles/list`, { headers: headers })
     .then((response) => {
       return response.data;
     })
@@ -36,8 +35,8 @@ const getRoleCustsData = async () => {
 };
 
 const saveOrUpdateCustomer = async (body,empId) => {
-  return await axios
-      .post(`${baseURL}/api/customer/saveorupdate?empId=${empId}`, body, { headers: headers })
+  return await api
+      .post(`/api/customer/saveorupdate?empId=${empId}`, body, { headers: headers })
       .then((response) => {
           return response.data;
       })
@@ -49,7 +48,7 @@ const saveOrUpdateCustomer = async (body,empId) => {
 
 const updateFlagDel = async (body, empId) => {
   try {
-      const response = await axios.put(`${baseURL}/api/customer/update/customer?empId=${empId}`, body, { headers: headers });
+      const response = await api.put(`/api/customer/update/customer?empId=${empId}`, body, { headers: headers });
       return response.data;
   } catch (error) {
       if (error.response && error.response.data) {
@@ -63,8 +62,8 @@ const updateFlagDel = async (body, empId) => {
 };
 
 const deleteCustomer = async (username,empId) => {
-  return await axios
-    .delete(`${baseURL}/api/customer/delete?username=${username}&empId=${empId}`, {
+  return await api
+    .delete(`/api/customer/delete?username=${username}&empId=${empId}`, {
       headers: headers,
     })
     .then((response) => {
@@ -77,8 +76,8 @@ const deleteCustomer = async (username,empId) => {
 };
 
 const getCheckUsername = async (username) => {
-  return await axios
-    .get(`${baseURL}/api/customer/check/${username}`, { headers: headers })
+  return await api
+    .get(`/api/customer/check/${username}`, { headers: headers })
     .then((response) => {
       return response.data;
     })

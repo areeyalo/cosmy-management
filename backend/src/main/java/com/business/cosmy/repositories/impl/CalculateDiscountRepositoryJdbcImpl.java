@@ -106,72 +106,19 @@ public class CalculateDiscountRepositoryJdbcImpl implements CalculateDiscountRep
 	}
 
 	@Override
-	public int insertDiscountToTemp(Integer contractId, String userId) {
-		String checkQuery = "SELECT COUNT(*) FROM TEMP_CM_MAS_DISCOUNTRATES WHERE CONTRACT_ID = ? AND CREATED_BY = ?";
-		int count = jdbcTemplate.queryForObject(checkQuery, Integer.class, contractId, userId);
-
-		if (count > 0) {
-			System.out.println("Contract ID " + contractId + " already exists in TEMP_CM_TOTAL_DISCOUNTED.");
-			return 0;
-		}
-
-		String selectQuery = "SELECT DISC_ID, LOT_NO, CONTRACT_ID, DISC_MIN_ITEM_QTY, DISC_MAX_ITEM_QTY, DISC_PER_RATE, ACTIVE, "
-	            + "GETDATE() AS CREATED_ON, ? AS CREATED_BY "
-	            + "FROM CM_MAS_DISCOUNTRATES WHERE CONTRACT_ID = ? ";
-
-		   List<Map<String, Object>> rows = jdbcTemplate.queryForList(selectQuery, userId, contractId);
-
-		    if (rows.isEmpty()) {
-		        return 0; 
-		    }
-		    
-	    String insertQuery = "INSERT INTO TEMP_CM_MAS_DISCOUNTRATES (DISC_ID, LOT_NO, CONTRACT_ID, DISC_MIN_ITEM_QTY,  "
-	            + "DISC_MAX_ITEM_QTY, DISC_PER_RATE, ACTIVE, CREATED_ON,CREATED_BY )  "
-	            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-
-	    jdbcTemplate.batchUpdate(insertQuery, rows, rows.size(), (ps, row) -> {
-	        ps.setObject(1, row.get("DISC_ID"));
-	        ps.setObject(2, row.get("LOT_NO"));
-	        ps.setObject(3, row.get("CONTRACT_ID"));
-	        ps.setObject(4, row.get("DISC_MIN_ITEM_QTY"));
-	        ps.setObject(5, row.get("DISC_MAX_ITEM_QTY"));
-	        ps.setObject(6, row.get("DISC_PER_RATE"));
-	        ps.setObject(7, row.get("ACTIVE"));
-	        ps.setObject(8, row.get("CREATED_ON"));
-	        ps.setObject(9, row.get("CREATED_BY"));
-	    });
-
-	    return rows.size();
-	    
-	}
-
-	@Override
-	public void deleteTempDRate(String orderNo, String userId) {
+	public void deleteTempDRate(String orderNo) {
 		String sql = "DELETE FROM TEMP_CMY_DEMAND_ORDER_D_RATE " 
-				   + "WHERE ORDER_NO = ? "
-				   + "AND CREATED_BY = ? ";
+				   + "WHERE ORDER_NO = ? ";
 
-		jdbcTemplate.update(sql, orderNo, userId);
+		jdbcTemplate.update(sql, orderNo);
 	}
 
 	@Override
-	public void deleteTempTotalDiscount(Integer contractId, String userId) {
+	public void deleteTempTotalDiscount(Integer contractId) {
 		String sql = "DELETE FROM TEMP_CM_TOTAL_DISCOUNTED " 
-				   + "WHERE CONTRACT_ID = ? "
-				   + "AND CREATED_BY = ? ";
+				   + "WHERE CONTRACT_ID = ? ";
 
-		jdbcTemplate.update(sql, contractId, userId);
-	}
-
-	@Override
-	public void deleteTempDiscount(Integer contractId, String userId) {
-		String sql = "DELETE FROM TEMP_CM_MAS_DISCOUNTRATES  " 
-				   + "WHERE CONTRACT_ID = ? "
-				   + "AND CREATED_BY = ? ";
-
-		jdbcTemplate.update(sql, contractId, userId);
-		
+		jdbcTemplate.update(sql, contractId);
 	}
 
 	@Override
