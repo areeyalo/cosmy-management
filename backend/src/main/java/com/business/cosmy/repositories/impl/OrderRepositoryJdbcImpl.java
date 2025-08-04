@@ -1519,7 +1519,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
     "        dh.order_no, " +
     "        sd.name AS name_business " +
     "    FROM cosmy_online.dbo.cmy_demand_order_h dh " +
-    "    JOIN cosmy_online.dbo.log_step_data sd " +
+    "    LEFT JOIN cosmy_online.dbo.log_step_data sd " +
     "        ON dh.ORDER_ID = sd.ORDER_ID AND sd.step_id = 22 " +
     "), " +
     "ApprovedStep AS ( " +
@@ -1527,7 +1527,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
     "        dh.order_no, " +
     "        sd.name AS name_approved " +
     "    FROM cosmy_online.dbo.cmy_demand_order_h dh " +
-    "    JOIN cosmy_online.dbo.log_step_data sd " +
+    "    LEFT JOIN cosmy_online.dbo.log_step_data sd " +
     "        ON dh.ORDER_ID = sd.ORDER_ID AND sd.step_id >= 50 AND sd.step_id != 99 " +
     ") " +
     "SELECT " +
@@ -1536,7 +1536,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
     "    h.delivery_no AS deliveryno, " +
     "    h.billing_no AS billingno, " +
     "    h.tot_amount AS totamount, " +
-    "    CAST(ROUND(h.tot_amount * 1.07, 2) AS DECIMAL(10,2)) AS total_inc_vat, " +
+	"    CAST(h.tot_amount + (h.tot_amount * 0.07) AS DECIMAL(10,2)) AS total_inc_vat, " +
     "    CAST(ROUND(h.tot_amount * 0.07, 2) AS DECIMAL(10,2)) AS vat_amount, " +
     "    SUM(d.CUM_CF_QTY) AS qty, " +
     "    FORMAT(CONVERT(DATE, h.billing_date, 103), 'dd/MM/yyyy', 'th-TH') AS billingdate, " +

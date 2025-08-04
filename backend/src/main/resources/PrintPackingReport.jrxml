@@ -103,7 +103,7 @@
 		<groupHeader>
 			<band height="132">
 				<staticText>
-					<reportElement x="206" y="40" width="100" height="30" uuid="9489a5f8-6fe4-4c75-9424-bcea82e61e8b">
+					<reportElement x="206" y="40" width="113" height="30" uuid="9489a5f8-6fe4-4c75-9424-bcea82e61e8b">
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
@@ -139,7 +139,7 @@
 					</jr:barbecue>
 				</componentElement>
 				<textField>
-					<reportElement x="306" y="40" width="154" height="30" uuid="74160e47-e627-498b-a78c-dd76f5f26b34"/>
+					<reportElement x="319" y="40" width="146" height="30" uuid="74160e47-e627-498b-a78c-dd76f5f26b34"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="SansSerif" size="14"/>
 					</textElement>

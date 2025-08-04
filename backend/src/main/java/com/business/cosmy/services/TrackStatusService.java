@@ -49,7 +49,6 @@ import net.sf.jasperreports.engine.export.JRPdfExporter;
 import net.sf.jasperreports.export.SimpleExporterInput;
 import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
 
-
 @Service
 
 public class TrackStatusService {
@@ -116,56 +115,76 @@ public class TrackStatusService {
 	public List<StepIdGroupDTO> getStepIdGroup() {
 		return trackStatusRepositoryJdbc.getStepIdGroup();
 	}
+	
+	public void generateQuotationReport(HttpServletResponse response, String orderno) throws JRException, IOException {
+		try {
 
-	  public void generateQuotationReport(HttpServletResponse response, String orderno) throws JRException, IOException {
-        JasperPrint jasperPrint = null;
-        try {
-            // 1. Compile Subreport 2 
-            List<OrderNoPrintQuotationReportDTO> subReportData2 = trackStatusRepositoryJdbc
-                    .PrintQuotationNoItemsReportByOrderNo(orderno);
-            File subReportFile2 = ResourceUtils.getFile("classpath:QuotationDetailReport2.jrxml");
-            JasperReport subReport2 = JasperCompileManager.compileReport(subReportFile2.getAbsolutePath());
-            JRBeanCollectionDataSource subDataSource2 = new JRBeanCollectionDataSource(subReportData2);
+			List<OrderNoPrintQuotationReportDTO> subReportData2 = trackStatusRepositoryJdbc
+					.PrintQuotationNoItemsReportByOrderNo(orderno);
 
-            // 2. Compile Subreport 1
-            List<OrderNoPrintQuotationReportDTO> subReportData = trackStatusRepositoryJdbc
-                    .PrintQuotationReportByOrderNo(orderno);
-            File subReportFile = ResourceUtils.getFile("classpath:QuotationDetailReport.jrxml");
-            JasperReport subReport = JasperCompileManager.compileReport(subReportFile.getAbsolutePath());
-            JRBeanCollectionDataSource subDataSource = new JRBeanCollectionDataSource(subReportData);
+			JasperPrint printDetail2 = null;
+			int pageCountDetail2 = 0;
+			if (subReportData2 != null && !subReportData2.isEmpty()) {
+				File subReportFile2 = ResourceUtils.getFile("classpath:QuotationDetailReport2.jrxml");
+				JasperReport report2 = JasperCompileManager.compileReport(subReportFile2.getAbsolutePath());
+				JRBeanCollectionDataSource dataSource2 = new JRBeanCollectionDataSource(subReportData2);
 
-            // 3. Main report data and compile
-            List<OrderNoPrintQuotationReportDTO> mainReportData = trackStatusRepositoryJdbc
-                    .PrintQuotationPageReportByOrderNo(orderno);
-            File mainReportFile = ResourceUtils.getFile("classpath:MainQuotationReport.jrxml");
-            JasperReport mainReport = JasperCompileManager.compileReport(mainReportFile.getAbsolutePath());
-            JRBeanCollectionDataSource mainDataSource = new JRBeanCollectionDataSource(mainReportData);
+				printDetail2 = JasperFillManager.fillReport(report2, new HashMap<>(), dataSource2);
+				pageCountDetail2 = printDetail2.getPages().size();
+			}
 
-            
-            Map<String, Object> parameters = new HashMap<>();
+			
+			List<OrderNoPrintQuotationReportDTO> subReportData1 = trackStatusRepositoryJdbc
+					.PrintQuotationReportByOrderNo(orderno);
+			File subReportFile1 = ResourceUtils.getFile("classpath:QuotationDetailReport.jrxml");
+			JasperReport report1 = JasperCompileManager.compileReport(subReportFile1.getAbsolutePath());
+			JRBeanCollectionDataSource dataSource1 = new JRBeanCollectionDataSource(subReportData1);
 
-        
-            parameters.put("subReport", subReport); 
-            parameters.put("subDatasource", subDataSource); 
+			Map<String, Object> paramsDetail1 = new HashMap<>();
+			paramsDetail1.put("TotalPagesOfNextReport", pageCountDetail2); 
 
-            parameters.put("subReport2", subReport2); 
-            parameters.put("subDatasource2", subDataSource2); 
+			JasperPrint printDetail1 = JasperFillManager.fillReport(report1, paramsDetail1, dataSource1);
 
-            parameters.put("orderno", orderno);
-            parameters.put("net.sf.jasperreports.awt.ignore.missing.font", "true");
-            parameters.put("net.sf.jasperreports.export.ignore.pagination", "true");
-            parameters.put("net.sf.jasperreports.default.font.name", "TH SarabunPSK");
+			
+			int pageCountDetail1 = printDetail1.getPages().size();
 
-            jasperPrint = JasperFillManager.fillReport(mainReport, parameters, mainDataSource);
+			
+			List<OrderNoPrintQuotationReportDTO> mainReportData = trackStatusRepositoryJdbc
+					.PrintQuotationPageReportByOrderNo(orderno);
+			File mainReportFile = ResourceUtils.getFile("classpath:MainQuotationReport.jrxml");
+			JasperReport mainReport = JasperCompileManager.compileReport(mainReportFile.getAbsolutePath());
+			JRBeanCollectionDataSource mainDataSource = new JRBeanCollectionDataSource(mainReportData);
+			JasperPrint printMain = JasperFillManager.fillReport(mainReport, new HashMap<>(), mainDataSource);
 
-            JRPdfExporter exporter = new JRPdfExporter();
-            exporter.setExporterInput(new SimpleExporterInput(jasperPrint));
-            exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(response.getOutputStream()));
-            exporter.exportReport();
+		
+			if (printDetail2 != null) {
+				Map<String, Object> paramsDetail2 = new HashMap<>();
+				paramsDetail2.put("StartPageNumber", pageCountDetail1 + 1);
 
-        } catch (IOException | JRException e) {
-            e.printStackTrace();
-            throw e;
-        }
-    }
+				
+				File subReportFile2 = ResourceUtils.getFile("classpath:QuotationDetailReport2.jrxml");
+				JasperReport report2 = JasperCompileManager.compileReport(subReportFile2.getAbsolutePath());
+				JRBeanCollectionDataSource dataSource2 = new JRBeanCollectionDataSource(subReportData2);
+				printDetail2 = JasperFillManager.fillReport(report2, paramsDetail2, dataSource2);
+			}
+
+			
+			List<JasperPrint> allReports;
+			if (printDetail2 != null) {
+				allReports = Arrays.asList(printMain, printDetail1, printDetail2);
+			} else {
+				allReports = Arrays.asList(printMain, printDetail1);
+			}
+
+			JRPdfExporter exporter = new JRPdfExporter();
+			exporter.setExporterInput(SimpleExporterInput.getInstance(allReports));
+			exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(response.getOutputStream()));
+			exporter.exportReport();
+
+		} catch (IOException | JRException e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
 }

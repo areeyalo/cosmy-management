@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Created with Jaspersoft Studio version 6.20.6.final using JasperReports Library version 6.20.6-5c96b6aa8a39ac1dc6b6bea4b81168e16dd39231  -->
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="QuotationDetailReport" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="03594aca-3e65-4ee5-8963-1b194597f53a">
+<!-- Created with Jaspersoft Studio version 6.16.0.final using JasperReports Library version 6.16.0-48579d909b7943b64690c65c71e07e0b80981928  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="QuotationDetailReport" pageWidth="595" pageHeight="842" whenNoDataType="NoPages" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" isSummaryWithPageHeaderAndFooter="true" uuid="03594aca-3e65-4ee5-8963-1b194597f53a">
 	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="COSMY_ONLINE"/>
 	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
-	<parameter name="subDatasource" class="net.sf.jasperreports.engine.data.JRBeanCollectionDataSource"/>
-	<parameter name="subReport" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="TotalPagesOfNextReport" class="java.lang.Integer" isForPrompting="false" />
+
+
 	<queryString>
 		<![CDATA[]]>
 	</queryString>
@@ -48,10 +49,6 @@
 		<property name="com.jaspersoft.studio.field.name" value="discount_rate"/>
 		<property name="com.jaspersoft.studio.field.label" value="discount_rate"/>
 	</field>
-	<field name="tot_qty" class="java.lang.Integer">
-		<property name="com.jaspersoft.studio.field.name" value="tot_qty"/>
-		<property name="com.jaspersoft.studio.field.label" value="tot_qty"/>
-	</field>
 	<field name="billing_no" class="java.lang.String">
 		<property name="com.jaspersoft.studio.field.name" value="billing_no"/>
 		<property name="com.jaspersoft.studio.field.label" value="billing_no"/>
@@ -91,8 +88,12 @@
 	<variable name="sumex_amt" class="java.math.BigDecimal" resetType="Group" resetGroup="Group3" calculation="Sum">
 		<variableExpression><![CDATA[$F{ex_amount}]]></variableExpression>
 	</variable>
-	<variable name="sumex_discount" class="java.math.BigDecimal" resetType="Group" resetGroup="Group3" calculation="Sum">
-		<variableExpression><![CDATA[$F{ex_discount}]]></variableExpression>
+	<variable name="sumex_discount" class="java.math.BigDecimal" resetType="Group" resetGroup="Group3">
+		<variableExpression><![CDATA[$V{sumex_amt}.multiply(
+            new java.math.BigDecimal($F{discount_rate}).divide(
+                new java.math.BigDecimal("100")
+            )
+        )]]></variableExpression>
 	</variable>
 	<variable name="PreviousStyle" class="java.lang.String" resetType="Group" resetGroup="Group3">
 		<variableExpression><![CDATA[$F{style}]]></variableExpression>
@@ -109,8 +110,7 @@
         .setScale(2, java.math.RoundingMode.HALF_UP)]]></variableExpression>
 	</variable>
 	<variable name="sumtotal_amount" class="java.math.BigDecimal" resetType="Group" resetGroup="Group3">
-		<variableExpression><![CDATA[($V{sumex_net}.add($V{sumvat}))
-        .setScale(2, java.math.RoundingMode.HALF_UP)]]></variableExpression>
+		<variableExpression><![CDATA[$V{sumex_net}.add($V{sumvat})]]></variableExpression>
 	</variable>
 	<variable name="sumreq_qty" class="java.lang.Integer" resetType="Group" resetGroup="Group3" calculation="Sum">
 		<variableExpression><![CDATA[$F{req_qty}]]></variableExpression>
@@ -127,20 +127,28 @@
 	<variable name="sumex_amt1" class="java.math.BigDecimal" resetType="Group" resetGroup="Group1" calculation="Sum">
 		<variableExpression><![CDATA[$F{ex_amount}]]></variableExpression>
 	</variable>
-	<variable name="sumex_discount1" class="java.math.BigDecimal" resetType="Group" resetGroup="Group1" calculation="Sum">
-		<variableExpression><![CDATA[$F{ex_discount}]]></variableExpression>
+	<variable name="sumex_discount1" class="java.math.BigDecimal" resetType="Group" resetGroup="Group1">
+		<variableExpression><![CDATA[$V{sumex_amt1}.multiply(
+            new java.math.BigDecimal($F{discount_rate}).divide(
+                new java.math.BigDecimal("100")
+            )
+        )]]></variableExpression>
 	</variable>
-	<variable name="sumex_net1" class="java.math.BigDecimal" resetType="Group" resetGroup="Group1" calculation="Sum">
-		<variableExpression><![CDATA[$F{ex_net}]]></variableExpression>
+	<variable name="sumvat1" class="java.math.BigDecimal" resetType="Group" resetGroup="Group1">
+		<variableExpression><![CDATA[($V{sumex_amt1}.subtract($V{sumex_discount1}))
+        .multiply(new java.math.BigDecimal("0.07"))
+        .setScale(2, java.math.RoundingMode.HALF_UP)]]></variableExpression>
 	</variable>
-	<variable name="sumvat1" class="java.math.BigDecimal" resetType="Group" resetGroup="Group1" calculation="Sum">
-		<variableExpression><![CDATA[$F{vat}]]></variableExpression>
+	<variable name="sumex_net1" class="java.math.BigDecimal" resetType="Group" resetGroup="Group1">
+		<variableExpression><![CDATA[($V{sumex_amt1}.subtract($V{sumex_discount1}))
+        .multiply(new java.math.BigDecimal("1.07"))
+        .subtract($V{sumvat1})
+        .setScale(2, java.math.RoundingMode.HALF_UP)]]></variableExpression>
 	</variable>
-	<variable name="sumtotal_amount1" class="java.math.BigDecimal" resetType="Group" resetGroup="Group1" calculation="Sum">
-		<variableExpression><![CDATA[$F{total_amount}]]></variableExpression>
+	<variable name="sumtotal_amount1" class="java.math.BigDecimal" resetType="Group" resetGroup="Group1">
+		<variableExpression><![CDATA[$V{sumex_net1}.add($V{sumvat1})]]></variableExpression>
 	</variable>
-
-	<group name="Group1" isReprintHeaderOnEachPage="true">
+	<group name="Group1" isStartNewPage="true" isReprintHeaderOnEachPage="true" >
 		<groupExpression><![CDATA[$F{salesorderno} + $F{bus_name}]]></groupExpression>
 		<groupHeader>
 			<band height="126">
@@ -514,7 +522,7 @@
 						<font fontName="SansSerif" size="8" isBold="true"/>
 						<paragraph rightIndent="2"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{sumex_discount1}]]></textFieldExpression>
+					   <textFieldExpression><![CDATA[$V{sumex_discount1}.negate()]]></textFieldExpression>
 				</textField>
 				<line>
 					<reportElement x="1" y="25" width="554" height="1" uuid="ec7520d4-0959-4fc6-8f42-2145a95dfa29">
@@ -604,9 +612,7 @@
 						<pen lineWidth="0.5"/>
 					</graphicElement>
 				</line>
-				<break>
-					<reportElement x="0" y="30" width="98" height="1" uuid="1454c878-5787-4e7e-aaaa-8e11087d38a0"/>
-				</break>
+				
 			</band>
 		</groupFooter>
 	</group>
@@ -663,7 +669,7 @@
 						<font fontName="SansSerif" size="8" isBold="true"/>
 						<paragraph rightIndent="2"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{sumex_discount}]]></textFieldExpression>
+					   <textFieldExpression><![CDATA[$V{sumex_discount}.negate()]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00">
 					<reportElement mode="Opaque" x="268" y="0" width="60" height="20" backcolor="#FFFF00" uuid="4d0a9073-12d4-491c-bf8a-ceaa9cb07c49">
@@ -1080,4 +1086,27 @@
 			</line>
 		</band>
 	</detail>
+	<pageFooter>
+		<band height="45">
+			<textField evaluationTime="Page">
+				<reportElement x="418" y="20" width="100" height="20" uuid="ef2befa2-1ddc-4666-b662-27e967a12a89"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Page " + ($V{PAGE_NUMBER} ) + " of "]]></textFieldExpression>
+			</textField>
+			
+			<textField evaluationTime="Master">
+				<reportElement x="518" y="20" width="36" height="20" uuid="282a36cf-c1dd-45a4-9682-4ae6048141d1"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				 <textFieldExpression><![CDATA[
+                "  " + ($V{MASTER_TOTAL_PAGES} + $P{TotalPagesOfNextReport})
+            ]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	
 </jasperReport>
+
