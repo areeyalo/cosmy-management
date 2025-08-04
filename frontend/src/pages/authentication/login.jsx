@@ -82,10 +82,10 @@ export default function LoginPage() {
   const handleClose1 = () => setOpen1(false);
   const handleOpen1 = () => setOpen1(true);
   const [listRole, setListRole] =  useState([]);
-
+  const accessToken = TokenService.getAccessToken();
   const handleSubmit = async (event) => {
     dispatch(showLoading());
-TokenService.removeUser();
+    TokenService.removeUser();
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     let username = data.get("username");
@@ -159,11 +159,11 @@ TokenService.removeUser();
   }
 
   // useEffect(() => {
-  //   if (accessToken.length > 0) {
-  //     sessionStorage.removeItem("error_message");
-  //     window.location.href = "/main";
-  //   }
+  //     if(accessToken != null){
+  //         window.location.href = "/main";
+  //     }
   // }, []);
+
   const handleSelectRole = (roleId, twcRoleName) => {
     localStorage.setItem("role", twcRoleName); 
     localStorage.setItem("roleId", roleId); 

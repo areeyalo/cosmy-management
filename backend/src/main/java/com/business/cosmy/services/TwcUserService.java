@@ -51,8 +51,8 @@ public class TwcUserService {
     public List<TwcUsers> findByEmpIdAndFlagDel(String empId) {
         // Session session = entityManager.unwrap(Session.class);
         // session.enableFilter("filterFlag");
-        Integer flagDel = 0;
-        return twcUserRepository.findByEmpIdAndFlagDel(empId, flagDel);
+    	// Integer flagDel = 0;
+        return twcUserRepository.findListByEmpId(empId);
     }
 
     public List<TwcUsers> findAll() {

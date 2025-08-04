@@ -15,7 +15,7 @@ import com.business.cosmy.entity.TwcUsers;
 
 public interface TwcUserRepository extends JpaRepository<TwcUsers, Integer> {
 
-    List<TwcUsers> findByEmpIdAndFlagDel(String empId, Integer flagDel);
+    List<TwcUsers> findListByEmpId(String empId);
 
     List<TwcUsers> findAll();
 

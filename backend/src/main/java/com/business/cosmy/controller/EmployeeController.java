@@ -43,6 +43,7 @@ public class EmployeeController {
 
     @GetMapping("/empId")
     public ResponseEntity<?> getMethodName(@RequestParam String empId) throws CustomException {
+    	try {
         JSONArray arr = employeeService.getEmployeeInfo(empId);
         JSONObject obj = arr.getJSONObject(0);
         EmployeeDTO emp = new EmployeeDTO();
@@ -54,6 +55,9 @@ public class EmployeeController {
         emp.setDept(obj.getString("dept"));
         emp.setDeptTh(obj.getString("deptth"));
         return ResponseEntity.ok(emp);
+    	} catch (Exception e) {
+          throw new CustomException("Cannot Find Employee Data : " + e.getMessage());
+        }
     }
 
     @PutMapping("/add")
