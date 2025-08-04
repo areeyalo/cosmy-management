@@ -82,7 +82,10 @@ public class OrderNoPrintQuotationReportDTO {
     @JsonProperty("total_amount")
     private BigDecimal total_amount;
     
-    @JsonProperty("amount_incvat")
-    private BigDecimal amount_incvat;
+    @JsonProperty("amount_excvat")
+    private BigDecimal amount_excvat;
+
+    @JsonProperty("totamount")
+    private BigDecimal totamount;
 
 }
