@@ -41,18 +41,23 @@ public class TwcUserService {
 
     @Autowired
     TwcRoleRepository twcRoleRepository;
-    
+
     @Autowired
     TwcUserRoleRepository twcUserRoleRepository;
 
     @PersistenceContext
     private EntityManager entityManager;
 
+    public List<TwcUsers> findExistingEmpId(String empId) {
+        return twcUserRepository.findByEmpIdAndFlagDel(empId, 0);
+    }
+
     public List<TwcUsers> findByEmpIdAndFlagDel(String empId) {
         // Session session = entityManager.unwrap(Session.class);
         // session.enableFilter("filterFlag");
-    	// Integer flagDel = 0;
+        // Integer flagDel = 0;
         return twcUserRepository.findListByEmpId(empId);
+
     }
 
     public List<TwcUsers> findAll() {
@@ -69,15 +74,16 @@ public class TwcUserService {
             String empId = user.getEmpId();
             List<TwcUserBusiness> bus = twcUserBusinessRepository.findByEmpId(empId);
             List<TwcUserRole> twcUserRole = twcUserRoleRepository.findByEmpIdAndFlagDel(empId, false);
-            for(TwcUserRole twc : twcUserRole) {
-            	Roles roles = twcRoleRepository.findRoleByRoleId(twc.getRoleId());
-            	twc.setRole(roles);
+            for (TwcUserRole twc : twcUserRole) {
+                Roles roles = twcRoleRepository.findRoleByRoleId(twc.getRoleId());
+                twc.setRole(roles);
             }
             user.setBusinessList(bus);
             user.setTwcRoleList(twcUserRole);
         }
         return users;
     }
+
     @Modifying
     @Transactional
     public TwcUsers saveTwcUsers(TwcUsers entity) {

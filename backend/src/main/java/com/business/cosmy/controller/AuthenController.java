@@ -90,8 +90,10 @@ public class AuthenController {
             String jwt2 = jwtUtil.generateJwtTokenMember(user);
             user.setAccessToken(jwt2); 
 
+            //find enable user
+            
             //find role
-            List<TwcUsers> twcUsers = twcUserService.findByEmpIdAndFlagDel(user.getEmpId());
+            List<TwcUsers> twcUsers = twcUserService.findExistingEmpId(user.getEmpId());
             List<TwcUserBusiness> listTwcBus = twcUserBusinessService.findByEmpIdAndFlagDel(user.getEmpId(),false);
             if(twcUsers.size() > 0){
                 

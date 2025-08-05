@@ -17,6 +17,8 @@ public interface TwcUserRepository extends JpaRepository<TwcUsers, Integer> {
 
     List<TwcUsers> findListByEmpId(String empId);
 
+    List<TwcUsers> findByEmpIdAndFlagDel(String empId, Integer flagDel);
+    
     List<TwcUsers> findAll();
 
     @Modifying
