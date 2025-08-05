@@ -102,6 +102,7 @@ public class SalesOrderController {
 					if (res.getORDER_HEAD_DUP().size() > 0) {
 						for (OrderHeadDupDTO rt_err : res.getORDER_HEAD_DUP()) {
 							String desc_err = "This order has been created sales number. (SO : " + rt_err.getVbeln() + ")";
+							sales_no = rt_err.getVbeln();
 							err_txt.add(desc_err);
 						}
 
