@@ -132,7 +132,7 @@ const BusinessRole = ({ orderData, selectedRows, setSelectedRows, onSendData, un
                     <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'center' }}>Size</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'right' }}>Req Qty / Stock Qty</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'right' }}>Order Reserved</TableCell>
-                    <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'right' }}>Req Qty Over</TableCell>
+                    <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'right' }}>Short Qty</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'right' }}>Total Qty</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'right' }}>Storage G</TableCell>
                 </TableRow>
@@ -379,7 +379,7 @@ const AdminOrCenterRole = ({ orderData }) => {
                     <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'center' }}>Size</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'right' }}>Req Qty / Stock Qty</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '15%', textAlign: 'right' }}>Order Reserved</TableCell>
-                    <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'right' }}>Req Qty Over</TableCell>
+                    <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'right' }}>Short Qty</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'right' }}>Total Qty</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '10%', textAlign: 'right' }}>Storage G</TableCell>
                     <TableCell className="table-cell-head" sx={{ width: '5%', textAlign: 'center' }}>Status</TableCell>
