@@ -222,7 +222,7 @@ const ColorUsage = () => {
         >
             <Grid item lg={8} md={12} sm={12} xs={12} p={1}>
                 <Breadcrumbs aria-label="breadcrumb" sx={{ padding: "1rem" }}>
-                    <Link underline="hover" color="primary.main" href={`/setting/color`}>
+                    <Link underline="hover" color="primary.main" href='#'>
                         Settings
                     </Link>
                     <Link underline="hover" color="primary.main" href={`/setting/products`}>
