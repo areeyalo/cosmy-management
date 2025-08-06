@@ -384,7 +384,7 @@ const OrderDetailStepCreateSalesOrder = ({ discountData, displaySummaryData }) =
     const displaySummary = displaySummaryData
         ? displaySummaryData.map((discount) => {
             const discountRate = discount.discountRate;
-            const totalDiscount = discount.discPrice;
+            const totalDiscount = discount.discTotal;
 
             return { discountRate, totalDiscount };
         })

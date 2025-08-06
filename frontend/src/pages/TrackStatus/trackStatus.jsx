@@ -559,7 +559,7 @@ const TrackStatus = () => {
                         <Tooltip title="Order Detail">
                           <Box
                             onClick={() => {
-                              window.location.href = `order/trackstatus/detail/${row.orderNo}/step/${row.stepId_group}`;
+                              window.location.href = `../order/trackstatus/detail/${row.orderNo}/step/${row.stepId_group}`;
                             }}
                             sx={{
                               color: 'secondary.contrastText',
