@@ -135,7 +135,7 @@ const CalculateDiscountRateDetail = () => {
             dispatch(showLoading());
             const discountData = await OrderService.getTempOrderDetailDiscountRateCal(orderNo);
             setDiscountData(discountData);
-            setDisplaySummaryData(discountData.displaySummary);
+            setDisplaySummaryData(discountData.displaySummaryData);
             setStepId(discountData.stepId);
             }
             }

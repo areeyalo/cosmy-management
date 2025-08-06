@@ -171,6 +171,7 @@ const ProuctDesc = () => {
                 <StyledTableCell align="center">สินค้า</StyledTableCell>
                 <StyledTableCell align="center">รายละเอียด</StyledTableCell>
                 <StyledTableCell align="center" style={{ whiteSpace: "nowrap" }}>Total Size</StyledTableCell>
+                <StyledTableCell align="center">จัดการสี</StyledTableCell>
                 <StyledTableCell align="center">แก้ไข</StyledTableCell>
                 <StyledTableCell align="center">เปิดการใช้งาน</StyledTableCell>
                 <StyledTableCell align="center">ลบ</StyledTableCell>

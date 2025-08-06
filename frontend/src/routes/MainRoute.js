@@ -3,7 +3,7 @@ import Loadable from "../components/third-party/Loadable";
 import NavbarContent from "../layout/Header/HeaderContent/NavbarContent";
 import ProfilePage from "../pages/Profile";
 import UsersSetting from "../pages/setting/users/twcusers/UsersSetting";
-import DiscountRate from "../pages/setting/products/discount/DiscountRate";
+import DiscountRate from "../pages/setting/products/Discount/DiscountRate";
 import Company from "../pages/Company/Company";
 import Customer from "../pages/Customer/Customer";
 import Contract from "../pages/Contract/Contract";
@@ -11,6 +11,7 @@ import Dashboard from "../pages/Dashboard/Dashboard";
 import ColorHex from "../pages/setting/products/ColorHex/ColorHex";
 import ProductDesc from "../pages/setting/products/ProductDesc/ProductDesc";
 import ProductImage from "../pages/setting/products/ProductImage/ProductImage";
+import ProductAddImage from "../pages/setting/products/ProductImage/ProductAddImage";
 import TrackStatus from "../pages/TrackStatus/trackStatus";
 import ProductQuantityCheck from "../pages/Orders/CheckStock/ProductQuantityCheck";
 import ProductQuantityCheckDetail from "../pages/Orders/CheckStock/ProductQuantityCheckDetail";
@@ -22,7 +23,8 @@ import ApproveOrders from "../pages/Orders/ApproveOrders/ApproveOrders";
 import ApproveOrderDetail from "../pages/Orders/ApproveOrders/ApproveOrderDetail"
 import Report from "../pages/Orders/Reports/Report";
 import TrackStatusDetail from "../pages/TrackStatus/TrackStatusDetail";
-import ColorUsage from "../pages/ColorUsage";
+import ColorUsage from "../pages/setting/products/ColorUsage/ColorUsage";
+import SetColorUsage from "../pages/setting/products/ColorUsage/SetColorUsage";
 import DocFlowUpdateOrders from "../pages/Orders/DocFlow/DocFlowUpdateOrders";
 import DocFlowUpdateOrdersDetail from "../pages/Orders/DocFlow/DocFlowUpdateOrderDetail";
 import PrintPackingList from "../pages/Orders/PrintPackingList/PrintPackingList";
@@ -56,6 +58,10 @@ const MainRoutes = {
     {
       path: "setting/productImage",
       element: <ProductImage />
+    },
+     {
+      path: "setting/productImage/:productId/:productName",
+      element: <ProductAddImage />
     },
     {
       path: "setting/colorHex",
@@ -137,6 +143,10 @@ const MainRoutes = {
     {
       path: "setting/color",
       element: <ColorUsage />
+    },
+    {
+      path: "setting/color/:productId/:productName",
+      element: <SetColorUsage />
     },
   ],
 };

@@ -250,7 +250,7 @@ const TrackStatus = () => {
           try {
             const sale = await ApproveOrdersService.getSaleOrder(order.orderNo);
             map[order.orderNo] = sale;
-            console.log(sale)
+            //console.log(sale)
           } catch (error) {
             console.error(`Error fetching sale order for ${order.orderNo}`, error);
             map[order.orderNo] = null;

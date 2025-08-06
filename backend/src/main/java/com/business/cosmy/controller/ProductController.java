@@ -177,7 +177,7 @@ public class ProductController {
 					JSONObject obj = file_data.getJSONObject(i);
 					ProductDTO productDTO = new ProductDTO();
 					productDTO.setProductName(obj.getString("Product"));
-					productDTO.setProductDesc(obj.getString("Product_Type"));
+					productDTO.setProductDesc(obj.getString("Description"));
 
 					ProductType productType = productTypeRepository
 							.findByProductTypeName(obj.getString("Product_Type"));
@@ -188,7 +188,8 @@ public class ProductController {
 					productDTO.setBusName(obj.getString("Business"));
 
 					BusThreePos bus = new BusThreePos();
-					bus.setThreePos(obj.getString("Item_3POS"));
+					String item_3POS = obj.getString("Product").trim().substring(0, 3);
+					bus.setThreePos(item_3POS);
 					bus.setBusMain(obj.getString("Business"));
 					bus.setProductType(productType.getProductTypeId());
 					three_pos.add(bus);
@@ -223,7 +224,7 @@ public class ProductController {
 			throw new CustomException("Cannot Insert from File : " + e.getMessage());
 		}
 	}
-	
+
 	@PostMapping("/updateform")
 	public ResponseEntity<ProductDTO> updateform(@RequestBody ProductDTO productDTO, @RequestParam String empId)
 			throws CustomException {
@@ -289,12 +290,11 @@ public class ProductController {
 		}
 	}
 
-	//main
+	// main
 	@PostMapping("/colorflagdel/saveOrUpdate")
 	public ResponseEntity<List<ColorInactive>> saveOrUpdateProductColorFlagDel(
-		@RequestParam BigInteger productId,
-		@RequestBody List<ColorInactive> updateData
-	) {
+			@RequestParam BigInteger productId,
+			@RequestBody List<ColorInactive> updateData) {
 		List<ColorInactive> response = productService.saveOrUpdateProductColorFlagDel(productId, updateData);
 		return ResponseEntity.ok(response);
 	}

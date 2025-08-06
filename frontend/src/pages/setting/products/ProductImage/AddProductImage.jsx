@@ -23,6 +23,7 @@ import moment from 'moment';
 import { showLoading, unLoading } from "../../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
 import { useNavigate } from 'react-router-dom';
+import { useParams } from "react-router-dom";
 import "../../../../cssExternalStyles.css"
 import Swal from "sweetalert2";
 import AddPhotoAlternateIcon from '@mui/icons-material/AddPhotoAlternate';
@@ -32,6 +33,9 @@ const AddProuctImage = () => {
     const [productData, setProductData] = useState([]);
     const [selectedProduct, setSelectedProduct] = React.useState("-1");
 
+    const { productId0, productName } = useParams();
+
+    console.log(productId0 + " - " + productName);
     const [empId, setEmpId] = useState("");
     const [imageId, setImageId] = useState("");
     const [productId, setProductId] = useState("");
