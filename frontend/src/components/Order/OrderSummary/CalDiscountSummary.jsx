@@ -45,7 +45,7 @@ const NoCalDiscount = ({ orderData }) => {
 
     const roundVat = (priceExcVat, vatRate = 1.07) => {
         const value = priceExcVat * vatRate;
-        const rounded = Math.ceil(value); 
+        const rounded = Math.ceil(value);
         return rounded.toFixed(2);
     };
 
@@ -155,7 +155,7 @@ const TestRunCalDiscount = ({ discountData, displaySummaryData }) => {
 
     const roundVat = (priceExcVat, vatRate = 1.07) => {
         const value = priceExcVat * vatRate;
-        return Math.ceil(value);  
+        return Math.ceil(value);
     };
 
     return (
@@ -228,7 +228,7 @@ const TestRunCalDiscount = ({ discountData, displaySummaryData }) => {
                         {totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
                     </TableCell>
                 </TableRow>
-                {displaySummaryData.map((discount) => (
+                {displaySummary.map((discount) => (
                     <TableRow className="table-row" key={discount.discountRate}>
                         <TableCell className="table-cell-body" colSpan={2} sx={{ fontWeight: "600" }}>
                             <span style={{ color: "red" }}>Discount {discount.discountRate}%</span>
@@ -280,7 +280,7 @@ const CalDisplaySummary = (props) => {
     }, [props.discountData]);
     useEffect(() => {
         setDisplaySummaryData(props.displaySummaryData);
-    }, [props.displaySummary]);
+    }, [props.displaySummaryData]);
 
     return (
         <Grid item xs={12} md={12} lg={12} xl={12}>

@@ -21,9 +21,11 @@ import {
   MenuItem,
   InputLabel,
   FormHelperText,
-  Alert
+  Alert,
+  Link
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
+import ColorLensIcon from '@mui/icons-material/ColorLens';
 import DeleteIcon from "@mui/icons-material/Delete";
 import LoopIcon from '@mui/icons-material/Loop';
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
@@ -284,7 +286,6 @@ const ProductDescData = (props) => {
     });
   };
 
-
   const handleCancelProduct = async (products, checked) => {
     const flagDel = checked ? "0" : "1";
     const data = {
@@ -380,19 +381,29 @@ const ProductDescData = (props) => {
           </Tooltip>
         </StyledTableCell2>
         <StyledTableCell2 align="center">
-          <CardMedia
-            component="img"
-            image={row.filePath}
-            sx={{
-              objectFit: "scale-down",
-              maxHeight: "150px",
-              width: "100%"
-            }}
-            onError={(e) => {
-              e.target.onerror = null;
-              e.target.src = "../assets/images/products/noimage.jpg";
-            }}
-          />
+          <Tooltip title='Manage Images'>
+            <Link
+              component="button"
+              variant="body2"
+              onClick={() => {
+                window.location.href = `/setting/productImage/${row.productId}/${row.productName}`;
+              }}
+            >
+              <CardMedia
+                component="img"
+                image={row.filePath}
+                sx={{
+                  objectFit: "scale-down",
+                  maxHeight: "150px",
+                  width: "80%"
+                }}
+                onError={(e) => {
+                  e.target.onerror = null;
+                  e.target.src = "../assets/images/products/noimage.jpg";
+                }}
+              />
+            </Link>
+          </Tooltip>
         </StyledTableCell2>
         <StyledTableCell2 align="center">{row.productTypeName}</StyledTableCell2>
         <StyledTableCell2 align="center">{row.productName}</StyledTableCell2>
@@ -406,6 +417,19 @@ const ProductDescData = (props) => {
               onClick={() => handleNewCupSize(row)}
             >
               <LoopIcon />
+            </IconButton>
+          </Tooltip>
+        </StyledTableCell2>
+        <StyledTableCell2 align="center">
+          <Tooltip title='Manage Colors'>
+            <IconButton
+              aria-label="edit"
+              color="info"
+              onClick={() => {
+                window.location.href = `/setting/color/${row.productId}/${row.productName}`;
+              }}
+            >
+              <ColorLensIcon />
             </IconButton>
           </Tooltip>
         </StyledTableCell2>

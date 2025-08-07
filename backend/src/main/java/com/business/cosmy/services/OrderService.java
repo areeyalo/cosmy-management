@@ -439,13 +439,16 @@ public class OrderService {
 
 		List<DiscountRateOrder> rate = orderRepositoryJdbc.findTempByOrderNo(orderNo);
 		List<DiscountRateOrder> rateList = new ArrayList<>();
-		List<DisplaySummary> rateSum = new ArrayList<>();
+		List<DisplaySummary> showSum = new ArrayList<>();
 
 		for (DiscountRateOrder rateRes : rate) {
 
 			DisplaySummary sum = new DisplaySummary();
 			sum.setDiscountRate(rateRes.getDiscountRate().intValue());
-			Double totalDiscPerRate = 0.0;
+			Double totalDiscPerUnit = 0.0;
+			Double totalDisc = 0.0;
+			Double totalVat = 0.0;
+			Double totalAmtExc = 0.0;
 
 			List<String> listRefId = orderRepositoryJdbc.findRefIdTempByOrderNoAndDiscountRate(orderNo,
 					rateRes.getDiscountRate());
@@ -510,8 +513,14 @@ public class OrderService {
 								item.setTotalSap(imDetail.getTotalSap());
 								item.setDiscountPrice(imDetail.getDiscountPrice());
 
-								totalDiscPerRate += (imDetail.getPriceExcVat() * rateRes.getDiscountRate() / 100.00
+								totalDiscPerUnit += (imDetail.getPriceExcVat() * rateRes.getDiscountRate() / 100.00
 										* imDetail.getQty());
+
+								totalDisc += (imDetail.getDiscountPrice() * imDetail.getQty());
+
+								totalVat += (imDetail.getPriceIncVat() - imDetail.getPriceExcVat()) * imDetail.getQty();
+
+								totalAmtExc += imDetail.getPriceExcVat() * imDetail.getQty();
 
 								List<StockItem> stockList = new ArrayList<>();
 								List<StockItem> stockData = orderRepositoryJdbc
@@ -548,11 +557,17 @@ public class OrderService {
 				rateList.add(discountRate);
 
 			}
-			sum.setDiscPrice(totalDiscPerRate);
-			rateSum.add(sum);
+
+			sum.setDiscPrice(totalDiscPerUnit);
+			sum.setDiscTotal(totalDisc);
+			sum.setVatTotal(totalVat);
+			sum.setNetAmtExcTotal(totalAmtExc);
+			sum.setNetAmtIncTotal(totalAmtExc + totalVat);
+
+			showSum.add(sum);
 		}
 		response.setDiscountData(rateList);
-		response.setDisplaySummaryData(rateSum);
+		response.setDisplaySummaryData(showSum);
 		return response;
 	}
 
@@ -582,7 +597,10 @@ public class OrderService {
 
 			DisplaySummary sum = new DisplaySummary();
 			sum.setDiscountRate(rateRes.getDiscountRate().intValue());
-			Double totalDiscPerRate = 0.0;
+			Double totalDisc = 0.0;
+			Double totalDiscPerUnit = 0.0;
+			Double totalVat = 0.0;
+			Double totalAmtExc = 0.0;
 
 			List<String> listRefId = orderRepositoryJdbc.findRefIdByOrderNoAndDiscountRate(orderNo,
 					rateRes.getDiscountRate());
@@ -647,8 +665,14 @@ public class OrderService {
 								item.setTotalSap(imDetail.getTotalSap());
 								item.setDiscountPrice(imDetail.getDiscountPrice());
 
-								totalDiscPerRate += (imDetail.getPriceExcVat() * rateRes.getDiscountRate() / 100.00
+								totalDiscPerUnit += (imDetail.getPriceExcVat() * rateRes.getDiscountRate() / 100.00
 										* imDetail.getQty());
+
+								totalDisc += (imDetail.getDiscountPrice() * imDetail.getQty());
+
+								totalVat += (imDetail.getPriceIncVat() - imDetail.getPriceExcVat()) * imDetail.getQty();
+
+								totalAmtExc += imDetail.getPriceExcVat() * imDetail.getQty();
 
 								List<StockItem> stockList = new ArrayList<>();
 								List<StockItem> stockData = orderRepositoryJdbc
@@ -685,7 +709,12 @@ public class OrderService {
 				rateList.add(discountRate);
 
 			}
-			sum.setDiscPrice(totalDiscPerRate);
+
+			sum.setDiscPrice(totalDiscPerUnit);
+			sum.setDiscTotal(totalDisc);
+			sum.setVatTotal(totalVat);
+			sum.setNetAmtExcTotal(totalAmtExc);
+			sum.setNetAmtIncTotal(totalAmtExc + totalVat);
 			rateSum.add(sum);
 		}
 		response.setDiscountData(rateList);

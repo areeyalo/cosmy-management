@@ -283,8 +283,8 @@ const AddProuctDesc = () => {
     const handleLoadFormatExcel = () => {
 
         const data = [
-            { "Product": "WB7986", "Item_3POS": "WB7", "Product_Type": "Brassiere", "Business": "1M" },
-            { "Product": "WH9C24", "Item_3POS": "WH9", "Product_Type": "Camisole", "Business": "2L" }
+            { "Product": "WB7986", "Product_Type": "Brassiere", "Business": "1M", "Description": "Brassiere 1M รุ่น WB7986" },
+            { "Product": "WH9C24", "Product_Type": "Camisole", "Business": "2L", "Description": "Camisole 2L รุ่น WH9C24" }
         ];
 
         const worksheet = XLSX.utils.json_to_sheet(data);

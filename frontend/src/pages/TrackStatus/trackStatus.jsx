@@ -250,7 +250,7 @@ const TrackStatus = () => {
           try {
             const sale = await ApproveOrdersService.getSaleOrder(order.orderNo);
             map[order.orderNo] = sale;
-            console.log(sale)
+            //console.log(sale)
           } catch (error) {
             console.error(`Error fetching sale order for ${order.orderNo}`, error);
             map[order.orderNo] = null;
@@ -559,7 +559,7 @@ const TrackStatus = () => {
                         <Tooltip title="Order Detail">
                           <Box
                             onClick={() => {
-                              window.location.href = `order/trackstatus/detail/${row.orderNo}/step/${row.stepId_group}`;
+                              window.location.href = `../order/trackstatus/detail/${row.orderNo}/step/${row.stepId_group}`;
                             }}
                             sx={{
                               color: 'secondary.contrastText',

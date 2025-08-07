@@ -24,11 +24,12 @@ import {
     InputLabel,
 } from "@mui/material";
 import { tableCellClasses } from "@mui/material/TableCell";
-import ProductService from "../services/ProductService";
-import AlertService from "../services/AlertService";
+import ProductService from "../../../../services/ProductService";
+import AlertService from "../../../../services/AlertService";
 import Swal from "sweetalert2";
-import { showLoading, unLoading } from "../redux/action/loadingAction";
+import { showLoading, unLoading } from "../../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
+import { useParams } from "react-router-dom";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
@@ -55,10 +56,9 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
 }));
 
 const ColorUsage = () => {
+    const { productId, productName } = useParams();
     const [productData, setProductData] = useState([]);
-    const [selectedProduct, setSelectedProduct] = useState("-1");
     const [productColors, setProductColors] = useState([]);
-    const [productId, setProductId] = useState("");
     const [colorUsage, setColorUsage] = useState([]);
 
     const [color_Id, setColor_Id] = useState([]);
@@ -69,18 +69,12 @@ const ColorUsage = () => {
     const [empId, setEmpId] = useState("");
     useEffect(() => {
         setEmpId(localStorage.getItem("empId"));
+        handleSearch();
     }, []);
 
     console.log("empoyee Id:", empId);
 
     const dispatch = useDispatch();
-
-    const handleProductChange = (event, value) => {
-        if (value != null) {
-            setSelectedProduct(value.productId);
-            setProductId(value.productId);
-        }
-    };
 
     const getProductData = async () => {
         dispatch(showLoading());
@@ -121,10 +115,6 @@ const ColorUsage = () => {
             if (!result || result.length === 0) {
                 dispatch(unLoading());
                 AlertService.showMessageError("ไม่พบสีสำหรับสินค้านี้");
-
-                setTimeout(() => {
-                    window.location.reload();
-                }, 1500);
 
                 return;
 
@@ -232,8 +222,11 @@ const ColorUsage = () => {
         >
             <Grid item lg={8} md={12} sm={12} xs={12} p={1}>
                 <Breadcrumbs aria-label="breadcrumb" sx={{ padding: "1rem" }}>
-                    <Link underline="hover" color="primary.main" href={`/setting/color`}>
+                    <Link underline="hover" color="primary.main" href='#'>
                         Settings
+                    </Link>
+                    <Link underline="hover" color="primary.main" href={`/setting/products`}>
+                        Product
                     </Link>
                     <Typography color="primary.main">Manage Color</Typography>
                 </Breadcrumbs>
@@ -273,17 +266,17 @@ const ColorUsage = () => {
                                     <InputLabel id="label-select-productType" variant="subtitle1" sx={{ marginBottom: "10px" }}>
                                         สินค้า
                                     </InputLabel>
-                                    <Autocomplete
-                                        id="select-productType"
-                                        freeSolo
-                                        onChange={handleProductChange}
-                                        options={productData ? productData.map((pd) => pd) : []}
-                                        getOptionLabel={(option) => option.productName}
-                                        renderInput={(params) => (
-                                            <TextField {...params} label="กรุณาเลือก" sx={{ height: "50px", display: "flex", alignItems: "center" }} />
-                                        )}
+                                    <TextField
                                         required
-                                    />
+                                        disabled
+                                        margin="normal"
+                                        id="productName"
+                                        name="productName"
+                                        autoComplete="productName"
+                                        variant="standard"
+                                        fullWidth
+                                        value={productName}
+                                        inputProps={{ maxLength: 255 }} />
                                 </FormGroup>
                                 <Button
                                     variant="contained"
