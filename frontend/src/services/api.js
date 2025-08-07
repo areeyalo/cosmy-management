@@ -17,34 +17,34 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-      if (error.response && error.response.status === 401) {
-      const currentPath = window.location.pathname;
+// api.interceptors.response.use(
+//   (response) => response,
+//   (error) => {
+//       if (error.response && error.response.status === 401) {
+//       const currentPath = window.location.pathname;
       
-      if (currentPath !== "/login") {
-        Swal.fire({
-          icon: "warning",
-          title: "Warning",
-          text: "Session expired. Please login again!",
-          confirmButtonText: "OK",
-          allowOutsideClick: false, 
-          allowEscapeKey: false  
-        }).then((result) => {
-          if (result.isConfirmed) {
-          TokenService.removeUser();
-          sessionStorage.setItem("error_message", "Session expired. Please login again.");
-          window.location.replace("/");
-          }
-        });
-      }
+//       if (currentPath !== "/login") {
+//         Swal.fire({
+//           icon: "warning",
+//           title: "Warning",
+//           text: "Session expired. Please login again!",
+//           confirmButtonText: "OK",
+//           allowOutsideClick: false, 
+//           allowEscapeKey: false  
+//         }).then((result) => {
+//           if (result.isConfirmed) {
+//           TokenService.removeUser();
+//           sessionStorage.setItem("error_message", "Session expired. Please login again.");
+//           window.location.replace("/");
+//           }
+//         });
+//       }
 
-    }
+//     }
 
-    return Promise.reject(error);
-  }
-);
+//     return Promise.reject(error);
+//   }
+// );
 
 
 export default api;
