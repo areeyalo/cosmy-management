@@ -8,25 +8,9 @@
 	<queryString>
 		<![CDATA[]]>
 	</queryString>
-	<field name="orderno" class="java.lang.String">
+		<field name="orderno" class="java.lang.String">
 		<property name="com.jaspersoft.studio.field.name" value="orderno"/>
 		<property name="com.jaspersoft.studio.field.label" value="orderno"/>
-	</field>
-	<field name="salesorderno" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="salesorderno"/>
-		<property name="com.jaspersoft.studio.field.label" value="salesorderno"/>
-	</field>
-	<field name="ref_id" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="ref_id"/>
-		<property name="com.jaspersoft.studio.field.label" value="ref_id"/>
-	</field>
-	<field name="bus_name" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="bus_name"/>
-		<property name="com.jaspersoft.studio.field.label" value="bus_name"/>
-	</field>
-	<field name="bus_desc" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="bus_desc"/>
-		<property name="com.jaspersoft.studio.field.label" value="bus_desc"/>
 	</field>
 	<field name="style" class="java.lang.String">
 		<property name="com.jaspersoft.studio.field.name" value="style"/>
@@ -47,18 +31,6 @@
 	<field name="discount_rate" class="java.lang.Integer">
 		<property name="com.jaspersoft.studio.field.name" value="discount_rate"/>
 		<property name="com.jaspersoft.studio.field.label" value="discount_rate"/>
-	</field>
-	<field name="tot_qty" class="java.lang.Integer">
-		<property name="com.jaspersoft.studio.field.name" value="tot_qty"/>
-		<property name="com.jaspersoft.studio.field.label" value="tot_qty"/>
-	</field>
-	<field name="billing_no" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="billing_no"/>
-		<property name="com.jaspersoft.studio.field.label" value="billing_no"/>
-	</field>
-	<field name="billing_date" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="billing_date"/>
-		<property name="com.jaspersoft.studio.field.label" value="billing_date"/>
 	</field>
 	<field name="price" class="java.math.BigDecimal">
 		<property name="com.jaspersoft.studio.field.name" value="price"/>
@@ -153,7 +125,7 @@
 		<variableExpression><![CDATA[($V{sumex_net1}.add($V{sumvat1}))
         .setScale(2, java.math.RoundingMode.HALF_UP)]]></variableExpression>
 	</variable>
-	<group name="Group1" isStartNewPage="true" isReprintHeaderOnEachPage="true">
+	<group name="Group1" isReprintHeaderOnEachPage="true">
 		<groupExpression><![CDATA[$F{orderno}]]></groupExpression>
 		<groupHeader>
 			<band height="126">
@@ -177,23 +149,6 @@
 						<font fontName="SansSerif" size="11"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{orderno}]]></textFieldExpression>
-				</textField>
-				<textField>
-					<reportElement x="100" y="42" width="100" height="30" uuid="e51f3afa-66a7-4b87-9b42-f343521839e9"/>
-					<textElement verticalAlignment="Middle">
-						<font fontName="SansSerif" size="11"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$F{salesorderno}]]></textFieldExpression>
-				</textField>
-				<textField>
-					<reportElement x="446" y="10" width="99" height="30" uuid="84ef01d5-4a4d-4d0a-880b-84113f09d40b"/>
-					<textElement textAlignment="Right" verticalAlignment="Middle">
-						<font fontName="SansSerif" size="11" isBold="true"/>
-					</textElement>
-					<textFieldExpression><![CDATA[("".equals($F{bus_desc}) || "-".equals($F{bus_desc}) || $F{bus_desc} == null) &&
-	("".equals($F{bus_name}) || "-".equals($F{bus_name}) || $F{bus_name} == null)
-	? ""
-	: $F{bus_desc} + "  -  " + $F{bus_name}]]></textFieldExpression>
 				</textField>
 				<staticText>
 					<reportElement x="229" y="80" width="213" height="20" uuid="f4249bb8-0db2-4622-a782-43f01561d95d">
@@ -300,13 +255,6 @@
 					</textElement>
 					<text><![CDATA[DISCOUNT :]]></text>
 				</staticText>
-				<textField>
-					<reportElement x="303" y="42" width="50" height="30" uuid="5d9cefa1-bfe8-440f-a6b5-e2e53b87fb9f"/>
-					<textElement verticalAlignment="Middle">
-						<font fontName="SansSerif" size="11"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$F{discount_rate} + "%"]]></textFieldExpression>
-				</textField>
 				<staticText>
 					<reportElement x="233" y="10" width="40" height="30" uuid="2ecfb8f9-5db4-4030-8e17-260c338b4417"/>
 					<textElement verticalAlignment="Middle">
@@ -314,13 +262,6 @@
 					</textElement>
 					<text><![CDATA[DATE : ]]></text>
 				</staticText>
-				<textField>
-					<reportElement x="273" y="10" width="81" height="30" uuid="932e4e80-20ce-42f1-bb3e-296ec938afa3"/>
-					<textElement verticalAlignment="Middle">
-						<font fontName="SansSerif" size="11"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$F{billing_date}]]></textFieldExpression>
-				</textField>
 				<line>
 					<reportElement x="1" y="78" width="554" height="1" uuid="952600a4-456c-440a-b7fc-b03b449a4f45">
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
@@ -413,6 +354,27 @@
 						<pen lineWidth="0.5"/>
 					</graphicElement>
 				</line>
+				<staticText>
+					<reportElement x="273" y="10" width="40" height="30" uuid="3d01fd99-6d45-4fb1-a6dc-8625601e6dc8"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="11" isBold="false"/>
+					</textElement>
+					<text><![CDATA[- ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="303" y="42" width="40" height="30" uuid="c391dad9-f510-42d1-acdd-880c2b1d2568"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="11" isBold="false"/>
+					</textElement>
+					<text><![CDATA[-  %]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="100" y="42" width="90" height="30" uuid="ea0e23b3-9120-4ba6-b02d-15398786c46b"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="11" isBold="true"/>
+					</textElement>
+					<text><![CDATA[-]]></text>
+				</staticText>
 			</band>
 		</groupHeader>
 		<groupFooter>
@@ -439,7 +401,6 @@
 					</textElement>
 					<text><![CDATA[TOTAL]]></text>
 				</staticText>
-				
 				<textField pattern="#,##0.00">
 					<reportElement mode="Opaque" x="443" y="1" width="52" height="21" forecolor="#FFFFFF" backcolor="#FF4F67" uuid="02b43499-a25b-4bd6-b24c-bfd231d56eb6">
 						<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
@@ -471,29 +432,6 @@
 						<paragraph rightIndent="2"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{sumtotal_amount1}]]></textFieldExpression>
-				</textField>
-				<textField>
-					<reportElement mode="Opaque" x="36" y="1" width="70" height="21" forecolor="#FFFFFF" backcolor="#FF4F67" uuid="c6512312-900b-4f5e-9358-31f6d79d0590">
-						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
-					</reportElement>
-					<textElement textAlignment="Left" verticalAlignment="Middle">
-						<font fontName="SansSerif" size="8" isBold="true"/>
-						<paragraph leftIndent="3"/>
-					</textElement>
-					<textFieldExpression><![CDATA[(
-        ($F{bus_desc} == null || "".equals($F{bus_desc}) || "-".equals($F{bus_desc})) &&
-        ($F{bus_name} == null || "".equals($F{bus_name}) || "-".equals($F{bus_name}))
-    )
-    ? "-" 
-    : (
-        ($F{bus_desc} == null || "".equals($F{bus_desc}) || "-".equals($F{bus_desc})) 
-        ? $F{bus_name} 
-        : (
-            ($F{bus_name} == null || "".equals($F{bus_name}) || "-".equals($F{bus_name})) 
-            ? $F{bus_desc} 
-            : $F{bus_desc} + " - " + $F{bus_name} 
-        )
-    )]]></textFieldExpression>
 				</textField>
 				<textField>
 					<reportElement mode="Opaque" x="107" y="1" width="40" height="21" forecolor="#FFFFFF" backcolor="#FF4F67" uuid="66f09b53-03d3-4620-bf0b-11a5124668ad"/>
@@ -631,6 +569,18 @@
 						<pen lineWidth="0.5"/>
 					</graphicElement>
 				</line>
+				<staticText>
+					<reportElement mode="Opaque" x="36" y="1" width="70" height="21" forecolor="#FFFFFF" backcolor="#FF4F67" uuid="b5372684-d5e2-4bb2-bad6-8d7076e5eaee">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="8" isBold="true"/>
+						<paragraph leftIndent="3"/>
+					</textElement>
+					<text><![CDATA[-]]></text>
+				</staticText>
 			</band>
 		</groupFooter>
 	</group>

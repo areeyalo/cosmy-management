@@ -413,7 +413,7 @@
 		<groupFooter>
 			<band height="38">
 				<textField pattern="#,##0.00" isBlankWhenNull="true">
-					<reportElement mode="Opaque" x="188" y="1" width="80" height="21" backcolor="#92D14F" uuid="156bb5d9-f9d8-4028-9e6c-de579465b9d2">
+					<reportElement mode="Opaque" x="188" y="1" width="80" height="21" backcolor="#81d4fa" uuid="156bb5d9-f9d8-4028-9e6c-de579465b9d2">
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 						<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
 					</reportElement>
@@ -423,7 +423,7 @@
 					</textElement>
 				</textField>
 				<staticText>
-					<reportElement mode="Opaque" x="1" y="1" width="35" height="21" backcolor="#92D14F" uuid="2e06b476-3855-4f6b-bb34-404306c27f37">
+					<reportElement mode="Opaque" x="1" y="1" width="35" height="21" backcolor="#81d4fa" uuid="2e06b476-3855-4f6b-bb34-404306c27f37">
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
 						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
@@ -435,7 +435,7 @@
 					<text><![CDATA[TOTAL]]></text>
 				</staticText>
 				<textField pattern="#,##0.00">
-					<reportElement mode="Opaque" x="443" y="1" width="52" height="21" backcolor="#92D14F" uuid="02b43499-a25b-4bd6-b24c-bfd231d56eb6">
+					<reportElement mode="Opaque" x="443" y="1" width="52" height="21" backcolor="#81d4fa" uuid="02b43499-a25b-4bd6-b24c-bfd231d56eb6">
 						<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
 					</reportElement>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
@@ -445,7 +445,7 @@
 					<textFieldExpression><![CDATA[$V{sumvat1}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00">
-					<reportElement mode="Opaque" x="387" y="1" width="56" height="21" backcolor="#92D14F" uuid="a2be0609-bd20-4dfe-8666-eecffca87b8e">
+					<reportElement mode="Opaque" x="387" y="1" width="56" height="21" backcolor="#81d4fa" uuid="a2be0609-bd20-4dfe-8666-eecffca87b8e">
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 						<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
 					</reportElement>
@@ -456,7 +456,7 @@
 					<textFieldExpression><![CDATA[$V{sumex_net1}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00">
-					<reportElement mode="Opaque" x="495" y="1" width="60" height="21" backcolor="#92D14F" uuid="b077ba2c-eba4-49b8-a7dd-e2c20638f03c">
+					<reportElement mode="Opaque" x="495" y="1" width="60" height="21" backcolor="#81d4fa" uuid="b077ba2c-eba4-49b8-a7dd-e2c20638f03c">
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 						<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
 					</reportElement>
@@ -467,7 +467,7 @@
 					<textFieldExpression><![CDATA[$V{sumtotal_amount1}]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement mode="Opaque" x="36" y="1" width="70" height="21" backcolor="#92D14F" uuid="c6512312-900b-4f5e-9358-31f6d79d0590">
+					<reportElement mode="Opaque" x="36" y="1" width="70" height="21" backcolor="#81d4fa" uuid="c6512312-900b-4f5e-9358-31f6d79d0590">
 						<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
 					</reportElement>
 					<textElement textAlignment="Left" verticalAlignment="Middle">
@@ -477,7 +477,7 @@
 					<textFieldExpression><![CDATA[$F{bus_desc} + "  -  " + $F{bus_name}]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement mode="Opaque" x="107" y="1" width="40" height="21" backcolor="#92D14F" uuid="66f09b53-03d3-4620-bf0b-11a5124668ad"/>
+					<reportElement mode="Opaque" x="107" y="1" width="40" height="21" backcolor="#81d4fa" uuid="66f09b53-03d3-4620-bf0b-11a5124668ad"/>
 					<box>
 						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 						<leftPen lineStyle="Solid"/>
@@ -490,7 +490,7 @@
 					<textFieldExpression><![CDATA[$V{req_qty1}]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement mode="Opaque" x="147" y="1" width="40" height="21" backcolor="#92D14F" uuid="00562f25-2583-4ca6-adcd-443abd58c821"/>
+					<reportElement mode="Opaque" x="147" y="1" width="40" height="21" backcolor="#81d4fa" uuid="00562f25-2583-4ca6-adcd-443abd58c821"/>
 					<box>
 						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 						<leftPen lineStyle="Solid"/>
@@ -503,7 +503,7 @@
 					<textFieldExpression><![CDATA[$V{cf_qty1}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00">
-					<reportElement mode="Opaque" x="268" y="1" width="60" height="21" backcolor="#92D14F" uuid="d4202b33-d552-4857-9f6a-0a11a3441e1d">
+					<reportElement mode="Opaque" x="268" y="1" width="60" height="21" backcolor="#81d4fa" uuid="d4202b33-d552-4857-9f6a-0a11a3441e1d">
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 						<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
 					</reportElement>
@@ -514,7 +514,7 @@
 					<textFieldExpression><![CDATA[$V{sumex_amt1}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00">
-					<reportElement mode="Opaque" x="328" y="1" width="58" height="21" backcolor="#92D14F" uuid="8ccea4e9-3b17-42ad-a7a5-dac5051d70e7">
+					<reportElement mode="Opaque" x="328" y="1" width="58" height="21" backcolor="#81d4fa" uuid="8ccea4e9-3b17-42ad-a7a5-dac5051d70e7">
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 						<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
 					</reportElement>
