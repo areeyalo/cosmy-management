@@ -401,38 +401,65 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 	@Override
 	public List<OrderNoPrintQuotationReportDTO> PrintQuotationNoItemsReportByOrderNo(String orderno) {
 
-		String sSql = "    SELECT DISTINCT " +
-				"        dd.ORDER_NO AS orderno, " +
-				"        ISNULL(LEFT(d.MATERIAL, 6), dd.STYLE) AS style, " +
-				"        ISNULL(LEFT(d.MATERIAL, 10), dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR) AS items, " +
-				"        dd.REQ_QTY AS req_qty, " +
-				"        CASE  WHEN ISNULL(d.CUM_CF_QTY, 0) != ISNULL(dd.REQ_QTY, 0) THEN ISNULL(dd.REQ_QTY, 0) - ISNULL(d.CUM_CF_QTY, 0)   "
-				+
-				"		 ELSE ISNULL(d.CUM_CF_QTY, 0)    " +
-				"		 END AS cf_qty,    " +
-				"        CAST(0 AS INT) AS discount_rate, " +
-				"        CASE " +
-				"            WHEN h.billing_date IS NULL THEN '-' " +
-				"            ELSE FORMAT(CONVERT(DATE, h.billing_date, 103), 'dd.MM.yyyy') " +
-				"        END AS billing_date, " +
-				"        dd.PRICE_INCVAT AS price, " +
-				"        dd.PRICE_EXCVAT AS price_excvat, " +
-				"        CAST(0 AS DECIMAL(18, 2)) AS ex_amount, " +
-				"        CAST(0 AS DECIMAL(18, 2)) AS ex_discount, " +
-				"        CAST(0 AS DECIMAL(18, 2)) AS ex_net, " +
-				"        CAST(0 AS DECIMAL(18, 2)) AS vat, " +
-				"        CAST(0 AS DECIMAL(18, 2)) AS total_amount " +
-				"    FROM cosmy_online.dbo.cmy_demand_order_d dd " +
-				"    INNER JOIN cosmy_online.dbo.cmy_demand_order_h dh ON dd.ORDER_NO = dh.ORDER_NO " +
-				"    LEFT JOIN cosmy_online.dbo.cm_sap_sales_order_d d ON d.order_no = dd.order_no " +
-				"        AND LEFT(d.MATERIAL, 10) = dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR " +
-				"    LEFT JOIN cosmy_online.dbo.cm_sap_sales_order_h h ON d.ORDER_NO = h.ORDER_NO " +
-				"        AND d.SALES_NUMBER = h.SALES_ORDER_NO " +
-				"    LEFT JOIN cosmy_online.dbo.cm_mas_prodgrp_code pc ON LEFT(d.MATERIAL, 3) = pc.PRODGRP_CODE " +
-				"    LEFT JOIN cosmy_online.dbo.cm_mas_business mb ON pc.BUS_NAME = mb.BUS_NAME " +
-				"    WHERE dh.STEP_ID >= 50 AND dh.STEP_ID != 99 " +
-				"         AND d.CUM_CF_QTY  != dd.REQ_QTY " +
-				"        AND dd.ORDER_NO = ? ";
+		String sSql = ""
+				+ "WITH ItemSummary AS (\n"
+				+ "    SELECT\n"
+				+ "        dd.ORDER_NO,\n"
+				+ "        item_code = dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR,\n"
+				+ "        req_qty_total = MAX(dd.REQ_QTY),\n"
+				+ "        got_qty_total = SUM(ISNULL(d.CUM_CF_QTY,0))\n"
+				+ "    FROM cosmy_online.dbo.cmy_demand_order_d dd\n"
+				+ "    INNER JOIN cosmy_online.dbo.cmy_demand_order_h dh \n"
+				+ "        ON dd.ORDER_NO = dh.ORDER_NO\n"
+				+ "    LEFT JOIN cosmy_online.dbo.cm_sap_sales_order_d d \n"
+				+ "        ON d.order_no = dd.order_no\n"
+				+ "        AND LEFT(d.MATERIAL, 10) = dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR\n"
+				+ "    WHERE dh.STEP_ID >= 50 AND dh.STEP_ID != 99\n"
+				+ "    AND dd.ORDER_NO = ?\n"
+				+ "    GROUP BY dd.ORDER_NO, dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR\n"
+				+ "    HAVING SUM(ISNULL(d.CUM_CF_QTY,0)) < MAX(dd.REQ_QTY)\n"
+				+ ")\n"
+				+ "SELECT DISTINCT   \n"
+				+ "    dd.ORDER_NO AS orderno,   \n"
+				+ "    ISNULL(LEFT(d.MATERIAL, 6), dd.STYLE) AS style,   \n"
+				+ "    ISNULL(LEFT(d.MATERIAL, 10), dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR) AS items,   \n"
+				+ "    dd.REQ_QTY AS req_qty,   \n"
+				+ "    CASE  \n"
+				+ "        WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0  \n"
+				+ "        ELSE ISNULL(dd.REQ_QTY, 0) - ISNULL(d.CUM_CF_QTY, 0)  \n"
+				+ "    END AS cf_qty,   \n"
+				+ "    CAST(0 AS INT) AS discount_rate,    \n"
+				+ "    ROW_NUMBER() OVER (\n"
+				+ "        PARTITION BY dd.ORDER_NO,LEFT(d.MATERIAL, 10), dd.PRICE_INCVAT   \n"
+				+ "        ORDER BY dd.ORDER_NO   \n"
+				+ "    ) AS row_no,   \n"
+				+ "    CASE   \n"
+				+ "        WHEN h.billing_date IS NULL THEN '-'   \n"
+				+ "        ELSE FORMAT(CONVERT(DATE, h.billing_date, 103), 'dd.MM.yyyy')   \n"
+				+ "    END AS billing_date,   \n"
+				+ "    dd.PRICE_INCVAT AS price,   \n"
+				+ "    dd.PRICE_EXCVAT AS price_excvat,   \n"
+				+ "    CAST(0 AS DECIMAL(18, 2)) AS ex_amount,   \n"
+				+ "    CAST(0 AS DECIMAL(18, 2)) AS ex_discount,   \n"
+				+ "    CAST(0 AS DECIMAL(18, 2)) AS ex_net,   \n"
+				+ "    CAST(0 AS DECIMAL(18, 2)) AS vat,   \n"
+				+ "    CAST(0 AS DECIMAL(18, 2)) AS total_amount\n"
+				+ "FROM cosmy_online.dbo.cmy_demand_order_d dd\n"
+				+ "INNER JOIN ItemSummary s\n"
+				+ "    ON dd.ORDER_NO = s.ORDER_NO\n"
+				+ "    AND dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR = s.item_code\n"
+				+ "INNER JOIN cosmy_online.dbo.cmy_demand_order_h dh \n"
+				+ "    ON dd.ORDER_NO = dh.ORDER_NO\n"
+				+ "LEFT JOIN cosmy_online.dbo.cm_sap_sales_order_d d \n"
+				+ "    ON d.order_no = dd.order_no\n"
+				+ "    AND LEFT(d.MATERIAL, 10) = dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR\n"
+				+ "LEFT JOIN cosmy_online.dbo.cm_sap_sales_order_h h \n"
+				+ "    ON d.ORDER_NO = h.ORDER_NO   \n"
+				+ "    AND d.SALES_NUMBER = h.SALES_ORDER_NO\n"
+				+ "LEFT JOIN cosmy_online.dbo.cm_mas_prodgrp_code pc \n"
+				+ "    ON LEFT(d.MATERIAL, 3) = pc.PRODGRP_CODE   \n"
+				+ "LEFT JOIN cosmy_online.dbo.cm_mas_business mb \n"
+				+ "    ON pc.BUS_NAME = mb.BUS_NAME;";
 
 		List<Object> params = new ArrayList<>();
 		params.add(orderno);
