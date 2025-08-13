@@ -37,7 +37,7 @@ import useScrollTrigger from "@mui/material/useScrollTrigger";
 import AutoGraphIcon from "@mui/icons-material/AutoGraph";
 import Avatar from "../../../components/@extends/Avatar";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
-import { Outlet, useNavigate  } from "react-router-dom";
+import { Outlet, useNavigate } from "react-router-dom";
 import authendService from "../../../services/AuthenService";
 import PaidIcon from '@mui/icons-material/Paid';
 import StoreIcon from '@mui/icons-material/Store';
@@ -61,6 +61,7 @@ import PublishedWithChangesIcon from '@mui/icons-material/PublishedWithChanges';
 import TimelineIcon from '@mui/icons-material/Timeline';
 import DrawIcon from '@mui/icons-material/Draw';
 import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
+import RoomPreferencesIcon from '@mui/icons-material/RoomPreferences';
 
 const modalStyle = {
   position: "absolute",
@@ -104,18 +105,18 @@ const NavbarContent = (props) => {
 
   const getPageByRoleName = async (role) => {  // Corrected typo here
     dispatch(showLoading());
-      let result = await PageService.getPageByRoleName(role).catch((error) => {
-        if (error?.status === 401) {
-            return null;
-        } else {
-            AlertService.showMessageError(error.message);
-            return null;
-        }
-        });
-      if (result) {
-        setMenuData(result);
+    let result = await PageService.getPageByRoleName(role).catch((error) => {
+      if (error?.status === 401) {
+        return null;
+      } else {
+        AlertService.showMessageError(error.message);
+        return null;
       }
-      dispatch(unLoading());
+    });
+    if (result) {
+      setMenuData(result);
+    }
+    dispatch(unLoading());
   };
 
   const handleDrawerOpen = () => {
@@ -152,7 +153,8 @@ const NavbarContent = (props) => {
     AddPhotoAlternateIcon: <AddPhotoAlternateIcon />,
     TimelineIcon: <TimelineIcon />,
     PublishedWithChangesIcon: <PublishedWithChangesIcon />,
-    DrawIcon: <DrawIcon />
+    DrawIcon: <DrawIcon />,
+    RoomPreferencesIcon: <RoomPreferencesIcon />
   };
 
   const menuList = [
@@ -245,8 +247,16 @@ const NavbarContent = (props) => {
       name: "Update Bill",
       link: "/docflow",
       icon: <PublishedWithChangesIcon />
-    }
+    },
   ]
+
+  const menusettingBusiness = [
+    {
+      name: "Manage Busibess",
+      link: "/setting/business",
+      icon: <RoomPreferencesIcon />
+    }
+  ];
 
   const DrawerHeader = styled("div")(({ theme }) => ({
     display: "flex",
@@ -286,8 +296,8 @@ const NavbarContent = (props) => {
   }
 
   const handleSelectRole = (roleId, roleName) => {
-    localStorage.setItem("role", roleName); 
-    localStorage.setItem("roleId", roleId); 
+    localStorage.setItem("role", roleName);
+    localStorage.setItem("roleId", roleId);
     window.location.reload();
     getPageByRoleName(roleName);
   }
@@ -424,7 +434,7 @@ const NavbarContent = (props) => {
                   .sort((a, b) => a.lineNo - b.lineNo)
                   .map((page, pageIndex) => (
                     <ListItem key={page.lineNo} disablePadding sx={{ "&:hover": { color: "primary.main" } }}>
-                     <ListItemButton
+                      <ListItemButton
                         href={page.pagePath}
                         sx={{
                           backgroundColor: linkname === page.pagePath ? "primary.main" : "white",

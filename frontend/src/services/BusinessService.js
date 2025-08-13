@@ -33,9 +33,55 @@ const getBusinessAllData = async () => {
         });
 };
 
+const getBusinessAllSearch = async (pageNo, pageSize, search) => {
+    //http://localhost:8082/api/business/list/query?pageNo=0&pageSize=10&sortBy=busId
+    return await api
+        .get(`/api/business/list/query`, {
+            params: { pageNo, pageSize, sortBy: 'busId', search },
+            headers: headers
+        })
+        .then((response) => {
+            return response.data;
+        })
+        .catch((error) => {
+            console.log(error.response);
+            return Promise.reject(error.response.data);
+        });
+};
+
+const updateFlagDel = async (body, empId) => {
+    try {
+        const response = await api.put(`/api/business/update/setflagdel?empId=${empId}`, body, { headers: headers });
+        return response.data;
+    } catch (error) {
+        if (error.response && error.response.data) {
+            console.log(error.response.data);
+            return Promise.reject(error.response.data);
+        } else {
+            console.error(error);
+            return Promise.reject('An error occurred while updating the flagDel status.');
+        }
+    }
+};
+
+const updateBusinessData  = async (datas) => {
+    return await api
+        .put(`/api/business/updatedata`, datas, { headers: headers })
+        .then((response) => {
+            return response.data;
+        })
+        .catch((error) => {
+            console.log(error.response);
+            return Promise.reject(error.response.data);
+        });
+};
+
 const BusinessService = {
     getBusinessData,
-    getBusinessAllData
+    getBusinessAllData,
+    getBusinessAllSearch,
+    updateFlagDel,
+    updateBusinessData 
 };
 
 export default BusinessService;
