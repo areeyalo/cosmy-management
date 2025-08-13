@@ -224,7 +224,7 @@ const AddCompany = () => {
                             error={isSubmitted && !companyName}
                             helperText={isSubmitted && !companyName ? "กรุณากรอกชื่อบริษัท" : ""}
                             value={companyName}
-                            onChange={(e) => setCompanyName(removeSpecialCharacters(e.target.value))}
+                            onChange={(e) => setCompanyName(e.target.value)}
                             inputProps={{ maxLength: 200 }}
                         />
                     </Box>
@@ -243,7 +243,7 @@ const AddCompany = () => {
                             error={isSubmitted && !companyDesc}
                             helperText={isSubmitted && !companyDesc ? "กรุณากรอกรายละเอียดบริษัท" : ""}
                             value={companyDesc}
-                            onChange={(e) => setCompanyDesc(removeSpecialCharacters(e.target.value))}
+                            onChange={(e) => setCompanyDesc(e.target.value)}
                             inputProps={{ maxLength: 200 }}
                         />
                     </Box>
@@ -263,7 +263,7 @@ const AddCompany = () => {
                             error={isSubmitted && !customerSAP}
                             helperText={isSubmitted && !customerSAP ? "กรุณากรอก Customer SAP" : ""}
                             value={customerSAP}
-                            onChange={(e) => setcustomerSAP(removeSpecialCharacters(e.target.value))}
+                            onChange={(e) => setcustomerSAP(formatPostCode(e.target.value))}
                             inputProps={{ maxLength: 50 }}
                         />
                     </Box>
@@ -358,7 +358,7 @@ const AddCompany = () => {
                                     error={isSubmitted && !shipAddress}
                                     helperText={isSubmitted && !shipAddress ? "กรุณากรอก สถานที่อยู่" : ""}
                                     value={shipAddress}
-                                    onChange={(e) => setShipAddress(removeSpecialCharacters(e.target.value))}
+                                    onChange={(e) => setShipAddress(e.target.value)}
                                     inputProps={{ maxLength: 200 }}
                                 />
                             </Box>
@@ -377,7 +377,7 @@ const AddCompany = () => {
                                     error={isSubmitted && !shipDistrict}
                                     helperText={isSubmitted && !shipDistrict ? "กรุณากรอก เขต" : ""}
                                     value={shipDistrict}
-                                    onChange={(e) => setShipDistrict(removeSpecialCharacters(e.target.value))}
+                                    onChange={(e) => setShipDistrict(e.target.value)}
                                     inputProps={{ maxLength: 200 }}
                                 />
                             </Box>
@@ -396,7 +396,7 @@ const AddCompany = () => {
                                     error={isSubmitted && !shipProvince}
                                     helperText={isSubmitted && !shipProvince ? "กรุณากรอก จังหวัด" : ""}
                                     value={shipProvince}
-                                    onChange={(e) => setShipProvince(removeSpecialCharacters(e.target.value))}
+                                    onChange={(e) => setShipProvince(e.target.value)}
                                     inputProps={{ maxLength: 200 }}
                                 />
                             </Box>
