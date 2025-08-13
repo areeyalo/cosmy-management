@@ -2,6 +2,7 @@ package com.business.cosmy.controller;
 
 import java.math.BigInteger;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -27,6 +28,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.business.cosmy.dto.BusThreePos;
 import com.business.cosmy.dto.ProductColorDTO;
 import com.business.cosmy.dto.ProductDTO;
+import com.business.cosmy.dto.ProductGroupCodeResponse;
 import com.business.cosmy.dto.ProductImageDTO;
 import com.business.cosmy.dto.ProductResponse;
 import com.business.cosmy.entity.ColorInactive;
@@ -297,6 +299,32 @@ public class ProductController {
 			@RequestBody List<ColorInactive> updateData) {
 		List<ColorInactive> response = productService.saveOrUpdateProductColorFlagDel(productId, updateData);
 		return ResponseEntity.ok(response);
+	}
+
+	@GetMapping("list-product-group-code")
+	public ResponseEntity<?> getListProductGroupCode() throws CustomException {
+		try {
+			List<ProductGroupCode> prd = productGroupCodeService.findAll();
+			List<ProductGroupCodeResponse> new_prd = new ArrayList<>();
+
+			int index = 1;
+			for (ProductGroupCode p : prd) {
+				ProductGroupCodeResponse res = new ProductGroupCodeResponse();
+				res.setProdgrpCodeId(p.getProdgrpCodeId());
+				res.setProdgrpCode(p.getProdgrpCode());
+				res.setBusName(p.getBusName());
+				res.setFlagDel(p.getFlagDel());
+				res.setCreatedOn(p.getCreatedOn());
+				res.setCreatedBy(p.getCreatedBy());
+				res.setProductTypeId(p.getProductTypeId());
+				res.setSortIndex(index);
+				index++;
+				new_prd.add(res);
+			}
+			return ResponseEntity.ok(new_prd);
+		} catch (Exception e) {
+			throw new CustomException("Cannot find Product Group Code: " + e.getMessage());
+		}
 	}
 
 }

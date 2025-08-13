@@ -1,5 +1,7 @@
 package com.business.cosmy.entity;
 
+import java.util.List;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -32,5 +34,7 @@ public class Business {
     
     @Column(name = "PRODCUT_TYPE_ID")
     private Integer prodcutTypeId;
+
+   // private List<ProductGroupCode> productGroupCodeList;
 
 }
