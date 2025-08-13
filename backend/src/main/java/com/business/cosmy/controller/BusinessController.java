@@ -8,12 +8,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.business.cosmy.dto.BusinessDTO;
 import com.business.cosmy.dto.BusinessGroupCodeResponse;
 import com.business.cosmy.dto.BusinessResponse;
 import com.business.cosmy.entity.Business;
@@ -38,6 +40,16 @@ public class BusinessController {
 	public ResponseEntity<List<Business>> getAllBusiness() throws CustomException {
 		try {
 			List<Business> result = businessService.findAllBusiness();
+			return ResponseEntity.ok(result);
+		} catch (Exception e) {
+			throw new CustomException("Cannot Get List Business Data: " + e.getMessage());
+		}
+	}
+
+	@GetMapping("/list/all-active")
+	public ResponseEntity<List<Business>> findAllBusinessActive() throws CustomException {
+		try {
+			List<Business> result = businessService.findAllBusinessActive();
 			return ResponseEntity.ok(result);
 		} catch (Exception e) {
 			throw new CustomException("Cannot Get List Business Data: " + e.getMessage());
@@ -90,6 +102,42 @@ public class BusinessController {
 			return ResponseEntity.ok("success");
 		} catch (Exception e) {
 			throw new CustomException("Cannot Set Flag Del : " + e.getMessage());
+		}
+	}
+
+	@PostMapping("/saveorupdate")
+	public ResponseEntity<Business> saveOrUpdate(@RequestBody BusinessResponse business, @RequestParam String empId)
+			throws CustomException {
+		try {
+			// check business
+			Business chk_bus = businessService.findByBusName(business.getBusName());
+			if (chk_bus == null) {
+				business.setFlagDel(false);
+				Business result = businessService.saveOrUpdate(business, empId);
+
+				// CLEAR DATA in [CM_MAS_PRODGRP_CODE]
+				productGroupCodeService.clearProductCodeByBusiness(business.getBusName());
+
+				// Edit [BUS_NAME] & [PRODCUT_TYPE_ID] in [CM_MAS_PRODGRP_CODE]
+				String whereProductCode = "";
+				for (ProductGroupCode pd : business.getListProductGroupCode()) {
+					if (whereProductCode.equals("")) {
+						whereProductCode += "'" + pd.getProdgrpCode() + "'";
+					} else {
+						whereProductCode += ",'" + pd.getProdgrpCode() + "'";
+					}
+				}
+
+				int suc = productGroupCodeService.updateProductCodeByBusiness(business.getBusName(),
+						business.getProductTypeId(), whereProductCode);
+
+				return ResponseEntity.ok(result);
+			} else {
+				throw new CustomException("มีข้อมูลนี้ในระบบแล้ว!!");
+			}
+
+		} catch (Exception e) {
+			throw new CustomException("Cannot Add Business Data: " + e.getMessage());
 		}
 	}
 

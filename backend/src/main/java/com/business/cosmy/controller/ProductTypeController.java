@@ -38,6 +38,16 @@ public class ProductTypeController {
 		}
 	}
 
+	@GetMapping("/list/all-active")
+	public ResponseEntity<List<ProductType>> getAllProductTypeActive() throws CustomException {
+		try {
+			List<ProductType> result = productTypeService.findAllActiveProductType();
+			return ResponseEntity.ok(result);
+		} catch (Exception e) {
+			throw new CustomException("Cannot Get List ProductType Data: " + e.getMessage());
+		}
+	}
+
 	@GetMapping("/list")
 	public ResponseEntity<List<ProductTypeResponse>> getAllProductTypes() throws CustomException {
 		try {

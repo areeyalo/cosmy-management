@@ -14,6 +14,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.business.cosmy.entity.Business;
+import com.business.cosmy.entity.ProductType;
 import com.business.cosmy.repositories.jdbc.BusinessRepositoryJdbc;
 
 import jakarta.transaction.Transactional;
@@ -87,6 +88,64 @@ public class BusinessRepositoryJdbcImpl implements BusinessRepositoryJdbc {
     }
 
     @Override
+    public Page<Business> findAllActive(Pageable pageable, String search) {
+        String baseSql = "SELECT * FROM CM_MAS_BUSINESS AS B ";
+        baseSql += "WHERE FLAG_DEL = 0 ";
+
+        List<Object> params = new ArrayList<>();
+
+        if (search != null && !search.trim().isEmpty()) {
+            baseSql += "AND ( BUS_NAME LIKE ? "
+                    + "OR BUS_DESC LIKE ? ) ";
+
+            String searchPattern = "%" + search + "%";
+            params.add(searchPattern);
+            params.add(searchPattern);
+        }
+
+        // Ensure sorting by customerId by default
+        String sortClause = pageable.getSort().isSorted() ? pageable.getSort().stream()
+                .map(order -> {
+                    switch (order.getProperty()) {
+                        case "busId":
+                            return "BUS_ID " + order.getDirection().name();
+                        case "busName":
+                            return "BUS_NAME " + order.getDirection().name();
+                        default:
+                            throw new IllegalArgumentException("Invalid sort field: " + order.getProperty());
+                    }
+                }).collect(Collectors.joining(", "))
+                : "BUS_ID ASC";
+
+        baseSql += " ORDER BY " + sortClause + " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
+
+        params.add(pageable.getPageNumber() * pageable.getPageSize());
+        params.add(pageable.getPageSize());
+
+        List<Business> busList = new ArrayList<>();
+
+        try {
+            busList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(Business.class),
+                    params.toArray());
+        } catch (DataAccessException e) {
+            System.out.println(e);
+        }
+
+        String countSql = "SELECT COUNT(*) FROM CM_MAS_BUSINESS ";
+        countSql += "WHERE FLAG_DEL = 0 ";
+
+        if (search != null && !search.trim().isEmpty()) {
+            countSql += "AND ( BUS_NAME LIKE ? "
+                    + "OR BUS_DESC LIKE ? ) ";
+        }
+
+        int total = jdbcTemplate.queryForObject(countSql, Integer.class,
+                params.subList(0, params.size() - 2).toArray());
+
+        return new PageImpl<>(busList, pageable, total);
+    }
+
+    @Override
     public int findBusIdByProductCode(String productCode) {
         String sql = "SELECT [BUS_ID] FROM [dbo].[CM_MAS_BUSINESS] AS mb";
         sql += " INNER JOIN [dbo].[CM_MAS_PRODGRP_CODE] AS pd ";
@@ -105,6 +164,23 @@ public class BusinessRepositoryJdbcImpl implements BusinessRepositoryJdbc {
         }
 
         return maxValue;
+    }
+
+    @Override
+    public List<Business> findAllActive() {
+        String baseSql = " SELECT [BUS_ID],[BUS_NAME],[BUS_DESC],[FLAG_DEL],[PRODCUT_TYPE_ID] "
+                + " FROM [dbo].[CM_MAS_BUSINESS] "
+                + " WHERE [FLAG_DEL] = 0 "
+                + " ORDER BY [BUS_ID] ASC";
+
+        List<Business> businessList = new ArrayList<>();
+
+        try {
+            businessList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(Business.class));
+        } catch (DataAccessException e) {
+            System.out.println(e);
+        }
+        return businessList;
     }
 
 }
