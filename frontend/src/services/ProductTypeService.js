@@ -21,10 +21,20 @@ const getProductTypeData = async (pageNo, pageSize, search) => {
         });
 };
 
-
 const getProductTypeAllData = async () => {
     return await api
         .get(`/api/producttype/list/all`, { headers: headers })
+        .then((response) => {
+            return response.data;
+        })
+        .catch((error) => {
+            return Promise.reject(error.response.data);
+        });
+};
+
+const getProductTypeAllActiveData = async () => {
+    return await api
+        .get(`/api/producttype/list/all-active`, { headers: headers })
         .then((response) => {
             return response.data;
         })
@@ -67,6 +77,7 @@ const updateIsCalDiscountRate = async (body, empId) => {
 const ProductTypeService = {
     getProductTypeData,
     getProductTypeAllData,
+    getProductTypeAllActiveData,
     updateFlagDel,
     updateIsCalDiscountRate
 };

@@ -21,10 +21,20 @@ const getBusinessData = async (pageNo, pageSize, search) => {
         });
 };
 
-
 const getBusinessAllData = async () => {
     return await api
         .get(`/api/business/list/all`, { headers: headers })
+        .then((response) => {
+            return response.data;
+        })
+        .catch((error) => {
+            return Promise.reject(error.response.data);
+        });
+};
+
+const getBusinessAllActiveData = async () => {
+    return await api
+        .get(`/api/business/list/all-active`, { headers: headers })
         .then((response) => {
             return response.data;
         })
@@ -64,9 +74,22 @@ const updateFlagDel = async (body, empId) => {
     }
 };
 
-const updateBusinessData  = async (datas) => {
+const updateBusinessData = async (datas) => {
     return await api
         .put(`/api/business/updatedata`, datas, { headers: headers })
+        .then((response) => {
+            return response.data;
+        })
+        .catch((error) => {
+            console.log(error.response);
+            return Promise.reject(error.response.data);
+        });
+};
+
+const saveOrUpdateBusiness = async (body, empId) => {
+
+    return await api
+        .post(`/api/business/saveorupdate?empId=${empId}`, body, { headers: headers })
         .then((response) => {
             return response.data;
         })
@@ -79,9 +102,11 @@ const updateBusinessData  = async (datas) => {
 const BusinessService = {
     getBusinessData,
     getBusinessAllData,
+    getBusinessAllActiveData,
     getBusinessAllSearch,
     updateFlagDel,
-    updateBusinessData 
+    updateBusinessData,
+    saveOrUpdateBusiness
 };
 
 export default BusinessService;

@@ -7,9 +7,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.business.cosmy.dto.ProductTypeResponse;
-import com.business.cosmy.entity.Business;
 import com.business.cosmy.entity.ProductType;
 import com.business.cosmy.repositories.ProductTypeRepository;
+import com.business.cosmy.repositories.jdbc.ProductTypeRepositoryJdbc;
 import com.business.cosmy.utils.DatabaseLogger;
 
 @Service
@@ -19,10 +19,17 @@ public class ProductTypeService {
 	private ProductTypeRepository productTypeRepository;
 
 	@Autowired
+	private ProductTypeRepositoryJdbc productTypeRepositoryJdbc;
+
+	@Autowired
 	DatabaseLogger databaseLogger;
 
 	public List<ProductType> findAllProductType() {
 		return productTypeRepository.findAll();
+	}
+
+	public List<ProductType> findAllActiveProductType() {
+		return productTypeRepositoryJdbc.findAllActive();
 	}
 
 	public ProductType findByProductTypeId(Integer productTypeId) {
