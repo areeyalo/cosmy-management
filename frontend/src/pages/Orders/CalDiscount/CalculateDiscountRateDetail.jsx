@@ -176,6 +176,7 @@ const CalculateDiscountRateDetail = () => {
                             setDiscountData(discountData);
                             setDisplaySummaryData(discountData.displaySummaryData);
                             setStepId(discountData.stepId);
+                            dispatch(unLoading());
                         }
                     }
                 });
@@ -183,7 +184,7 @@ const CalculateDiscountRateDetail = () => {
             } else if (checkTotal.typeCal == 0 && checkTotal.typeNocal == 0) {
                 Swal.fire({
                     title: "แจ้งเตือน !",
-                    html: `ออเดอร์นี้ไม่มีสินค้าที่สามารถคำนวณส่วนลดได้ ต้องการดำเนินการต่อโดยออเดอร์นี้จะอยู่ที่ <span style="color:red;">ขั้นตอนยืนยันออเดอร์</span> หรือไม่ ?`,
+                    html: `ออเดอร์นี้เป็นออเดอร์ที่ไม่มีสต็อกสินค้า ต้องการดำเนินการต่อโดยออเดอร์นี้จะอยู่ที่ <span style="color:red;">ขั้นตอนยืนยันออเดอร์</span> หรือไม่ ?`,
                     icon: "error",
                     confirmButtonText: "ยืนยัน",
                     showCancelButton: true,
