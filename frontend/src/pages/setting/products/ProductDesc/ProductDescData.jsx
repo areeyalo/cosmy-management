@@ -140,7 +140,7 @@ const ProductDescData = (props) => {
 
   const getProductTypeData = async () => {
     dispatch(showLoading());
-    let result = await ProductTypeService.getProductTypeAllData().catch((error) => {
+    let result = await ProductTypeService.getProductTypeAllActiveData().catch((error) => {
       if (error?.status === 401) {
         return null;
       } else {
@@ -395,7 +395,7 @@ const ProductDescData = (props) => {
                 sx={{
                   objectFit: "scale-down",
                   maxHeight: "150px",
-                  width: "80%"
+                  width: "90%"
                 }}
                 onError={(e) => {
                   e.target.onerror = null;
@@ -535,7 +535,6 @@ const ProductDescData = (props) => {
                   required
                   error={isSubmitted && selectedProductType === '-1'}
                 >
-                  <MenuItem value="-1">กรุณาเลือก</MenuItem>
                   {productTypeData.map((pdty) => (
                     <MenuItem value={pdty.productTypeId}>{pdty.productTypeName}</MenuItem>
                   ))}

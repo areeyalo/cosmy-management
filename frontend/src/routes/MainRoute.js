@@ -3,7 +3,7 @@ import Loadable from "../components/third-party/Loadable";
 import NavbarContent from "../layout/Header/HeaderContent/NavbarContent";
 import ProfilePage from "../pages/Profile";
 import UsersSetting from "../pages/setting/users/twcusers/UsersSetting";
-import DiscountRate from "../pages/setting/products/Discount/DiscountRate";
+import DiscountRate from "../pages/setting/products/discount/DiscountRate";
 import Company from "../pages/Company/Company";
 import Customer from "../pages/Customer/Customer";
 import Contract from "../pages/Contract/Contract";
@@ -28,6 +28,7 @@ import SetColorUsage from "../pages/setting/products/ColorUsage/SetColorUsage";
 import DocFlowUpdateOrders from "../pages/Orders/DocFlow/DocFlowUpdateOrders";
 import DocFlowUpdateOrdersDetail from "../pages/Orders/DocFlow/DocFlowUpdateOrderDetail";
 import PrintPackingList from "../pages/Orders/PrintPackingList/PrintPackingList";
+import Business from "../pages/setting/Business/BusinessSetting";
 
 const MainPageDefault = Loadable(lazy(() => import("../pages/main")));
 
@@ -59,7 +60,7 @@ const MainRoutes = {
       path: "setting/productImage",
       element: <ProductImage />
     },
-     {
+    {
       path: "setting/productImage/:productId/:productName",
       element: <ProductAddImage />
     },
@@ -127,11 +128,11 @@ const MainRoutes = {
       path: "/order/approve-order",
       element: <ApproveOrders />
     },
-       {
+    {
       path: "/order/printpackinglist",
       element: <PrintPackingList />
     },
-    
+
     {
       path: "/order/approve-order/detail/:orderNo",
       element: <ApproveOrderDetail />
@@ -147,6 +148,10 @@ const MainRoutes = {
     {
       path: "setting/color/:productId/:productName",
       element: <SetColorUsage />
+    },
+    {
+      path: "setting/business",
+      element: <Business />
     },
   ],
 };

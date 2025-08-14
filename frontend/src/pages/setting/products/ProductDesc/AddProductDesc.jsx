@@ -103,7 +103,7 @@ const AddProuctDesc = () => {
 
     const getProductTypeData = async () => {
         dispatch(showLoading());
-        let result = await ProductTypeService.getProductTypeAllData().catch((error) => {
+        let result = await ProductTypeService.getProductTypeAllActiveData().catch((error) => {
             if (error?.status === 401) {
                 return null;
             } else {
@@ -121,7 +121,7 @@ const AddProuctDesc = () => {
 
     const getBusinessData = async () => {
         dispatch(showLoading());
-        let result = await BusinessService.getBusinessAllData().catch((error) => {
+        let result = await BusinessService.getBusinessAllActiveData().catch((error) => {
             if (error?.status === 401) {
                 return null;
             } else {

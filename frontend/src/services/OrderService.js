@@ -193,20 +193,6 @@ const PrintPackingList = async (startDate, endDate, search, pageNo, rowsPerPage)
     });
 
 }
-// const PrintPackingListWithPaging = async (startDate, endDate, search, pageNo, rowsPerPage) => {
-//   return await api
-//     .get(`/api/order/printpacking-paging`, {
-//       params: { search, startDate, endDate, pageNo, rowsPerPage },
-//       headers: headers
-//     })
-//     .then((response) => {
-//       return response.data;
-//     })
-//     .catch((error) => {
-//       console.log(error.response);
-//       return Promise.reject(error.response.data);
-//     });
-// };
 
 
 const downloadPackingReport = async (orderno) => {
