@@ -117,7 +117,41 @@ const checkItemDiscount = async (orderNo) => {
     });
 };
 
+const testRunDiscountRateNotype = async (orderNo, empId) => {
+  return await api
+    .put(`/api/cal/discount/notype/${orderNo}?userId=${empId}`, { headers: headers })
+    .then((response) => {
+      return response.data;
+    })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+};
 
+const checkTypeProduct = async (orderNo) => {
+  return await api
+    .get(`/api/cal/discount/checkType/${orderNo}`, { headers: headers })
+    .then((response) => {
+      return response.data;
+    })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+};
+
+const stockShortage = async (orderNo, userId) => {
+  return await api
+    .put(`/api/order/${orderNo}/stock/shortage?userId=${userId}`, { headers: headers })
+    .then((response) => {
+      return response.data;
+    })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+};
 
 const DiscountService = {
   getDiscountData,
@@ -128,7 +162,10 @@ const DiscountService = {
   testRunDiscountRate,
   clearTempDiscountRate,
   saveDiscountRate,
-  checkItemDiscount
+  checkItemDiscount,
+  testRunDiscountRateNotype,
+  checkTypeProduct,
+  stockShortage
 };
 
 export default DiscountService;

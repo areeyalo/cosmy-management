@@ -1,5 +1,7 @@
 package com.business.cosmy.repositories.jdbc;
 
+import com.business.cosmy.dto.ProductTypeResponse;
+
 public interface CalculateDiscountRepositoryJdbc {
 
 	int insertDRateToTemp(String orderNo, String userId);
@@ -17,4 +19,8 @@ public interface CalculateDiscountRepositoryJdbc {
     int updateCalDiscountRate(String orderNo);
     
     boolean checkTotalItemAndItemDiscount(Integer contractId);
+    
+    int testRunCalDiscountRateNotype(Integer contractId, String orderNo, String userId);
+    
+    ProductTypeResponse checkTypeProduct(String orderNo);
 }

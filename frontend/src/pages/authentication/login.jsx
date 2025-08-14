@@ -22,7 +22,7 @@ import {
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import Swal from "sweetalert2";
 import backgroundImage from "../../assets/images/bg/bg_cosmy_backend.jpg";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { showLoading, unLoading } from "../../redux/action/loadingAction";
 import PuffLoader from "react-spinners/PuffLoader";
 import authendService from "../../services/AuthenService";
@@ -30,6 +30,8 @@ import EventBus from "../../common/EventBus";
 import TokenService from "../../services/TokenService";
 import AlertService from "../../services/AlertService";
 import logoPath from "../../assets/images/logos/logo.png";
+import { setEmpId } from "../../reducer/authSlice";
+
 const LinkStyled = styled(Link)(() => ({
   height: "70px",
   width: "180px",
@@ -83,6 +85,50 @@ export default function LoginPage() {
   const handleOpen1 = () => setOpen1(true);
   const [listRole, setListRole] =  useState([]);
   const accessToken = TokenService.getAccessToken();
+
+  const empId = useSelector((state) => state.auth.empId);
+  console.log(empId)
+
+  useEffect(async () => {
+    if(empId != null ){
+      let result = await authendService.bypassAuth(empId);
+      if(result){
+      authendService.setUserDetail(result);
+      localStorage.setItem("empId", result.empId); 
+      localStorage.setItem("listBusName", JSON.stringify(result.listBusName));
+      localStorage.setItem("twcRoleList", JSON.stringify(result.twcRoleList));
+      setListRole(JSON.parse(localStorage.getItem("twcRoleList")));
+      TokenService.setAccessToken(result.accessToken);
+      let access_token = result.accessToken;
+      if (access_token == null || access_token.length == 0) {
+        dispatch(unLoading());
+        Swal.fire({
+          title: "Error!",
+          text: "Username or Password is not corrected. Please try again.",
+          icon: "error",
+          confirmButtonText: "OK",
+        }).then((result) => {
+          if (result.isConfirmed) {
+          }
+        });
+      } else {
+        dispatch(unLoading());
+        sessionStorage.removeItem("error_message");
+
+       if (Array.isArray(result.twcRoleList) && result.twcRoleList.length > 1) {
+        setListRole(result.twcRoleList); 
+        handleOpen1(); 
+      } else if (result.twcRoleList.length === 1) {
+        const { role  } = result.twcRoleList[0];
+        localStorage.setItem("role", role.roleName);
+        localStorage.setItem("roleId", role.roleId);
+        window.location.href = "order/trackstatus";
+      }
+      }
+    }
+  }      
+  }, []);
+
   const handleSubmit = async (event) => {
     dispatch(showLoading());
     TokenService.removeUser();

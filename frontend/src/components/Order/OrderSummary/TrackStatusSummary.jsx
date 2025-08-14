@@ -517,6 +517,7 @@ const OrderDetailSortByStep = ({ orderData, discountData, stepId, displaySummary
         process.env.REACT_APP_STEP_RECEIVED,
         process.env.REACT_APP_STEP_CANCEL,
         process.env.REACT_APP_STEP_CONFIRM_ORDER,
+        process.env.REACT_APP_STEP_STOCK_SHORTAGE,
     ].includes(stepId);
 
     const needsDiscountData = [
@@ -546,7 +547,7 @@ const OrderDetailSortByStep = ({ orderData, discountData, stepId, displaySummary
         stepId === process.env.REACT_APP_STEP_CANCEL
     ) {
         return <OrderDetail orderData={orderData} />;
-    } else if (stepId === process.env.REACT_APP_STEP_CONFIRM_ORDER) {
+    } else if (stepId === process.env.REACT_APP_STEP_CONFIRM_ORDER || stepId === process.env.REACT_APP_STEP_STOCK_SHORTAGE) {
         return <OrderDetailStepConfirmOrder orderData={orderData} />;
     } else if (stepId === process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE) {
         return <OrderDetailStepCalculateDiscountRate discountData={discountData} displaySummaryData={displaySummaryData} />;

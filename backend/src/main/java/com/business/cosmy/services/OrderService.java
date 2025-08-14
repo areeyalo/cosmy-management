@@ -19,6 +19,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ResourceUtils;
 
@@ -876,37 +877,6 @@ public class OrderService {
 		return response;
 	}
 
-	public int calculateDiscountRate(String orderNo, String createdBy) {
-		int response = 0;
-		try {
-			// Step 1: Insert Data to Temp Order D Rate
-			orderRepositoryJdbc.insertToTempOrderRate(orderNo);
-
-			// Step 2: Insert Data to Temp Total Order
-
-			// Step 2.1 : Find ContractId by OrderNo
-			int contractId = orderRepositoryJdbc.findContractId(orderNo);
-
-			List<TotalOrderDiscounted> totOrderDisc = totalOrderDiscountedRepository.findByContractId(contractId);
-			if (totOrderDisc.size() > 0) {
-				orderRepositoryJdbc.insertToTempTotalOrder(contractId);
-			}
-
-			// Step 2: Run sp_process_cal_discount_rate
-			response = orderRepositoryJdbc.testRunCalDiscountRate(contractId, orderNo, createdBy);
-		} catch (DataAccessException e) {
-
-			System.out.println("Database access error: " + e.getMessage());
-			databaseLogger.log("Calculate Discount", "/order/Caldiscount", orderNo, 500, e.getMessage(), createdBy);
-		} catch (Exception e) {
-
-			System.out.println("An error occurred: " + e.getMessage());
-			databaseLogger.log("Calculate Discount", "/order/Caldiscount", orderNo, 500, e.getMessage(), createdBy);
-		}
-		databaseLogger.log("Calculate Discount", "/order/Caldiscount", orderNo, 200, response, createdBy);
-		return response;
-	}
-
 	// ดั้งเดิม
 	public ResponseDTO checkStock(String orderNo, List<String> busName, String empId) {
 		ResponseDTO response = new ResponseDTO();
@@ -1319,4 +1289,32 @@ public class OrderService {
 		}
 	}
 
+	public ResponseDTO updateStepStockShortage(String orderNo, String userId) {
+		ResponseDTO response = new ResponseDTO();
+		try {
+			OrderHead checkStatus = orderHeadRepository.findByOrderNo(orderNo);
+			OrderHead orderHead = checkStatus;
+			orderHead.setStepId(24);			
+			ResponseDTO step24 = stepService.updateStep(orderHead, orderNo, userId);
+			if(step24.getTotalSuccess() == 1) {
+				OrderHead orderHead2 = checkStatus;
+				orderHead2.setStepId(39);			
+				ResponseDTO step39 = stepService.updateStep(orderHead2, orderNo, userId);
+				if(step39.getTotalSuccess() == 1) {
+					orderHeadRepository.updateStepCalDisByOrderNo(orderNo, userId);
+					orderHeadRepository.updateStepStockShortage(orderNo);
+					
+					response.setTotalSuccess(1);
+					response.setMessage("Update step is success!");
+				}
+			}
+			
+		} catch (DataAccessException e) {
+			System.out.println("Database access error: " + e.getMessage());
+			
+		} catch (Exception e) {
+			System.out.println("An error occurred: " + e.getMessage());
+		}
+		return response;
+	}
 }
