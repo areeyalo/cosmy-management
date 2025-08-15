@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.16.0.final using JasperReports Library version 6.16.0-48579d909b7943b64690c65c71e07e0b80981928  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="MainQuotationNoItemReport" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail"  columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" isSummaryWithPageHeaderAndFooter="true" uuid="8db8875e-c1ec-4465-a1b2-f4e6cd8499fc">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="COSMY_ONLINE"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+
+	<queryString>
+		<![CDATA[]]>
+	</queryString>
+	
+	<group name="Group1">
+		<groupHeader>
+			<band height="221">
+				<staticText>
+					<reportElement x="4" y="150" width="400" height="30" uuid="1b8b13ff-b783-4067-9293-6d323f49bd2d"/>
+					<textElement textAlignment="Left">
+						<font fontName="TH SarabunPSK" size="16" isBold="true"/>
+					</textElement>
+					<text><![CDATA[เรียน กรรมการผู้จัดการ บริษัท คอสมี่ อินเตอร์เนชั่นแนล จำกัด]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="21" y="185" width="528" height="30" uuid="de64c822-d668-4d45-8adb-aaa88183fd8b"/>
+					<textElement textAlignment="Left">
+						<font fontName="TH SarabunPSK" size="16" isBold="true"/>
+					</textElement>
+					<text><![CDATA[ตามที่คณะกรรมการสินค้า ได้พิจารณาสินค้าทั้งหมดนี้แล้ว บริษัท ไทยวาโก้ จำกัด (มหาชน) จึงขอเสนอราคาสินค้า ดังนี้]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="4" y="115" width="130" height="30" uuid="592b722f-fd9e-45f5-b7b5-510c452381ef"/>
+					<textElement textAlignment="Left">
+						<font fontName="TH SarabunPSK" size="16" isBold="true"/>
+					</textElement>
+					<text><![CDATA[เรื่อง เสนอราคาสินค้า]]></text>
+				</staticText>
+				<image>
+					<reportElement x="230" y="0" width="140" height="140" uuid="58fd85d9-aabf-4f64-b3d0-7036c1673eea">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<imageExpression><![CDATA["img/logo BW-02.png"]]></imageExpression>
+				</image>
+			</band>
+		</groupHeader>
+	</group>
+	
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<pageFooter>
+		<band height="102">
+			<textField>
+				<reportElement x="340" y="10" width="214" height="70" uuid="6c55e45a-00e2-4d9d-afc2-da568f1a667f"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="TH SarabunPSK" size="14" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["ขอแสดงความนับถือ\n" +
+        "คุณกัลยา โลหะวิจารณ์\n" +
+        "ผู้อำนวยการฝ่ายงานแผนการผลิต WACOAL"]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+</jasperReport>

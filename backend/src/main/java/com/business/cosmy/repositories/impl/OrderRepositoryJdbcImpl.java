@@ -1538,7 +1538,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
     "    h.tot_amount AS totamount, " +
 	"    CAST(h.tot_amount + (h.tot_amount * 0.07) AS DECIMAL(10,2)) AS total_inc_vat, " +
     "    CAST(ROUND(h.tot_amount * 0.07, 2) AS DECIMAL(10,2)) AS vat_amount, " +
-    "    SUM(d.CUM_CF_QTY) AS qty, " +
+    "    h.tot_qty AS qty, " +
     "    FORMAT(CONVERT(DATE, h.billing_date, 103), 'dd/MM/yyyy', 'th-TH') AS billingdate, " +
     "    c.cust_name AS custname, " +
     "    c.cust_surname AS custsurename, " +
@@ -1568,7 +1568,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
     "    h.order_no, h.sales_order_no, h.delivery_no, h.billing_no, h.tot_amount, " +
     "    h.billing_date, c.cust_name, c.cust_surname, cp.company_name, " +
     "    ad.ship_address, ad.ship_district, ad.ship_province, " +
-    "    bs.name_business, aps.name_approved;";
+    "    bs.name_business, aps.name_approved, h.tot_qty;";
 
 		List<Object> params = new ArrayList<>();
 		params.add(orderno);
