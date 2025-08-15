@@ -411,14 +411,6 @@ const CompanyData = (props) => {
                         color="primary"
                         onChange={(e) => handleCancelCompany(row, e.target.checked)}
                     /></StyledTableCell2>
-                <StyledTableCell2 align="center">
-                    <IconButton
-                        aria-label="delete"
-                        color="error"
-                        onClick={() => handleDeleteUser(row)}
-                    >
-                        <DeleteIcon />
-                    </IconButton></StyledTableCell2>
             </TableRow>
 
             <TableRow>

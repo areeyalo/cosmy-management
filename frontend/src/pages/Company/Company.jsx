@@ -128,7 +128,6 @@ const Company = () => {
                 <StyledTableCell align="center">Customer SAP</StyledTableCell>
                 <StyledTableCell align="center">แก้ไข</StyledTableCell>
                 <StyledTableCell align="center">เปิดการใช้งาน</StyledTableCell>
-                <StyledTableCell align="center">ลบ</StyledTableCell>
               </TableRow>
             </TableHead>
             <TableBody>
