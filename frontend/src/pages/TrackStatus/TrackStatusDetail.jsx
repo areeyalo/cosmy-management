@@ -28,7 +28,7 @@ const TrackStatusDetail = () => {
     const dispatch = useDispatch();
     const [stepIdGroupMap, setStepIdGroupMap] = useState({});
     const [displaySummaryData, setDisplaySummaryData] = useState(null);
-
+console.log(stepId)
     useEffect(() => {
         const fetchStepIdGroups = async () => {
             dispatch(showLoading());
@@ -85,7 +85,7 @@ const TrackStatusDetail = () => {
                 setOrderData([]);
             }
         }
-        else if (stepId == process.env.REACT_APP_STEP_CONFIRM_ORDER) {
+        else if (stepId == process.env.REACT_APP_STEP_CONFIRM_ORDER || stepId == process.env.REACT_APP_STEP_STOCK_SHORTAGE){
             let result = await OrderService.getOrderDetailDiscountRateNoCal(orderNo).catch((error) => {
                 if (error?.status === 401) {
                     return null;
@@ -203,7 +203,9 @@ const TrackStatusDetail = () => {
                             <Box
                                 sx={{
                                     borderRadius: 1,
-                                    bgcolor: stepIdGroupMap[stepId]?.color,
+                                   bgcolor: stepId === process.env.REACT_APP_STEP_STOCK_SHORTAGE
+                                    ? 'error.main' 
+                                    : stepIdGroupMap[stepId]?.color,
                                     color: 'secondary.contrastText',
                                     px: 2,
                                     py: 1,
@@ -214,7 +216,9 @@ const TrackStatusDetail = () => {
                                     borderRadius: 50,
                                 }}
                             >
-                                {stepIdGroupMap[stepId]?.name || "Unknown"}
+                               {stepId === process.env.REACT_APP_STEP_STOCK_SHORTAGE
+                                ? "Stock Shortage"
+                                : stepIdGroupMap[stepId]?.name || "Unknown"}
                             </Box>
                         </Grid>
                         <Typography fontSize={14} color="primary.main" mt={2}>{orderData.shipAddress} {orderData.shipDistrict}</Typography>

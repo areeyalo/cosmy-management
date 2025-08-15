@@ -182,7 +182,7 @@ const NoCalDiscount = ({ orderData }) => {
             {orderData?.products?.some(
                 (product) => product.productDetails?.some((detail) => detail.checkStock === -1)) && (
                     <><Box mt={2} sx={{ padding: 3 }}>
-                        <Typography sx={{ color: '#254151', font: '600 18px NotoSansThai' }}>สินค้าที่ไม่มีสต็อก</Typography>
+                        <Typography sx={{ color: 'red', font: '600 18px NotoSansThai' }}>Stock Shortage</Typography>
                     </Box><Table stickyHeader aria-label="sticky table" sx={{ width: '100%', tableLayout: 'fixed' }}>
                             <TableHead>
                                 <TableRow>
@@ -528,6 +528,8 @@ const TestRunCalDiscount = ({ discountData }) => {
 };
 
 const CalDiscountProcess = ({ orderData, discountData }) => {
+    console.log(orderData)
+    console.log(discountData)
     if (orderData && !discountData) {
         return <NoCalDiscount orderData={orderData} />;
     }

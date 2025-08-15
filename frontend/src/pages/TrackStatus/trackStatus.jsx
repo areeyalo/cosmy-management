@@ -382,7 +382,7 @@ const TrackStatus = () => {
                 label="Search Order No"
                 value={search}
                 onChange={(e) => handleSearch(e.target.value)}
-                variant="outlined" />        
+                variant="outlined" />
             </Box>
           </Box>
 
@@ -441,14 +441,21 @@ const TrackStatus = () => {
                 groupedFilteredRows.map((row, index) => {
                   const { formattedDate, formattedTime } = formatDateTime(row.orderDate);
                   const sale = saleOrderMap[row.orderNo];
+                  const stepIdsNumber = row.stepIds.map(data => Number(data.step_id));
+                  const hasStep39 = stepIdsNumber.includes(39);
+                  const hasStep50 = stepIdsNumber.includes(50);
                   return (
-                    <TableRow key={index}>
+                    <TableRow key={index} >
                       <TableCell className="table-cell-body-approve" align="center">{(pageNo * pageSize) + (index + 1)}</TableCell>
                       <TableCell className="table-cell-body-approve" align="left">{row.orderNo}</TableCell>
                       <TableCell className="table-cell-body-approve" align="center">{formattedDate}<br />{formattedTime}</TableCell>
                       <TableCell className="table-cell-body-approve" align="right">{formatCurrency(row.amount)}</TableCell>
                       <TableCell className="table-cell-body-approve" align="center">
-                        {Array.isArray(sale) && sale.length > 0 ? (
+                        {hasStep39 ? (
+                          <Typography color="error" align="center" sx={{ font: '600 14px NotoSansThai' }}>
+                            Stock Shortage
+                          </Typography>
+                        ) : Array.isArray(sale) && sale.length > 0 ? (
                           sale.map((s, idx) => (
                             <div key={idx} style={{ paddingBottom: 4 }}>
                               <div>SO : {s.salesOrderNo}</div>
@@ -475,49 +482,59 @@ const TrackStatus = () => {
                           step_id: Number(data.step_id),
                         }));
 
-                        const stepInfo = mappedStepIds.filter(data => Number(data.step_id) === Number(step.id_group));
+                        // const stepInfo = mappedStepIds.filter(data => Number(data.step_id) === Number(step.id_group));
+                        const stepInfo = mappedStepIds.filter(data => {
+                          if (step.id_group === 30) {
+                            return data.step_id === 35 || data.step_id === 39;
+                          }
+                          return data.step_id === step.id_group;
+                        });
                         const hasStep = stepInfo.length > 0;
                         const hasCancelledStep = row.stepIds.some(data => Number(data.step_id) === 99);
                         const hasStep30 = row.stepIds.some(data => Number(data.step_id) === 30);
+                        const hasStep39 = row.stepIds.some(data => Number(data.step_id) === 39);
                         const hasStep35 = row.stepIds.some(data => Number(data.step_id) === 35);
+                        const hasStep50 = row.stepIds.some(data => Number(data.step_id) === 50);
+                        let tooltipContent = '';
+                        if (step.id_group === 30 && hasStep30 && !hasStep35 && !hasStep39) {
+                          tooltipContent = <Typography align="center">รอสร้าง Delivery</Typography>;
+                        } 
+                        else if (step.id_group === 30 && hasStep39 && !hasStep50) {
+                          tooltipContent = <Typography align="center">Stock Shortage</Typography>;
+                        } 
+                        else if (stepInfo.length > 0) {
+                          tooltipContent = (
+                            <Box>
+                              {stepInfo.map((data, idx) => (
+                                <Typography key={idx} align="center">
+                                  {data.name} {data.surname} <br /> {formatTimestamp(data.time_stamp)}
+                                </Typography>
+                              ))}
+                            </Box>
+                          );
+                        }
+
                         return (
                           <TableCell className="table-cell-body-approve" key={step.id_group} align="center">
-                            <Tooltip
-                              title={
-                                step.id_group === 30 && hasStep30 && !hasStep35
-                                  ? <Typography align="center">รอสร้าง Delivery</Typography>
-                                  : stepInfo.length > 0
-                                    ? (
-                                      <Box>
-                                        {stepInfo.map((data, idx) => (
-                                          <Typography key={idx} align="center">
-                                            {data.name} {data.surname} <br /> {formatTimestamp(data.time_stamp)}
-                                          </Typography>
-                                        ))}
-                                      </Box>
-                                    )
-                                    : ''
-                              }
-                              followCursor
-                            >
+                            <Tooltip title={tooltipContent} followCursor>
                               <span>
                                 {step.id_group === 30 ? (
                                   <Checkbox
-                                    checked={hasStep30 && hasStep35}
+                                    checked={(hasStep30 && hasStep35) || (hasStep39 && hasStep50)}
                                     icon={
-                                      hasStep30 && !hasStep35
+                                      (hasStep30 && !hasStep35) || (hasStep39 && !hasStep50)
                                         ? <ErrorIcon sx={{ color: theme.palette.warning.main, fontSize: 24 }} />
                                         : undefined
                                     }
                                     checkedIcon={
-                                      hasStep30 && !hasStep35
+                                      (hasStep30 && !hasStep35) || (hasStep39 && !hasStep50)
                                         ? <ErrorIcon sx={{ color: theme.palette.warning.main, fontSize: 24 }} />
                                         : undefined
                                     }
                                     sx={{
                                       '&.Mui-checked': {
                                         color:
-                                          hasStep30 && !hasStep35
+                                          (hasStep30 && !hasStep35) || (hasStep39 && !hasStep50)
                                             ? theme.palette.warning.main
                                             : theme.palette.success.main,
                                       },
@@ -554,13 +571,14 @@ const TrackStatus = () => {
                           </TableCell>
                         );
                       })}
-
                       <TableCell className="table-cell-body-approve" align="center">
                         <Tooltip title="Order Detail">
                           <Box
-                            onClick={() => {
-                              window.location.href = `../order/trackstatus/detail/${row.orderNo}/step/${row.stepId_group}`;
-                            }}
+                           onClick={() => {
+                                window.location.href = hasStep39 || (hasStep39 && hasStep50)
+                                  ? `../order/trackstatus/detail/${row.orderNo}/step/${process.env.REACT_APP_STEP_STOCK_SHORTAGE}`
+                                  : `../order/trackstatus/detail/${row.orderNo}/step/${row.stepId_group}`;
+                              }}
                             sx={{
                               color: 'secondary.contrastText',
                               backgroundColor: '#A4BFC6',
@@ -587,18 +605,14 @@ const TrackStatus = () => {
                         </Tooltip>
                       </TableCell>
                       <TableCell className="table-cell-body-approve" align="center">
-
                         <Tooltip title="Quotation">
                           <Box
                             onClick={() => {
-                              const hasStep50 = row.stepIds.some(data => Number(data.step_id) === 50);
                               if (hasStep50) {
                                 handleDownloadQuotationReport(row.orderNo);
                               } else {
                                 AlertService.showMessageError("ไม่สามารถดาวน์โหลดเอกสารได้ เนื่องจากยังไม่ได้รับการอนุมัติ ");
-
                               }
-
                             }}
                             sx={{
                               color: 'secondary.contrastText',

@@ -216,7 +216,7 @@ const OrderDetailStepConfirmOrder = ({ orderData }) => {
             {orderData?.products?.some(
                 (product) => product.productDetails?.some((detail) => detail.checkStock === -1)) && (
                     <><Box mt={2} sx={{ padding: 3 }}>
-                        <Typography sx={{ color: '#254151', font: '600 18px NotoSansThai' }}>สินค้าที่ไม่มีสต็อก</Typography>
+                        <Typography sx={{color: 'red', font: '600 18px NotoSansThai' }}>Stock Shortage</Typography>
                     </Box><Table stickyHeader aria-label="sticky table" sx={{ width: '100%', tableLayout: 'fixed' }}>
                             <TableHead>
                                 <TableRow>
@@ -674,6 +674,106 @@ const OrderDetailStepCreateSalesOrder = ({ discountData }) => {
     );
 };
 
+const OrderDetailStepStockShortage = ({ orderData }) => {
+    return (
+        <>
+            {orderData?.products?.some(
+                (product) => product.productDetails?.some((detail) => detail.checkStock === -1)) && (
+                    <><Box mt={2} sx={{ padding: 3 }}>
+                        <Typography sx={{color: 'red', font: '600 18px NotoSansThai' }}>Stock Shortage</Typography>
+                    </Box><Table stickyHeader aria-label="sticky table" sx={{ width: '100%', tableLayout: 'fixed' }}>
+                            <TableHead>
+                                <TableRow>
+                                    <TableCell className="table-cell-no-stock-head" sx={{ width: '10%', textAlign: 'center' }}>#</TableCell>
+                                    <TableCell className="table-cell-no-stock-head" sx={{ width: '10%', textAlign: 'center' }}>Style</TableCell>
+                                    <TableCell className="table-cell-no-stock-head" sx={{ width: '10%', textAlign: 'center' }}>Color</TableCell>
+                                    <TableCell className="table-cell-no-stock-head" sx={{ width: '15%', textAlign: 'center' }}>Size</TableCell>
+                                    <TableCell className="table-cell-no-stock-head" sx={{ width: '10%', textAlign: 'right' }}>Price (Exc.Vat)(฿)</TableCell>
+                                    <TableCell className="table-cell-no-stock-head" sx={{ width: '10%', textAlign: 'right' }}>Qty</TableCell>
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {orderData && orderData.products && orderData.products.map((product, productsIndex) => {
+                                    let productTotalReqQty = 0;
+                                    let productTotalAmount = 0;
+
+                                    const filteredDetails = product.productDetails.filter((detail) => detail.checkStock === -1);
+
+                                    filteredDetails.forEach((detail) => {
+                                        detail.itemRate.forEach((item) => {
+                                            productTotalReqQty += item.qty;
+                                            productTotalAmount += item.priceExcVat * item.qty;
+                                        });
+                                    });
+
+                                    return (
+                                        <React.Fragment key={productsIndex}>
+                                            {filteredDetails.map((detail, detailIndex) => (
+                                                <React.Fragment key={`${productsIndex}-${detailIndex}`}>
+                                                    {detail.itemRate.map((item, itemIndex) => (
+                                                        <TableRow key={`${productsIndex}-${detailIndex}-${itemIndex}`}>
+                                                            {itemIndex === 0 && (
+                                                                <TableCell className="table-cell-no-stock-body" rowSpan={detail.itemRate.length} sx={{ textAlign: 'center' }}>
+                                                                    <CardMedia
+                                                                        sx={{ width: 60, height: 60, margin: 'auto' }}
+                                                                        component="img"
+                                                                        image={detail.filePath && detail.filePath.trim() !== "" ? detail.filePath : "../assets/images/products/noimage.jpg"} />
+                                                                </TableCell>
+                                                            )}
+                                                            {itemIndex === 0 && (
+                                                                <>
+                                                                    <TableCell className="table-cell-no-stock-body" rowSpan={detail.itemRate.length} sx={{ textAlign: 'center' }}>
+                                                                        {product.productName}
+                                                                    </TableCell>
+                                                                    <TableCell className="table-cell-no-stock-body" rowSpan={detail.itemRate.length} sx={{ textAlign: 'center' }}>
+                                                                        {detail.color}
+                                                                    </TableCell>
+                                                                </>
+                                                            )}
+                                                            <TableCell className="table-cell-no-stock-body" sx={{ textAlign: 'center' }}>{item.cup}{item.size}({item.cupSap}{item.sizeSap})</TableCell>
+                                                            <TableCell className="table-cell-no-stock-body" sx={{ textAlign: 'right' }}>{item.priceExcVat.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
+                                                            <TableCell className="table-cell-no-stock-body" sx={{ textAlign: 'right', color: 'red' }}>{formatNumberWithThousandsSeparator(item.qty)}</TableCell>
+                                                        </TableRow>
+                                                    ))}
+
+                                                    {detailIndex === filteredDetails.length - 1 && (
+                                                        <>
+                                                            <TableCell className="table-cell-line-no-stock-body" colSpan={6} />
+                                                            <TableRow className="table-row" sx={{ backgroundColor: '#ffffff', borderTop: '3px solid #68939F' }}>
+                                                                <TableCell className="table-cell-body" colSpan={6} />
+                                                            </TableRow>
+                                                            <TableRow className="table-row" sx={{ backgroundColor: '#ffffff', borderTop: '3px solid #68939F' }}>
+                                                                <TableCell className="table-cell-body" colSpan={4} />
+                                                                <TableCell className="table-cell-body">
+                                                                    <Typography sx={{ color: '#254151', font: '600 14px NotoSansThai' }}>Qty </Typography>
+                                                                </TableCell>
+                                                                <TableCell className="table-cell-body" sx={{ textAlign: 'right', color: 'red' }}>{formatNumberWithThousandsSeparator(productTotalReqQty)}</TableCell>
+                                                            </TableRow>
+                                                            <TableRow className="table-row" sx={{ backgroundColor: '#ffffff', borderTop: '3px solid #68939F' }}>
+                                                                <TableCell className="table-cell-body" colSpan={4} />
+                                                                <TableCell className="table-cell-body">
+                                                                    <Typography sx={{ color: '#254151', font: '600 14px NotoSansThai' }}>Amt Exc. Vat (฿)</Typography>
+                                                                </TableCell>
+                                                                <TableCell className="table-cell-body" align='right'>{productTotalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}</TableCell>
+                                                            </TableRow>
+                                                            <TableRow className="table-row" sx={{ backgroundColor: '#ffffff', borderTop: '3px solid #68939F' }}>
+                                                                <TableCell className="table-cell-body" colSpan={6} />
+                                                            </TableRow>
+                                                        </>
+                                                    )}
+                                                </React.Fragment>
+                                            ))}
+                                        </React.Fragment>
+                                    );
+                                })}
+                            </TableBody>
+                        </Table></>
+                )}
+        </>
+    );
+}
+
+
 const OrderDetailSortByStep = ({ orderData, discountData, stepId }) => {
 
     const dispatch = useDispatch();
@@ -683,6 +783,7 @@ const OrderDetailSortByStep = ({ orderData, discountData, stepId }) => {
         process.env.REACT_APP_STEP_RECEIVED,
         process.env.REACT_APP_STEP_CANCEL,
         process.env.REACT_APP_STEP_CONFIRM_ORDER,
+        process.env.REACT_APP_STEP_STOCK_SHORTAGE
     ].includes(stepId);
 
     const needsDiscountData = [
@@ -714,7 +815,9 @@ const OrderDetailSortByStep = ({ orderData, discountData, stepId }) => {
         return <OrderDetail orderData={orderData} />;
     } else if (stepId === process.env.REACT_APP_STEP_CONFIRM_ORDER) {
         return <OrderDetailStepConfirmOrder orderData={orderData} />;
-    } else if (stepId === process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE) {
+    }else if (stepId === process.env.REACT_APP_STEP_STOCK_SHORTAGE) {
+        return <OrderDetailStepStockShortage orderData={orderData}/>;
+    }else if (stepId === process.env.REACT_APP_STEP_CALCULATE_DISCOUNT_RATE) {
         return <OrderDetailStepCalculateDiscountRate discountData={discountData} />;
     } else if (
         stepId === process.env.REACT_APP_STEP_CREATE_SALES_ORDER ||

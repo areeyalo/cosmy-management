@@ -70,4 +70,5 @@ public class AdAuthorizeService {
             throw new IllegalStateException(e);
         }
     }
+    
 }

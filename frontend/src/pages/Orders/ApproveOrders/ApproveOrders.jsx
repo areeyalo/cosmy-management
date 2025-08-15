@@ -25,7 +25,7 @@ import ApproveOrdersService from "../../../services/ApproveOrdersService";
 import '../../Orders/TableStyles.css';
 
 function formatNumberWithThousandsSeparator(number) {
-    return new Intl.NumberFormat('en-US').format(number);
+  return new Intl.NumberFormat('en-US').format(number);
 }
 
 const ApproveOrders = () => {
@@ -33,6 +33,8 @@ const ApproveOrders = () => {
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [totalCount, setTotalCount] = useState(0);
   const [orderData, setOrderData] = useState([]);
+  const [totalCountNoStock, setTotalCountNoStock] = useState(0);
+  const [orderDataNoStock, setOrderDataNoStock] = useState([]);
   const [saleOrderMap, setSaleOrderMap] = useState([]);
 
   const stepId = process.env.REACT_APP_STEP_CREATE_BILL;
@@ -41,6 +43,7 @@ const ApproveOrders = () => {
 
   useEffect(() => {
     getOrderData()
+    getOrderDataNotStock()
   }, [stepId, pageNo, rowsPerPage]);
 
   useEffect(() => {
@@ -75,10 +78,25 @@ const ApproveOrders = () => {
         return null;
       }
     });
-  if (result && result.orderList) {
-    setOrderData(result.orderList);
-    setTotalCount(result.total);
-  }
+    if (result && result.orderList) {
+      setOrderData(result.orderList);
+      setTotalCount(result.total);
+    }
+    dispatch(unLoading());
+  };
+
+  const getOrderDataNotStock = async () => {
+    dispatch(showLoading());
+    let result = await OrderService.getOrderData(39, pageNo, rowsPerPage).catch((error) => {
+      if (error) {
+        AlertService.showMessageError(error.message);
+        return null;
+      }
+    });
+    if (result && result.orderList) {
+      setOrderDataNoStock(result.orderList);
+      setTotalCountNoStock(result.total);
+    }
     dispatch(unLoading());
   };
 
@@ -267,6 +285,94 @@ const ApproveOrders = () => {
             onPageChange={handleChangePage}
             onRowsPerPageChange={handleChangeRowsPerPage}
           />
+          {orderDataNoStock.length > 0 && (
+            <>
+              <Typography
+                color="error"
+                fontWeight={600}
+                sx={{
+                  fontSize: "18px",
+                  marginLeft: "1rem",
+                  paddingBottom: "1rem",
+                  marginTop: "1rem",
+                }}
+              >
+                Stock Shortage
+              </Typography>
+
+              <Table aria-label="simple table">
+                <TableHead>
+                  <TableRow>
+                    <TableCell className="table-cell-head-error" align="left">#</TableCell>
+                    <TableCell className="table-cell-head-error" align="left">รหัสออเดอร์</TableCell>
+                    <TableCell className="table-cell-head-error" align="right">Req Qty</TableCell>
+                    <TableCell className="table-cell-head-error" align="right">Total Price (฿)</TableCell>
+                    <TableCell className="table-cell-head-error" align="center">Sale Order No.</TableCell>
+                    <TableCell className="table-cell-head-error" align="center">วันที่สร้างรายการ</TableCell>
+                    <TableCell className="table-cell-head-error" align="center">สถานะออเดอร์</TableCell>
+                    <TableCell className="table-cell-head-error" align="center">รายละเอียด</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {orderDataNoStock.map((order, index) => {
+                    const { formattedDate, formattedTime } = formatDateTime(order.orderDate);
+                    return (
+                      <TableRow
+                        key={order.orderNo}
+                        sx={{
+                          backgroundColor: index % 2 === 0 ? '#F5F5F5' : '#FFFFFF',
+                          "&:last-child td, &:last-child th": { border: 0 }
+                        }}
+                      >
+                        <TableCell className="table-cell-body-approve" align="left">{index + 1}</TableCell>
+                        <TableCell className="table-cell-body-approve" align="left">{order.orderNo}</TableCell>
+                        <TableCell className="table-cell-body-approve" align="right">{formatNumberWithThousandsSeparator(order.reqQty)}</TableCell>
+                        <TableCell className="table-cell-body-approve" align="right">
+                          {order.totalPrice.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}
+                        </TableCell>
+                        <TableCell className="table-cell-body-approve" align="center">
+                          <span style={{ color: 'red' }}>Stock Shortage</span>
+                        </TableCell>
+                        <TableCell className="table-cell-body-approve" align="center">
+                          <div>{formattedDate}</div>
+                          <div>{formattedTime}</div>
+                        </TableCell>
+                        <TableCell className="table-cell-body-approve" align="center">
+                          <Box
+                            sx={{
+                              borderRadius: 50,
+                              bgcolor: "#E6B100",
+                              color: 'secondary.contrastText',
+                              textAlign: 'center',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              px: 2,
+                              py: 1
+                            }}
+                          >
+                            ยังไม่ได้อนุมัติ
+                          </Box>
+                        </TableCell>
+                        <TableCell className="table-cell-body-approve" align="center">
+                          <Button
+                            sx={{
+                              color: "#E6B100",
+                              '&:hover': { color: "#FFC300" }
+                            }}
+                            href={`approve-order/detail/${order.orderNo}`}
+                          >
+                            <FilePresentIcon />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </>
+          )}
+
         </TableContainer>
       </Grid>
     </Grid>

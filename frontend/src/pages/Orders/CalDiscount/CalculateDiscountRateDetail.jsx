@@ -98,46 +98,116 @@ const CalculateDiscountRateDetail = () => {
     const handleCalculateDiscount = async () => {
         try {
             dispatch(showLoading());
-            let date = new Date();
-            let formattedDate = moment(date).format("YYYY-MM-DD");
-            let check = await ContractService.getCheckContract(orderNo, formattedDate);
-            if (check.totalSuccess != 1) {
-                Swal.fire({
-                    title: "แจ้งเตือน !",
-                    text: "สัญญาของบริษัทนี้ได้สิ้นสุดลงแล้ว กรุณาเลื่อนสัญญาเพื่อใช้ในการคำนวณส่วนลดในออเดอร์นี้",
-                    icon: "warning",
-                    confirmButtonText: "OK",
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        window.location.href = `/setting/contracts`;
-                    }
-                });
-            } else {
-
-                let checkTotal = await DiscountService.checkItemDiscount(orderNo);
-                if (checkTotal.totalSuccess != 1) {
+            let checkTotal = await DiscountService.checkTypeProduct(orderNo);
+            if (checkTotal.typeCal > 0) {
+                let date = new Date();
+                let formattedDate = moment(date).format("YYYY-MM-DD");
+                let check = await ContractService.getCheckContract(orderNo, formattedDate);
+                if (check.totalSuccess != 1) {
                     Swal.fire({
                         title: "แจ้งเตือน !",
-                        text: "รอบจำนวนสินค้าที่ใช้เป็นส่วนลดครบแล้วของบริษัทนี้ กรุณาเพิ่มรอบของจำนวนสินค้าเพื่อใช้ในการคำนวณส่วนลดในออเดอร์นี้",
+                        text: "สัญญาของบริษัทนี้ได้สิ้นสุดลงแล้ว กรุณาเลื่อนสัญญาเพื่อใช้ในการคำนวณส่วนลดในออเดอร์นี้",
                         icon: "warning",
                         confirmButtonText: "OK",
                     }).then((result) => {
                         if (result.isConfirmed) {
-                            window.location.href = `/setting/discounts`;
+                            window.location.href = `/setting/contracts`;
                         }
                     });
                 } else {
 
-                    dispatch(showLoading());
-                    await DiscountService.testRunDiscountRate(orderNo, empId);
-                    dispatch(unLoading());
+                    let checkTotal = await DiscountService.checkItemDiscount(orderNo);
+                    if (checkTotal.totalSuccess != 1) {
+                        Swal.fire({
+                            title: "แจ้งเตือน !",
+                            text: "รอบจำนวนสินค้าที่ใช้เป็นส่วนลดครบแล้วของบริษัทนี้ กรุณาเพิ่มรอบของจำนวนสินค้าเพื่อใช้ในการคำนวณส่วนลดในออเดอร์นี้",
+                            icon: "warning",
+                            confirmButtonText: "OK",
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                window.location.href = `/setting/discounts`;
+                            }
+                        });
+                    } else {
 
-            dispatch(showLoading());
-            const discountData = await OrderService.getTempOrderDetailDiscountRateCal(orderNo);
-            setDiscountData(discountData);
-            setDisplaySummaryData(discountData.displaySummaryData);
-            setStepId(discountData.stepId);
-            }
+                        dispatch(showLoading());
+                        await DiscountService.testRunDiscountRate(orderNo, empId);
+                        dispatch(unLoading());
+
+                        dispatch(showLoading());
+                        const discountData = await OrderService.getTempOrderDetailDiscountRateCal(orderNo);
+                        setDiscountData(discountData);
+                        setDisplaySummaryData(discountData.displaySummaryData);
+                        setStepId(discountData.stepId);
+                        dispatch(unLoading());
+                    }
+                }
+            } else if (checkTotal.typeCal == 0 && checkTotal.typeNocal > 0) {
+                Swal.fire({
+                    title: "แจ้งเตือน !",
+                    text: "ออเดอร์นี้ไม่มีสินค้าที่สามารถใช้คำนวณส่วนลดได้ ต้องการดำเนินการต่อโดยใช้ส่วนลดปัจจุบันหรือไม่ ?",
+                    icon: "warning",
+                    confirmButtonText: "ยืนยัน",
+                    showCancelButton: true,
+                    cancelButtonText: "ยกเลิก",
+                }).then(async (result) => {
+                    if (result.isConfirmed) {
+                        let date = new Date();
+                        let formattedDate = moment(date).format("YYYY-MM-DD");
+                        let check = await ContractService.getCheckContract(orderNo, formattedDate);
+                        if (check.totalSuccess != 1) {
+                            Swal.fire({
+                                title: "แจ้งเตือน !",
+                                text: "สัญญาของบริษัทนี้ได้สิ้นสุดลงแล้ว กรุณาเลื่อนสัญญาเพื่อใช้ในการคำนวณส่วนลดในออเดอร์นี้",
+                                icon: "warning",
+                                confirmButtonText: "OK",
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    window.location.href = `/setting/contracts`;
+                                }
+                            });
+                        } else {
+                            dispatch(showLoading());
+                            await DiscountService.testRunDiscountRateNotype(orderNo, empId);
+                            dispatch(unLoading());
+
+                            dispatch(showLoading());
+                            const discountData = await OrderService.getTempOrderDetailDiscountRateCal(orderNo);
+                            setDiscountData(discountData);
+                            setDisplaySummaryData(discountData.displaySummaryData);
+                            setStepId(discountData.stepId);
+                            dispatch(unLoading());
+                        }
+                    }
+                });
+                dispatch(unLoading());
+            } else if (checkTotal.typeCal == 0 && checkTotal.typeNocal == 0) {
+                Swal.fire({
+                    title: "แจ้งเตือน !",
+                    html: `ออเดอร์นี้เป็นออเดอร์ที่ไม่มีสต็อกสินค้า ต้องการดำเนินการต่อโดยออเดอร์นี้จะอยู่ที่ <span style="color:red;">ขั้นตอนยืนยันออเดอร์</span> หรือไม่ ?`,
+                    icon: "error",
+                    confirmButtonText: "ยืนยัน",
+                    showCancelButton: true,
+                    cancelButtonText: "ยกเลิก",
+                }).then(async (result) => {
+                    if (result.isConfirmed) {
+                        dispatch(showLoading());
+                        let res = await DiscountService.stockShortage(orderNo, empId);
+                        dispatch(unLoading());
+                        if (res) {
+                            Swal.fire({
+                            title: "Success",
+                            text: "คำนวณส่วนลดสำเร็จแล้ว",
+                            icon: "success",
+                            confirmButtonText: "OK",
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                window.location.href = `/order/calculate-discount`;
+                            }
+                        });
+                        }
+                    }
+                })
             }
             dispatch(unLoading());
         } catch (error) {
@@ -267,7 +337,7 @@ const CalculateDiscountRateDetail = () => {
                     <Typography fontSize={16} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง</Typography>
                     <Typography fontSize={14} color="primary.main" mt={1} fontWeight={600}>{formattedDate} {formattedTime}</Typography>
                 </TableContainer>
-                <CalDiscountSummary orderData={orderData} discountData={discountData} displaySummaryData={displaySummaryData}/>
+                <CalDiscountSummary orderData={orderData} discountData={discountData} displaySummaryData={displaySummaryData} />
                 {!discountData && (
                     <>
                         <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={1}>
