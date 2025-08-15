@@ -1,4 +1,4 @@
-import NotFound from "../pages/Error/NotFound";
+import NotFound from "../pages/error/NotFound";
 const OtherRoutes = {
   path: "/",
   errorElement: <NotFound />,
