@@ -235,46 +235,59 @@ public class ApproveOrdersService {
 	}
 
 	public ResponseDTO updateApproveOrder(String orderNo, String userId) {
-		ResponseDTO response = new ResponseDTO();
-		try {
-			OrderHead checkStatus = orderHeadRepository.findByOrderNo(orderNo);
-			OrderHead orderHead = checkStatus;
-			if (checkStatus == null || checkStatus.getStepId() != 35) {
-				response.setMessage("Step is not Create Billing!");
-				response.setTotalFail(1);
-				return response;
-			}
+	    ResponseDTO response = new ResponseDTO();
+	    try {
+	        OrderHead orderHead = orderHeadRepository.findByOrderNo(orderNo);
 
-			int updateStep = orderHeadRepository.updateStepApproveByOrderNo(orderNo, userId);
-			if (updateStep > 0) {
-				orderHead.setStepId(50);
-				orderHead.setAppvDate(new Date());
-				orderHead.setAppvUserID(userId);
+	        if (orderHead == null) {
+	            response.setMessage("Order not found!");
+	            response.setTotalFail(1);
+	            return response;
+	        }
 
-				OrderHead updatedOrderHead = orderHeadRepository.save(orderHead);
+	        int stepId = orderHead.getStepId();
+	        if (stepId != 35 && stepId != 39) {
+	            response.setMessage("Step is not Create Billing!");
+	            response.setTotalFail(1);
+	            return response;
+	        }
 
-				if (updatedOrderHead == null) {
-					response.setMessage("Update Step Approve Fail!");
-					response.setTotalFail(1);
-					return response;
-				} else {
-					stepService.updateStep(updatedOrderHead, orderNo, userId);
-				}
-			} else {
-				response.setTotalFail(1);
-				response.setMessage("Update Step Approve Fail! : " + orderNo);
-			}
+	        int updateStep = orderHeadRepository.updateStepApproveByOrderNo(orderNo, userId);
+	        if (updateStep > 0) {
+	            orderHead.setStepId(50);
+	            orderHead.setAppvDate(new Date());
+	            orderHead.setAppvUserID(userId);
 
-		} catch (DataAccessException e) {
+	            OrderHead updatedOrderHead = orderHeadRepository.save(orderHead);
+	            if (updatedOrderHead == null) {
+	                response.setMessage("Update Step Approve Fail!");
+	                response.setTotalFail(1);
+	                return response;
+	            }
 
-			System.out.println("Database access error: " + e.getMessage());
-			databaseLogger.log("Approve Order", "/order/approve", orderNo, 500, e.getMessage(), userId);
-		} catch (Exception e) {
+	            stepService.updateStep(updatedOrderHead, orderNo, userId);
 
-			System.out.println("An error occurred: " + e.getMessage());
-			databaseLogger.log("Approve Order", "/order/approve", orderNo, 500, e.getMessage(), userId);
-		}
-		databaseLogger.log("Approve Order", "/order/approve", orderNo, 200, response, userId);
-		return response;
+	            response.setMessage("Approve Order Success!");
+	            response.setTotalSuccess(1);
+	            response.setStepId(updatedOrderHead.getStepId());
+
+	        } else {
+	            response.setTotalFail(1);
+	            response.setMessage("Update Step Approve Fail! : " + orderNo);
+	        }
+
+	    } catch (DataAccessException e) {
+	        response.setTotalFail(1);
+	        response.setMessage("Database access error: " + e.getMessage());
+	        databaseLogger.log("Approve Order", "/order/approve", orderNo, 500, e.getMessage(), userId);
+	    } catch (Exception e) {
+	        response.setTotalFail(1);
+	        response.setMessage("An error occurred: " + e.getMessage());
+	        databaseLogger.log("Approve Order", "/order/approve", orderNo, 500, e.getMessage(), userId);
+	    }
+
+	    databaseLogger.log("Approve Order", "/order/approve", orderNo, 200, response, userId);
+	    return response;
 	}
+
 }

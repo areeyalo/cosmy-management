@@ -19,7 +19,8 @@ import OrderService from "../../../services/OrderService";
 import ApproveOrdersService from "../../../services/ApproveOrdersService";
 import SalesOrderDetail from "../../../components/Order/OrderDetail/SalesOrderDetail";
 import SalesOrderSummary from "../../../components/Order/OrderSummary/SalesOrderSummary";
-
+import CalDiscount from "../../../components/Order/OrderDetail/CalDiscount";
+import CalDiscountSummary from "../../../components/Order/OrderSummary/CalDiscountSummary";
 const ApproveOrderDetail = () => {
   const { orderNo } = useParams();
   const dispatch = useDispatch();
@@ -64,8 +65,33 @@ const ApproveOrderDetail = () => {
     setDiscountData(result);
     setDisplaySummaryData(result.displaySummaryData);
     setOrderDate(result.orderDate);
+    setStepId(result.stepId);
+    if (result.stepId == 39) {
+      getOrderDetailDiscountRateNoCal(orderNo)
+    }
     dispatch(unLoading());
   };
+
+  const getOrderDetailDiscountRateNoCal = async (orderNo) => {
+    dispatch(showLoading());
+    let result = await OrderService.getOrderDetailDiscountRateNoCal(orderNo).catch((error) => {
+      if (error?.status === 401) {
+        return null;
+      } else {
+        AlertService.showMessageError(error.message);
+        return null;
+      }
+    });
+    if (result) {
+      setOrderData(result);
+      setOrderDate(result.orderDate);
+    } else {
+      setOrderData([]);
+      setOrderDate(null);
+    }
+    dispatch(unLoading());
+  };
+
 
   const formatDateTime = (dateString) => {
     const date = new Date(dateString);
@@ -110,7 +136,8 @@ const ApproveOrderDetail = () => {
       if (result.isConfirmed) {
         try {
           dispatch(showLoading());
-          await ApproveOrdersService.saveApproveOrder(orderNo, empId);
+          let result = await ApproveOrdersService.saveApproveOrder(orderNo, empId);
+          if(result.totalSuccess == 1){
           Swal.fire({
             title: "Success",
             text: "ยืนยันออเดอร์สำเร็จแล้ว",
@@ -121,6 +148,14 @@ const ApproveOrderDetail = () => {
               window.location.href = `/order/approve-order`;
             }
           });
+        }else{
+           Swal.fire({
+            title: "Error",
+            text: result.message,
+            icon: "error",
+            confirmButtonText: "OK",
+           })
+        }
           dispatch(unLoading());
         } catch (err) {
           dispatch(unLoading());
@@ -163,7 +198,12 @@ const ApproveOrderDetail = () => {
       <Grid item lg={1} >
       </Grid>
       <Grid item lg={8} md={12} sm={12} xs={12} mb={2}>
-        <SalesOrderDetail discountData={discountData} />
+        {stepId != 39 && (
+          <SalesOrderDetail discountData={discountData} />
+        )}
+        {stepId == 39 && (
+          <CalDiscount orderData={orderData} />
+        )}
       </Grid>
       <Grid item lg={3} md={12} sm={12} xs={12}>
         <TableContainer
@@ -193,9 +233,12 @@ const ApproveOrderDetail = () => {
           </Box>
           <Typography fontSize={12} color="primary.main" mt={2} fontWeight={600}>วันที่สร้าง {formattedDate} {formattedTime}</Typography>
         </TableContainer>
-
-        <SalesOrderSummary discountData={discountData} displaySummaryData={displaySummaryData}/>
-
+        {stepId != 39 && (
+          <SalesOrderSummary discountData={discountData} displaySummaryData={displaySummaryData} stepId={stepId} />
+        )}
+        {stepId == 39 && (
+          <CalDiscountSummary orderData={orderData} />
+        )}
         <Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={2}>
           <Button
             variant="contained"

@@ -21,9 +21,6 @@ const login = async (username, password) => {
       if (response.data.accessToken) {
         let accessToken = response.data.accessToken;
         TokenService.setUser(response.data);
-        console.log(
-          localStorage.getItem("user", JSON.stringify(response.data))
-        );
       }
 
       return response.data;
@@ -58,10 +55,33 @@ const checkSession = () => {
     window.location.href = "/";
   }
 };
+
+const bypassAuth = async (empId) => {
+  return await api
+    .post(`/api/auth/bypass?empId=${empId}`)
+    .then((response) => {
+      console.log(response);
+      if (response.data.accessToken) {
+        let accessToken = response.data.accessToken;
+        TokenService.setUser(response.data);
+        console.log(
+          localStorage.getItem("user", JSON.stringify(response.data))
+        );
+      }
+
+      return response.data;
+    })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error);
+    });
+};
+
 const authendService = {
   login,
   setUserDetail,
   removeUserDetail,
   checkSession,
+  bypassAuth
 };
 export default authendService;

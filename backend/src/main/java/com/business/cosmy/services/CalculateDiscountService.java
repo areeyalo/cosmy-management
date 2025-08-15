@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
+import com.business.cosmy.dto.ProductTypeResponse;
 import com.business.cosmy.dto.ResponseDTO;
 import com.business.cosmy.entity.DiscountRate;
 import com.business.cosmy.entity.OrderHead;
@@ -63,6 +64,45 @@ public class CalculateDiscountService {
 			}
 
 			int totalTestRun = calRepository.testRunCalDiscountRate(contractId, orderNo, userId);
+
+		} catch (DataAccessException e) {
+
+			System.out.println("Database access error: " + e.getMessage());
+
+		} catch (Exception e) {
+
+			System.out.println("An error occurred: " + e.getMessage());
+
+		}
+
+		return response;
+	}
+	
+	public ResponseDTO testRunCalculateDiscountRateNotype(String orderNo, String userId) {
+
+		ResponseDTO response = new ResponseDTO();
+		try {
+			// Clear Temp Data
+			clearTempData(orderNo);
+
+			calRepository.insertDRateToTemp(orderNo, userId);
+
+			int contractId = orderRepositoryJdbc.findContractId(orderNo);
+
+			if (contractId > 0) {
+
+				List<TotalOrderDiscounted> totOrderDisc = totalOrderDiscountedRepository.findByContractId(contractId);
+				if (totOrderDisc.size() > 0) {
+					calRepository.insertTotalDiscountToTemp(contractId, userId);
+
+				}
+			} else {
+				response.setMessage("The contract has expired. Or No The contract");
+				response.setTotalSuccess(0);
+				response.setTotalFail(1);
+			}
+
+			int totalTestRun = calRepository.testRunCalDiscountRateNotype(contractId, orderNo, userId);
 
 		} catch (DataAccessException e) {
 
@@ -165,4 +205,7 @@ public class CalculateDiscountService {
 		return response;
 	}
 
+	public ProductTypeResponse checkTypeProductOrder(String orderNo) {
+		return calRepository.checkTypeProduct(orderNo);
+	}
 }

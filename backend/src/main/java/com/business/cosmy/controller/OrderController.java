@@ -164,18 +164,6 @@ public class OrderController {
         }
     }
 
-    @PutMapping("/{orderNo}/cal/discount")
-    public ResponseEntity<Integer> calculateDiscountRate(
-            @PathVariable String orderNo,
-            @RequestParam String createdBy) {
-        try {
-            int insertCount = orderService.calculateDiscountRate(orderNo, createdBy);
-            return ResponseEntity.ok(insertCount);
-        } catch (Exception e) {
-            return ResponseEntity.status(500).build();
-        }
-    }
-
     @GetMapping("/printpacking")
     public ResponseEntity<Map<String, Object>> printPackingList(
             @RequestParam(required = false) String startDate,
@@ -311,6 +299,18 @@ public class OrderController {
             return ResponseEntity.ok(result);
         } catch (Exception e) {
             throw new CustomException("Cannot get status order detail : " + e.getMessage());
+        }
+    }
+    
+    @PutMapping("/{orderNo}/stock/shortage")
+    public ResponseEntity<ResponseDTO> updateStepStockShortage(
+            @PathVariable String orderNo,
+            @RequestParam String userId) {
+        try {
+        	ResponseDTO updateStep = orderService.updateStepStockShortage(orderNo, userId);
+            return ResponseEntity.ok(updateStep);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).build();
         }
     }
 

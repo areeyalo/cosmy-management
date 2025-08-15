@@ -5,9 +5,12 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import com.business.cosmy.dto.CustomerDTO;
+import com.business.cosmy.dto.ProductTypeResponse;
 import com.business.cosmy.repositories.jdbc.CalculateDiscountRepositoryJdbc;
 
 import jakarta.transaction.Transactional;
@@ -187,5 +190,39 @@ public class CalculateDiscountRepositoryJdbcImpl implements CalculateDiscountRep
 
         return max == total;
 	}
+
+	@Override
+	public int testRunCalDiscountRateNotype(Integer contractId, String orderNo, String userId) {
+		String sql = "EXEC sp_process_cal_discount_rate_no_type @contractId = ?, @orderNo = ?, @createdBy = ?";
+
+		try {
+			return jdbcTemplate.queryForObject(sql, Integer.class, contractId, orderNo, userId);
+		} catch (DataAccessException e) {
+			System.out.println(e);
+			return 0;
+		}
+	}
+
+	@Override
+	public ProductTypeResponse checkTypeProduct(String orderNo) {
+		 String sSql = "SELECT COUNT(CASE WHEN pType.ISCal_DSICOUNT_RATE = 'Y' THEN 1 END) AS typeCal, "
+	                + "COUNT(CASE WHEN pType.ISCal_DSICOUNT_RATE = 'N' THEN 1 END) AS typeNoCal "
+	                + "FROM CMY_DEMAND_ORDER_D_RATE orderRate "
+	                + "LEFT JOIN CM_MAS_PRODUCTS p ON p.PRODUCT_NAME = LEFT(orderRate.ITEM_CODE, 6) "
+	                + "LEFT JOIN CM_MAS_PRODUCT_TYPE pType ON pType.PRODUCT_TYPE_ID = p.PRODUCT_TYPE_ID "
+	                + "WHERE orderRate.ORDER_NO = ?  AND orderRate.CHECK_STOCK = '1' ";
+
+		 ProductTypeResponse result = new ProductTypeResponse();
+
+	        try {
+	        	result = jdbcTemplate.queryForObject(sSql, new BeanPropertyRowMapper<>(ProductTypeResponse.class),
+	                    new Object[] {
+	                    		orderNo
+	                    });
+	        } catch (DataAccessException e) {
+	            System.out.println(e);
+	        }
+	        return result;
+	    }
 
 }
