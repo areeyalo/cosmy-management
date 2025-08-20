@@ -85,5 +85,28 @@ public class TrackStatusController {
 			}
 		}
 	}
+	@GetMapping("/printQuotationReportNoItem/orderno/{orderno}")
+	public void exportprintQuotationReportNoItem (
+			HttpServletResponse response,
+			@PathVariable String orderno) {
+		try {
+			response.setContentType("application/pdf");
+			String headerKey = "Content-Disposition";
+			String headerValue = "attachment; filename=PrintQuotationReport" + orderno + ".pdf";
+			response.setHeader(headerKey, headerValue);
+
+			trackStatusService.generateQuotationReportNoItem(response, orderno);
+
+		} catch (Exception e) { 
+			e.printStackTrace(); 
+		
+			try {
+				response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+						"Error generating report: " + e.getMessage());
+			} catch (IOException ioException) {
+				ioException.printStackTrace();
+			}
+		}
+	}
 	
 }

@@ -283,6 +283,23 @@ const TrackStatus = () => {
     }
     dispatch(unLoading());
   };
+  const handleDownloadQuotationReportNoItem = async (orderno) => {
+    dispatch(showLoading());
+    try {
+      const response = await TrackStatusService.downloadQuotationReportNoItem(orderno);
+      const url = window.URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `QuotationReport_${orderno}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      console.error("Download failed:", error);
+      alert("ไม่สามารถดาวน์โหลดเอกสารได้");
+    }
+    dispatch(unLoading());
+  };
 
   return (
     <Grid
@@ -498,10 +515,10 @@ const TrackStatus = () => {
                         let tooltipContent = '';
                         if (step.id_group === 30 && hasStep30 && !hasStep35 && !hasStep39) {
                           tooltipContent = <Typography align="center">รอสร้าง Delivery</Typography>;
-                        } 
+                        }
                         else if (step.id_group === 30 && hasStep39 && !hasStep50) {
                           tooltipContent = <Typography align="center">Stock Shortage</Typography>;
-                        } 
+                        }
                         else if (stepInfo.length > 0) {
                           tooltipContent = (
                             <Box>
@@ -574,11 +591,11 @@ const TrackStatus = () => {
                       <TableCell className="table-cell-body-approve" align="center">
                         <Tooltip title="Order Detail">
                           <Box
-                           onClick={() => {
-                                window.location.href = hasStep39 || (hasStep39 && hasStep50)
-                                  ? `../order/trackstatus/detail/${row.orderNo}/step/${process.env.REACT_APP_STEP_STOCK_SHORTAGE}`
-                                  : `../order/trackstatus/detail/${row.orderNo}/step/${row.stepId_group}`;
-                              }}
+                            onClick={() => {
+                              window.location.href = hasStep39 || (hasStep39 && hasStep50)
+                                ? `../order/trackstatus/detail/${row.orderNo}/step/${process.env.REACT_APP_STEP_STOCK_SHORTAGE}`
+                                : `../order/trackstatus/detail/${row.orderNo}/step/${row.stepId_group}`;
+                            }}
                             sx={{
                               color: 'secondary.contrastText',
                               backgroundColor: '#A4BFC6',
@@ -608,8 +625,12 @@ const TrackStatus = () => {
                         <Tooltip title="Quotation">
                           <Box
                             onClick={() => {
-                              if (hasStep50) {
-                                handleDownloadQuotationReport(row.orderNo);
+                              const hasStep50 = row.stepIds.some(data => Number(data.step_id) === 50);
+                              const hasStep39 = row.stepIds.some(data => Number(data.step_id) === 39);
+                              if (hasStep50 && hasStep39) {
+                                handleDownloadQuotationReportNoItem(row.orderNo);
+                              } else if (hasStep50 && !hasStep39) {
+                                 handleDownloadQuotationReport(row.orderNo);
                               } else {
                                 AlertService.showMessageError("ไม่สามารถดาวน์โหลดเอกสารได้ เนื่องจากยังไม่ได้รับการอนุมัติ ");
                               }

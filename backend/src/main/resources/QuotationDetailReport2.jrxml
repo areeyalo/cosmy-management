@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Created with Jaspersoft Studio version 6.16.0.final using JasperReports Library version 6.16.0-48579d909b7943b64690c65c71e07e0b80981928  -->
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="QuotationDetailReport2" pageWidth="595" pageHeight="842" whenNoDataType="NoPages" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="03594aca-3e65-4ee5-8963-1b194597f53a">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="QuotationDetailReport2" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="03594aca-3e65-4ee5-8963-1b194597f53a">
 	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="COSMY_ONLINE"/>
 	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
 	<parameter name="StartPageNumber" class="java.lang.Integer"/>
@@ -805,11 +805,11 @@
 	<pageHeader>
 		<band height="52" splitType="Stretch">
 			<staticText>
-				<reportElement x="200" y="12" width="160" height="32" uuid="38e010ed-3d0e-4c90-bc36-9d95d259287d"/>
+				<reportElement x="123" y="10" width="310" height="32" uuid="38e010ed-3d0e-4c90-bc36-9d95d259287d"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="SansSerif" size="18" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Quotation Detail]]></text>
+				<text><![CDATA[Quotation Detail Shortage]]></text>
 			</staticText>
 			<break>
 				<reportElement x="0" y="4" width="101" height="1" uuid="7c7a1168-3b78-4267-ae30-9051ceb8bded"/>

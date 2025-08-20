@@ -40,10 +40,16 @@ const downloadQuotationReport = async (orderno) => {
   });
 };
 
+const downloadQuotationReportNoItem = async (orderno) => {
+  return await api.get(`/api/trackstatus/printQuotationReportNoItem/orderno/${orderno}`, {
+    responseType: "blob",
+  });
+};
 const TrackStatusService = {
   findByCustomerId,
   getStepIdGroup,
-  downloadQuotationReport
+  downloadQuotationReport,
+  downloadQuotationReportNoItem
 };
 
 export default TrackStatusService;
