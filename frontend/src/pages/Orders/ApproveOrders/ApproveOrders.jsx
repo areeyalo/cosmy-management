@@ -56,7 +56,7 @@ const ApproveOrders = () => {
             map[order.orderNo] = sale;
             console.log(sale)
           } catch (error) {
-            console.error(`Error fetching sale order for ${order.orderNo}`, error);
+            console.error(`Error fetching sales order for ${order.orderNo}`, error);
             map[order.orderNo] = null;
           }
         })
@@ -182,7 +182,7 @@ const ApproveOrders = () => {
                 <TableCell className="table-cell-head-approve" align="left">รหัสออเดอร์</TableCell>
                 <TableCell className="table-cell-head-approve" align="right">Req Qty</TableCell>
                 <TableCell className="table-cell-head-approve" align="right">Total Price (฿)</TableCell>
-                <TableCell className="table-cell-head-approve" align="center">Sale Order No.</TableCell>
+                <TableCell className="table-cell-head-approve" align="center">Sales Order No.</TableCell>
                 <TableCell className="table-cell-head-approve" align="center">วันที่สร้างรายการ</TableCell>
                 <TableCell className="table-cell-head-approve" align="center">สถานะออเดอร์</TableCell>
                 <TableCell className="table-cell-head-approve" align="center">รายละเอียด</TableCell>
@@ -307,7 +307,7 @@ const ApproveOrders = () => {
                     <TableCell className="table-cell-head-error" align="left">รหัสออเดอร์</TableCell>
                     <TableCell className="table-cell-head-error" align="right">Req Qty</TableCell>
                     <TableCell className="table-cell-head-error" align="right">Total Price (฿)</TableCell>
-                    <TableCell className="table-cell-head-error" align="center">Sale Order No.</TableCell>
+                    <TableCell className="table-cell-head-error" align="center">Sales Order No.</TableCell>
                     <TableCell className="table-cell-head-error" align="center">วันที่สร้างรายการ</TableCell>
                     <TableCell className="table-cell-head-error" align="center">สถานะออเดอร์</TableCell>
                     <TableCell className="table-cell-head-error" align="center">รายละเอียด</TableCell>

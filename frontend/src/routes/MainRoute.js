@@ -3,7 +3,7 @@ import Loadable from "../components/third-party/Loadable";
 import NavbarContent from "../layout/Header/HeaderContent/NavbarContent";
 import ProfilePage from "../pages/Profile";
 import UsersSetting from "../pages/setting/users/twcusers/UsersSetting";
-import DiscountRate from "../pages/setting/products/discount/DiscountRate";
+import DiscountRate from "../pages/setting/products/Discount/DiscountRate";
 import Company from "../pages/Company/Company";
 import Customer from "../pages/Customer/Customer";
 import Contract from "../pages/Contract/Contract";

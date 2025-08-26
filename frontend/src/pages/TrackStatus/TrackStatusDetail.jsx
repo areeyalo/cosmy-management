@@ -28,7 +28,11 @@ const TrackStatusDetail = () => {
     const dispatch = useDispatch();
     const [stepIdGroupMap, setStepIdGroupMap] = useState({});
     const [displaySummaryData, setDisplaySummaryData] = useState(null);
-console.log(stepId)
+
+    const stepGroupMapping = {
+        30: [30, 35],
+    };
+
     useEffect(() => {
         const fetchStepIdGroups = async () => {
             dispatch(showLoading());
@@ -47,12 +51,17 @@ console.log(stepId)
                 };
 
                 const map = data.reduce((acc, item) => {
-                    acc[item.stepId_group] = {
+                const stepIds = stepGroupMapping[item.stepId_group] || [item.stepId_group];
+                
+                stepIds.forEach(stepId => {
+                    acc[stepId] = {
                         name: item.stepId_group_name,
                         color: statusColors[item.stepId_group] || "#68939F"
                     };
-                    return acc;
-                }, {});
+                });
+
+                return acc;
+            }, {});
 
                 setStepIdGroupMap(map);
             } catch (error) {

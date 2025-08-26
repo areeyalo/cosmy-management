@@ -120,7 +120,7 @@ const ProductQuantityCheckDetail = () => {
     const updateStockByOrder = async (orderNo) => {
         Swal.fire({
             icon: "warning",
-            title: "คุณต้องการที่จะอัพเดทคลังสินค้า หรือไม่?",
+            title: "คุณต้องการที่จะอัปเดตคลังสินค้า หรือไม่?",
             showCancelButton: true,
             confirmButtonText: "ยืนยัน",
             cancelButtonText: "ยกเลิก",
@@ -134,7 +134,7 @@ const ProductQuantityCheckDetail = () => {
                     if (res) {
                         Swal.fire({
                             title: "Success",
-                            text: "อัพเดทคลังสินค้าเรียบร้อย",
+                            text: "อัปเดตคลังสินค้าเรียบร้อย",
                             icon: "success",
                             confirmButtonText: "OK",
                         }).then((result) => {
@@ -371,7 +371,7 @@ const ProductQuantityCheckDetail = () => {
                             sx={{ width: { xs: '100%', sm: '100%', md: '100%', lg: '100%' }, borderRadius: "5px" }}
                             onClick={() => updateStockByOrder(orderNo)}
                         >
-                            อัพเดท คลังสินค้า
+                            อัปเดต คลังสินค้า
                         </Button>
                     </Box><Box sx={{ justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }} mt={1}>
                             <Button

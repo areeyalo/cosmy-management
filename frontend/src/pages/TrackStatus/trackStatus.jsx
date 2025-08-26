@@ -252,7 +252,7 @@ const TrackStatus = () => {
             map[order.orderNo] = sale;
             //console.log(sale)
           } catch (error) {
-            console.error(`Error fetching sale order for ${order.orderNo}`, error);
+            console.error(`Error fetching sales order for ${order.orderNo}`, error);
             map[order.orderNo] = null;
           }
         })
