@@ -1,16 +1,19 @@
 package com.business.cosmy.exception;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.ResponseStatus;
 
-@ResponseStatus(value = HttpStatus.INTERNAL_SERVER_ERROR)
-public class CustomException extends Exception {
+public class CustomException extends RuntimeException { 
     private static final long serialVersionUID = 1L;
-    private HttpStatus httpStatus;
+    private final HttpStatus httpStatus;
 
     public CustomException(String message) {
         super(message);
-        this.httpStatus = httpStatus;
+        this.httpStatus = HttpStatus.INTERNAL_SERVER_ERROR; 
+    }
+
+    public CustomException(String message, HttpStatus status) {
+        super(message);
+        this.httpStatus = status;
     }
 
     public HttpStatus getHttpStatus() {
