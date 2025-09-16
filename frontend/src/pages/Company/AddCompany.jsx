@@ -227,8 +227,8 @@ const AddCompany = () => {
                                 fullWidth
                             >
                                 <MenuItem value="-1">กรุณาเลือกลักษณะบริษัท</MenuItem>
-                                <MenuItem value="noParent">บริษัทย่อย</MenuItem>
-                                <MenuItem value="haveParent">บริษัทหลัก</MenuItem>
+                                <MenuItem value="noParent">บริษัทหลัก</MenuItem>
+                                <MenuItem value="haveParent">บริษัทย่อย</MenuItem>
                             </Select>
                             {isSubmitted && selectCompany === '-1' && (
                                 <FormHelperText error>กรุณาเลือกลักษณะบริษัท</FormHelperText>

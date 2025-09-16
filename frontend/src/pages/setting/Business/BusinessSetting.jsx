@@ -319,7 +319,9 @@ const BusinessSetting = () => {
       if (error?.status === 401) {
         return null;
       } else {
+        handleModalAddClose();
         AlertService.showMessageError(error.message);
+        console.log(error.message)
         return null;
       }
       return;
