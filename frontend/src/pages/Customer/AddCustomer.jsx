@@ -179,7 +179,7 @@ const AddCustomer = () => {
                     marginTop: "1rem",
                 }}
             >
-                จัดการข้อมูลลูกค้า
+                จัดการข้อมูลลูกค้าไทยวาโก้
             </Typography>
             <Typography
                 variant="subtitle"
@@ -190,7 +190,7 @@ const AddCustomer = () => {
                     color: "#9b9b9b",
                 }}
             >
-                เพิ่มข้อมูลลูกค้า
+                เพิ่มข้อมูลลูกค้าไทยวาโก้
             </Typography>
             <Grid container spacing={2} mt={3}>
                 <Grid item xs={4} md={4}>

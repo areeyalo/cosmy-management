@@ -209,7 +209,66 @@ const AddCompany = () => {
             >
                 เพิ่มข้อมูลบริษัท
             </Typography>
-            <Grid container spacing={2} mt={3}>
+            <Grid container spacing={2} mb={4}>
+                <Grid item xs={4} md={4} mt={3}>
+                    <Box p={2} component="form">
+                        <FormGroup>
+                            <InputLabel id="label-select-company" variant="subtitle1">
+                                เลือกลักษณะบริษัท
+                            </InputLabel>
+                            <Select
+                                labelId="label-select-company"
+                                id="select-company"
+                                value={selectCompany}
+                                label="Company"
+                                required
+                                error={isSubmitted && selectCompany === '-1'}
+                                onChange={(e) => setSelectCompany(e.target.value)}
+                                fullWidth
+                            >
+                                <MenuItem value="-1">กรุณาเลือกลักษณะบริษัท</MenuItem>
+                                <MenuItem value="noParent">บริษัทย่อย</MenuItem>
+                                <MenuItem value="haveParent">บริษัทหลัก</MenuItem>
+                            </Select>
+                            {isSubmitted && selectCompany === '-1' && (
+                                <FormHelperText error>กรุณาเลือกลักษณะบริษัท</FormHelperText>
+                            )}
+                        </FormGroup>
+                    </Box>
+                </Grid>
+                {selectCompany !== "noParent" && selectCompany !== "-1" && ( 
+                    <Grid item xs={4} md={4} mt={3}>
+                    <Box p={2} component="form">
+                        <FormGroup>
+                            <InputLabel id="label-select-company" variant="subtitle1">
+                                 บริษัทหลัก
+                            </InputLabel>
+                        <Select
+                                    labelId="label-select-company-parent"
+                                    id="select-company-parent"
+                                    value={selectCompanyId}
+                                    label="Company"
+                                    required
+                                    error={isSubmitted && selectCompanyId === '-1'}
+                                    onChange={(e) => setselectCompanyId(e.target.value)}
+                                    fullWidth
+                                >
+                                    <MenuItem value="-1">กรุณาเลือก</MenuItem>
+                                    {parentCompany.map((con) => (
+                                        <MenuItem key={con.companyId} value={con.companyId}>
+                                            {con.companyName} ({con.customerSAP})
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                                {isSubmitted && selectCompanyId === '-1' && (
+                                    <FormHelperText error>กรุณาเลือกบริษัทหลัก</FormHelperText>
+                                )}
+                        </FormGroup>
+                    </Box>
+                </Grid>    
+               )} 
+            </Grid>
+            <Grid container spacing={2} mb={4}>
                 <Grid item xs={4} md={4}>
                     <Box p={2} component="form">
                         <TextField
@@ -268,63 +327,6 @@ const AddCompany = () => {
                         />
                     </Box>
                 </Grid>
-                <Grid item xs={4} md={4}>
-                    <Box p={2} component="form">
-                        <FormGroup>
-                            <InputLabel id="label-select-company" variant="subtitle1">
-                                เลือกลักษณะบริษัท
-                            </InputLabel>
-                            <Select
-                                labelId="label-select-company"
-                                id="select-company"
-                                value={selectCompany}
-                                label="Company"
-                                required
-                                error={isSubmitted && selectCompany === '-1'}
-                                onChange={(e) => setSelectCompany(e.target.value)}
-                                fullWidth
-                            >
-                                <MenuItem value="-1">กรุณาเลือก</MenuItem>
-                                <MenuItem value="noParent">ไม่มีบริษัทหลัก</MenuItem>
-                                <MenuItem value="haveParent">มีบริษัทหลัก</MenuItem>
-                            </Select>
-                            {isSubmitted && selectCompany === '-1' && (
-                                <FormHelperText error>กรุณาเลือกลักษณะบริษัท</FormHelperText>
-                            )}
-                        </FormGroup>
-                    </Box>
-                </Grid>
-                {selectCompany !== "noParent" && selectCompany !== "-1" && (
-                    <Grid item xs={4} md={4}>
-                        <Box p={2} component="form">
-                            <FormGroup>
-                                <InputLabel id="label-select-company-parent" variant="subtitle1">
-                                    บริษัทหลัก
-                                </InputLabel>
-                                <Select
-                                    labelId="label-select-company-parent"
-                                    id="select-company-parent"
-                                    value={selectCompanyId}
-                                    label="Company"
-                                    required
-                                    error={isSubmitted && selectCompanyId === '-1'}
-                                    onChange={(e) => setselectCompanyId(e.target.value)}
-                                    fullWidth
-                                >
-                                    <MenuItem value="-1">กรุณาเลือก</MenuItem>
-                                    {parentCompany.map((con) => (
-                                        <MenuItem key={con.companyId} value={con.companyId}>
-                                            {con.companyName} ({con.customerSAP})
-                                        </MenuItem>
-                                    ))}
-                                </Select>
-                                {isSubmitted && selectCompanyId === '-1' && (
-                                    <FormHelperText error>กรุณาเลือกบริษัทหลัก</FormHelperText>
-                                )}
-                            </FormGroup>
-                        </Box>
-                    </Grid>
-                )}
             </Grid>
 
             {selectCompany === "noParent" && (

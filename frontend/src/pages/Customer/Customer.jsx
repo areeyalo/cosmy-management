@@ -179,7 +179,7 @@ const Customer = () => {
     };
 
     const handleChangeRowsPerPage = (event) => {
-        setRowsPerPage(parseInt(event.target.value, 5));
+        setRowsPerPage(parseInt(event.target.value));
         setPageNo(0);
     };
 
@@ -357,7 +357,7 @@ const Customer = () => {
                     <Link underline="hover" color="inherit" href="#">
                         Settings
                     </Link>
-                    <Typography color="primary.main">จัดการข้อมูลลูกค้า</Typography>
+                    <Typography color="primary.main">จัดการข้อมูลลูกค้าไทยวาโก้</Typography>
                 </Breadcrumbs>
                 <AddCustomer />
                 <TableContainer
@@ -375,7 +375,7 @@ const Customer = () => {
                             marginTop: "1rem",
                         }}
                     >
-                        จัดการข้อมูลลูกค้า
+                        จัดการข้อมูลลูกค้าไทยวาโก้
                     </Typography>
                     <Box display="flex" justifyContent="flex-end" mb={2}>
                         <TextField
