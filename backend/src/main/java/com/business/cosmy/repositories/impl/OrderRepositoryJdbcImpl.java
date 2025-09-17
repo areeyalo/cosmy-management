@@ -327,7 +327,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 
 	@Override
 	public void updateStatusCheckQtyByOrderNo(String orderNo) {
-		String sql = "UPDATE COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H SET STEP_ID = 22 WHERE ORDER_NO = ?";
+		String sql = "UPDATE CMY_DEMAND_ORDER_H SET STEP_ID = 22 WHERE ORDER_NO = ?";
 		jdbcTemplate.update(sql, orderNo);
 	}
 
@@ -721,7 +721,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 
 	@Override
 	public int deleteByContractId(int contractId) {
-		String sql = "DELETE FROM COSMY_ONLINE.dbo.TEMP_CM_TOTAL_DISCOUNTED "
+		String sql = "DELETE FROM TEMP_CM_TOTAL_DISCOUNTED "
 				+ "WHERE CONTRACT_ID = ?";
 
 		return jdbcTemplate.update(sql, contractId);
@@ -729,7 +729,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 
 	@Override
 	public int deleteOrderRateByOrderNo(String orderNo) {
-		String sql = "DELETE FROM COSMY_ONLINE.dbo.TEMP_CMY_DEMAND_ORDER_D_RATE " + "WHERE ORDER_NO = ? ";
+		String sql = "DELETE FROM TEMP_CMY_DEMAND_ORDER_D_RATE " + "WHERE ORDER_NO = ? ";
 
 		return jdbcTemplate.update(sql, orderNo);
 	}
@@ -1234,7 +1234,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 
 		String checkSalesOrderSql = """
 				    SELECT COUNT(1)
-				    FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H
+				    FROM CM_SAP_SALES_ORDER_H
 				    WHERE SALES_ORDER_NO LIKE ?
 				""";
 
@@ -1262,17 +1262,17 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 												            SELECT STRING_AGG(so.SALES_ORDER_NO, ', ')
 												            FROM (
 												                SELECT DISTINCT SALES_ORDER_NO
-												                FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H
+												                FROM CM_SAP_SALES_ORDER_H
 												                WHERE ORDER_NO = H.ORDER_NO
 												            ) so
 												        ) AS salesorderno,
 												      SUBSTRING(MIN(D.MATERIAL), 1, 7) AS productcode,
 												         SUM(D.CUM_CF_QTY) AS qty,
 												        MIN(H.BILLING_DATE) AS billingdate
-						  FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H H
-						  JOIN COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_D D ON H.ORDER_NO = D.ORDER_NO AND H.SALES_ID = D.SALES_ID
-						  JOIN COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO 
-						  JOIN COSMY_ONLINE.dbo.CM_MAS_PRODUCTS P ON LEFT(D.MATERIAL, 6) = P.PRODUCT_NAME
+						  FROM CM_SAP_SALES_ORDER_H H
+						  JOIN CM_SAP_SALES_ORDER_D D ON H.ORDER_NO = D.ORDER_NO AND H.SALES_ID = D.SALES_ID
+						  JOIN CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO 
+						  JOIN CM_MAS_PRODUCTS P ON LEFT(D.MATERIAL, 6) = P.PRODUCT_NAME
 						  WHERE CONVERT(DATE, H.BILLING_DATE) BETWEEN ? AND ?
 						   AND H.SALES_ORDER_NO LIKE ? AND DH.STEP_ID >= 50 AND DH.STEP_ID != 99
 						  GROUP BY H.ORDER_NO
@@ -1293,7 +1293,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 												            SELECT STRING_AGG(so.SALES_ORDER_NO, ', ')
 												            FROM (
 												                SELECT DISTINCT SALES_ORDER_NO
-												                FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H
+												                FROM CM_SAP_SALES_ORDER_H
 												                WHERE ORDER_NO = H.ORDER_NO
 												            ) so
 												        ) AS salesorderno,
@@ -1301,10 +1301,10 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 												         SUM(D.CUM_CF_QTY) AS qty,
 												        MIN(H.BILLING_DATE) AS billingdate
 
-												    FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H H
-												    JOIN COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_D D ON H.ORDER_NO = D.ORDER_NO AND H.SALES_ID = D.SALES_ID
-												    JOIN COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO 
-												    JOIN COSMY_ONLINE.dbo.CM_MAS_PRODUCTS P ON LEFT(D.MATERIAL, 6) = P.PRODUCT_NAME
+												    FROM CM_SAP_SALES_ORDER_H H
+												    JOIN CM_SAP_SALES_ORDER_D D ON H.ORDER_NO = D.ORDER_NO AND H.SALES_ID = D.SALES_ID
+												    JOIN CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO 
+												    JOIN CM_MAS_PRODUCTS P ON LEFT(D.MATERIAL, 6) = P.PRODUCT_NAME
 												    WHERE CONVERT(DATE, H.BILLING_DATE) BETWEEN ? AND ?
 												    AND H.ORDER_NO LIKE ? AND DH.STEP_ID >= 50 AND DH.STEP_ID != 99
 												    GROUP BY H.ORDER_NO
@@ -1338,7 +1338,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	public long countPackingItems(String startDate, String endDate, String search) {
 		String checkSalesOrderSql = """
 				    SELECT COUNT(1)
-				    FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H
+				    FROM CM_SAP_SALES_ORDER_H
 				    WHERE SALES_ORDER_NO LIKE ?
 				""";
 
@@ -1358,9 +1358,9 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 		if (isSearchSalesOrderNo) {
 			sql = """
 					    SELECT COUNT(DISTINCT H.ORDER_NO)
-					    FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H H
-					    JOIN COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_D D ON H.ORDER_NO = D.ORDER_NO AND H.SALES_ID = D.SALES_ID
-					    JOIN COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO AND DH.STEP_ID >= 50 AND DH.STEP_ID != 99
+					    FROM CM_SAP_SALES_ORDER_H H
+					    JOIN CM_SAP_SALES_ORDER_D D ON H.ORDER_NO = D.ORDER_NO AND H.SALES_ID = D.SALES_ID
+					    JOIN CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO AND DH.STEP_ID >= 50 AND DH.STEP_ID != 99
 					    WHERE CONVERT(DATE, H.BILLING_DATE) BETWEEN ? AND ?
 					      AND H.SALES_ORDER_NO LIKE ?
 					""";
@@ -1369,9 +1369,9 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 		} else {
 			sql = """
 					    SELECT COUNT(DISTINCT H.ORDER_NO)
-					    FROM COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_H H
-					    JOIN COSMY_ONLINE.dbo.CM_SAP_SALES_ORDER_D D ON H.ORDER_NO = D.ORDER_NO AND H.SALES_ID = D.SALES_ID
-					    JOIN COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO AND DH.STEP_ID >= 50 AND DH.STEP_ID != 99
+					    FROM CM_SAP_SALES_ORDER_H H
+					    JOIN CM_SAP_SALES_ORDER_D D ON H.ORDER_NO = D.ORDER_NO AND H.SALES_ID = D.SALES_ID
+					    JOIN CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO AND DH.STEP_ID >= 50 AND DH.STEP_ID != 99
 					    WHERE CONVERT(DATE, H.BILLING_DATE) BETWEEN ? AND ?
 					      AND H.ORDER_NO LIKE ?
 					""";
@@ -1424,12 +1424,12 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				"            p.floor AS floor, " +
 				"            p.pick_storage AS storage, " +
 				"            d.stge_loc AS stge_loc " +
-				"        FROM cosmy_online.dbo.cm_sap_sales_order_h h   " +
-				"        LEFT JOIN cosmy_online.dbo.cm_sap_sales_order_d d   " +
+				"        FROM cm_sap_sales_order_h h   " +
+				"        LEFT JOIN cm_sap_sales_order_d d   " +
 				"            ON h.order_no = d.order_no AND h.sales_id = d.sales_id   " +
-				"        INNER JOIN cosmy_online.dbo.cmy_demand_order_h dh   " +
+				"        INNER JOIN cmy_demand_order_h dh   " +
 				"            ON h.order_no = dh.order_no   " +
-				"        INNER JOIN cosmy_online.dbo.cm_mas_products p   " +
+				"        INNER JOIN cm_mas_products p   " +
 				"            ON LEFT(d.material, 6) = p.product_name   " +
 				"        WHERE dh.step_id >= 50 AND dh.step_id != 99 AND h.order_no = ? " +
 				"        GROUP BY h.order_no, h.sales_order_no, LEFT(d.material, 6), " +
@@ -1518,16 +1518,16 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
     "    SELECT " +
     "        dh.order_no, " +
     "        sd.name AS name_business " +
-    "    FROM cosmy_online.dbo.cmy_demand_order_h dh " +
-    "    LEFT JOIN cosmy_online.dbo.log_step_data sd " +
+    "    FROM cmy_demand_order_h dh " +
+    "    LEFT JOIN log_step_data sd " +
     "        ON dh.ORDER_ID = sd.ORDER_ID AND sd.step_id = 22 " +
     "), " +
     "ApprovedStep AS ( " +
     "    SELECT " +
     "        dh.order_no, " +
     "        sd.name AS name_approved " +
-    "    FROM cosmy_online.dbo.cmy_demand_order_h dh " +
-    "    LEFT JOIN cosmy_online.dbo.log_step_data sd " +
+    "    FROM cmy_demand_order_h dh " +
+    "    LEFT JOIN log_step_data sd " +
     "        ON dh.ORDER_ID = sd.ORDER_ID AND sd.step_id >= 50 AND sd.step_id != 99 " +
     ") " +
     "SELECT " +
@@ -1548,16 +1548,16 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
     "    ISNULL(ad.ship_province,'-') AS shipprovince, " +
     "    bs.name_business, " +
     "    aps.name_approved " +
-    "FROM cosmy_online.dbo.cm_sap_sales_order_h h " +
-    "LEFT JOIN cosmy_online.dbo.cm_sap_sales_order_d d " +
+    "FROM cm_sap_sales_order_h h " +
+    "LEFT JOIN cm_sap_sales_order_d d " +
     "    ON h.order_no = d.order_no AND h.sales_id = d.sales_id " +
-    "LEFT JOIN cosmy_online.dbo.cmy_demand_order_h dh " +
+    "LEFT JOIN cmy_demand_order_h dh " +
     "    ON h.order_no = dh.order_no " +
-    "LEFT JOIN cosmy_online.dbo.cm_mas_customers c " +
+    "LEFT JOIN cm_mas_customers c " +
     "    ON c.customer_id = dh.customer_id " +
-    "LEFT JOIN cosmy_online.dbo.cm_mas_company cp " +
+    "LEFT JOIN cm_mas_company cp " +
     "    ON cp.company_id = c.company_id " +
-    "LEFT JOIN cosmy_online.dbo.cm_shipping_address ad " +
+    "LEFT JOIN cm_shipping_address ad " +
     "    ON ad.company_id = cp.company_id " +
     "LEFT JOIN BusinessStep bs " +
     "    ON h.order_no = bs.order_no " +
