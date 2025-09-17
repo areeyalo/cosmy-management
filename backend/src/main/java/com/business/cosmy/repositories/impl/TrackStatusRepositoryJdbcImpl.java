@@ -230,15 +230,15 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 				"            ORDER BY dd.ORDER_NO  " +
 				"        ) AS row_no,  " +
 				"        pt.ISCal_DSICOUNT_RATE  " +
-				"    FROM cosmy_online.dbo.cm_sap_sales_order_d d  " +
-				"    INNER JOIN cosmy_online.dbo.cmy_demand_order_d dd ON d.order_no = dd.order_no  " +
-				"    INNER JOIN cosmy_online.dbo.cm_sap_sales_order_h h ON d.ORDER_NO = h.ORDER_NO AND d.SALES_NUMBER = h.SALES_ORDER_NO  "
+				"    FROM cm_sap_sales_order_d d  " +
+				"    INNER JOIN cmy_demand_order_d dd ON d.order_no = dd.order_no  " +
+				"    INNER JOIN cm_sap_sales_order_h h ON d.ORDER_NO = h.ORDER_NO AND d.SALES_NUMBER = h.SALES_ORDER_NO  "
 				+
-				"    INNER JOIN cosmy_online.dbo.cmy_demand_order_h dh ON dd.ORDER_NO = dh.ORDER_NO  " +
-				"    LEFT JOIN cosmy_online.dbo.cm_total_discounted td ON d.REF_ID = td.REF_ID  " +
-				"    LEFT JOIN cosmy_online.dbo.cm_mas_prodgrp_code pc ON LEFT(d.MATERIAL, 3) = pc.PRODGRP_CODE  " +
-				"    INNER JOIN cosmy_online.dbo.cm_mas_product_type pt ON pc.PRODUCT_TYPE_ID = pt.PRODUCT_TYPE_ID  " +
-				"    LEFT JOIN cosmy_online.dbo.cm_mas_business mb ON pc.BUS_NAME = mb.BUS_NAME  " +
+				"    INNER JOIN cmy_demand_order_h dh ON dd.ORDER_NO = dh.ORDER_NO  " +
+				"    LEFT JOIN cm_total_discounted td ON d.REF_ID = td.REF_ID  " +
+				"    LEFT JOIN cm_mas_prodgrp_code pc ON LEFT(d.MATERIAL, 3) = pc.PRODGRP_CODE  " +
+				"    INNER JOIN cm_mas_product_type pt ON pc.PRODUCT_TYPE_ID = pt.PRODUCT_TYPE_ID  " +
+				"    LEFT JOIN cm_mas_business mb ON pc.BUS_NAME = mb.BUS_NAME  " +
 				"    WHERE LEFT(d.MATERIAL, 10) = dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR  " +
 				"        AND dh.STEP_ID >= 50  " +
 				"        AND dh.STEP_ID != 99  " +
@@ -364,14 +364,14 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 				"        CAST(  " +
 				"            CASE  WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0 ELSE (d.NET_VALUE + d.TAX_AMOUNT)  " +
 				"            END AS DECIMAL(18, 2)) AS total_amount  " +
-				"    FROM cosmy_online.dbo.cmy_demand_order_d dd  " +
-				"    INNER JOIN cosmy_online.dbo.cmy_demand_order_h dh ON dd.ORDER_NO = dh.ORDER_NO  " +
-				"    LEFT JOIN cosmy_online.dbo.cm_sap_sales_order_d d ON d.order_no = dd.order_no  " +
+				"    FROM cmy_demand_order_d dd  " +
+				"    INNER JOIN cmy_demand_order_h dh ON dd.ORDER_NO = dh.ORDER_NO  " +
+				"    LEFT JOIN cm_sap_sales_order_d d ON d.order_no = dd.order_no  " +
 				"        AND LEFT(d.MATERIAL, 10) = dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR  " +
-				"    LEFT JOIN cosmy_online.dbo.cm_sap_sales_order_h h ON d.ORDER_NO = h.ORDER_NO  " +
+				"    LEFT JOIN cm_sap_sales_order_h h ON d.ORDER_NO = h.ORDER_NO  " +
 				"        AND d.SALES_NUMBER = h.SALES_ORDER_NO  " +
-				"    LEFT JOIN cosmy_online.dbo.cm_mas_prodgrp_code pc ON LEFT(d.MATERIAL, 3) = pc.PRODGRP_CODE  " +
-				"    LEFT JOIN cosmy_online.dbo.cm_mas_business mb ON pc.BUS_NAME = mb.BUS_NAME  " +
+				"    LEFT JOIN cm_mas_prodgrp_code pc ON LEFT(d.MATERIAL, 3) = pc.PRODGRP_CODE  " +
+				"    LEFT JOIN cm_mas_business mb ON pc.BUS_NAME = mb.BUS_NAME  " +
 				"    WHERE dh.STEP_ID >= 50 AND dh.STEP_ID != 99  " +
 				"        AND ISNULL(d.CUM_CF_QTY, 0) != 0  " +
 				"        AND dd.ORDER_NO = ?  " +
@@ -408,10 +408,10 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 				+ "        item_code = dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR,\n"
 				+ "        req_qty_total = MAX(dd.REQ_QTY),\n"
 				+ "        got_qty_total = SUM(ISNULL(d.CUM_CF_QTY,0))\n"
-				+ "    FROM cosmy_online.dbo.cmy_demand_order_d dd\n"
-				+ "    INNER JOIN cosmy_online.dbo.cmy_demand_order_h dh \n"
+				+ "    FROM cmy_demand_order_d dd\n"
+				+ "    INNER JOIN cmy_demand_order_h dh \n"
 				+ "        ON dd.ORDER_NO = dh.ORDER_NO\n"
-				+ "    LEFT JOIN cosmy_online.dbo.cm_sap_sales_order_d d \n"
+				+ "    LEFT JOIN cm_sap_sales_order_d d \n"
 				+ "        ON d.order_no = dd.order_no\n"
 				+ "        AND LEFT(d.MATERIAL, 10) = dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR\n"
 				+ "    WHERE dh.STEP_ID >= 50 AND dh.STEP_ID != 99\n"
@@ -444,21 +444,21 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 				+ "    CAST(0 AS DECIMAL(18, 2)) AS ex_net,   \n"
 				+ "    CAST(0 AS DECIMAL(18, 2)) AS vat,   \n"
 				+ "    CAST(0 AS DECIMAL(18, 2)) AS total_amount\n"
-				+ "FROM cosmy_online.dbo.cmy_demand_order_d dd\n"
+				+ "FROM cmy_demand_order_d dd\n"
 				+ "INNER JOIN ItemSummary s\n"
 				+ "    ON dd.ORDER_NO = s.ORDER_NO\n"
 				+ "    AND dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR = s.item_code\n"
-				+ "INNER JOIN cosmy_online.dbo.cmy_demand_order_h dh \n"
+				+ "INNER JOIN cmy_demand_order_h dh \n"
 				+ "    ON dd.ORDER_NO = dh.ORDER_NO\n"
-				+ "LEFT JOIN cosmy_online.dbo.cm_sap_sales_order_d d \n"
+				+ "LEFT JOIN cm_sap_sales_order_d d \n"
 				+ "    ON d.order_no = dd.order_no\n"
 				+ "    AND LEFT(d.MATERIAL, 10) = dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR\n"
-				+ "LEFT JOIN cosmy_online.dbo.cm_sap_sales_order_h h \n"
+				+ "LEFT JOIN cm_sap_sales_order_h h \n"
 				+ "    ON d.ORDER_NO = h.ORDER_NO   \n"
 				+ "    AND d.SALES_NUMBER = h.SALES_ORDER_NO\n"
-				+ "LEFT JOIN cosmy_online.dbo.cm_mas_prodgrp_code pc \n"
+				+ "LEFT JOIN cm_mas_prodgrp_code pc \n"
 				+ "    ON LEFT(d.MATERIAL, 3) = pc.PRODGRP_CODE   \n"
-				+ "LEFT JOIN cosmy_online.dbo.cm_mas_business mb \n"
+				+ "LEFT JOIN cm_mas_business mb \n"
 				+ "    ON pc.BUS_NAME = mb.BUS_NAME;";
 
 		List<Object> params = new ArrayList<>();

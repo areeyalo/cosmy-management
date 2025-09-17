@@ -31,9 +31,9 @@ public class DashboardRepositoryJdbcImpl implements DashboardRepositoryJdbc {
     public List<DashboardDTO> findAll(Date orderDate, Date orderEndDate) {
         String sSql = "SELECT H.STEP_ID, COUNT(DISTINCT H.ORDER_NO) AS totalOrder, "
                 + "SUM(D.REQ_QTY * C.PRICE) AS totalPrice, SUM(D.REQ_QTY) AS TotalReqQty "
-                + "FROM COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_H H "
-                + "LEFT JOIN COSMY_ONLINE.dbo.CMY_DEMAND_ORDER_D D ON H.ORDER_NO = D.ORDER_NO "
-                + "LEFT JOIN COSMY_ONLINE.dbo.CM_MAS_CUP_SIZES C ON D.CUP = C.CUP AND D.[SIZE] = C.[SIZE] "
+                + "FROM CMY_DEMAND_ORDER_H H "
+                + "LEFT JOIN CMY_DEMAND_ORDER_D D ON H.ORDER_NO = D.ORDER_NO "
+                + "LEFT JOIN CM_MAS_CUP_SIZES C ON D.CUP = C.CUP AND D.[SIZE] = C.[SIZE] "
                 + "WHERE H.STEP_ID IN(20,50,99) "
                 + (orderDate != null && orderEndDate != null ? "AND H.ORDER_DATE BETWEEN ? AND ? " : "")
                 + "GROUP BY H.STEP_ID ORDER BY H.STEP_ID";
