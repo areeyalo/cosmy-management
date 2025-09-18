@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.business.cosmy.dto.BusinessDTO;
 import com.business.cosmy.dto.BusinessGroupCodeResponse;
 import com.business.cosmy.dto.BusinessResponse;
 import com.business.cosmy.entity.Business;
