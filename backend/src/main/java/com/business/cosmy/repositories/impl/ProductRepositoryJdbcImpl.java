@@ -36,23 +36,33 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc {
     }
 
     @Override
-    public Page<ProductDTO> findAll(Pageable pageable, String search) {
+    public Page<ProductDTO> findAll(Pageable pageable, Integer productTypeId, String search) {
         String baseSql = " SELECT [PRODUCT_ID], [PRODUCT_NAME], [PRODUCT_DESC], [PRICE_EXCVAT], [PRICE_INCVAT],"
                 + " [CURRENCY], [CURRENCY_CODE], [PRODUCT_TYPE_ID], [BUILDING], [FLOOR],"
                 + " [CREATED_ON], [CREATED_BY], [CHANGED_ON], [CHANGED_BY], [FLAG_DEL] "
-                + " FROM [dbo].[CM_MAS_PRODUCTS]";
+                + " FROM [dbo].[CM_MAS_PRODUCTS] ";
 
         List<Object> params = new ArrayList<>();
 
         if (search != null && !search.trim().isEmpty()) {
-            baseSql += " WHERE PRODUCT_ID LIKE ? "
+            baseSql += " WHERE (PRODUCT_ID LIKE ? "
                     + "OR PRODUCT_NAME LIKE ? "
-                    + "OR PRODUCT_DESC LIKE ? ";
+                    + "OR PRODUCT_DESC LIKE ? )";
 
             String searchPattern = "%" + search + "%";
             params.add(searchPattern);
             params.add(searchPattern);
             params.add(searchPattern);
+
+            if (productTypeId != null) {
+                baseSql += " AND PRODUCT_TYPE_ID = ? ";
+                params.add(productTypeId);
+            }
+        } else {
+            if (productTypeId != null) {
+                baseSql += " WHERE PRODUCT_TYPE_ID = ? ";
+                params.add(productTypeId);
+            }
         }
 
         // Ensure sorting by customerId by default
@@ -87,9 +97,19 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc {
                 + " FROM [dbo].[CM_MAS_PRODUCTS]";
 
         if (search != null && !search.trim().isEmpty()) {
-            countSql += " WHERE PRODUCT_ID LIKE ? "
+            countSql += " WHERE (PRODUCT_ID LIKE ? "
                     + "OR PRODUCT_NAME LIKE ? "
-                    + "OR PRODUCT_DESC LIKE ? ";
+                    + "OR PRODUCT_DESC LIKE ? )";
+
+            if (productTypeId != null) {
+                countSql += " AND PRODUCT_TYPE_ID = ? ";
+                //params.add(productTypeId);
+            }
+        }else{
+             if (productTypeId != null) {
+                countSql += " WHERE PRODUCT_TYPE_ID = ? ";
+                //params.add(productTypeId);
+            }
         }
 
         int total = jdbcTemplate.queryForObject(countSql, Integer.class,

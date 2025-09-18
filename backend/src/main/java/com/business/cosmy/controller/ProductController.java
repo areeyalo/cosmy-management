@@ -83,11 +83,12 @@ public class ProductController {
 	public ResponseEntity<ProductResponse> getAllProducts(
 			@RequestParam(defaultValue = "0") Integer pageNo,
 			@RequestParam(defaultValue = "10") Integer pageSize,
+			@RequestParam(required =  false, defaultValue = "") Integer productTypeId,
 			@RequestParam(defaultValue = "productId") String sortBy,
 			@RequestParam(required = false, defaultValue = "") String search) throws CustomException {
 		try {
 
-			Page<ProductDTO> response = productService.findAll(pageNo, pageSize, sortBy, search);
+			Page<ProductDTO> response = productService.findAll(pageNo, pageSize, sortBy, productTypeId, search);
 			List<ProductDTO> listProduct = response.getContent();
 			for (ProductDTO pd : listProduct) {
 				// find Image Path
@@ -140,6 +141,7 @@ public class ProductController {
 			throw new CustomException("Cannot Get List Product Data: " + e.getMessage());
 		}
 	}
+
 
 	@PostMapping("/saveorupdateform")
 	public ResponseEntity<ProductDTO> saveOrUpdateform(@RequestBody ProductDTO productDTO, @RequestParam String empId)

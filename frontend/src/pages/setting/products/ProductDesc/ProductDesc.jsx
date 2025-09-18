@@ -69,7 +69,8 @@ const ProuctDesc = () => {
       let result = await ProductService.getProductData(
         pageNo,
         rowsPerPage,
-        searchQuery
+        searchQuery,
+        null
       ).catch((error) => {
         if (error?.status === 401) {
           return null;
