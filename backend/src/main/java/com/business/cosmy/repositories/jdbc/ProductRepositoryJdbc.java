@@ -15,7 +15,7 @@ import com.business.cosmy.entity.Product;
 
 public interface ProductRepositoryJdbc {
 
-    Page<ProductDTO> findAll(Pageable pageable, String search);
+    Page<ProductDTO> findAll(Pageable pageable, Integer productTypeId, String search);
 
     List<Product> findAllSortByProductName();
 
