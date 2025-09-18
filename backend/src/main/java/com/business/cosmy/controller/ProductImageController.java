@@ -116,8 +116,10 @@ public class ProductImageController {
 				// set image no.
 				productimageDTO.setImageNo(maxNo);
 
+				long unixTime = System.currentTimeMillis() / 1000L;
+
 				// set file name
-				String filename = product.getProductName() + "_" + maxNo
+				String filename = product.getProductName() + "_" + maxNo + "_" + unixTime
 						+ ".jpg";
 				productimageDTO.setFileName(filename);
 
