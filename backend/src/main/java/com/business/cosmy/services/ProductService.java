@@ -69,7 +69,7 @@ public class ProductService {
 	DatabaseLogger databaseLogger;
 
 	public Page<ProductDTO> findAll(Integer pageNo, Integer pageSize, String sortBy, Integer productTypeId, String search) {
-		Sort sort = Sort.by(Sort.Direction.ASC, "productId");
+		Sort sort = Sort.by(Sort.Direction.ASC, sortBy);
 		Pageable paging = PageRequest.of(pageNo, pageSize, sort);
 		return productRepositoryJdbc.findAll(paging, productTypeId, search);
 	}
