@@ -10,7 +10,7 @@ const headers = {
 const getProductData = async (pageNo, pageSize, search, productTypeId) => {
   return await api
     .get(`/api/product/list`, {
-      params: { pageNo, pageSize, productTypeId, sortBy: "productId", search },
+      params: { pageNo, pageSize, productTypeId, sortBy: "productName", search },
       headers: headers,
     })
     .then((response) => {
