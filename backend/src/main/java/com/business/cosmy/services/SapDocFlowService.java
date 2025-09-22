@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -35,8 +36,14 @@ public class SapDocFlowService {
 	@Autowired
 	private RestTemplate restTemplate;
 
+	@Value("${apicenter.get.docflow}")
+	private String API_GET_DOFLOW;
+
+	@Value("${apicenter.get.salesdocflow}")
+	private String API_GET_SALESDOFLOW;
+
 	public List<DocFlowResponseDTO> getSapDocFlow(List<DeliBillRequestDTO> request) throws Exception {
-		String url = "https://twcapitest.wacoal.co.th/apicenter/v2/api/cosmybapi/getdocflow";
+		String url = API_GET_DOFLOW;
 
 		String token = functionService.getActiveToken();
 
@@ -71,7 +78,7 @@ public class SapDocFlowService {
 	}
 
 	public List<SalesDocFlowResponseDTO> getSalesDocFlow(List<SalesDocFlowRequestDTO> request) throws Exception {
-		String url = "https://twcapitest.wacoal.co.th/apicenter/v2/api/cosmybapi/getsalesdocflow";
+		String url = API_GET_SALESDOFLOW;
 
 		String token = functionService.getActiveToken();
 
