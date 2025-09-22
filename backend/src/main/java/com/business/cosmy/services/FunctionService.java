@@ -20,6 +20,7 @@ import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.business.cosmy.dto.ResponseDTO;
@@ -39,6 +40,9 @@ public class FunctionService {
 
 	@Autowired
 	OrderRepositoryJdbc orderRepositoryJdbc;
+
+	@Value("${apicenter.token}")
+	private String API_TOKEN;
 
 	public static SSLContext getAllTrustSSLContext() {
 		SSLContext sc = null;
@@ -100,7 +104,7 @@ public class FunctionService {
 
 	public String getNewToken() throws Exception {
 
-		URL host = new URL("https://twcapitest.wacoal.co.th/apicenter/v1/token");
+		URL host = new URL(API_TOKEN);
 		URL url = new URL(host, "");
 
 		SSLContext sslContext = FunctionService.getAllTrustSSLContext();

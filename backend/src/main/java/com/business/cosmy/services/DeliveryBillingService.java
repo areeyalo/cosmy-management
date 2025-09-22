@@ -3,6 +3,7 @@ package com.business.cosmy.services;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -37,8 +38,11 @@ public class DeliveryBillingService {
 	@Autowired
 	private RestTemplate restTemplate;
 
+	@Value("${apicenter.create.delibillcreate}")
+	private String API_CREATE_DELIBILL;
+
 	public List<DeliBillResponseDTO> createDeliveryBilling(List<DeliBillRequestDTO> request) throws Exception {
-		String url = "https://twcapitest.wacoal.co.th/apicenter/v2/api/cosmybapi/delibillcreate";
+		String url = API_CREATE_DELIBILL;
 
 		String token = functionService.getActiveToken();
 

@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -48,8 +49,14 @@ public class SalesOrderService {
 	@Autowired
 	private RestTemplate restTemplate;
 
+	@Value("${apicenter.create.salesorder.testrun}")
+	private String API_CREATE_SALESORDER_TESTRUN;
+
+	@Value("${apicenter.create.salesorder}")
+	private String API_CREATE_SALESORDER;
+
 	public SalesOrderResponseDTO testRunCreateSalesOrder(SalesOrderRequestDTO request) throws Exception {
-		String url = "https://twcapitest.wacoal.co.th/apicenter/v2/api/cosmybapi/salescreate?testrun=X";
+		String url = API_CREATE_SALESORDER_TESTRUN;
 
 		String token = functionService.getActiveToken();
 
@@ -80,7 +87,7 @@ public class SalesOrderService {
 	}
 
 	public SalesOrderResponseDTO actualRunCreateSalesOrder(SalesOrderRequestDTO request) throws Exception {
-		String url = "https://twcapitest.wacoal.co.th/apicenter/v2/api/cosmybapi/salescreate?testrun=";
+		String url = API_CREATE_SALESORDER;
 
 		String token = functionService.getActiveToken();
 

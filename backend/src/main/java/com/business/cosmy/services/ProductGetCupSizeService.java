@@ -14,6 +14,7 @@ import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.business.cosmy.entity.CupSizes;
@@ -46,6 +47,9 @@ public class ProductGetCupSizeService {
 
 	@Autowired
 	ProductRepositoryJdbc productRepositoryJdbc;
+
+	@Value("${apicenter.get.cupsize}")
+	private String API_GET_CUPSIZE;
 
 	public void getnewCupsizeByProduct(Integer productId, String empId) throws Exception {
 
@@ -114,7 +118,7 @@ public class ProductGetCupSizeService {
 		// Get Token API Center
 		String token = functionService.getNewToken();
 
-		URL url = new URL("https://twcapitest.wacoal.co.th/apicenter/v2/api/cosmybapi/getcupsize");
+		URL url = new URL(API_GET_CUPSIZE);
 
 		Map<String, Object> params = new HashMap<>();
 
