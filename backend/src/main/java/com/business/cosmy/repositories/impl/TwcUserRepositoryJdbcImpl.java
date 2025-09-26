@@ -31,18 +31,32 @@ public class TwcUserRepositoryJdbcImpl implements TwcUserRepositoryJdbc {
 
     @Override
     public Page<TwcUsers> findAll(Pageable pageable, String search) {
-        String baseSql = "SELECT * "
-                + "FROM CM_TWC_USERS AS USR ";
+        String baseSql = "SELECT * FROM CM_TWC_USERS ";
 
         List<Object> params = new ArrayList<>();
 
         if (search != null && !search.trim().isEmpty()) {
-            baseSql += "WHERE EMP_ID LIKE ? "
-                    + "OR EMP_NAME LIKE ? "
-                    + "OR EMP_SURNAME LIKE ? "
-                    + "OR ROLE LIKE ? ";
+            baseSql += "WHERE LOWER(EMP_ID) LIKE ? "
+                    + "OR LOWER(EMP_NAME) LIKE ? "
+                    + "OR LOWER(EMP_SURNAME) LIKE ? "
 
-            String searchPattern = "%" + search + "%";
+                    + " OR EMP_ID IN ( "
+                    + "     SELECT [EMP_ID] FROM [dbo].[CM_TWC_USER_ROLE_LIST] AS UR "
+                    + "     INNER JOIN [dbo].[CM_TWC_ROLES] AS MR "
+                    + "     ON UR.ROLE_ID = MR.TWC_ROLE_ID AND UR.FLAG_DEL = 0 "
+                    + "     WHERE LOWER(MR.TWC_ROLE_NAME) LIKE ? "
+                    + " ) "
+
+                    + " OR EMP_ID IN ( "
+                    + "     SELECT [EMP_ID] FROM [dbo].[CM_TWC_USER_BUSINESS_LIST] AS UB "
+                    + "     INNER JOIN [dbo].[CM_MAS_BUSINESS] AS MB "
+                    + "     ON UB.BUS_NAME = MB.BUS_NAME AND UB.FLAG_DEL = 0 AND MB.FLAG_DEL = 0 "
+                    + "     WHERE LOWER(MB.BUS_NAME) LIKE ? OR LOWER(MB.BUS_DESC) LIKE ? "
+                    + " ) ";
+
+            String searchPattern = "%" + search.toLowerCase() + "%";
+            params.add(searchPattern);
+            params.add(searchPattern);
             params.add(searchPattern);
             params.add(searchPattern);
             params.add(searchPattern);
@@ -86,10 +100,23 @@ public class TwcUserRepositoryJdbcImpl implements TwcUserRepositoryJdbc {
         String countSql = "SELECT COUNT(*) FROM CM_TWC_USERS ";
 
         if (search != null && !search.trim().isEmpty()) {
-            countSql += "WHERE EMP_ID LIKE ? "
-                    + "OR EMP_NAME LIKE ? "
-                    + "OR EMP_SURNAME LIKE ? "
-                    + "OR ROLE LIKE ? ";
+            countSql += "WHERE LOWER(EMP_ID) LIKE ? "
+                    + "OR LOWER(EMP_NAME) LIKE ? "
+                    + "OR LOWER(EMP_SURNAME) LIKE ? "
+                    
+                    + " OR EMP_ID IN ( "
+                    + "     SELECT [EMP_ID] FROM [dbo].[CM_TWC_USER_ROLE_LIST] AS UR "
+                    + "     INNER JOIN [dbo].[CM_TWC_ROLES] AS MR "
+                    + "     ON UR.ROLE_ID = MR.TWC_ROLE_ID AND UR.FLAG_DEL = 0 "
+                    + "     WHERE LOWER(MR.TWC_ROLE_NAME) LIKE ? "
+                    + " ) "
+
+                    + " OR EMP_ID IN ( "
+                    + "     SELECT [EMP_ID] FROM [dbo].[CM_TWC_USER_BUSINESS_LIST] AS UB "
+                    + "     INNER JOIN [dbo].[CM_MAS_BUSINESS] AS MB "
+                    + "     ON UB.BUS_NAME = MB.BUS_NAME AND UB.FLAG_DEL = 0 AND MB.FLAG_DEL = 0 "
+                    + "     WHERE LOWER(MB.BUS_NAME) LIKE ? OR LOWER(MB.BUS_DESC) LIKE ? "
+                    + " ) ";
         }
 
         int total = jdbcTemplate.queryForObject(countSql, Integer.class,

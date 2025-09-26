@@ -97,6 +97,7 @@ const ProuctDesc = () => {
 
   const handleSearch = (event) => {
     setSearchQuery(event.target.value);
+    setPageNo(0);
   };
 
   return (
@@ -152,7 +153,7 @@ const ProuctDesc = () => {
             <Grid item xs={4} md={4}>
               <Box display="flex" justifyContent="flex-end" mb={2}>
                 <TextField
-                  label="Search"
+                  label="ค้นหา 3 ตัวอักษรขึ้นไป"
                   variant="outlined"
                   margin="normal"
                   value={searchQuery}

@@ -29,6 +29,7 @@ import AlertService from "../../../../services/AlertService";
 import Swal from "sweetalert2";
 import { showLoading, unLoading } from "../../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
+import { useNavigate } from 'react-router-dom';
 import { useParams } from "react-router-dom";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
@@ -212,6 +213,48 @@ const ColorUsage = () => {
         dispatch(unLoading());
     };
 
+    const handleNewColor = async () => {
+        Swal.fire({
+            icon: "warning",
+            title: "คุณแน่ใจใช่หรือไม่?",
+            html: `ต้องการดึงข้อมูลสีทั้งหมดของ <strong>สินค้า ${productName}</strong> </br>ใหม่อีกครั้ง`,
+            showCancelButton: true,
+            confirmButtonText: "ยืนยัน",
+            confirmButtonColor: "#003F51",
+            cancelButtonText: "ยกเลิก",
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                dispatch(showLoading());
+                let result = await ProductService.getNewMasterColors(
+                    productName,
+                    empId
+                ).catch((error) => {
+
+                    if (error?.status === 401) {
+                        return null;
+                    } else {
+                        AlertService.showMessageErrorAPI(error);
+                        return null;
+                    }
+                });
+                if (result === "success") {
+                    Swal.fire({
+                        title: "Success",
+                        text: "ดำเนินการสำเร็จ",
+                        icon: "success",
+                        confirmButtonText: "OK",
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.reload();
+                            getProductData();
+                        }
+                    });
+                }
+            }
+            dispatch(unLoading());
+        });
+    };
+
     return (
         <Grid
             container
@@ -281,7 +324,6 @@ const ColorUsage = () => {
                                 <Button
                                     variant="contained"
                                     sx={{
-                                        height: "50px",
                                         font: "bold 16px NotoSansThai",
                                         borderRadius: "10px",
                                         minWidth: "120px",
@@ -290,7 +332,22 @@ const ColorUsage = () => {
                                     }}
                                     onClick={handleSearch}
                                 >
-                                    Search
+                                    ค้นหา
+                                </Button>
+                                &nbsp;
+                                <Button
+                                    variant="contained"
+                                    color="warning"
+                                    sx={{
+                                        font: "bold 16px NotoSansThai",
+                                        borderRadius: "10px",
+                                        minWidth: "120px",
+                                        display: "flex",
+                                        alignSelf: "flex-end",
+                                    }}
+                                    onClick={handleNewColor}
+                                >
+                                    Master
                                 </Button>
                             </Box>
                         </Grid>

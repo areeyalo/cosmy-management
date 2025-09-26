@@ -45,11 +45,17 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc {
         List<Object> params = new ArrayList<>();
 
         if (search != null && !search.trim().isEmpty()) {
-            baseSql += " WHERE (PRODUCT_ID LIKE ? "
-                    + "OR PRODUCT_NAME LIKE ? "
-                    + "OR PRODUCT_DESC LIKE ? )";
+            baseSql += " WHERE ( LOWER(PRODUCT_ID) LIKE ? "
+                    + "OR LOWER(PRODUCT_NAME) LIKE ? "
+                    + "OR LOWER(PRODUCT_DESC) LIKE ? "
+                    + "OR PRODUCT_TYPE_ID IN ( "
+                    + "     SELECT PRODUCT_TYPE_ID FROM [dbo].[CM_MAS_PRODUCT_TYPE] "
+                    + "     WHERE [PRODUCT_TYPE_NAME] LIKE ? "
+                    + " ) "
+                    + ")";
 
-            String searchPattern = "%" + search + "%";
+            String searchPattern = "%" + search.toLowerCase() + "%";
+            params.add(searchPattern);
             params.add(searchPattern);
             params.add(searchPattern);
             params.add(searchPattern);
@@ -97,18 +103,22 @@ public class ProductRepositoryJdbcImpl implements ProductRepositoryJdbc {
                 + " FROM [dbo].[CM_MAS_PRODUCTS]";
 
         if (search != null && !search.trim().isEmpty()) {
-            countSql += " WHERE (PRODUCT_ID LIKE ? "
-                    + "OR PRODUCT_NAME LIKE ? "
-                    + "OR PRODUCT_DESC LIKE ? )";
+            countSql += " WHERE (LOWER(PRODUCT_ID) LIKE ? "
+                    + "OR LOWER(PRODUCT_NAME) LIKE ? "
+                    + "OR LOWER(PRODUCT_DESC) LIKE ? "
+                    + "OR PRODUCT_TYPE_ID IN ( "
+                    + "     SELECT PRODUCT_TYPE_ID FROM [dbo].[CM_MAS_PRODUCT_TYPE] "
+                    + "     WHERE [PRODUCT_TYPE_NAME] LIKE ? "
+                    + " ) "
+                    + ")";
 
             if (productTypeId != null) {
                 countSql += " AND PRODUCT_TYPE_ID = ? ";
-                //params.add(productTypeId);
+
             }
-        }else{
-             if (productTypeId != null) {
+        } else {
+            if (productTypeId != null) {
                 countSql += " WHERE PRODUCT_TYPE_ID = ? ";
-                //params.add(productTypeId);
             }
         }
 

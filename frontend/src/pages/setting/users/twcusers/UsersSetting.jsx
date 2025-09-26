@@ -70,22 +70,24 @@ const UsersSetting = () => {
   const handleClose = () => setOpen(false);
 
   const GetUserData = async (pageNo, rowsPerPage, searchQuery) => {
-    let result = await UserService.getUserAllSearch(
-      pageNo,
-      rowsPerPage,
-      searchQuery
-    ).catch((error) => {
-      if (error?.status === 401) {
-        return null;
-      } else {
-        AlertService.showMessageError(error.message);
-        return null;
-      }
-    });
-    // console.log(result);
-    console.log(result.twcUserDTOs);
-    setUsers(result.twcUserDTOs);
-    setTotalCount(result.total);
+    if (searchQuery.length == 0 || searchQuery.length >= 2) {
+      let result = await UserService.getUserAllSearch(
+        pageNo,
+        rowsPerPage,
+        searchQuery
+      ).catch((error) => {
+        if (error?.status === 401) {
+          return null;
+        } else {
+          AlertService.showMessageError(error.message);
+          return null;
+        }
+      });
+      // console.log(result);
+      console.log(result.twcUserDTOs);
+      setUsers(result.twcUserDTOs);
+      setTotalCount(result.total);
+    }
   };
 
   const handleCancelUser = async (e) => {
@@ -283,6 +285,7 @@ const UsersSetting = () => {
 
   const handleSearch = (event) => {
     setSearchQuery(event.target.value);
+    setPageNo(0);
   };
 
   const handleChangeRowsPerPage = (event) => {
@@ -365,7 +368,7 @@ const UsersSetting = () => {
             <Grid item xs={12} md={4}>
               <Box display="flex" justifyContent="flex-end" mb={2}>
                 <TextField
-                  label="Search"
+                  label="ค้นหา 2 ตัวอักษรขึ้นไป"
                   variant="outlined"
                   margin="normal"
                   value={searchQuery}

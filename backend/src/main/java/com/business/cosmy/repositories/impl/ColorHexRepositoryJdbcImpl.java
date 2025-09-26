@@ -38,13 +38,13 @@ public class ColorHexRepositoryJdbcImpl implements ColorHexRepositoryJdbc {
         List<Object> params = new ArrayList<>();
 
         if (search != null && !search.trim().isEmpty()) {
-            baseSql += "WHERE COLOR_GROUP LIKE ? "
-                    + "OR COLOR_NAME_TH LIKE ? "
-                    + "OR COLOR_NAME_EN LIKE ? "
-                    + "OR COLOR_CODE LIKE ? "
-                    + "OR COLOR_CODE_HEX LIKE ? ";
+            baseSql += "WHERE LOWER(COLOR_GROUP) LIKE ? "
+                    + "OR LOWER(COLOR_NAME_TH) LIKE ? "
+                    + "OR LOWER(COLOR_NAME_EN) LIKE ? "
+                    + "OR LOWER(COLOR_CODE) LIKE ? "
+                    + "OR LOWER(COLOR_CODE_HEX) LIKE ? ";
 
-            String searchPattern = "%" + search + "%";
+            String searchPattern = "%" + search.toLowerCase() + "%";
             params.add(searchPattern);
             params.add(searchPattern);
             params.add(searchPattern);
@@ -91,11 +91,11 @@ public class ColorHexRepositoryJdbcImpl implements ColorHexRepositoryJdbc {
         String countSql = "SELECT COUNT(*) FROM CM_MAS_COLOR_HEX ";
 
         if (search != null && !search.trim().isEmpty()) {
-            countSql += "WHERE COLOR_GROUP LIKE ? "
-                    + "OR COLOR_NAME_TH LIKE ? "
-                    + "OR COLOR_NAME_EN LIKE ? "
-                    + "OR COLOR_CODE LIKE ? "
-                    + "OR COLOR_CODE_HEX LIKE ? ";
+            countSql += "WHERE LOWER(COLOR_GROUP) LIKE ? "
+                    + "OR LOWER(COLOR_NAME_TH) LIKE ? "
+                    + "OR LOWER(COLOR_NAME_EN) LIKE ? "
+                    + "OR LOWER(COLOR_CODE) LIKE ? "
+                    + "OR LOWER(COLOR_CODE_HEX) LIKE ? ";
         }
 
         int total = jdbcTemplate.queryForObject(countSql, Integer.class,

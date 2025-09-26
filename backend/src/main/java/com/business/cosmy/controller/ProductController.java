@@ -41,6 +41,7 @@ import com.business.cosmy.exception.CustomException;
 import com.business.cosmy.repositories.CupSizesRepository;
 import com.business.cosmy.repositories.ProductTypeRepository;
 import com.business.cosmy.repositories.jdbc.CupSizesRepositoryJdbc;
+import com.business.cosmy.services.ItemSkuService;
 import com.business.cosmy.services.ProductGetCupSizeService;
 import com.business.cosmy.services.ProductGroupCodeService;
 import com.business.cosmy.services.ProductImageService;
@@ -78,6 +79,9 @@ public class ProductController {
 
 	@Autowired
 	ProductGroupCodeService productGroupCodeService;
+
+	@Autowired
+	ItemSkuService itemSkuService;
 
 	@GetMapping("/list")
 	public ResponseEntity<ProductResponse> getAllProducts(
@@ -280,6 +284,17 @@ public class ProductController {
 			return "success";
 		} catch (Exception e) {
 			throw new CustomException("Cannot Update CupSizes >> " + e.getMessage());
+		}
+	}
+
+	@GetMapping("/newmastercolors")
+	public String newMasterColorsProductData(@RequestParam String productName, @RequestParam String empId)
+			throws CustomException {
+		try {
+			itemSkuService.callProcessUpdateStockByItemStyle(productName, empId);
+			return "success";
+		} catch (Exception e) {
+			throw new CustomException("Cannot Update Master Color >> " + e.getMessage());
 		}
 	}
 

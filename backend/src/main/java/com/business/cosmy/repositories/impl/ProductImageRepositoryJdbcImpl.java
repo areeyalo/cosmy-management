@@ -41,11 +41,11 @@ public class ProductImageRepositoryJdbcImpl implements ProductImageRepositoryJdb
         List<Object> params = new ArrayList<>();
 
         if (search != null && !search.trim().isEmpty()) {
-            baseSql += " WHERE PI.PRODUCT_ID LIKE ? "
-                    + "OR MP.PRODUCT_NAME LIKE ? "
-                    + "OR [FILE_NAME] LIKE ? ";
+            baseSql += " WHERE LOWER(PI.PRODUCT_ID) LIKE ? "
+                    + "OR LOWER(MP.PRODUCT_NAME) LIKE ? "
+                    + "OR LOWER([FILE_NAME]) LIKE ? ";
 
-            String searchPattern = "%" + search + "%";
+            String searchPattern = "%" + search.toLowerCase() + "%";
             params.add(searchPattern);
             params.add(searchPattern);
             params.add(searchPattern);
@@ -88,9 +88,9 @@ public class ProductImageRepositoryJdbcImpl implements ProductImageRepositoryJdb
                 + " ON PI.PRODUCT_ID = MP.PRODUCT_ID AND MP.FLAG_DEL = 0  AND IMAGE_HEAD = 1";
 
         if (search != null && !search.trim().isEmpty()) {
-            countSql += " WHERE PI.PRODUCT_ID LIKE ? "
-                    + "OR MP.PRODUCT_NAME LIKE ? "
-                    + "OR [FILE_NAME] LIKE ? ";
+            countSql += " WHERE LOWER(PI.PRODUCT_ID) LIKE ? "
+                    + "OR LOWER(MP.PRODUCT_NAME) LIKE ? "
+                    + "OR LOWER([FILE_NAME]) LIKE ? ";
         }
 
         int total = jdbcTemplate.queryForObject(countSql, Integer.class,
