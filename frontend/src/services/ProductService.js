@@ -163,6 +163,20 @@ const saveOrUpdateProductColorFlagDel = async (productId, updateData) => {
     });
 };
 
+const getNewMasterColors = async (productName, empId) => {
+  return await api
+    .get(`/api/product/newmastercolors?productName=${productName}&empId=${empId}`, {
+      headers: headers,
+    })
+    .then((response) => {
+      return response.data;
+    })
+    .catch((error) => {
+      console.log(error.response);
+      return Promise.reject(error.response.data);
+    });
+};
+
 const ProductService = {
   getProductData,
   getAllProductData,
@@ -175,6 +189,7 @@ const ProductService = {
   getNewCupSizes,
   getProductColors,
   saveOrUpdateProductColorFlagDel,
+  getNewMasterColors,
 };
 
 export default ProductService;
