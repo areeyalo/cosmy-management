@@ -59,13 +59,18 @@ public class DiscountService {
             contractDTO.setLastChangedOn(contract.getLastChangedOn());
             contractDTO.setLastChangedBy(contract.getLastChangedBy());
             contractDTO.setPostponeFlag(contract.getPostponeFlag());
-            
+
             // Fetch and map Company
             Company company = companyRepository.findByCompanyId(contract.getCompanyId());
             if (company != null) {
                 contractDTO.setCompany(company);
             }
             
+            // Find total rate
+            ContractResponse totalRate = calculateDiscountRepositoryJdbc.findTotalDiscount(contract.getContractId());
+            contractDTO.setTotalQty(totalRate.getTotalQty());
+            contractDTO.setTotalPerRate(totalRate.getTotalPerRate());
+                        
             // Fetch and map DiscountRate fields
             List<DiscountRate> discountRateList = discountRepository.findAllByContractId(contract.getContractId());
             if (discountRateList != null) {

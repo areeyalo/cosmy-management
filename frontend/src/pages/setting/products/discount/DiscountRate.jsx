@@ -106,6 +106,8 @@ const DiscountRate = () => {
                 <StyledTableCell align="center">บริษัท</StyledTableCell>
                 <StyledTableCell align="center">วันที่เริ่มต้นสัญญา</StyledTableCell>
                 <StyledTableCell align="center">วันที่สิ้นสุดสัญญา</StyledTableCell>
+                <StyledTableCell align="center">จำนวนปัจจุบัน</StyledTableCell>
+                <StyledTableCell align="center">ส่วนลดปัจจุบัน</StyledTableCell>
               </TableRow>
             </TableHead>
             <TableBody>

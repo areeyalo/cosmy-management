@@ -21,5 +21,7 @@ public interface ContractRepository extends JpaRepository<Contracts, Integer>{
 	
 	@Query("SELECT c FROM Contracts c WHERE c.contractId = :contractId AND :date BETWEEN c.contractStart AND c.contractEnd")
 	Contracts findValidContract(@Param("contractId") int contractId, @Param("date") String date);
+	
+	
 
 }

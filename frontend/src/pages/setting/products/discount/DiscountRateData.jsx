@@ -224,6 +224,12 @@ const DiscountRateData = (props) => {
                 <StyledTableCell2 align="center">{row.company.companyName} ({row.company.customerSAP})</StyledTableCell2>
                 <StyledTableCell2 align="center">{formatDateTime(row.contractStart)}</StyledTableCell2>
                 <StyledTableCell2 align="center">{formatDateTime(row.contractEnd)}</StyledTableCell2>
+                <StyledTableCell2 align="center">{Number(row.totalQty).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</StyledTableCell2>
+               <StyledTableCell2 align="center">
+                {row.totalPerRate && row.totalPerRate !== 0
+                    ? `${row.totalPerRate} %`
+                    : 'ยังไม่มีการคำนวณส่วนลด'}
+                </StyledTableCell2>
             </TableRow>
             <TableRow>
                 <TableCell

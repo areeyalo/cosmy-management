@@ -20,4 +20,6 @@ public class ContractResponse {
 	    private Integer postponeFlag;
 	    private Company company;
 	    List<DiscountRateDTO> discountRate;
+	    private Integer totalQty;
+	    private Integer totalPerRate;
 }

@@ -9,6 +9,7 @@ import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import com.business.cosmy.dto.ContractResponse;
 import com.business.cosmy.dto.CustomerDTO;
 import com.business.cosmy.dto.ProductTypeResponse;
 import com.business.cosmy.repositories.jdbc.CalculateDiscountRepositoryJdbc;
@@ -224,5 +225,28 @@ public class CalculateDiscountRepositoryJdbcImpl implements CalculateDiscountRep
 	        }
 	        return result;
 	    }
+
+	@Override
+	public ContractResponse findTotalDiscount(Integer contractId) {
+		 String sSql = "SELECT SUM(TOTAL_QTY) AS TOTAL_QTY, "
+	                + "( SELECT TOP 1 DISC_PER_RATE "
+	                + "FROM CM_TOTAL_DISCOUNTED "
+	                + "WHERE CONTRACT_ID = ? "
+	                + "ORDER BY CREATED_ON DESC) AS TOTAL_PER_RATE "
+	                + "FROM CM_TOTAL_DISCOUNTED "
+	                + "WHERE CONTRACT_ID = ? ";
+
+		 ContractResponse result = new ContractResponse();
+
+	        try {
+	        	result = jdbcTemplate.queryForObject(sSql, new BeanPropertyRowMapper<>(ContractResponse.class),
+	                    new Object[] {
+	                    		contractId, contractId
+	                    });
+	        } catch (DataAccessException e) {
+	            System.out.println(e);
+	        }
+	        return result;
+	}
 
 }

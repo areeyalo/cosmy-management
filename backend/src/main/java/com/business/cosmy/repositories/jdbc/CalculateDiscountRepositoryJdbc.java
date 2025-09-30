@@ -1,5 +1,6 @@
 package com.business.cosmy.repositories.jdbc;
 
+import com.business.cosmy.dto.ContractResponse;
 import com.business.cosmy.dto.ProductTypeResponse;
 
 public interface CalculateDiscountRepositoryJdbc {
@@ -23,4 +24,6 @@ public interface CalculateDiscountRepositoryJdbc {
     int testRunCalDiscountRateNotype(Integer contractId, String orderNo, String userId);
     
     ProductTypeResponse checkTypeProduct(String orderNo);
+    
+    ContractResponse findTotalDiscount(Integer contractId);
 }
