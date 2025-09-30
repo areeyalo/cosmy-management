@@ -34,6 +34,7 @@ import { showLoading, unLoading } from "../../../../redux/action/loadingAction";
 import { useDispatch } from "react-redux";
 import { useNavigate } from 'react-router-dom';
 import ProductService from "../../../../services/ProductService";
+import CupSizesService from "../../../../services/CupSizesService";
 import AlertService from "../../../../services/AlertService";
 import Swal from "sweetalert2";
 import { styled } from "@mui/material/styles";
@@ -358,6 +359,37 @@ const ProductDescData = (props) => {
     });
   };
 
+  const handleCancelCupSize = async (otherCupSize, checked) => {
+    const flagDel = checked ? "0" : "1";
+    const data = {
+      cupSizeId: otherCupSize.cupSizeId,
+      flagDel: flagDel,
+    };
+
+    dispatch(showLoading());
+
+    let result = await CupSizesService.updateCupSizeFlagDel(data, empId).catch(
+      (error) => {
+        if (error?.status === 401) {
+          return null;
+        } else {
+          AlertService.showMessageError(error.message);
+          return null;
+        }
+
+      }
+    );
+    if (result === "success") {
+      if (flagDel === "1") {
+        AlertService.showMessageSuccess("ปิดการใช้งานเรียบร้อยแล้ว");
+      } else {
+        AlertService.showMessageSuccess("เปิดการใช้งานเรียบร้อยแล้ว");
+      }
+    }
+
+    dispatch(unLoading());
+  };
+
   return (
     <React.Fragment>
 
@@ -477,6 +509,7 @@ const ProductDescData = (props) => {
                   <TableRow>
                     <StyledTableCell align="center">CUP</StyledTableCell>
                     <StyledTableCell align="center">SIZE</StyledTableCell>
+                    <StyledTableCell align="center">เปิดการใช้งาน</StyledTableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -488,6 +521,16 @@ const ProductDescData = (props) => {
                       >
                         <StyledTableCell align="center">{oi.cup}{oi.sizeSap}</StyledTableCell>
                         <StyledTableCell align="center">{oi.size}</StyledTableCell>
+                        <StyledTableCell align="center">
+                          <Switch
+                            defaultChecked={oi.flagDel == 0 ? true : false}
+                            inputProps={{ "aria-label": "controlled" }}
+                            color="primary"
+                            onChange={(e) =>
+                              handleCancelCupSize(oi, e.target.checked)
+                            }
+                          />
+                        </StyledTableCell>
                       </TableRow>
                     ))
                   ) : (
