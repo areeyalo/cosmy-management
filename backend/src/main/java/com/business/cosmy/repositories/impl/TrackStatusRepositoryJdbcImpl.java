@@ -425,7 +425,7 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 				+ "    ISNULL(LEFT(d.MATERIAL, 10), dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR) AS items,   \n"
 				+ "    dd.REQ_QTY AS req_qty,   \n"
 				+ "    CASE  \n"
-				+ "        WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0  \n"
+				+ "        WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN ISNULL(dd.REQ_QTY, 0)    \n"
 				+ "        ELSE ISNULL(dd.REQ_QTY, 0) - ISNULL(d.CUM_CF_QTY, 0)  \n"
 				+ "    END AS cf_qty,   \n"
 				+ "    CAST(0 AS INT) AS discount_rate,    \n"
