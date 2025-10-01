@@ -213,7 +213,7 @@
 					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font fontName="SansSerif" size="10" isBold="true"/>
 					</textElement>
-					<text><![CDATA[CF]]></text>
+					<text><![CDATA[SHORT]]></text>
 				</staticText>
 				<staticText>
 					<reportElement x="41" y="90" width="66" height="20" uuid="2131c41a-61b5-4be6-acbf-24d0f3d914c9">
