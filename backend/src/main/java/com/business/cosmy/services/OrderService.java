@@ -1114,24 +1114,10 @@ public class OrderService {
 	 * @return
 	 */
 	public List<SalesOrderRequestDTO> findOrderDataForCreateSales(String orderNo, String empId) {
-		List<OrderRateDTO> listOrders = orderRepositoryJdbc.findOrderRateByOrderNo(orderNo);
-
-		Set<OrderRateDTO> rateDisc = new HashSet<>();
-		for (OrderRateDTO ord : listOrders) {
-			OrderRateDTO rate = new OrderRateDTO();
-			rate.setOrderNo(ord.getOrderNo());
-			rate.setDiscountRate(ord.getDiscountRate());
-			rateDisc.add(rate);
-		}
-
-		ArrayList<OrderRateDTO> rateOrder = new ArrayList<OrderRateDTO>();
-		for (OrderRateDTO x : rateDisc) {
-			rateOrder.add(x);
-		}
-		sort(rateOrder);
+		List<OrderRateDTO> listOrders = orderRepositoryJdbc.findDistinctRefIdByOrderNo(orderNo);
 
 		List<SalesOrderRequestDTO> salesRq = new ArrayList<SalesOrderRequestDTO>();
-		for (OrderRateDTO orRate : rateOrder) {
+		for (OrderRateDTO orRate : listOrders) {
 
 			List<String> listRefId = orderRepositoryJdbc.findRefIdByOrderNoAndDiscountRate(orderNo,
 					orRate.getDiscountRate().intValue());
