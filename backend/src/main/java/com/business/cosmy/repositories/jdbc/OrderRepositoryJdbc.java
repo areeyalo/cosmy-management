@@ -141,5 +141,7 @@ public interface OrderRepositoryJdbc {
 	List<String> findRefIdByOrderNoAndDiscountRate(String orderNo, Integer discountRate);
 
 	List<String> findRefIdTempByOrderNoAndDiscountRate(String orderNo, Integer discountRate);
+
+	List<OrderRateDTO> findDistinctRefIdByOrderNo(String orderNo);
 	
 }

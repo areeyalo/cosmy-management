@@ -27,7 +27,6 @@ import com.business.cosmy.dto.StatusOrderDetailDTO;
 import com.business.cosmy.dto.StockItem;
 import com.business.cosmy.dto.TotalOrderWaitCreateSales;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.OrderSAPInfo;
-import com.business.cosmy.entity.OrderDetail;
 import com.business.cosmy.dto.salesOrder.SalesOrderRequest.SalesOrderRequestDTO;
 import com.business.cosmy.dto.salesOrder.SaleOrderPrintPacking.SaleOrderPrintPackingDTO;
 import com.business.cosmy.dto.salesOrder.SalesOrderResponse.DetailSAPData;
@@ -347,9 +346,9 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 
 	@Override
 	public List<DiscountRateOrder> findByOrderNo(String orderNo) {
-		String baseSql = "SELECT DISTINCT DISCOUNT_RATE " + "FROM CMY_DEMAND_ORDER_D_RATE  "
-                + "WHERE ORDER_NO = ? AND CHECK_STOCK = '1' AND DISCOUNT_RATE IS NOT NULL "
-                + "ORDER BY DISCOUNT_RATE";
+		String baseSql = "SELECT DISTINCT REF_ID,DISCOUNT_RATE " + "FROM CMY_DEMAND_ORDER_D_RATE  "
+				+ "WHERE ORDER_NO = ? AND CHECK_STOCK = '1' AND DISCOUNT_RATE IS NOT NULL "
+				+ "ORDER BY REF_ID ";
 
 		List<DiscountRateOrder> rateList = new ArrayList<>();
 		try {
@@ -594,10 +593,10 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				+ "SELECT DISTINCT SOD.SALES_ITEM_ID,R.ORDER_NO, R.REF_ID, VPM.PRODUCT_ID , R.SEQ_NO ,VPM.CUP,VPM.CUP_SAP ,VPM.[SIZE], VPM.SIZE_SAP "
 				+ ",VPM.COLOR_SAP , "
 				+ "SOD.NET_VALUE AS PRICE_SAP, "
-				+ "SOD.NET_PRICE AS NET_PRICE, " 
-				+ "SOD.SUB_TOTAL AS TOTAL_SAP, " 
+				+ "SOD.NET_PRICE AS NET_PRICE, "
+				+ "SOD.SUB_TOTAL AS TOTAL_SAP, "
 				+ "SOD.[CUM_CF_QTY] AS QTY , "
-				+ "D.PRICE_INCVAT AS priceIncVat, " 
+				+ "D.PRICE_INCVAT AS priceIncVat, "
 				+ "D.PRICE_EXCVAT AS priceExcVat , "
 				+ "R.DISCOUNT_RATE, "
 				+ "SOD.DISC_PRICE AS DISCOUNT_PRICE, "
@@ -656,7 +655,8 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 	@Override
 	public List<OrderRateDTO> findOrderRateByOrderNo(String orderNo) {
 		String baseSql = "SELECT * FROM CMY_DEMAND_ORDER_D_RATE "
-				+ "WHERE ORDER_NO = ? AND [DISCOUNT_RATE] IS NOT NULL AND [CHECK_STOCK] > 0 ";
+				+ "WHERE ORDER_NO = ? AND [DISCOUNT_RATE] IS NOT NULL AND [CHECK_STOCK] > 0 "
+				+ "ORDER BY REF_ID DESC ";
 
 		List<OrderRateDTO> OrderRateList = new ArrayList<>();
 		try {
@@ -1271,7 +1271,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 												        MIN(H.BILLING_DATE) AS billingdate
 						  FROM CM_SAP_SALES_ORDER_H H
 						  JOIN CM_SAP_SALES_ORDER_D D ON H.ORDER_NO = D.ORDER_NO AND H.SALES_ID = D.SALES_ID
-						  JOIN CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO 
+						  JOIN CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO
 						  JOIN CM_MAS_PRODUCTS P ON LEFT(D.MATERIAL, 6) = P.PRODUCT_NAME
 						  WHERE CONVERT(DATE, H.BILLING_DATE) BETWEEN ? AND ?
 						   AND H.SALES_ORDER_NO LIKE ? AND DH.STEP_ID >= 50 AND DH.STEP_ID != 99
@@ -1303,7 +1303,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 
 												    FROM CM_SAP_SALES_ORDER_H H
 												    JOIN CM_SAP_SALES_ORDER_D D ON H.ORDER_NO = D.ORDER_NO AND H.SALES_ID = D.SALES_ID
-												    JOIN CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO 
+												    JOIN CMY_DEMAND_ORDER_H DH ON H.ORDER_NO = DH.ORDER_NO
 												    JOIN CM_MAS_PRODUCTS P ON LEFT(D.MATERIAL, 6) = P.PRODUCT_NAME
 												    WHERE CONVERT(DATE, H.BILLING_DATE) BETWEEN ? AND ?
 												    AND H.ORDER_NO LIKE ? AND DH.STEP_ID >= 50 AND DH.STEP_ID != 99
@@ -1332,7 +1332,6 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 
 		return orderList;
 	}
-
 
 	@Override
 	public long countPackingItems(String startDate, String endDate, String search) {
@@ -1493,7 +1492,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				"ORDER BY   " +
 				"    orderno ASC,  " +
 				"    salesorderno ASC,  " +
-				"    productcode ASC  " ;
+				"    productcode ASC  ";
 
 		List<Object> params = new ArrayList<>();
 		params.add(orderno);
@@ -1510,65 +1509,64 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 		return response;
 	}
 
-@Override
+	@Override
 	public List<SaleOrderPrintPackingDTO> findSummaryReportOrderNo(String orderno) {
 
-		String sSql = 
-    "WITH BusinessStep AS ( " +
-    "    SELECT " +
-    "        dh.order_no, " +
-    "        sd.name AS name_business " +
-    "    FROM cmy_demand_order_h dh " +
-    "    LEFT JOIN log_step_data sd " +
-    "        ON dh.ORDER_ID = sd.ORDER_ID AND sd.step_id = 22 " +
-    "), " +
-    "ApprovedStep AS ( " +
-    "    SELECT " +
-    "        dh.order_no, " +
-    "        sd.name AS name_approved " +
-    "    FROM cmy_demand_order_h dh " +
-    "    LEFT JOIN log_step_data sd " +
-    "        ON dh.ORDER_ID = sd.ORDER_ID AND sd.step_id >= 50 AND sd.step_id != 99 " +
-    ") " +
-    "SELECT " +
-    "    h.order_no AS orderno, " +
-    "    h.sales_order_no AS salesorderno, " +
-    "    h.delivery_no AS deliveryno, " +
-    "    h.billing_no AS billingno, " +
-    "    h.tot_amount AS totamount, " +
-	"    CAST(h.tot_amount + (h.tot_amount * 0.07) AS DECIMAL(10,2)) AS total_inc_vat, " +
-    "    CAST(ROUND(h.tot_amount * 0.07, 2) AS DECIMAL(10,2)) AS vat_amount, " +
-    "    h.tot_qty AS qty, " +
-    "    FORMAT(CONVERT(DATE, h.billing_date, 103), 'dd/MM/yyyy', 'th-TH') AS billingdate, " +
-    "    c.cust_name AS custname, " +
-    "    c.cust_surname AS custsurename, " +
-    "    cp.company_name AS companyname, " +
-    "    ISNULL(ad.ship_address,'-') AS shipaddress, " +
-    "    ISNULL(ad.ship_district,'-') AS shipdistrict, " +
-    "    ISNULL(ad.ship_province,'-') AS shipprovince, " +
-    "    bs.name_business, " +
-    "    aps.name_approved " +
-    "FROM cm_sap_sales_order_h h " +
-    "LEFT JOIN cm_sap_sales_order_d d " +
-    "    ON h.order_no = d.order_no AND h.sales_id = d.sales_id " +
-    "LEFT JOIN cmy_demand_order_h dh " +
-    "    ON h.order_no = dh.order_no " +
-    "LEFT JOIN cm_mas_customers c " +
-    "    ON c.customer_id = dh.customer_id " +
-    "LEFT JOIN cm_mas_company cp " +
-    "    ON cp.company_id = c.company_id " +
-    "LEFT JOIN cm_shipping_address ad " +
-    "    ON ad.company_id = cp.company_id " +
-    "LEFT JOIN BusinessStep bs " +
-    "    ON h.order_no = bs.order_no " +
-    "LEFT JOIN ApprovedStep aps " +
-    "    ON h.order_no = aps.order_no " +
-	"WHERE dh.step_id >= 50 AND dh.step_id != 99 AND h.order_no = ? " +
-    "GROUP BY " +
-    "    h.order_no, h.sales_order_no, h.delivery_no, h.billing_no, h.tot_amount, " +
-    "    h.billing_date, c.cust_name, c.cust_surname, cp.company_name, " +
-    "    ad.ship_address, ad.ship_district, ad.ship_province, " +
-    "    bs.name_business, aps.name_approved, h.tot_qty;";
+		String sSql = "WITH BusinessStep AS ( " +
+				"    SELECT " +
+				"        dh.order_no, " +
+				"        sd.name AS name_business " +
+				"    FROM cmy_demand_order_h dh " +
+				"    LEFT JOIN log_step_data sd " +
+				"        ON dh.ORDER_ID = sd.ORDER_ID AND sd.step_id = 22 " +
+				"), " +
+				"ApprovedStep AS ( " +
+				"    SELECT " +
+				"        dh.order_no, " +
+				"        sd.name AS name_approved " +
+				"    FROM cmy_demand_order_h dh " +
+				"    LEFT JOIN log_step_data sd " +
+				"        ON dh.ORDER_ID = sd.ORDER_ID AND sd.step_id >= 50 AND sd.step_id != 99 " +
+				") " +
+				"SELECT " +
+				"    h.order_no AS orderno, " +
+				"    h.sales_order_no AS salesorderno, " +
+				"    h.delivery_no AS deliveryno, " +
+				"    h.billing_no AS billingno, " +
+				"    h.tot_amount AS totamount, " +
+				"    CAST(h.tot_amount + (h.tot_amount * 0.07) AS DECIMAL(10,2)) AS total_inc_vat, " +
+				"    CAST(ROUND(h.tot_amount * 0.07, 2) AS DECIMAL(10,2)) AS vat_amount, " +
+				"    h.tot_qty AS qty, " +
+				"    FORMAT(CONVERT(DATE, h.billing_date, 103), 'dd/MM/yyyy', 'th-TH') AS billingdate, " +
+				"    c.cust_name AS custname, " +
+				"    c.cust_surname AS custsurename, " +
+				"    cp.company_name AS companyname, " +
+				"    ISNULL(ad.ship_address,'-') AS shipaddress, " +
+				"    ISNULL(ad.ship_district,'-') AS shipdistrict, " +
+				"    ISNULL(ad.ship_province,'-') AS shipprovince, " +
+				"    bs.name_business, " +
+				"    aps.name_approved " +
+				"FROM cm_sap_sales_order_h h " +
+				"LEFT JOIN cm_sap_sales_order_d d " +
+				"    ON h.order_no = d.order_no AND h.sales_id = d.sales_id " +
+				"LEFT JOIN cmy_demand_order_h dh " +
+				"    ON h.order_no = dh.order_no " +
+				"LEFT JOIN cm_mas_customers c " +
+				"    ON c.customer_id = dh.customer_id " +
+				"LEFT JOIN cm_mas_company cp " +
+				"    ON cp.company_id = c.company_id " +
+				"LEFT JOIN cm_shipping_address ad " +
+				"    ON ad.company_id = cp.company_id " +
+				"LEFT JOIN BusinessStep bs " +
+				"    ON h.order_no = bs.order_no " +
+				"LEFT JOIN ApprovedStep aps " +
+				"    ON h.order_no = aps.order_no " +
+				"WHERE dh.step_id >= 50 AND dh.step_id != 99 AND h.order_no = ? " +
+				"GROUP BY " +
+				"    h.order_no, h.sales_order_no, h.delivery_no, h.billing_no, h.tot_amount, " +
+				"    h.billing_date, c.cust_name, c.cust_surname, cp.company_name, " +
+				"    ad.ship_address, ad.ship_district, ad.ship_province, " +
+				"    bs.name_business, aps.name_approved, h.tot_qty;";
 
 		List<Object> params = new ArrayList<>();
 		params.add(orderno);
@@ -1693,4 +1691,20 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 		return list_RefId;
 	}
 
+	@Override
+	public List<OrderRateDTO> findDistinctRefIdByOrderNo(String orderNo) {
+		String baseSql = "SELECT DISTINCT [ORDER_ID],[ORDER_NO],[REF_ID],[DISCOUNT_RATE] "
+				+ "FROM CMY_DEMAND_ORDER_D_RATE "
+				+ "WHERE ORDER_NO = ? AND [DISCOUNT_RATE] IS NOT NULL AND [CHECK_STOCK] > 0 "
+				+ "ORDER BY REF_ID ";
+
+		List<OrderRateDTO> OrderRateList = new ArrayList<>();
+		try {
+			OrderRateList = jdbcTemplate.query(baseSql, new BeanPropertyRowMapper<>(OrderRateDTO.class), orderNo);
+
+		} catch (DataAccessException e) {
+			System.out.println(e);
+		}
+		return OrderRateList;
+	}
 }
