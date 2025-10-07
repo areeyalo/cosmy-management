@@ -181,7 +181,7 @@
 					<textFieldExpression><![CDATA[$F{salesorderno}]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement x="446" y="10" width="99" height="30" uuid="84ef01d5-4a4d-4d0a-880b-84113f09d40b"/>
+					<reportElement x="395" y="10" width="150" height="30" uuid="84ef01d5-4a4d-4d0a-880b-84113f09d40b"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="SansSerif" size="11" isBold="true"/>
 					</textElement>
