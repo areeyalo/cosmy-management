@@ -144,19 +144,13 @@ const ExportExcelRebate = () => {
 
     };
 
-
     const handleExportToExcel = async () => {
-        if (selectedOrderNos.length === 0) {
-            Swal.fire({
-                title: "Warning!",
-                text: "Please select at least one order to export.",
-                icon: "warning"
-            });
-            return;
-        }
-
+        dispatch(showLoading());
         const shownOrderNos = new Set();
         const shownSalesNumbersByOrder = {};
+        const shownBillingNoByOrder = {};
+        const shownDiscountRateByOrder = {};
+
         let currentOrderNo = null;
 
         let orderTotals = {
@@ -177,18 +171,53 @@ const ExportExcelRebate = () => {
             predisc10: 0,
         };
 
+        let currentDiscountRate = null;
+        let discountTotals = {
+            total_cf_qty: 0,
+            total_price_excvat: 0,
+            total_price_incvat: 0,
+            amount_excvat: 0,
+            amount_incvat: 0,
+            predisc10: 0,
+        };
+
         const dataToExport = orderData.filter(order =>
             selectedOrderNos.includes(order.orderno)
         );
         const worksheetData = [];
 
         dataToExport.forEach(order => {
-            const isFirstOccurrence = !shownOrderNos.has(order.orderno);
+            const isFirstOrder = !shownOrderNos.has(order.orderno);
 
-            if (isFirstOccurrence) {
+            if (isFirstOrder) {
                 shownOrderNos.add(order.orderno);
 
                 if (currentOrderNo) {
+                    if (currentDiscountRate !== null) {
+                        worksheetData.push({
+                            billing_date: "",
+                            orderno: "",
+                            style: `Tot.Disc ${currentDiscountRate}%`,
+                            qty: "",
+                            excvat: "",
+                            incvat: "",
+                            discount: "",
+                            sales_order: "",
+                            billing_no: "",
+                            amount_excvat: discountTotals.amount_excvat,
+                            amount_incvat: discountTotals.amount_incvat,
+                            predisc10: discountTotals.predisc10
+                        });
+
+                        discountTotals = {
+                            total_cf_qty: 0,
+                            total_price_excvat: 0,
+                            total_price_incvat: 0,
+                            amount_excvat: 0,
+                            amount_incvat: 0,
+                            predisc10: 0,
+                        };
+                    }
                     worksheetData.push({
                         billing_date: "",
                         orderno: "",
@@ -214,18 +243,55 @@ const ExportExcelRebate = () => {
                     };
                 }
                 currentOrderNo = order.orderno;
+                currentDiscountRate = order.discount_rate;
             }
 
+            if (currentDiscountRate !== null && order.discount_rate !== currentDiscountRate) {
+                worksheetData.push({
+                    billing_date: "",
+                    orderno: "",
+                    style: `Tot.Disc ${currentDiscountRate}%`,
+                    qty: "",
+                    excvat: "",
+                    incvat: "",
+                    discount: "",
+                    sales_order: "",
+                    billing_no: "",
+                    amount_excvat: discountTotals.amount_excvat,
+                    amount_incvat: discountTotals.amount_incvat,
+                    predisc10: discountTotals.predisc10
+                });
 
-            if (!shownSalesNumbersByOrder[order.orderno]) {
-                shownSalesNumbersByOrder[order.orderno] = new Set();
+                discountTotals = {
+                    total_cf_qty: 0,
+                    total_price_excvat: 0,
+                    total_price_incvat: 0,
+                    amount_excvat: 0,
+                    amount_incvat: 0,
+                    predisc10: 0,
+                };
+                currentDiscountRate = order.discount_rate;
             }
+
+            if (!shownSalesNumbersByOrder[order.orderno]) shownSalesNumbersByOrder[order.orderno] = new Set();
+            if (!shownBillingNoByOrder[order.orderno]) shownBillingNoByOrder[order.orderno] = new Set();
+            if (!shownDiscountRateByOrder[order.orderno]) shownDiscountRateByOrder[order.orderno] = new Set();
+
             const isFirstSalesNumber = !shownSalesNumbersByOrder[order.orderno].has(order.sales_number);
-            if (isFirstSalesNumber) {
-                shownSalesNumbersByOrder[order.orderno].add(order.sales_number);
-            }
+            const isFirstBillingNo = !shownBillingNoByOrder[order.orderno].has(order.billing_no);
+            const isFirstDiscountRate = !shownDiscountRateByOrder[order.orderno].has(order.discount_rate);
 
+            if (isFirstSalesNumber) shownSalesNumbersByOrder[order.orderno].add(order.sales_number);
+            if (isFirstBillingNo) shownBillingNoByOrder[order.orderno].add(order.billing_no);
+            if (isFirstDiscountRate) shownDiscountRateByOrder[order.orderno].add(order.discount_rate);
 
+            discountTotals.total_cf_qty += order.total_cf_qty || 0;
+            discountTotals.total_price_excvat += order.total_price_excvat || 0;
+            discountTotals.total_price_incvat += order.total_price_incvat || 0;
+            discountTotals.amount_excvat += order.amount_excvat || 0;
+            discountTotals.amount_incvat += order.amount_incvat || 0;
+
+            discountTotals.predisc10 += order.predisc10 || 0;
             orderTotals.total_cf_qty += order.total_cf_qty || 0;
             orderTotals.total_price_excvat += order.total_price_excvat || 0;
             orderTotals.total_price_incvat += order.total_price_incvat || 0;
@@ -241,21 +307,36 @@ const ExportExcelRebate = () => {
             grandTotals.predisc10 += order.predisc10 || 0;
 
             worksheetData.push({
-                billing_date: isFirstOccurrence ? order.billing_date : "",
-                orderno: isFirstOccurrence ? order.orderno : "",
+                billing_date: isFirstOrder ? order.billing_date : "",
+                orderno: isFirstOrder ? order.orderno : "",
                 style: order.style,
                 qty: order.total_cf_qty,
                 excvat: order.total_price_excvat,
                 incvat: order.total_price_incvat,
-                discount: order.discount_rate != null ? `${order.discount_rate}%` : "",
+                discount: isFirstDiscountRate && order.discount_rate != null ? `${order.discount_rate}%` : "",
                 sales_order: isFirstSalesNumber ? order.sales_number : "",
-                billing_no: isFirstOccurrence ? order.billing_no : "",
+                billing_no: isFirstBillingNo ? order.billing_no : "",
                 amount_excvat: order.amount_excvat,
                 amount_incvat: order.amount_incvat,
                 predisc10: order.predisc10
             });
         });
-
+        if (currentDiscountRate !== null) {
+            worksheetData.push({
+                billing_date: "",
+                orderno: "",
+                style: `Tot.Disc ${currentDiscountRate}%`,
+                qty: "",
+                excvat: "",
+                incvat: "",
+                discount: "",
+                sales_order: "",
+                billing_no: "",
+                amount_excvat: discountTotals.amount_excvat,
+                amount_incvat: discountTotals.amount_incvat,
+                predisc10: discountTotals.predisc10
+            });
+        }
         if (currentOrderNo) {
             worksheetData.push({
                 billing_date: "",
@@ -280,13 +361,13 @@ const ExportExcelRebate = () => {
             { header: "Order No", key: "orderno", width: 15 },
             { header: "รหัสสินค้า", key: "style", width: 15 },
             { header: "QTY", key: "qty", width: 10, style: { numFmt: "#,##0" } },
-            { header: "Sales AMT Excvat", key: "excvat", width: 20, style: { numFmt: "#,##0.00" } },
-            { header: "Sales AMT Incvat", key: "incvat", width: 20, style: { numFmt: "#,##0.00" } },
+            { header: "Sales Amt.(Exc.Vat)", key: "excvat", width: 20, style: { numFmt: "#,##0.00" } },
+            { header: "Sales Amt.(Inc.Vat)", key: "incvat", width: 20, style: { numFmt: "#,##0.00" } },
             { header: "Discount", key: "discount", width: 15 },
             { header: "Sales Order", key: "sales_order", width: 20 },
             { header: "Billing No", key: "billing_no", width: 20 },
-            { header: "ราคา Excvat (ก่อนลดราคา 100%)", key: "amount_excvat", width: 20, style: { numFmt: "#,##0.00" } },
-            { header: "ราคา Incvat (ก่อนลดราคา 100%)", key: "amount_incvat", width: 20, style: { numFmt: "#,##0.00" } },
+            { header: "ราคาปลีก(Exc.Vat)", key: "amount_excvat", width: 20, style: { numFmt: "#,##0.00" } },
+            { header: "ราคาปลีก(Inc.Vat)", key: "amount_incvat", width: 20, style: { numFmt: "#,##0.00" } },
             { header: "10%", key: "predisc10", width: 15, style: { numFmt: "#,##0.00" } }
         ];
 
@@ -310,6 +391,13 @@ const ExportExcelRebate = () => {
                     cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "D1EAF5" } };
                 });
             }
+            if (row.style.startsWith("Tot.Disc")) {
+                addedRow.eachCell(cell => {
+                    cell.font = { bold: true };
+                    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF7CB" } };
+                });
+            }
+
         });
 
         const grandRow = worksheet.addRow({
@@ -332,13 +420,13 @@ const ExportExcelRebate = () => {
             cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "CAE3CC" } };
 
             if (colNumber === 3) {
-               
+
                 cell.alignment = { vertical: "middle", horizontal: "center" };
             } else if ([4, 5, 6, 10, 11, 12].includes(colNumber)) {
-               
+
                 cell.alignment = { vertical: "middle", horizontal: "right" };
             } else {
-                
+
                 cell.alignment = { vertical: "middle", horizontal: "center" };
             }
         });
@@ -356,6 +444,7 @@ const ExportExcelRebate = () => {
 
         const buffer = await workbook.xlsx.writeBuffer();
         saveAs(new Blob([buffer]), `Orders_${new Date().toISOString().slice(0, 10)}.xlsx`);
+        dispatch(unLoading());
     };
 
 
@@ -376,8 +465,6 @@ const ExportExcelRebate = () => {
                     </Link>
                     <Typography color="primary.main">พิมพ์เอกสารส่วนลด</Typography>
                 </Breadcrumbs>
-
-
 
                 <TableContainer
                     component={Paper}
@@ -451,181 +538,260 @@ const ExportExcelRebate = () => {
                     </Grid>
                     <br></br>
 
-                    <Table aria-label="simple table" >
-                        <TableHead>
-                            <TableRow>
-                                <StyledTableCell align="center" padding="checkbox">
-                                    <Checkbox
+                    <Box sx={{ overflowX: "auto" }}>
+                        <Table aria-label="simple table" >
+                            <TableHead>
+                                <TableRow>
+                                    <StyledTableCell align="center" padding="checkbox">
+                                        <Checkbox
 
-                                        checked={orderData.length > 0 && selectedOrderNos.length === orderData.length}
-                                        onChange={handleSelectAllClick}
-                                        inputProps={{ 'aria-label': 'select all desserts' }}
-                                    />
-                                </StyledTableCell>
-                                <StyledTableCell align="center">ว/ด/ป</StyledTableCell>
-                                <StyledTableCell align="center">Order No</StyledTableCell>
-                                <StyledTableCell align="center">รหัสสินค้า</StyledTableCell>
-                                <StyledTableCell align="center">QTY</StyledTableCell>
-                                <StyledTableCell align="center">Sales AMT ExcVat</StyledTableCell>
-                                <StyledTableCell align="center">Sales AMT IncVat</StyledTableCell>
-                                <StyledTableCell align="center">Discount Rate</StyledTableCell>
-                                <StyledTableCell align="center">Sales Order </StyledTableCell>
-                                <StyledTableCell align="center">Billing No</StyledTableCell>
-                                <StyledTableCell align="center">ราคา Excvat (ก่อนลดราคา 100%)</StyledTableCell>
-                                <StyledTableCell align="center">ราคา Incvat (ก่อนลดราคา 100%)</StyledTableCell>
-                                <StyledTableCell align="center">10%</StyledTableCell>
+                                            checked={orderData.length > 0 && selectedOrderNos.length === orderData.length}
+                                            onChange={handleSelectAllClick}
+                                            inputProps={{ 'aria-label': 'select all desserts' }}
+                                        />
+                                    </StyledTableCell>
+                                    <StyledTableCell align="center">ว/ด/ป</StyledTableCell>
+                                    <StyledTableCell align="center">Order No</StyledTableCell>
+                                    <StyledTableCell align="center">รหัสสินค้า</StyledTableCell>
+                                    <StyledTableCell align="center">QTY</StyledTableCell>
+                                    <StyledTableCell align="center">Sales Amt.(Exc.Vat)</StyledTableCell>
+                                    <StyledTableCell align="center">Sales Amt.(Inc.Vat)</StyledTableCell>
+                                    <StyledTableCell align="center">Discount Rate</StyledTableCell>
+                                    <StyledTableCell align="center">Sales Order </StyledTableCell>
+                                    <StyledTableCell align="center">Billing No</StyledTableCell>
+                                    <StyledTableCell align="center">ราคาปลีก(Exc.Vat)</StyledTableCell>
+                                    <StyledTableCell align="center">ราคาปลีก(Inc.Vat)</StyledTableCell>
+                                    <StyledTableCell align="center">10%</StyledTableCell>
 
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {orderData.length > 0 ? (
-                                (() => {
-                                    const shownOrderNos = new Set();
-                                    const shownSalesNumbersByOrder = {};
-                                    let currentOrderNo = null;
-                                    let orderTotals = {
-                                        total_cf_qty: 0,
-                                        total_price_excvat: 0,
-                                        total_price_incvat: 0,
-                                        amount_excvat: 0,
-                                        amount_incvat: 0,
-                                        predisc10: 0,
-                                    };
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {orderData.length > 0 ? (
+                                    (() => {
+                                        const shownOrderNos = new Set();
+                                        const shownSalesNumbersByOrder = {};
+                                        const shownBillingNoByOrder = {};
+                                        const shownDiscountRateByOrder = {};
+
+                                        let currentOrderNo = null;
+
+                                        let orderTotals = {
+                                            total_cf_qty: 0,
+                                            total_price_excvat: 0,
+                                            total_price_incvat: 0,
+                                            amount_excvat: 0,
+                                            amount_incvat: 0,
+                                            predisc10: 0,
+                                        };
+
+                                        const grandTotals = {
+                                            total_cf_qty: 0,
+                                            total_price_excvat: 0,
+                                            total_price_incvat: 0,
+                                            amount_excvat: 0,
+                                            amount_incvat: 0,
+                                            predisc10: 0,
+                                        };
 
 
-                                    const grandTotals = {
-                                        total_cf_qty: 0,
-                                        total_price_excvat: 0,
-                                        total_price_incvat: 0,
-                                        amount_excvat: 0,
-                                        amount_incvat: 0,
-                                        predisc10: 0,
-                                    };
+                                        let currentDiscountRate = null;
+                                        let discountTotals = { amount_excvat: 0, amount_incvat: 0, predisc10: 0 };
 
-                                    const rows = [];
+                                        const rows = [];
 
-                                    orderData.forEach((order, index) => {
-                                        const isFirstOccurrence = !shownOrderNos.has(order.orderno);
-                                        if (isFirstOccurrence) {
-                                            shownOrderNos.add(order.orderno);
+                                        orderData.forEach((order, index) => {
+                                            const isFirstOrder = !shownOrderNos.has(order.orderno);
 
-                                            if (currentOrderNo) {
+
+                                            if (isFirstOrder) {
+                                                shownOrderNos.add(order.orderno);
+
+
+                                                if (currentDiscountRate !== null) {
+                                                    rows.push(
+                                                        <TableRow key={`${currentOrderNo}-disc-${currentDiscountRate}`} sx={{ backgroundColor: "#fafafa", fontWeight: "bold" }}>
+                                                            <StyledTableCell align="center" colSpan={4}>Tot. Disc {currentDiscountRate}%</StyledTableCell>
+                                                            <StyledTableCell align="center"></StyledTableCell>
+                                                            <StyledTableCell align="center"></StyledTableCell>
+                                                            <StyledTableCell align="center"></StyledTableCell>
+                                                            <StyledTableCell align="center"></StyledTableCell>
+                                                            <StyledTableCell align="center"></StyledTableCell>
+                                                            <StyledTableCell align="center"></StyledTableCell>
+                                                            <StyledTableCell align="center">{discountTotals.amount_excvat.toLocaleString()}</StyledTableCell>
+                                                            <StyledTableCell align="center">{discountTotals.amount_incvat.toLocaleString()}</StyledTableCell>
+                                                            <StyledTableCell align="center">{discountTotals.predisc10.toLocaleString()}</StyledTableCell>
+                                                        </TableRow>
+                                                    );
+                                                    discountTotals = { amount_excvat: 0, amount_incvat: 0, predisc10: 0 };
+                                                    currentDiscountRate = null;
+                                                }
+
+
+                                                if (currentOrderNo) {
+                                                    rows.push(
+                                                        <TableRow key={`${currentOrderNo}-total`} sx={{ fontWeight: "bold", backgroundColor: "#f0f0f0" }}>
+                                                            <StyledTableCell align="center" colSpan={4}>Total</StyledTableCell>
+                                                            <StyledTableCell align="center">{orderTotals.total_cf_qty.toLocaleString()}</StyledTableCell>
+                                                            <StyledTableCell align="center">{orderTotals.total_price_excvat.toLocaleString()}</StyledTableCell>
+                                                            <StyledTableCell align="center">{orderTotals.total_price_incvat.toLocaleString()}</StyledTableCell>
+                                                            <StyledTableCell align="center"></StyledTableCell>
+                                                            <StyledTableCell align="center"></StyledTableCell>
+                                                            <StyledTableCell align="center"></StyledTableCell>
+                                                            <StyledTableCell align="center">{orderTotals.amount_excvat.toLocaleString()}</StyledTableCell>
+                                                            <StyledTableCell align="center">{orderTotals.amount_incvat.toLocaleString()}</StyledTableCell>
+                                                            <StyledTableCell align="center">{orderTotals.predisc10.toLocaleString()}</StyledTableCell>
+                                                        </TableRow>
+                                                    );
+                                                    orderTotals = { total_cf_qty: 0, total_price_excvat: 0, total_price_incvat: 0, amount_excvat: 0, amount_incvat: 0, predisc10: 0 };
+                                                }
+
+                                                currentOrderNo = order.orderno;
+                                                currentDiscountRate = order.discount_rate;
+                                            }
+
+
+                                            if (currentDiscountRate !== null && order.discount_rate !== currentDiscountRate) {
                                                 rows.push(
-                                                    <TableRow key={`${currentOrderNo}-total`} sx={{ fontWeight: "bold", backgroundColor: "#f0f0f0" }}>
-                                                        <StyledTableCell align="center" colSpan={4}>Total</StyledTableCell>
-                                                        <StyledTableCell align="center">{orderTotals.total_cf_qty.toLocaleString()}</StyledTableCell>
-                                                        <StyledTableCell align="center">{orderTotals.total_price_excvat.toLocaleString()}</StyledTableCell>
-                                                        <StyledTableCell align="center">{orderTotals.total_price_incvat.toLocaleString()}</StyledTableCell>
+                                                    <TableRow key={`${order.orderno}-disc-${currentDiscountRate}`} sx={{ backgroundColor: "#fafafa", fontWeight: "bold" }}>
+                                                        <StyledTableCell align="center" colSpan={4}>Tot. Disc {currentDiscountRate}%</StyledTableCell>
                                                         <StyledTableCell align="center"></StyledTableCell>
                                                         <StyledTableCell align="center"></StyledTableCell>
                                                         <StyledTableCell align="center"></StyledTableCell>
-                                                        <StyledTableCell align="center">{orderTotals.amount_excvat.toLocaleString()}</StyledTableCell>
-                                                        <StyledTableCell align="center">{orderTotals.amount_incvat.toLocaleString()}</StyledTableCell>
-                                                        <StyledTableCell align="center">{orderTotals.predisc10.toLocaleString()}</StyledTableCell>
+                                                        <StyledTableCell align="center"></StyledTableCell>
+                                                        <StyledTableCell align="center"></StyledTableCell>
+                                                        <StyledTableCell align="center"></StyledTableCell>
+                                                        <StyledTableCell align="center">{discountTotals.amount_excvat.toLocaleString()}</StyledTableCell>
+                                                        <StyledTableCell align="center">{discountTotals.amount_incvat.toLocaleString()}</StyledTableCell>
+                                                        <StyledTableCell align="center">{discountTotals.predisc10.toLocaleString()}</StyledTableCell>
                                                     </TableRow>
                                                 );
 
-
-                                                orderTotals = { total_cf_qty: 0, total_price_excvat: 0, total_price_incvat: 0, amount_excvat: 0, amount_incvat: 0, predisc10: 0 };
+                                                discountTotals = { amount_excvat: 0, amount_incvat: 0, predisc10: 0 };
+                                                currentDiscountRate = order.discount_rate;
                                             }
+                                            if (!shownSalesNumbersByOrder[order.orderno]) shownSalesNumbersByOrder[order.orderno] = new Set();
+                                            if (!shownBillingNoByOrder[order.orderno]) shownBillingNoByOrder[order.orderno] = new Set();
+                                            if (!shownDiscountRateByOrder[order.orderno]) shownDiscountRateByOrder[order.orderno] = new Set();
 
-                                            currentOrderNo = order.orderno;
+                                            const isFirstSalesNumber = !shownSalesNumbersByOrder[order.orderno].has(order.sales_number);
+                                            const isFirstBillingNo = !shownBillingNoByOrder[order.orderno].has(order.billing_no);
+                                            const isFirstDiscountRate = !shownDiscountRateByOrder[order.orderno].has(order.discount_rate);
+
+                                            if (isFirstSalesNumber) shownSalesNumbersByOrder[order.orderno].add(order.sales_number);
+                                            if (isFirstBillingNo) shownBillingNoByOrder[order.orderno].add(order.billing_no);
+                                            if (isFirstDiscountRate) shownDiscountRateByOrder[order.orderno].add(order.discount_rate);
+
+                                            // รวมยอด discount 
+                                            discountTotals.amount_excvat += order.amount_excvat || 0;
+                                            discountTotals.amount_incvat += order.amount_incvat || 0;
+                                            discountTotals.predisc10 += order.predisc10 || 0;
+
+                                            // รวมยอดต่อ order
+                                            orderTotals.total_cf_qty += order.total_cf_qty || 0;
+                                            orderTotals.total_price_excvat += order.total_price_excvat || 0;
+                                            orderTotals.total_price_incvat += order.total_price_incvat || 0;
+                                            orderTotals.amount_excvat += order.amount_excvat || 0;
+                                            orderTotals.amount_incvat += order.amount_incvat || 0;
+                                            orderTotals.predisc10 += order.predisc10 || 0;
+
+                                            // รวม grand total
+                                            grandTotals.total_cf_qty += order.total_cf_qty || 0;
+                                            grandTotals.total_price_excvat += order.total_price_excvat || 0;
+                                            grandTotals.total_price_incvat += order.total_price_incvat || 0;
+                                            grandTotals.amount_excvat += order.amount_excvat || 0;
+                                            grandTotals.amount_incvat += order.amount_incvat || 0;
+                                            grandTotals.predisc10 += order.predisc10 || 0;
+
+                                            rows.push(
+                                                <TableRow key={`${order.orderno}-${index}`}>
+                                                    <StyledTableCell align="center">
+                                                        {isFirstOrder ? (
+                                                            <Checkbox
+                                                                checked={selectedOrderNos.includes(order.orderno)}
+                                                                onChange={() => handleCheckboxChange(order.orderno)}
+                                                            />
+                                                        ) : null}
+                                                    </StyledTableCell>
+                                                    <StyledTableCell align="center">{isFirstOrder ? order.billing_date : ""}</StyledTableCell>
+                                                    <StyledTableCell align="center">{isFirstOrder ? order.orderno : ""}</StyledTableCell>
+                                                    <StyledTableCell align="center">{order.style}</StyledTableCell>
+                                                    <StyledTableCell align="center">{order.total_cf_qty?.toLocaleString()}</StyledTableCell>
+                                                    <StyledTableCell align="center">{order.total_price_excvat?.toLocaleString()}</StyledTableCell>
+                                                    <StyledTableCell align="center">{order.total_price_incvat?.toLocaleString()}</StyledTableCell>
+                                                    <StyledTableCell align="center">{isFirstDiscountRate && order.discount_rate != null ? `${order.discount_rate}%` : ""}</StyledTableCell>
+                                                    <StyledTableCell align="center">{isFirstSalesNumber ? order.sales_number : ""}</StyledTableCell>
+                                                    <StyledTableCell align="center">{isFirstBillingNo ? order.billing_no : ""}</StyledTableCell>
+                                                    <StyledTableCell align="center">{order.amount_excvat?.toLocaleString()}</StyledTableCell>
+                                                    <StyledTableCell align="center">{order.amount_incvat?.toLocaleString()}</StyledTableCell>
+                                                    <StyledTableCell align="center">{order.predisc10?.toLocaleString()}</StyledTableCell>
+                                                </TableRow>
+                                            );
+                                        });
+
+                                        // แสดง Tot.Disc ของ discount 
+                                        if (currentDiscountRate !== null) {
+                                            rows.push(
+                                                <TableRow key={`${currentOrderNo}-disc-${currentDiscountRate}`} sx={{ backgroundColor: "#fafafa", fontWeight: "bold" }}>
+                                                    <StyledTableCell align="center" colSpan={4}>Tot. Disc {currentDiscountRate}%</StyledTableCell>
+                                                    <StyledTableCell align="center"></StyledTableCell>
+                                                    <StyledTableCell align="center"></StyledTableCell>
+                                                    <StyledTableCell align="center"></StyledTableCell>
+                                                    <StyledTableCell align="center"></StyledTableCell>
+                                                    <StyledTableCell align="center"></StyledTableCell>
+                                                    <StyledTableCell align="center"></StyledTableCell>
+                                                    <StyledTableCell align="center">{discountTotals.amount_excvat.toLocaleString()}</StyledTableCell>
+                                                    <StyledTableCell align="center">{discountTotals.amount_incvat.toLocaleString()}</StyledTableCell>
+                                                    <StyledTableCell align="center">{discountTotals.predisc10.toLocaleString()}</StyledTableCell>
+                                                </TableRow>
+                                            );
                                         }
 
-                                        if (!shownSalesNumbersByOrder[order.orderno]) {
-                                            shownSalesNumbersByOrder[order.orderno] = new Set();
+                                        // แสดง Total ของ orderno
+                                        if (currentOrderNo) {
+                                            rows.push(
+                                                <TableRow key={`${currentOrderNo}-total`} sx={{ fontWeight: "bold", backgroundColor: "#f0f0f0" }}>
+                                                    <StyledTableCell align="center" colSpan={4}>Total</StyledTableCell>
+                                                    <StyledTableCell align="center">{orderTotals.total_cf_qty.toLocaleString()}</StyledTableCell>
+                                                    <StyledTableCell align="center">{orderTotals.total_price_excvat.toLocaleString()}</StyledTableCell>
+                                                    <StyledTableCell align="center">{orderTotals.total_price_incvat.toLocaleString()}</StyledTableCell>
+                                                    <StyledTableCell align="center"></StyledTableCell>
+                                                    <StyledTableCell align="center"></StyledTableCell>
+                                                    <StyledTableCell align="center"></StyledTableCell>
+                                                    <StyledTableCell align="center">{orderTotals.amount_excvat.toLocaleString()}</StyledTableCell>
+                                                    <StyledTableCell align="center">{orderTotals.amount_incvat.toLocaleString()}</StyledTableCell>
+                                                    <StyledTableCell align="center">{orderTotals.predisc10.toLocaleString()}</StyledTableCell>
+                                                </TableRow>
+                                            );
                                         }
-                                        const isFirstSalesNumber = !shownSalesNumbersByOrder[order.orderno].has(order.sales_number);
-                                        if (isFirstSalesNumber) {
-                                            shownSalesNumbersByOrder[order.orderno].add(order.sales_number);
-                                        }
 
-
-                                        orderTotals.total_cf_qty += order.total_cf_qty || 0;
-                                        orderTotals.total_price_excvat += order.total_price_excvat || 0;
-                                        orderTotals.total_price_incvat += order.total_price_incvat || 0;
-                                        orderTotals.amount_excvat += order.amount_excvat || 0;
-                                        orderTotals.amount_incvat += order.amount_incvat || 0;
-                                        orderTotals.predisc10 += order.predisc10 || 0;
-
-
-                                        grandTotals.total_cf_qty += order.total_cf_qty || 0;
-                                        grandTotals.total_price_excvat += order.total_price_excvat || 0;
-                                        grandTotals.total_price_incvat += order.total_price_incvat || 0;
-                                        grandTotals.amount_excvat += order.amount_excvat || 0;
-                                        grandTotals.amount_incvat += order.amount_incvat || 0;
-                                        grandTotals.predisc10 += order.predisc10 || 0;
-
-
+                                        // Grand total
                                         rows.push(
-                                            <TableRow key={`${order.orderno}-${index}`} sx={{ backgroundColor: index % 2 === 0 ? '#FFFFFF' : '#FFFFFF' }}>
-                                                <StyledTableCell align="center">
-                                                    {isFirstOccurrence ? (
-                                                        <Checkbox
-                                                            checked={selectedOrderNos.includes(order.orderno)}
-                                                            onChange={() => handleCheckboxChange(order.orderno)}
-                                                        />
-                                                    ) : null}
-                                                </StyledTableCell>
-                                                <StyledTableCell align="center">{isFirstOccurrence ? order.billing_date : ""}</StyledTableCell>
-                                                <StyledTableCell align="center">{isFirstOccurrence ? order.orderno : ""}</StyledTableCell>
-                                                <StyledTableCell align="center">{order.style}</StyledTableCell>
-                                                <StyledTableCell align="center">{order.total_cf_qty?.toLocaleString()}</StyledTableCell>
-                                                <StyledTableCell align="center">{order.total_price_excvat?.toLocaleString()}</StyledTableCell>
-                                                <StyledTableCell align="center">{order.total_price_incvat?.toLocaleString()}</StyledTableCell>
-                                                <StyledTableCell align="center">{isFirstOccurrence && order.discount_rate != null ? `${order.discount_rate}%` : ""}</StyledTableCell>
-                                                <StyledTableCell align="center">{isFirstSalesNumber ? order.sales_number : ""}</StyledTableCell>
-                                                <StyledTableCell align="center">{isFirstOccurrence ? order.billing_no : ""}</StyledTableCell>
-                                                <StyledTableCell align="center">{order.amount_excvat?.toLocaleString()}</StyledTableCell>
-                                                <StyledTableCell align="center">{order.amount_incvat?.toLocaleString()}</StyledTableCell>
-                                                <StyledTableCell align="center">{order.predisc10?.toLocaleString()}</StyledTableCell>
-                                            </TableRow>
-                                        );
-                                    });
-
-
-                                    if (currentOrderNo) {
-                                        rows.push(
-                                            <TableRow key={`${currentOrderNo}-total`} sx={{ fontWeight: "bold", backgroundColor: "#f0f0f0" }}>
+                                            <TableRow key="grand-total" sx={{ fontWeight: "bold", fontSize: "1.2rem", backgroundColor: "#d0d0d0" }}>
                                                 <StyledTableCell align="center" colSpan={4}>Total</StyledTableCell>
-                                                <StyledTableCell align="center">{orderTotals.total_cf_qty.toLocaleString()}</StyledTableCell>
-                                                <StyledTableCell align="center">{orderTotals.total_price_excvat.toLocaleString()}</StyledTableCell>
-                                                <StyledTableCell align="center">{orderTotals.total_price_incvat.toLocaleString()}</StyledTableCell>
+                                                <StyledTableCell align="center">{grandTotals.total_cf_qty.toLocaleString()}</StyledTableCell>
+                                                <StyledTableCell align="center">{grandTotals.total_price_excvat.toLocaleString()}</StyledTableCell>
+                                                <StyledTableCell align="center">{grandTotals.total_price_incvat.toLocaleString()}</StyledTableCell>
                                                 <StyledTableCell align="center"></StyledTableCell>
                                                 <StyledTableCell align="center"></StyledTableCell>
                                                 <StyledTableCell align="center"></StyledTableCell>
-                                                <StyledTableCell align="center">{orderTotals.amount_excvat.toLocaleString()}</StyledTableCell>
-                                                <StyledTableCell align="center">{orderTotals.amount_incvat.toLocaleString()}</StyledTableCell>
-                                                <StyledTableCell align="center">{orderTotals.predisc10.toLocaleString()}</StyledTableCell>
+                                                <StyledTableCell align="center">{grandTotals.amount_excvat.toLocaleString()}</StyledTableCell>
+                                                <StyledTableCell align="center">{grandTotals.amount_incvat.toLocaleString()}</StyledTableCell>
+                                                <StyledTableCell align="center">{grandTotals.predisc10.toLocaleString()}</StyledTableCell>
                                             </TableRow>
                                         );
-                                    }
+
+                                        return rows;
+                                    })()
+                                ) : (
+                                    <TableRow>
+                                        <StyledTableCell colSpan={13}><Alert severity="warning">Order Not Found.</Alert></StyledTableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
 
 
-                                    rows.push(
-                                        <TableRow key="grand-total" sx={{ fontWeight: "bold", fontSize: "1.2rem", backgroundColor: "#d0d0d0" }}>
-                                            <StyledTableCell align="center" colSpan={4}>Total</StyledTableCell>
-                                            <StyledTableCell align="center">{grandTotals.total_cf_qty.toLocaleString()}</StyledTableCell>
-                                            <StyledTableCell align="center">{grandTotals.total_price_excvat.toLocaleString()}</StyledTableCell>
-                                            <StyledTableCell align="center">{grandTotals.total_price_incvat.toLocaleString()}</StyledTableCell>
-                                            <StyledTableCell align="center"></StyledTableCell>
-                                            <StyledTableCell align="center"></StyledTableCell>
-                                            <StyledTableCell align="center"></StyledTableCell>
-                                            <StyledTableCell align="center">{grandTotals.amount_excvat.toLocaleString()}</StyledTableCell>
-                                            <StyledTableCell align="center">{grandTotals.amount_incvat.toLocaleString()}</StyledTableCell>
-                                            <StyledTableCell align="center">{grandTotals.predisc10.toLocaleString()}</StyledTableCell>
-                                        </TableRow>
-                                    );
-
-                                    return rows;
-                                })()
-                            ) : (
-                                <TableRow>
-                                    <StyledTableCell colSpan={13}><Alert severity="warning">Order Not Found.</Alert></StyledTableCell>
-                                </TableRow>
-                            )}
-                        </TableBody>
-                    </Table>
+                        </Table>
+                    </Box>
                     <TablePagination
                         rowsPerPageOptions={[50, 100, 500, 1000]}
                         component="div"

@@ -34,81 +34,80 @@ public class ExportRepositoryJdbcImpl implements ExportRepositoryJdbc {
             int offset = pageNo * rowsPerPage;
 
             sql = """
-                                                        		WITH numberedrows AS (
-                                                            SELECT
-                                                                dd.ORDER_NO AS orderno,
-                                                                h.SALES_ORDER_NO AS sales_number,
-                                                                ISNULL(LEFT(d.MATERIAL, 6), '-') AS style,
-                                                                dd.REQ_QTY AS req_qty,
-                                                                d.CUM_CF_QTY AS cf_qty,
-                                                                FORMAT(h.BILLING_DATE, 'dd/MM/yyyy') AS billing_date,
-                                                                h.BILLING_NO AS billing_no,
-                                                                h.DISCOUNT_RATE AS discount_rate,
-                                          	                CAST(
-                                                        			ROUND(
-                                                        				CASE
-                                                        					WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0
-                                                        					ELSE (d.NET_VALUE  + d.TAX_AMOUNT)
-                                                        				END,
-                                                        			0) AS DECIMAL(18, 2)
-                                                        		) AS price_incvat,
-                                                                       CAST(
-                                                                CASE
-                                                                    WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0
-                                                                    ELSE d.NET_VALUE
-                                                                END AS DECIMAL(18, 2)
-                                                            ) AS price_excvat,
-                                                              CAST(
-                                                               CASE
-                                                                   WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0
-                                                                   ELSE d.SUB_TOTAL
-                                                               END AS DECIMAL(18, 2)
-                                                           ) AS amount_excvat,
-                                          	 	           ROUND(d.SUB_TOTAL * 1.07, 3)  AS amount_incvat
+                                  		WITH numberedrows AS (
+                                      SELECT
+                                          dd.ORDER_NO AS orderno,
+                                          h.SALES_ORDER_NO AS sales_number,
+                                          ISNULL(LEFT(d.MATERIAL, 6), '-') AS style,
+                                          dd.REQ_QTY AS req_qty,
+                                          d.CUM_CF_QTY AS cf_qty,
+                                          h.BILLING_DATE AS billing_date,
+                                          h.BILLING_NO AS billing_no,
+                                          h.DISCOUNT_RATE AS discount_rate,
+                    	                CAST(
+                                  			ROUND(
+                                  				CASE
+                                  					WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0
+                                  					ELSE (d.NET_VALUE  + d.TAX_AMOUNT)
+                                  				END,
+                                  			2) AS DECIMAL(18, 2)
+                                  		) AS price_incvat,
+                                                 CAST(
+                                          CASE
+                                              WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0
+                                              ELSE d.NET_VALUE
+                                          END AS DECIMAL(18, 2)
+                                      ) AS price_excvat,
+                                        CAST(
+                                         CASE
+                                             WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0
+                                             ELSE d.SUB_TOTAL
+                                         END AS DECIMAL(18, 2)
+                                     ) AS amount_excvat,
+                    	 	           ROUND(d.SUB_TOTAL * 1.07, 3)  AS amount_incvat
 
-                                                            FROM cm_sap_sales_order_d d
-                                                            INNER JOIN cmy_demand_order_d dd ON d.order_no = dd.order_no
-                                                            INNER JOIN cm_sap_sales_order_h h ON d.ORDER_NO = h.ORDER_NO AND d.SALES_NUMBER = h.SALES_ORDER_NO
+                                      FROM cm_sap_sales_order_d d
+                                      INNER JOIN cmy_demand_order_d dd ON d.order_no = dd.order_no
+                                      INNER JOIN cm_sap_sales_order_h h ON d.ORDER_NO = h.ORDER_NO AND d.SALES_NUMBER = h.SALES_ORDER_NO
+                                      INNER JOIN cmy_demand_order_h dh ON dd.ORDER_NO = dh.ORDER_NO
+                                      WHERE LEFT(d.MATERIAL, 10) = dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR
+                                          AND dh.STEP_ID >= 50
+                                          AND dh.STEP_ID != 99
+                                         AND CONVERT(DATE, h.BILLING_DATE) BETWEEN ? AND ?
+                                         AND d.ORDER_NO LIKE ?
+                                      GROUP BY
+                                          dd.ORDER_NO, d.SALES_NUMBER, LEFT(d.MATERIAL, 6),
+                                          dd.REQ_QTY,  d.CUM_CF_QTY, dd.ORDER_AMT_EXCVAT,
+                                          dd.PRICE_EXCVAT, d.REF_ID, h.BILLING_DATE, h.TOT_QTY, h.BILLING_NO,
+                                          h.DISCOUNT_RATE, dd.PRICE_EXCVAT,d.MATERIAL, h.TOT_AMOUNT, d.SUB_TOTAL,d.TAX_AMOUNT,NET_VALUE,h.BILLING_NO,h.DISCOUNT_RATE,h.SALES_ORDER_NO
 
-                                                            INNER JOIN cmy_demand_order_h dh ON dd.ORDER_NO = dh.ORDER_NO
-                                                            WHERE LEFT(d.MATERIAL, 10) = dd.STYLE + dd.CUP_SAP + dd.SIZE_SAP + dd.COLOR
-                                                                AND dh.STEP_ID >= 50
-                                                                AND dh.STEP_ID != 99
-                                                               AND CONVERT(DATE, h.BILLING_DATE) BETWEEN ? AND ?
-                                                               AND d.ORDER_NO LIKE ?
-                                                            GROUP BY
-                                                                dd.ORDER_NO, d.SALES_NUMBER, LEFT(d.MATERIAL, 6),
-                                                                dd.REQ_QTY,  d.CUM_CF_QTY, dd.ORDER_AMT_EXCVAT,
-                                                                dd.PRICE_EXCVAT, d.REF_ID, h.BILLING_DATE, h.TOT_QTY, h.BILLING_NO,
-                                                                h.DISCOUNT_RATE, dd.PRICE_EXCVAT,d.MATERIAL, h.TOT_AMOUNT, d.SUB_TOTAL,d.TAX_AMOUNT,NET_VALUE,h.BILLING_NO,h.DISCOUNT_RATE,h.SALES_ORDER_NO
+                                  )
 
-                                                        )
+                                     SELECT
+                    	orderno,
+                        sales_number,
+                    	FORMAT(billing_date,'dd/MM/yyyy') AS billing_date,
+                    	billing_no,
+                    	discount_rate,
+                    	style,
+                    	SUM(cf_qty) AS total_cf_qty,
+                    	SUM(price_excvat) AS total_price_excvat,
+                    	SUM(price_incvat) AS total_price_incvat,
+                        SUM(amount_excvat) AS amount_excvat,
+                    	CAST(ROUND(SUM(amount_incvat), 2) AS DECIMAL(18,2)) AS amount_incvat,
+                    	CAST(ROUND(SUM(amount_incvat * 10 / 100), 2) AS DECIMAL(18,2)) AS predisc10
 
-                                                           SELECT
-                                          	orderno,
-                                              sales_number,
-                                          	MIN(billing_date) AS billing_date,
-                                          	billing_no,
-                                          	discount_rate,
-                                          	style,
-                                          	SUM(cf_qty) AS total_cf_qty,
-                                          	SUM(price_excvat) AS total_price_excvat,
-                                          	SUM(price_incvat) AS total_price_incvat,
-                                            SUM(amount_excvat) AS amount_excvat,
-                                          	CAST(ROUND(SUM(amount_incvat), 2) AS DECIMAL(18,2)) AS amount_incvat,
-                                          	CAST(ROUND(SUM(amount_incvat * 10 / 100), 2) AS DECIMAL(18,2)) AS predisc10
-
-
-                                          FROM numberedrows
-                                          GROUP BY
-                                          	orderno,
-                                              sales_number,
-                                          	billing_no,
-                                          	discount_rate,
-                                          	style
-                                           ORDER BY billing_date ASC
-                                                        		  OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
-                                                        		""";
+                    FROM numberedrows
+                    GROUP BY
+                    	orderno,
+                        sales_number,
+                    	billing_no,
+                    	discount_rate,
+                    	style,
+						billing_date
+                     ORDER BY orderno DESC
+                                  		  OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
+                                  		""";
             params = new Object[] { startDate, endDate, "%" + search.trim() + "%", offset, rowsPerPage };
 
             orderList = jdbcTemplate.query(
@@ -162,7 +161,7 @@ public class ExportRepositoryJdbcImpl implements ExportRepositoryJdbc {
                                     WHEN ISNULL(d.CUM_CF_QTY, 0) = 0 THEN 0
                                     ELSE (d.NET_VALUE + d.TAX_AMOUNT)
                                 END,
-                            0) AS DECIMAL(18, 2)
+                            2) AS DECIMAL(18, 2)
                         ) AS price_incvat,
                         CAST(
                             ROUND(
@@ -203,7 +202,7 @@ public class ExportRepositoryJdbcImpl implements ExportRepositoryJdbc {
                     SELECT
                         orderno,
                         sales_number,
-                        MIN(billing_date) AS billing_date,
+                        billing_date AS billing_date,
                         billing_no,
                         discount_rate,
                         style,
@@ -219,12 +218,11 @@ public class ExportRepositoryJdbcImpl implements ExportRepositoryJdbc {
                         sales_number,
                         billing_no,
                         discount_rate,
-                        style
+                        style,
+                        billing_date
                 )
                 SELECT COUNT(*)
                 FROM summary;
-
-
                                                                     """;
 
         params = new Object[] { startDate, endDate, "%" + (search != null ? search.trim() : "") + "%" };

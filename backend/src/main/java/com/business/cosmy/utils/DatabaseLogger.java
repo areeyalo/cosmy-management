@@ -23,7 +23,7 @@ public class DatabaseLogger {
 	ObjectMapper objectMapper;
 
 	 public void log(String logName, String path, Object request, int status, Object response, String createdBy) {
-	        String insertSQL = "INSERT INTO COSMY_ONLINE.dbo.CM_LOGS_DATA " +
+	        String insertSQL = "INSERT INTO CM_LOGS_DATA " +
 	                "(LOG_ID, LOG_NAME, PATH, REQUEST, STATUS, RESPONSE, CREATED_ON, CREATED_BY) " +
 	                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 

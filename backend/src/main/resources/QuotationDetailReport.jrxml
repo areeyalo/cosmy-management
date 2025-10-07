@@ -836,7 +836,7 @@
 	<pageHeader>
 		<band height="43" splitType="Stretch">
 			<staticText>
-				<reportElement x="200" y="5" width="160" height="32" uuid="38e010ed-3d0e-4c90-bc36-9d95d259287d"/>
+				<reportElement x="165" y="5" width="230" height="32" uuid="38e010ed-3d0e-4c90-bc36-9d95d259287d"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="SansSerif" size="18" isBold="true"/>
 				</textElement>
