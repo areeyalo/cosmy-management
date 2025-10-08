@@ -1510,7 +1510,6 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 
 		return response;
 	}
-
 	@Override
 	public List<SaleOrderPrintPackingDTO> findSummaryReportOrderNo(String orderno) {
 
