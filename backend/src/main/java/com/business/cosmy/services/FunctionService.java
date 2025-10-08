@@ -175,12 +175,12 @@ public class FunctionService {
 		return jsonString;
 	}
 
-	//Assign Stock SKU Update 
+	// Assign Stock SKU Update
 	public ResponseDTO assignStockSkuUpdate(String orderNo) {
 		ResponseDTO response = new ResponseDTO();
 		try {
 			return orderRepositoryJdbc.processAssignStockSkuUpdate(orderNo);
-			
+
 		} catch (Exception e) {
 			response.setMessage("Failed to update stock SKU for order: " + orderNo + ". Error: " + e.getMessage());
 			response.setTotalSuccess(0);
