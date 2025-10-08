@@ -5,6 +5,7 @@ import java.text.SimpleDateFormat;
 
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -22,6 +23,9 @@ public class LogTokenApicenterJdbcImpl implements LogTokenApicenterJdbc {
     @Autowired
     private final JdbcTemplate jdbcTemplate;
 
+    @Value("${token.basehost}")
+    private String BASE_HOST;
+
     @Autowired
     public LogTokenApicenterJdbcImpl(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
@@ -30,7 +34,8 @@ public class LogTokenApicenterJdbcImpl implements LogTokenApicenterJdbc {
     @Override
     public LogTokenApicenter findActiveAccessToken() {
         String sSql = "SELECT TOP 1 * FROM [CM_LOG_TOKEN] "
-                + "WHERE GETDATE() < EXPIRES AND USERNAME= 'cosmy' AND [HOST]= 'https://twcapitest.wacoal.co.th' ORDER BY TIME_STAMP DESC";
+                + "WHERE GETDATE() < EXPIRES AND USERNAME= 'cosmy' AND [HOST]= '" + BASE_HOST
+                + "' ORDER BY TIME_STAMP DESC";
 
         LogTokenApicenter token = new LogTokenApicenter();
 
@@ -58,7 +63,7 @@ public class LogTokenApicenterJdbcImpl implements LogTokenApicenterJdbc {
                 String userName = json.getString("userName");
                 String issued = json.getString(".issued");
                 String expires = json.getString(".expires");
-                String host = "https://twcapitest.wacoal.co.th";
+                String host = BASE_HOST;
 
                 SimpleDateFormat sdf = new SimpleDateFormat("E, dd MMM yyyy HH:mm:ss z");
                 DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
