@@ -271,7 +271,8 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 				"    SUM(total_qty_discount) AS total_qty_discount,  " +
 				"    totamount  " +
 				"FROM sub_style  " +
-				"GROUP BY orderno, billing_date, billing_no, style, discount_rate, totamount;";
+				"GROUP BY orderno, billing_date, billing_no, style, discount_rate, totamount,bus_name " +
+				"ORDER BY billing_no,discount_rate,bus_name,style ASC;";
 
 		List<Object> params = new ArrayList<>();
 		params.add(orderno);
@@ -381,7 +382,7 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 				"    req_qty, discount_rate, style, items,  " +
 				"    billing_no, billing_date, price, price_excvat  " +
 				"ORDER BY  " +
-				"    salesorderno ASC, style ASC, items ASC;";
+				"    salesorderno ASC, bus_name ASC, items ASC;";
 
 		List<Object> params = new ArrayList<>();
 		params.add(orderno);
@@ -397,7 +398,7 @@ public class TrackStatusRepositoryJdbcImpl implements TrackStatusRepositoryJdbc 
 
 		return response;
 	}
-
+	
 	@Override
 	public List<OrderNoPrintQuotationReportDTO> PrintQuotationNoItemsReportByOrderNo(String orderno) {
 

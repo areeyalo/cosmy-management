@@ -8,7 +8,7 @@
 	<queryString>
 		<![CDATA[]]>
 	</queryString>
-		<field name="orderno" class="java.lang.String">
+<field name="orderno" class="java.lang.String">
 		<property name="com.jaspersoft.studio.field.name" value="orderno"/>
 		<property name="com.jaspersoft.studio.field.label" value="orderno"/>
 	</field>
@@ -375,10 +375,98 @@
 					</textElement>
 					<text><![CDATA[-]]></text>
 				</staticText>
+				<line>
+					<reportElement x="0" y="78" width="1" height="45" uuid="60a5e8e0-e730-4f2b-adea-0b7031b2a41a">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="146" y="100" width="1" height="23" uuid="f6ff0516-0f48-429e-b3e9-6cf9835af0d2">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="187" y="78" width="1" height="46" uuid="e9715981-fe8b-4f6d-a544-16ed6960ad47">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="229" y="78" width="1" height="46" uuid="7b6df595-5b2b-4a2b-9c35-0b94a9719067">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="268" y="102" width="1" height="22" uuid="93bc2ae4-386e-46f6-bdc7-62ed5c2eca2b">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="327" y="102" width="1" height="20" uuid="96ffb9ca-9717-423d-861a-6d63263e1e39">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="386" y="101" width="1" height="22" uuid="a4717fa8-c22d-46cd-882e-a6b66e8c498b">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="442" y="78" width="1" height="46" uuid="97302561-a4c8-4de4-a14a-7425f552bfdc">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="495" y="101" width="1" height="22" uuid="464fd344-6fea-478e-a1e4-95edc31758fd">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="555" y="78" width="1" height="46" uuid="20cf7a51-7ab9-4e52-a817-8ff7358af26b">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="106" y="78" width="1" height="46" uuid="c38338df-b6ca-4799-9279-8c74e4475491">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
 			</band>
 		</groupHeader>
 		<groupFooter>
-			<band height="38">
+			<band height="37">
 				<textField pattern="#,##0.00" isBlankWhenNull="true">
 					<reportElement mode="Opaque" x="188" y="1" width="80" height="21" forecolor="#FFFFFF" backcolor="#FF4F67" uuid="156bb5d9-f9d8-4028-9e6c-de579465b9d2">
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
@@ -514,39 +602,7 @@
 					</graphicElement>
 				</line>
 				<line>
-					<reportElement x="268" y="-6" width="1" height="31" uuid="f1bb50e1-e2b5-43b7-8f9d-84dcbbef562b">
-						<property name="com.jaspersoft.studio.unit.height" value="px"/>
-					</reportElement>
-					<graphicElement>
-						<pen lineWidth="0.5"/>
-					</graphicElement>
-				</line>
-				<line>
-					<reportElement x="327" y="-2" width="1" height="27" forecolor="#FFFFFF" uuid="0cfcf678-e64c-45b8-9321-85e5d9034dc4">
-						<property name="com.jaspersoft.studio.unit.height" value="px"/>
-					</reportElement>
-					<graphicElement>
-						<pen lineWidth="0.5"/>
-					</graphicElement>
-				</line>
-				<line>
-					<reportElement x="386" y="-3" width="1" height="28" forecolor="#FFFFFF" uuid="be0f02bb-455f-4f02-b0ba-e8302744a04a">
-						<property name="com.jaspersoft.studio.unit.height" value="px"/>
-					</reportElement>
-					<graphicElement>
-						<pen lineWidth="0.5"/>
-					</graphicElement>
-				</line>
-				<line>
-					<reportElement x="442" y="-2" width="1" height="27" forecolor="#FFFFFF" uuid="2639fc09-e1c2-4d58-b15b-23e3844ccbd7">
-						<property name="com.jaspersoft.studio.unit.height" value="px"/>
-					</reportElement>
-					<graphicElement>
-						<pen lineWidth="0.5"/>
-					</graphicElement>
-				</line>
-				<line>
-					<reportElement x="495" y="-3" width="1" height="28" forecolor="#FFFFFF" uuid="eb9c700f-f59e-4f19-80ca-a1156121def6">
+					<reportElement x="268" y="-4" width="1" height="29" uuid="f1bb50e1-e2b5-43b7-8f9d-84dcbbef562b">
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					</reportElement>
 					<graphicElement>
@@ -581,6 +637,46 @@
 					</textElement>
 					<text><![CDATA[-]]></text>
 				</staticText>
+				<line>
+					<reportElement x="327" y="-6" width="1" height="31" uuid="5fed1815-245e-45ab-b31d-9d80fbbbc1dc">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="386" y="-3" width="1" height="29" uuid="ba2cf7a5-e0a7-4d9f-9f7c-1594f33c7efe">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="442" y="-3" width="1" height="29" uuid="a4615c77-f657-440e-959e-e76c88bc4d17">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="495" y="-3" width="1" height="28" uuid="c57bb5c5-63eb-4d30-b6c3-797b9988d920">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="229" y="-4" width="1" height="29" uuid="83a24559-42ca-4932-abe7-d29a3900cc4c">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
 			</band>
 		</groupFooter>
 	</group>
@@ -796,6 +892,14 @@
 						<pen lineWidth="0.5"/>
 					</graphicElement>
 				</line>
+				<line>
+					<reportElement x="229" y="-5" width="1" height="29" uuid="1a552f01-66ee-42fa-9468-63a4ceda634d">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
 			</band>
 		</groupFooter>
 	</group>
@@ -952,103 +1056,95 @@
 				</graphicElement>
 			</line>
 			<line>
-				<reportElement x="106" y="-47" width="1" height="46" uuid="f68fd529-6da0-416d-ac5f-24d6988c57c6">
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-				</reportElement>
-				<graphicElement>
-					<pen lineWidth="0.5"/>
-				</graphicElement>
-			</line>
-			<line>
-				<reportElement x="187" y="-47" width="1" height="72" uuid="f8ce2601-2cb8-4984-9ede-3cf950449d6c">
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-				</reportElement>
-				<graphicElement>
-					<pen lineWidth="0.5"/>
-				</graphicElement>
-			</line>
-			<line>
-				<reportElement x="229" y="-48" width="1" height="73" uuid="496b6bec-73f7-4135-9f9d-97cf6642134c">
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-				</reportElement>
-				<graphicElement>
-					<pen lineWidth="0.5"/>
-				</graphicElement>
-			</line>
-			<line>
-				<reportElement x="268" y="-24" width="1" height="49" uuid="88a50590-dfd4-4578-8991-6492640449ef">
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-				</reportElement>
-				<graphicElement>
-					<pen lineWidth="0.5"/>
-				</graphicElement>
-			</line>
-			<line>
-				<reportElement x="327" y="-24" width="1" height="49" uuid="614cff0b-be82-4e85-a076-41552f7ff1f2">
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-				</reportElement>
-				<graphicElement>
-					<pen lineWidth="0.5"/>
-				</graphicElement>
-			</line>
-			<line>
-				<reportElement x="386" y="-24" width="1" height="49" uuid="3b347b41-5d7b-4484-8ac4-45575fb97474">
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-				</reportElement>
-				<graphicElement>
-					<pen lineWidth="0.5"/>
-				</graphicElement>
-			</line>
-			<line>
-				<reportElement x="442" y="-47" width="1" height="73" uuid="6528a3e9-1254-4de6-b5a5-22cd8f291ca3">
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-				</reportElement>
-				<graphicElement>
-					<pen lineWidth="0.5"/>
-				</graphicElement>
-			</line>
-			<line>
-				<reportElement x="495" y="-24" width="1" height="49" uuid="3f0d2279-ae24-43e0-8fba-8d5ec93e1987">
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-				</reportElement>
-				<graphicElement>
-					<pen lineWidth="0.5"/>
-				</graphicElement>
-			</line>
-			<line>
-				<reportElement x="0" y="-48" width="1" height="73" uuid="43c84d73-e934-488d-9174-8f1af10c6e9d">
-					<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
-				</reportElement>
-				<graphicElement>
-					<pen lineWidth="0.5"/>
-				</graphicElement>
-			</line>
-			<line>
-				<reportElement x="555" y="-48" width="1" height="73" uuid="d7d43baa-352c-42f7-b480-46dc385077b5">
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-				</reportElement>
-				<graphicElement>
-					<pen lineWidth="0.5"/>
-				</graphicElement>
-			</line>
-			<line>
-				<reportElement x="106" y="-1" width="1" height="26" uuid="01c3304b-5f83-41db-bf0f-e8a3ad311d04">
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-				</reportElement>
-				<graphicElement>
-					<pen lineWidth="0.5"/>
-				</graphicElement>
-			</line>
-			<line>
-				<reportElement x="146" y="-25" width="1" height="51" uuid="b921ba87-ccf0-4f60-a556-4ddad30c5539">
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-				</reportElement>
-				<graphicElement>
-					<pen lineWidth="0.5"/>
-				</graphicElement>
-			</line>
-			<line>
 				<reportElement x="40" y="-3" width="1" height="29" uuid="48aeedba-ae8b-4cec-90bb-3168ce5cc906">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="0" y="-2" width="1" height="28" uuid="fcab3807-61b0-4d91-8526-16a0375ba7be">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="146" y="-3" width="1" height="29" uuid="c11961b1-72b0-4236-9c2d-8e4f524ba0b7">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="187" y="-3" width="1" height="29" uuid="ae7440b6-a865-477a-8496-74af32d84262">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="229" y="-2" width="1" height="28" uuid="383fab1e-0a34-4b68-a71d-8b1310e2e066">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="268" y="-2" width="1" height="28" uuid="168cac46-791e-4d62-8305-c2f9f35335ea">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="327" y="-2" width="1" height="28" uuid="afc24b19-3e83-4302-9c86-aeade33c2e3c">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="386" y="-3" width="1" height="29" uuid="3976adc3-7b00-41c0-8916-093b61d0e431">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="442" y="-3" width="1" height="29" uuid="40ac4414-25b0-4b14-8461-a98e6ab185b5">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="495" y="-2" width="1" height="29" uuid="129e50d6-7485-4f17-a167-4c6faeaf0934">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="555" y="-2" width="1" height="28" uuid="a6e779de-155a-45b7-ab8b-15397ae4e996">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="106" y="-2" width="1" height="28" uuid="2faf92b9-2325-4805-af45-1f837df8430b">
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 				</reportElement>
 				<graphicElement>

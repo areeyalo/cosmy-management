@@ -1416,7 +1416,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				"            h.sales_order_no,  " +
 				"            LEFT(d.material, 6) AS productcode, " +
 				"            SUBSTRING(d.material, 11, 13) AS lot, " +
-				"            SUBSTRING(d.material, 8, 3) AS sizecolors, " +
+				"            SUBSTRING(d.material, 7, 4) AS sizecolors, " +
 				"            SUM(d.CUM_CF_QTY) AS qty,  " +
 				"            CAST(h.billing_date AS DATE ) AS billing_date,  " +
 				"            p.building AS building,  " +
@@ -1432,7 +1432,7 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				"            ON LEFT(d.material, 6) = p.product_name   " +
 				"        WHERE dh.step_id >= 50 AND dh.step_id != 99 AND h.order_no = ? " +
 				"        GROUP BY h.order_no, h.sales_order_no, LEFT(d.material, 6), " +
-				"                 SUBSTRING(d.material, 8, 3), SUBSTRING(d.material, 11, 13), " +
+				"                 SUBSTRING(d.material, 7, 4), SUBSTRING(d.material, 11, 13), " +
 				"                 p.building, p.floor, h.billing_date, p.pick_storage, d.stge_loc  " +
 				"    ) AS subquery1  " +
 				"), " +
@@ -1492,7 +1492,9 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 				"ORDER BY   " +
 				"    orderno ASC,  " +
 				"    salesorderno ASC,  " +
-				"    productcode ASC  ";
+				"    storage ASC,  " +
+				"    lot ASC,  " +
+				"    productcode ASC  " ;
 
 		List<Object> params = new ArrayList<>();
 		params.add(orderno);
@@ -1508,7 +1510,6 @@ public class OrderRepositoryJdbcImpl implements OrderRepositoryJdbc {
 
 		return response;
 	}
-
 	@Override
 	public List<SaleOrderPrintPackingDTO> findSummaryReportOrderNo(String orderno) {
 
