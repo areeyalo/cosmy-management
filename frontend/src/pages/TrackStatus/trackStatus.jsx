@@ -463,7 +463,7 @@ const TrackStatus = () => {
             </Box>
           </Box>
           <br></br>
-          <Table aria-label="simple table">
+          <Table aria-label="simple table" sx={{zoom:0.99}}>
             <TableHead>
               <TableRow>
                 <TableCell className="table-cell-head-approve" sx={{ width: '5%', textAlign: 'center' }} align="center">#</TableCell>
