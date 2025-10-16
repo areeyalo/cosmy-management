@@ -64,6 +64,8 @@ public class SalesOrderController {
 			@RequestParam String empId) throws Exception {
 		try {
 
+			orhead = orderService.findOrderHeadByOrderNo(orhead.getOrderNo());
+
 			List<SalesOrderRequestDTO> request = new ArrayList<SalesOrderRequestDTO>();
 			request = orderService.findOrderDataForCreateSales(orhead.getOrderNo(), empId);
 
